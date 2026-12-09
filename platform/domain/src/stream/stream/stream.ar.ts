@@ -34,7 +34,7 @@ const {
  * За сколько до `topic.removeAt` напоминать выпускникам: двое суток. Зона
  * школы без перехода на летнее время — сутки равны 24 ч.
  */
-export const TOPIC_ANNOUNCE_LEAD_MS = 2 * 24 * 60 * 60 * 1000;
+const TOPIC_ANNOUNCE_LEAD_MS = 2 * 24 * 60 * 60 * 1000;
 
 /**
  * Статусы, в которых снимок контента можно заменить (F-80). Это не
@@ -492,14 +492,6 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
       ...rest
     } = structuredClone(this.state);
     return { ...rest, requiresEnrollmentKey: Boolean(enrollmentKey) };
-  }
-
-  /**
-   * Тема жива: ключ `topic` есть. Пишет его только `attachTopic`, стирают
-   * `releaseTopic` и `markTopicRemoved`.
-   */
-  hasLiveTopic(): boolean {
-    return this.state.topic !== undefined;
   }
 
   /**

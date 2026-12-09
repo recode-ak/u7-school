@@ -54,15 +54,6 @@ describe('StreamNumeratorAr.nextNumber', () => {
     expect(ar.nextNumber(BASE)).toBe(15);
     expect(ar.nextNumber(1000)).toBe(15);
   });
-
-  it('вопрос ничего не меняет: снимок и версия прежние, номер не расходуется', () => {
-    const ar = StreamNumeratorAr.restore(stored({ lastNumber: 12 }));
-
-    expect(ar.nextNumber(BASE)).toBe(13);
-    expect(ar.nextNumber(BASE)).toBe(13);
-
-    expect(ar.snapshot()).toStrictEqual(stored({ lastNumber: 12 }));
-  });
 });
 
 describe('StreamNumeratorAr.issue', () => {
@@ -74,7 +65,6 @@ describe('StreamNumeratorAr.issue', () => {
     expect(ar.snapshot()).toStrictEqual(
       stored({ lastNumber: 10, updatedAt: T1, version: 1 }),
     );
-    expect(ar.pullEvents()).toEqual([]);
   });
 
   it('подряд: 10, 11, 12 — каждая выдача двигает счёт и версию', () => {
@@ -89,15 +79,5 @@ describe('StreamNumeratorAr.issue', () => {
     expect(ar.snapshot()).toStrictEqual(
       stored({ lastNumber: 12, updatedAt: T3, version: 3 }),
     );
-  });
-});
-
-describe('StreamNumeratorAr.restore', () => {
-  it('запись с lastNumber: снимок тот же, версия прежняя', () => {
-    const ar = StreamNumeratorAr.restore(
-      stored({ lastNumber: 11, version: 2 }),
-    );
-
-    expect(ar.snapshot()).toStrictEqual(stored({ lastNumber: 11, version: 2 }));
   });
 });

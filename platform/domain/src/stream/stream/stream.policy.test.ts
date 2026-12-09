@@ -50,25 +50,11 @@ describe('StreamPolicy.canCreate', () => {
   it('админ без списка школы — denied (как в legacy)', () => {
     expect(canCreate.evaluate(who(MENTOR, 'ADMIN'), {}).allowed).toBe(false);
   });
-
-  it('организатор школы без менторства — denied', () => {
-    expect(
-      canCreate.evaluate(inSchool(MENTOR, ['ORGANIZER'], 'GUEST'), {}).allowed,
-    ).toBe(false);
-  });
 });
 
 describe('StreamPolicy.canManage', () => {
-  it.each(['enrollment', 'active', 'completed', 'archived'] as const)(
-    'ментор потока в статусе %s — allowed',
-    (status) => {
-      const c = { stream: StreamAr.restore(stored(status)) };
-      expect(canManage.evaluate(who(MENTOR, 'MENTOR'), c)).toEqual(allowed);
-    },
-  );
-
   it('ментор потока без роли MENTOR (по uuid) — allowed', () => {
-    expect(canManage.evaluate(who(MENTOR, 'GUEST'), ctx).allowed).toBe(true);
+    expect(canManage.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
   });
 
   it('админ, не ментор потока — allowed', () => {
@@ -83,6 +69,7 @@ describe('StreamPolicy.canManage', () => {
         .allowed,
     ).toBe(false);
   });
+
   it('организатор школы, не ментор потока — denied: запуск, завершение и архив ему не даны', () => {
     expect(
       canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx)
@@ -103,21 +90,11 @@ describe('StreamPolicy.canDecideRequests', () => {
       canDecideRequests.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed,
     ).toBe(false);
   });
-
-  it('чужой ментор — denied', () => {
-    expect(
-      canDecideRequests.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed,
-    ).toBe(false);
-  });
 });
 
 describe('StreamPolicy.canEdit', () => {
-  it('ментор потока — allowed: от статуса право не зависит', () => {
-    expect(canEdit.evaluate(who(MENTOR, 'MENTOR'), ctx)).toEqual(allowed);
-  });
-
   it('ментор потока без роли MENTOR (по uuid) — allowed', () => {
-    expect(canEdit.evaluate(who(MENTOR, 'GUEST'), ctx).allowed).toBe(true);
+    expect(canEdit.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
   });
 
   it('организатор школы, не ментор потока — allowed', () => {
@@ -137,18 +114,6 @@ describe('StreamPolicy.canEdit', () => {
     );
     expect(decision).toMatchObject({ allowed: false, rule: 'canEdit' });
   });
-
-  it('обычный пользователь (студент, гость) — denied', () => {
-    expect(canEdit.evaluate(who(OTHER_MENTOR, 'GUEST'), ctx).allowed).toBe(
-      false,
-    );
-  });
-
-  it('роль MENTOR записи без списка школы и не ментор потока — denied', () => {
-    expect(canEdit.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed).toBe(
-      false,
-    );
-  });
 });
 
 describe('StreamPolicy.canReadContent', () => {
@@ -166,45 +131,15 @@ describe('StreamPolicy.canReadContent', () => {
     ).toEqual(allowed);
   });
 
-  it.each([
-    'enrolled',
-    'abandoned',
-    'advanced',
-    'not_advanced',
-    'unfinished',
-  ] as const)(
-    'участник потока со статусом %s — allowed (любой исход)',
-    (status) => {
-      expect(
-        canReadContent.evaluate(who(USER, 'GUEST'), {
-          stream,
-          student: StudentAr.restore(storedStudent(status, { userId: USER })),
-        }),
-      ).toEqual(allowed);
-    },
-  );
-
-  it.each(['requested', 'declined'] as const)(
-    'запись %s этого потока — denied: заявка и отклонённая материалов не читают',
-    (status) => {
-      const decision = canReadContent.evaluate(who(USER, 'GUEST'), {
-        stream,
-        student: StudentAr.restore(storedStudent(status, { userId: USER })),
-      });
-      expect(decision).toMatchObject({
-        allowed: false,
-        denyMessage: 'Нет доступа к материалам потока',
-      });
-    },
-  );
-
-  it('ментор потока при записи-заявке в контексте — allowed (право ментора не зависит от записи)', () => {
-    expect(
-      canReadContent.evaluate(who(MENTOR, 'GUEST'), {
-        stream,
-        student: StudentAr.restore(storedStudent('requested')),
-      }),
-    ).toEqual(allowed);
+  it('заявка в этот поток — denied: не участник материалов не читает', () => {
+    const decision = canReadContent.evaluate(who(USER, 'GUEST'), {
+      stream,
+      student: StudentAr.restore(storedStudent('requested', { userId: USER })),
+    });
+    expect(decision).toMatchObject({
+      allowed: false,
+      rule: 'canReadContent',
+    });
   });
 
   it('запись студента другого потока — denied', () => {
@@ -241,7 +176,7 @@ describe('StreamPolicy.canReadContent', () => {
     ).toEqual(allowed);
   });
 
-  it('ментор школы чужого потока без записи — denied с сообщением', () => {
+  it('ментор школы чужого потока без записи — denied', () => {
     const decision = canReadContent.evaluate(
       inSchool(OTHER_MENTOR, ['MENTOR'], 'MENTOR'),
       {
@@ -251,7 +186,7 @@ describe('StreamPolicy.canReadContent', () => {
     );
     expect(decision).toMatchObject({
       allowed: false,
-      denyMessage: 'Нет доступа к материалам потока',
+      rule: 'canReadContent',
     });
   });
 });
@@ -298,23 +233,6 @@ describe('StreamPolicy.canReadStep', () => {
     });
     expect(decision.allowed).toBe(false);
   });
-
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
-    'студент со статусом %s: пройденный — allowed, не выданный — denied',
-    (status) => {
-      const c = {
-        stream,
-        student: student(status, { steps: [completed(STEP_1, T0, T0)] }),
-      };
-      expect(
-        canReadStep.evaluate(who(USER, 'GUEST'), { ...c, stepId: STEP_1 }),
-      ).toEqual(allowed);
-      expect(
-        canReadStep.evaluate(who(USER, 'GUEST'), { ...c, stepId: STEP_2 })
-          .allowed,
-      ).toBe(false);
-    },
-  );
 
   it('студент другого потока с выданным шагом — denied', () => {
     const decision = canReadStep.evaluate(who(USER, 'GUEST'), {

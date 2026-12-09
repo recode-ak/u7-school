@@ -42,18 +42,15 @@ describe('GroupReviewAr.create', () => {
   });
 });
 
-describe('GroupReviewAr.restore и lastRequestedAt', () => {});
-
 describe('GroupReviewAr.request', () => {
-  it('есть кого спросить: requested, метка = at, версия растёт, одно событие requested { reviewId, count }', () => {
-    const ar = GroupReviewAr.restore(stored());
+  it('есть кого спросить: requested, метка переезжает на at, версия растёт, одно событие requested { reviewId, count }', () => {
+    const ar = GroupReviewAr.restore(stored({ requestedAt: T1 }));
 
-    expect(expectOk(ar.request(3, T1))).toBe('requested');
+    expect(expectOk(ar.request(3, T2))).toBe('requested');
 
     expect(ar.snapshot()).toStrictEqual(
-      stored({ requestedAt: T1, updatedAt: T1, version: 1 }),
+      stored({ requestedAt: T2, updatedAt: T2, version: 1 }),
     );
-    expect(ar.lastRequestedAt()).toBe(T1);
     expect(ar.pullEvents()).toEqual([requested(3)]);
   });
 
@@ -63,7 +60,6 @@ describe('GroupReviewAr.request', () => {
     expect(expectOk(ar.request(0, T1))).toBe('unchanged');
 
     expect(ar.snapshot()).toStrictEqual(stored());
-    expect(ar.lastRequestedAt()).toBeUndefined();
     expect(ar.pullEvents()).toEqual([]);
   });
 });

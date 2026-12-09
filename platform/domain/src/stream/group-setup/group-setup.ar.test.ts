@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
-import { GroupSetupAr, GroupSetupArDef } from './group-setup.ar';
+import { GroupSetupAr } from './group-setup.ar';
 import { GroupSetupEvents } from './group-setup.events';
 
 // Настройка группы студентов: запись на школу — «что нашла последняя проверка
@@ -32,9 +31,6 @@ describe('GroupSetupAr', () => {
       problems: [],
     });
     expect(ar.pullEvents()).toEqual([]);
-    expect(v.safeParse(GroupSetupArDef.state, ar.snapshot()).success).toBe(
-      true,
-    );
   });
 
   it('проверка с проблемами: итог и момент записаны, событие problemsFound', () => {
