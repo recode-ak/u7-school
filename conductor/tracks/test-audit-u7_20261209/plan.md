@@ -126,7 +126,8 @@
 - [ ] Task: Разметка `backend/*` (flash)
 - [ ] Task: `backend/stream`, `backend/course`, `backend/user` (Sonnet); smoke модуля по строке «Модуль» (решение пакета о пирамиде): `stream` — переездом теста T-DEBT-25 (ФР-5), `course` — новый, `wish` и `peer-review` — на настоящий репозиторий; отступление от «новых тестов нет» — в `summary.md`: Б-1 — матрица Policy и решения Ar в UC; у UC остаётся своя ответственность (загрузка, Policy, ошибки, `callers`, вход, запись в UoW)
 - [ ] Task: `backend/peer-review`, `backend/questionnaire`, `backend/wish` (в том числе `cancel-wish.uc.test.ts`), `backend/dossier` (Sonnet)
-- [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
+- [ ] Task: Скрипты оркестратора до ревью (по замеру Ф4): черновики `tools/*.draft.txt` → параметризованные скрипты трека (база фазы, каталоги) — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации прод-кода модулей фазы, снятие меток с `docs:gen --check`; прогон на Ф5, находки — авторам до ревью
+- [ ] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f4/prompt-review.md`
 - [ ] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md)
 
 **Приёмка Ф5:** как Ф4; Б-1 по `course`, `stream`, `peer-review`, `questionnaire`, `wish` разобран поимённо.
