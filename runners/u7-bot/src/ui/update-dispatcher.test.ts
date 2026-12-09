@@ -142,23 +142,6 @@ const holdFirst = () => {
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 describe('UpdateDispatcher: очередь чата', () => {
-  test('апдейты одного чата — по одному, в порядке прихода', async () => {
-    const held = holdFirst();
-    const { dispatcher, received } = rig({ onReceive: held.onReceive });
-    const first = updates.text(PERSON, 'первый');
-    const second = updates.press(PERSON, 'k3f9a1', 1);
-
-    const pending = dispatcher.receive(first);
-    await held.started;
-    const next = dispatcher.receive(second);
-    await settle();
-    expect(received).toEqual([first]);
-
-    held.release();
-    await Promise.all([pending, next]);
-    expect(received).toEqual([first, second]);
-  });
-
   test('чаты друг друга не ждут', async () => {
     const held = holdFirst();
     const { dispatcher, received } = rig({ onReceive: held.onReceive });

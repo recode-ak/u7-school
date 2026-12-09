@@ -13,13 +13,12 @@ import {
   StreamEvents,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
-import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
-import { OPEN_SCHOOL_COMMUNITIES } from './open-school-communities.community';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
 
-// Манифест группы студентов и общий манифест графа: у приложения один объект
-// `ChatAppSpec.community` (D-UI-60), исполнителей в оболочке два — школьный и
-// группы студентов (D-UI-59); объединение = школа + студенты, объекты те же.
+// Манифест группы студентов: вход UC и цели реакций, которых нет в состоянии
+// (`docs:gen --check` держит имена, виды сигналов и события реакций, но не
+// `input` и `targets`; состав и объединение манифестов — тоже он и `arch:check`,
+// CH-03). Сигналы и реакции — по строке на элемент:
 // к `joined` и `left` добавлены `requested` и второй `left`
 // (участник группы), реакции `approve`, `decline` и `exclude` постороннего.
 // реакция `exclude` на удаление темы потока — тем же путём, что и по студенту.
@@ -73,16 +72,10 @@ describe('манифест группы студентов — сигналы', 
     });
   });
 
-  test('сигналов ровно четыре, и ни у одного нет strangers: опознанность гарантирует регистрация гостя', () => {
-    const signals = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? [];
-
-    expect(signals.map((one) => one.name).toSorted()).toEqual([
-      'studentJoinRequested',
-      'studentJoined',
-      'studentLeft',
-      'studentOutsiderLeft',
-    ]);
-    for (const one of signals) expect(one.strangers).toBeUndefined();
+  test('ни у одного сигнала нет strangers: опознанность гарантирует регистрация гостя', () => {
+    for (const one of OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? []) {
+      expect(one.strangers).toBeUndefined();
+    }
   });
 });
 
@@ -163,71 +156,4 @@ describe('манифест группы студентов — реакции', 
       });
     },
   );
-
-  test('реакций ровно семь: две прежних по студенту, три по решениям организатора, по одной на удаление темы потока и на «Убрать» выпускника', () => {
-    const reactions = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [];
-
-    expect(reactions.map((one) => one.name).toSorted()).toEqual([
-      'alumniRemovalExclusion',
-      'groupJoinApproval',
-      'groupJoinDecline',
-      'outsiderExclusion',
-      'studentExclusion',
-      'studentPreferenceExclusion',
-      'topicRemovalExclusion',
-    ]);
-  });
-});
-
-describe('OPEN_SCHOOL_COMMUNITIES: объединение для графа', () => {
-  const school = OPEN_SCHOOL_COMMUNITY.signals ?? [];
-  const students = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? [];
-
-  test('сигналы = сигналы школы + сигналы группы студентов, в этом порядке, те же объекты', () => {
-    const merged = OPEN_SCHOOL_COMMUNITIES.signals ?? [];
-
-    expect(merged).toHaveLength(school.length + students.length);
-    [...school, ...students].forEach((one, index) => {
-      expect(merged[index]).toBe(one);
-    });
-  });
-
-  test('реакции = реакции группы студентов, у школы реакций нет', () => {
-    expect(OPEN_SCHOOL_COMMUNITY.reactions ?? []).toEqual([]);
-    expect(OPEN_SCHOOL_COMMUNITIES.reactions).toEqual(
-      OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [],
-    );
-    (OPEN_SCHOOL_COMMUNITIES.reactions ?? []).forEach((one, index) => {
-      expect(one).toBe(
-        (OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [])[index] as never,
-      );
-    });
-  });
-
-  test('имена сигналов и реакций в объединении уникальны (CH-03)', () => {
-    const names = [
-      ...(OPEN_SCHOOL_COMMUNITIES.signals ?? []),
-      ...(OPEN_SCHOOL_COMMUNITIES.reactions ?? []),
-    ].map((one) => one.name);
-
-    expect(new Set(names).size).toBe(names.length);
-    expect(names.toSorted()).toEqual(
-      [
-        'joined',
-        'botAdded',
-        'left',
-        'studentJoined',
-        'studentJoinRequested',
-        'studentLeft',
-        'studentOutsiderLeft',
-        'studentExclusion',
-        'studentPreferenceExclusion',
-        'groupJoinApproval',
-        'groupJoinDecline',
-        'outsiderExclusion',
-        'topicRemovalExclusion',
-        'alumniRemovalExclusion',
-      ].toSorted(),
-    );
-  });
 });

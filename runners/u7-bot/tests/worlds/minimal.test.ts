@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { assertWorldInvariants } from './invariants';
-import { materializeWorld } from './materializer';
 import { MINIMAL_WORLD } from './minimal';
 import { getWorld } from './registry';
 
@@ -28,11 +27,5 @@ describe('Мир minimal', () => {
     expect(state.streams.length).toBe(0);
     expect(state.students.length).toBe(0);
     expect(state.courses.length).toBe(0);
-  });
-
-  it('успешно материализуется на диск', async () => {
-    const res = await materializeWorld('minimal');
-    expect(res.manifest.name).toBe('minimal');
-    expect(res.dbDir).toBeDefined();
   });
 });

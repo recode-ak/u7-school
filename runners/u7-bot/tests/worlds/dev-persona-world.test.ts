@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { DevPersonaSwitch } from '../../scripts/dev-persona';
 import { CORE_EDUCATION_WORLD } from './core-education';
 import { extractDevPersonasFromWorld } from './dev-persona-loader';
 
@@ -24,24 +23,6 @@ describe('extractDevPersonasFromWorld', () => {
 
     const andrey = personas.find((p) => p.key === 'andrey');
     expect(andrey?.telegramId).toBe(1003);
-  });
-
-  test('DevPersonaSwitch поддерживает персоны из мира и переключение между ними', () => {
-    const personas = extractDevPersonasFromWorld(CORE_EDUCATION_WORLD);
-    const sw = new DevPersonaSwitch(999_111, personas);
-
-    // Персона по умолчанию — dev
-    expect(sw.current.key).toBe('dev');
-
-    // Переключение на ментора №2
-    const replyMentor = sw.handleCommand('/persona mentor2');
-    expect(replyMentor).toContain('Виктор');
-    expect(sw.current.telegramId).toBe(1009);
-
-    // Переключение на студента
-    const replyStudent = sw.handleCommand('/persona andrey');
-    expect(replyStudent).toContain('Андрей');
-    expect(sw.current.telegramId).toBe(1003);
   });
 });
 

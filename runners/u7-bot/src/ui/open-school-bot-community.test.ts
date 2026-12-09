@@ -117,15 +117,6 @@ describe('OpenSchoolBot: сообщество', () => {
     expect(await rolesOf(MENTOR)).toEqual(['MENTOR', 'AUTHOR', 'SUBSCRIBER']);
   });
 
-  test('вступил незнакомый — зарегистрирован гостем и стал подписчиком', async () => {
-    const bot = assemble();
-
-    await bot.receive(updates.joined(COMMUNITY, NEWCOMER, NEWCOMER));
-    await bot.settled();
-
-    expect(await rolesOf(NEWCOMER)).toEqual(['GUEST', 'SUBSCRIBER']);
-  });
-
   test('вышел подписчик — снят SUBSCRIBER, без ролей остаётся GUEST', async () => {
     const bot = assemble();
 

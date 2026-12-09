@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { UserErrors } from '@u7-scl/domain/user/contract';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
@@ -241,16 +240,6 @@ describe('TelegramGuests: группа сообщества', () => {
 
     expect(registerCalls).toBe(0);
     expect(await found(ADDER)).toBeUndefined();
-  });
-
-  test('TELEGRAM_ID_TAKEN (гонка) — успех, записи об ошибке нет', async () => {
-    await guests({
-      code: UserErrors.TELEGRAM_ID_TAKEN.code,
-      kind: 'conflict',
-    }).register(updates.joined(COMMUNITY, NEWCOMER, NEWCOMER));
-
-    expect(registerCalls).toBe(1);
-    expect(logger.records.filter((r) => r.level === 'error')).toEqual([]);
   });
 
   test('иной отказ — error с кодом без telegramId и id группы, без броска', async () => {

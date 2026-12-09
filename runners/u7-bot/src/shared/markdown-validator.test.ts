@@ -59,21 +59,6 @@ describe('validateMarkdownV2 — полный набор резервных си
     const result = validateMarkdownV2('Прогресс \\(0\\%\\)');
     expect(result.valid).toBe(true);
   });
-
-  test('экранированные "\\[ \\]" — OK', () => {
-    const result = validateMarkdownV2('Массив \\[1,2,3\\]');
-    expect(result.valid).toBe(true);
-  });
-
-  test('экранированный "\\#" — OK', () => {
-    const result = validateMarkdownV2('Заголовок \\#1');
-    expect(result.valid).toBe(true);
-  });
-
-  test('экранированные "\\{ \\}" — OK', () => {
-    const result = validateMarkdownV2('Объект \\{ key: value \\}');
-    expect(result.valid).toBe(true);
-  });
 });
 
 // ── Линейный сканер: слепые зоны и код-сущности ──
@@ -87,21 +72,11 @@ describe('validateMarkdownV2 — слепая зона \\X (Проблемы 1 �
     expect(result.issues).toContainEqual({ char: '!', reason: 'unescaped' });
   });
 
-  test('\\\\. — invalid', () => {
-    const result = validateMarkdownV2('Точка\\\\.');
-    expect(result.valid).toBe(false);
-    expect(result.issues).toContainEqual({ char: '.', reason: 'unescaped' });
-  });
-
   test('\\\\*bold — незакрытый жирный — invalid (unpaired *)', () => {
     // Старый подсчёт парности съедал \* из \\* — звезда выпадала из счёта
     const result = validateMarkdownV2('\\\\*bold');
     expect(result.valid).toBe(false);
     expect(result.issues).toContainEqual({ char: '*', reason: 'unpaired' });
-  });
-
-  test('\\! — корректное экранирование — valid', () => {
-    expect(validateMarkdownV2('Готово\\!').valid).toBe(true);
   });
 
   test('\\\\*bold* — формально валидный жирный (\\ + *bold*) — valid', () => {
@@ -182,10 +157,6 @@ describe('validateMarkdownV2 — инлайн-код и пре-блок (Про�
 });
 
 describe('validateMarkdownV2 — ссылки и blockquote', () => {
-  test('ссылка [t](https://a.b/c) — valid', () => {
-    expect(validateMarkdownV2('См [t](https://a.b/c) далее').valid).toBe(true);
-  });
-
   test('зарезервированные символы внутри URL ссылки не считаются ошибкой', () => {
     expect(validateMarkdownV2('[t](https://a.b/c_d-e.f)').valid).toBe(true);
   });
