@@ -8,10 +8,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import {
-  PERSON_EXAMPLE_COMMUNITY,
-  type PersonContactVo,
-} from '../../profile/shared/person-data';
+import { PersonContactExample } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
@@ -32,12 +29,6 @@ const APPLICANT = {
   nick: STUDENT_GROUP_EXAMPLE.nick,
   nameSource: 'given',
 } as const;
-
-/** Связь с человеком примеров: группа сообщества школы. */
-const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
-  person,
-  communityUrl: PERSON_EXAMPLE_COMMUNITY,
-});
 
 /**
  * Заявка в группу студентов: организатор решает, пускать ли человека. Заявка
@@ -95,7 +86,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
       description: 'Заявка с именем и ником: доступны «Принять» и «Отклонить».',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf(APPLICANT),
+        applicant: PersonContactExample.of(APPLICANT),
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'pending',
       },
@@ -106,7 +97,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         'У подавшего нет ника: вместо ссылки — подсказка и кнопка группы сообщества.',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf({
+        applicant: PersonContactExample.of({
           uuid: PARTICIPANT,
           name: STUDENT_GROUP_EXAMPLE.name,
           nameSource: 'given',
@@ -121,7 +112,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         'Подавший ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf({
+        applicant: PersonContactExample.of({
           ...APPLICANT,
           name: 'Аскар',
           nameSource: 'default',
@@ -141,7 +132,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
       description: 'Заявку принял организатор: строка итога, действий нет.',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf(APPLICANT),
+        applicant: PersonContactExample.of(APPLICANT),
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'approved',
         decisionLabel: GROUP_REQUEST_TEXTS.approved,
@@ -152,7 +143,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
       description: 'Заявку отклонил организатор: строка итога, действий нет.',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf(APPLICANT),
+        applicant: PersonContactExample.of(APPLICANT),
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'declined',
         decisionLabel: GROUP_REQUEST_TEXTS.declined,
@@ -164,7 +155,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         'Длинные имя и ник подавшего — проверка лимитов сообщения мессенджера.',
       params: { participantId: PARTICIPANT },
       data: {
-        applicant: contactOf({
+        applicant: PersonContactExample.of({
           ...APPLICANT,
           name: LONG_STUDENT_NAME,
           nick: LONG_NICK,

@@ -2,7 +2,7 @@ import type { UserView } from '@u7-scl/domain/user/contract';
 import type { PersonVo } from '@u7-scl/ui';
 
 /**
- * Человек для экрана и уведомления профиля: из записи идут только поля показа
+ * Человек для строк экранов и уведомлений: из записи идут только поля показа
  * и признак личного канала. Telegram-идентификатор и роли не идут никуда.
  *
  * @see ./profile-person.test.ts

@@ -9,10 +9,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import {
-  PERSON_EXAMPLE_COMMUNITY,
-  type PersonContactVo,
-} from '../../profile/shared/person-data';
+import { PersonContactExample } from '../../profile/shared/person-data';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
 import {
   ENROLLMENT_REQUEST_EXAMPLE,
@@ -64,13 +61,7 @@ const MENTOR_PERSON = {
   nameSource: 'given',
 } as const;
 
-/** Связь с человеком примеров: группа сообщества школы. */
-const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
-  person,
-  communityUrl: PERSON_EXAMPLE_COMMUNITY,
-});
-
-const MENTOR_EXAMPLE = contactOf(MENTOR_PERSON);
+const MENTOR_EXAMPLE = PersonContactExample.of(MENTOR_PERSON);
 
 /**
  * Запись на поток: поле кодового слова, если оно задано, остаток попыток и
@@ -159,7 +150,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,
-        mentor: contactOf({
+        mentor: PersonContactExample.of({
           uuid: MENTOR_PERSON.uuid,
           name: MENTOR_PERSON.name,
           nameSource: 'given',
@@ -173,7 +164,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,
-        mentor: contactOf({
+        mentor: PersonContactExample.of({
           ...MENTOR_PERSON,
           name: 'Алия',
           nameSource: 'default',

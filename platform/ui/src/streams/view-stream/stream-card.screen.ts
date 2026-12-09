@@ -20,10 +20,7 @@ import * as v from 'valibot';
 import { StreamProgramScreenDef } from '../../learning/shared/stream-program.screen';
 import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
-import {
-  PERSON_EXAMPLE_COMMUNITY,
-  type PersonContactVo,
-} from '../../profile/shared/person-data';
+import { PersonContactExample } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enrollment-requests.screen';
@@ -50,18 +47,12 @@ const MENTOR = {
   nameSource: 'given',
 } as const;
 
-/** Связь с человеком примеров: группа сообщества школы. */
-const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
-  person,
-  communityUrl: PERSON_EXAMPLE_COMMUNITY,
-});
-
 /** Поля карточки потока примеров. */
 const CARD = {
   title: 'Fullstack JavaScript — осень',
   description:
     'Девять недель практики: от синтаксиса до первого проекта в команде.',
-  mentor: contactOf(MENTOR),
+  mentor: PersonContactExample.of(MENTOR),
   startDate: START,
   venue: 'ул. Щукина, 5',
   studentsCount: 8,
@@ -352,7 +343,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         ...CARD,
-        mentor: contactOf({
+        mentor: PersonContactExample.of({
           uuid: MENTOR.uuid,
           name: MENTOR.name,
           nameSource: 'given',
@@ -370,7 +361,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         ...CARD,
-        mentor: contactOf({
+        mentor: PersonContactExample.of({
           ...MENTOR,
           name: 'Алексей',
           nameSource: 'default',

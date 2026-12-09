@@ -15,8 +15,8 @@ const DIRECT_CHANNELS = [
 ] as const satisfies readonly NonNullable<UserView['directChannel']>[];
 
 /**
- * Человек в строке экрана: идентификатор, имя, ник и источник имени — то, что
- * нужно, чтобы показать имя с пометкой (`PersonLabel`) и связаться
+ * Человек в строке экрана: идентификатор, имя, ник, источник имени и признак
+ * личного канала — то, что нужно, чтобы показать имя с пометкой (`PersonLabel`) и связаться
  * (`ContactLinks`). Экраны кладут его в свои данные как есть;
  * Telegram-идентификатор и роли сюда не идут.
  */
@@ -65,3 +65,13 @@ export const PersonContactVo = v.object({
 
 /** Человек со ссылкой на сообщество. */
 export type PersonContactVo = v.InferOutput<typeof PersonContactVo>;
+
+/** Сборка контакта человека для примеров входных экранов: группа сообщества школы. */
+export class PersonContactExample {
+  private constructor() {}
+
+  /** Контакт человека `person` с группой сообщества примеров. */
+  static of(person: PersonVo): PersonContactVo {
+    return { person, communityUrl: PERSON_EXAMPLE_COMMUNITY };
+  }
+}

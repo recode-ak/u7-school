@@ -114,7 +114,7 @@ describe('экран заявки — данные', () => {
     ]);
   });
 
-  test('профиля нет — данные без подавшего (вид напишет «Студент»), экран открыт', async () => {
+  test('профиля нет — строки человека нет', async () => {
     const kit = world()
       .withRequests(STREAM, [
         { studentId: REQUEST, userId: APPLICANT, requestedAt: REQUESTED_AT },
@@ -128,6 +128,7 @@ describe('экран заявки — данные', () => {
       requestedAt: REQUESTED_AT,
       pending: true,
     });
+    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('отказ getUsersByIds — подавшего нет, экран открыт', async () => {
@@ -200,20 +201,20 @@ describe('экран заявки — данные', () => {
 });
 
 describe('экран заявки — действия', () => {
-  test('заявка ждёт: «✅ Принять» и «❌ Отклонить» доступны', async () => {
+  test('заявка ждёт: «✅ Принять», «❌ Отклонить» и «👤 Профиль» доступны', async () => {
     const screen = await open(world().kit());
 
     expect(actionNames(screen)).toEqual(
       expect.arrayContaining(['approve', 'decline']),
     );
-    for (const name of ['approve', 'decline']) {
+    for (const name of ['approve', 'decline', 'profile']) {
       expect(actionOf(screen, name)?.availability).toEqual({
         kind: 'available',
       });
     }
   });
 
-  test('заявка решена или чужая — действий решения нет', async () => {
+  test('заявка решена или чужая — действий решения и «Профиля» нет', async () => {
     const screen = await open(
       world().kit(),
       MENTOR,
@@ -222,6 +223,7 @@ describe('экран заявки — действия', () => {
 
     expect(actionNames(screen)).not.toContain('approve');
     expect(actionNames(screen)).not.toContain('decline');
+    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('«Отклонить» — форма с одним полем `reason`: подпись и подсказка из домена', async () => {
@@ -240,36 +242,6 @@ describe('экран заявки — действия', () => {
 });
 
 describe('экран заявки — «Профиль»', () => {
-  test('заявка ждёт, профиль подавшего прочитан: «Профиль» доступен', async () => {
-    const screen = await open(world().kit());
-
-    expect(actionOf(screen, 'profile')?.availability).toEqual({
-      kind: 'available',
-    });
-  });
-
-  test('заявка решена или чужая: «Профиль» скрыт вместе с подавшим', async () => {
-    const screen = await open(
-      world().kit(),
-      MENTOR,
-      '00000000-0000-4000-8000-0000000e0999',
-    );
-
-    expect(actionOf(screen, 'profile')).toBeUndefined();
-  });
-
-  test('профиль подавшего не прочитан (пустой ответ): «Профиль» скрыт', async () => {
-    const kit = world()
-      .withRequests(STREAM, [
-        { studentId: REQUEST, userId: APPLICANT, requestedAt: REQUESTED_AT },
-      ])
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(actionOf(screen, 'profile')).toBeUndefined();
-  });
-
   test('«Профиль» ведёт на профиль подавшего (его uuid, а не записи-заявки)', async () => {
     const screen = await open(world().kit());
 

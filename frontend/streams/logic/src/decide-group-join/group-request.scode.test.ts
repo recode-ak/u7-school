@@ -51,13 +51,8 @@ const open = (kit: RuntimeKit, participantId = PARTICIPANT) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
-/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen
-    .view()
-    .actions.flatMap((action) =>
-      action.name === 'profile' ? [] : [action.name],
-    );
+  screen.view().actions.map((action) => action.name);
 
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
@@ -89,7 +84,7 @@ describe('экран заявки — данные', () => {
     ]);
   });
 
-  test('профиля нет (пустой ответ) — данные без человека, экран открыт', async () => {
+  test('профиля нет (пустой ответ) — данные без человека, «Профиля» нет, экран открыт', async () => {
     const kit = new GroupWorld().withRequest().kit();
 
     const screen = await open(kit);
@@ -98,6 +93,7 @@ describe('экран заявки — данные', () => {
       requestedAt: REQUESTED_AT,
       status: 'pending',
     });
+    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('отказ getUsersByIds — человека нет, экран открыт', async () => {
@@ -172,7 +168,7 @@ describe('экран заявки — какие действия видны', (
   test('заявка ждёт решения: «Принять» и «Отклонить» доступны, больше действий нет', async () => {
     const screen = await open(world().kit());
 
-    expect(actionNames(screen)).toEqual(['approve', 'decline']);
+    expect(actionNames(screen)).toEqual(['approve', 'decline', 'profile']);
     for (const name of ['approve', 'decline']) {
       expect(actionOf(screen, name)?.availability).toEqual({
         kind: 'available',
@@ -186,37 +182,16 @@ describe('экран заявки — какие действия видны', (
     ['принята', 'approved'],
     ['отклонена', 'declined'],
   ] as const)(
-    'заявка %s: действий нет — остаётся строка итога',
+    'заявка %s: действий решения нет — остаётся строка итога и «Профиль»',
     async (_, status) => {
       const screen = await open(world(status).kit());
 
-      expect(actionNames(screen)).toEqual([]);
+      expect(actionNames(screen)).toEqual(['profile']);
     },
   );
 });
 
 describe('экран заявки — «Профиль»', () => {
-  test.each([
-    ['ждёт', 'pending'],
-    ['принята', 'approved'],
-    ['отклонена', 'declined'],
-  ] as const)(
-    'заявка %s, профиль подавшего прочитан: «Профиль» доступен',
-    async (_, status) => {
-      const screen = await open(world(status).kit());
-
-      expect(actionOf(screen, 'profile')?.availability).toEqual({
-        kind: 'available',
-      });
-    },
-  );
-
-  test('профиль подавшего не прочитан (пустой ответ): «Профиль» скрыт', async () => {
-    const screen = await open(new GroupWorld().withRequest().kit());
-
-    expect(actionOf(screen, 'profile')).toBeUndefined();
-  });
-
   test('«Профиль» ведёт на профиль подавшего (его uuid, а не участника группы)', async () => {
     const screen = await open(world().kit());
 
@@ -243,7 +218,7 @@ describe('экран заявки — «Принять»', () => {
       status: 'approved',
       decisionLabel: APPROVED_LABEL,
     });
-    expect(actionNames(screen)).toEqual([]);
+    expect(actionNames(screen)).toEqual(['profile']);
   });
 
   test('REQUEST_NOT_PENDING перехвачен (другой организатор отклонил раньше): тот же адрес перечитан, показан итог чужого решения, а не отказ', async () => {
@@ -260,7 +235,7 @@ describe('экран заявки — «Принять»', () => {
       status: 'declined',
       decisionLabel: DECLINED_LABEL,
     });
-    expect(actionNames(screen)).toEqual([]);
+    expect(actionNames(screen)).toEqual(['profile']);
   });
 
   test('NOT_FOUND перехвачен (участник исчез): экран остаётся и перечитывается — закрыт отказом «участник не найден»', async () => {
@@ -336,7 +311,7 @@ describe('экран заявки — «Отклонить»', () => {
       status: 'declined',
       decisionLabel: DECLINED_LABEL,
     });
-    expect(actionNames(screen)).toEqual([]);
+    expect(actionNames(screen)).toEqual(['profile']);
   });
 
   test('REQUEST_NOT_PENDING перехвачен (другой организатор принял раньше): перечитан итог «принята»', async () => {

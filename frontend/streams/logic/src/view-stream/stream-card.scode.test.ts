@@ -76,13 +76,8 @@ const open = (kit: RuntimeKit, subject = VIEWER, id = STREAM) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
-/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen
-    .view()
-    .actions.flatMap((action) =>
-      action.name === 'profile' ? [] : [action.name],
-    );
+  screen.view().actions.map((action) => action.name);
 
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
@@ -261,6 +256,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'reviews',
       'enroll',
       'mainMenu',
@@ -279,6 +275,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'reviews',
       'drop',
       'mainMenu',
@@ -399,6 +396,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'enroll',
       'mainMenu',
     ]);
@@ -411,6 +409,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'activate',
       'myStreams',
       'mainMenu',
@@ -431,6 +430,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'complete',
       'myStreams',
       'mainMenu',
@@ -451,6 +451,7 @@ describe('карточка потока — действия по ролям', (
       'program',
       'details',
       'students',
+      'profile',
       'archive',
       'myStreams',
       'mainMenu',

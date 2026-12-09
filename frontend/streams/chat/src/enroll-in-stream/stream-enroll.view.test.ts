@@ -220,24 +220,3 @@ describe('запись на поток — причина «записаться
     },
   );
 });
-
-describe('запись на поток — строка про ментора', () => {
-  const LINE = 'Вопросы по записи — ментору: Алия Нурланова';
-  const mentor = {
-    person: {
-      uuid: '00000000-0000-4000-8000-0000000a0002',
-      name: 'Алия Нурланова',
-      nick: 'aliya_mentor',
-    },
-    communityUrl: 'https://t.me/+school',
-  };
-
-  test.each([
-    ['идущий поток', { isEnrolling: false, entryByRequest: true }],
-    ['заявка подана', { ownCategory: 'requested' }],
-    ['выбыл', { ownCategory: 'abandoned' }],
-    ['записан в этом потоке', { enrolledHere: true }],
-  ])('строка есть: %s', (_, patch) => {
-    expect(linesOf({ ...open, ...patch, mentor })).toContain(LINE);
-  });
-});

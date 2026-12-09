@@ -5,7 +5,7 @@ import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
-  PERSON_EXAMPLE_COMMUNITY,
+  PersonContactExample,
   PersonContactVo,
 } from '../../profile/shared/person-data';
 import { StreamEnrollScreenDef } from '../../streams/enroll-in-stream/stream-enroll.screen';
@@ -31,12 +31,6 @@ const DANIYAR = {
   name: 'Данияр Касенов',
   nameSource: 'given',
 } as const;
-
-/** Связь с ментором примеров: группа сообщества школы. */
-const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
-  person,
-  communityUrl: PERSON_EXAMPLE_COMMUNITY,
-});
 
 /**
  * Приглашение на поток: открывается ссылкой уведомления. Данные читаются при
@@ -128,7 +122,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: true,
         acceptsEntry: true,
-        mentor: contactOf(ALIYA),
+        mentor: PersonContactExample.of(ALIYA),
         canCancel: true,
       },
     },
@@ -144,7 +138,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: false,
         isEnrolling: true,
         acceptsEntry: true,
-        mentor: contactOf(DANIYAR),
+        mentor: PersonContactExample.of(DANIYAR),
         canCancel: true,
       },
     },
@@ -161,7 +155,11 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: true,
         acceptsEntry: true,
-        mentor: contactOf({ ...ALIYA, name: 'Алия', nameSource: 'default' }),
+        mentor: PersonContactExample.of({
+          ...ALIYA,
+          name: 'Алия',
+          nameSource: 'default',
+        }),
         canCancel: true,
       },
     },
@@ -193,7 +191,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: false,
         acceptsEntry: true,
-        mentor: contactOf(ALIYA),
+        mentor: PersonContactExample.of(ALIYA),
         canCancel: true,
       },
     },
@@ -209,7 +207,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: false,
         acceptsEntry: false,
-        mentor: contactOf(ALIYA),
+        mentor: PersonContactExample.of(ALIYA),
         canCancel: true,
       },
     },

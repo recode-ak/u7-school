@@ -644,3 +644,188 @@ Red готов, прод-код не тронут. Все `*.scode.test.ts` и `
 - `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`
 - `runners/u7-bot/src/ui/__snapshots__/open-school-bot.preview.test.ts.snap`
 - `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts`
+
+### Ревью — dmg-reviewer
+
+Статус: готово. Ошибок (`error`) нет: поведение не сломано, приватность соблюдена, границы пакетов чистые. Нашёл пять `warn` и восемь `info`. Главный `warn` касается тестов: «Профиль» проверяется параллельными тестами, а фильтр в старых тестах это действие скрывает. Второй важный `warn` — `profile` молча перестал быть разделом. В `docs/state` это видно, а в брифе не объяснено.
+
+Корень путей: `/home/nur/dev/kalki/u7-school-my-profile`. Diff: `git diff 4fa3fce48 6aa8c374d -- . ':!conductor'`, 89 файлов. Прочитал всё, кроме двух мест:
+- страницы `docs/state` смотрел выборочно: `index.md`, `profile/*`, `decideGroupJoin.md`, `enrollmentRequest.md`, `studentHistory.md`, `streams/index.md`;
+- в снимке `.snap` смотрел все изменённые и новые записи плюс записи, на которые ссылаются удаления.
+
+## Замечания
+
+| # | ID | файл:строка | суть | severity | адресат | предложение |
+|---|---|---|---|---|---|---|
+| 1 | TST-08 | `frontend/streams/logic/src/decide-group-join/group-request.scode.test.ts:55`, `:189`, `:199` | Фильтр `actionNames` убирает `profile`, поэтому старый тест `:189` «заявка %s: действий нет» стал ложным: на решённой заявке «👤 Профиль» есть, это видно и в снимках `approved`/`declined`. Новый `test.each` `:199` гоняет те же три статуса второй раз. | warn | тестировщик | Убрать фильтр. В `:172` ждать `['approve','decline','profile']`, в `:189` — `['profile']` и переименовать в «действий решения нет». Новый `test.each` `:199` удалить. |
+| 2 | TST-08 | `frontend/streams/logic/src/decide-enrollment-request/enrollment-request.scode.test.ts:243`, `:251` | «Профиль доступен» и «решена → скрыт» повторяют вход двух существующих тестов (`:203` «заявка ждёт: Принять/Отклонить доступны», `:216` «решена — действий решения нет»). | warn | тестировщик | Добавить `profile` в проверки `:203` и `:216`, два новых определения удалить. |
+| 3 | TST-08 | `stream-students.scode.test.ts:722`, `student-history.scode.test.ts:425`, `group-request.scode.test.ts:214`, `enrollment-request.scode.test.ts:261` | «Профиль скрыт при пустом профиле» поднимает тот же мир, что существующий тест данных «профиля нет — человека нет» (`stream-students:259`, `student-history:207`, `group-request` «пустой ответ», `enrollment-request:117`). | warn | тестировщик | Дописать проверку `availability` в существующий тест данных, отдельное определение удалить. Вместе с п. 1–2 новых определений станет около 9–10 вместо 16, как и ждал бриф. Тесты перехода (5) и «скрыт без ментора» у карточки потока оставить: у `streamCard` нет примера без ментора, снимок этого не показывает. |
+| 4 | TST-08 | `frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:224-241` | Оставленный и переписанный `test.each` «строка есть: идущий поток / заявка подана / выбыл / записан» целиком повторяет снимки `runningKey`/`runningJoin`, `requested`, `left`, `enrolledHere`: во всех четырёх есть «Вопросы по записи — ментору: …». Основание брифа («снимки показывают её только на нескольких состояниях») неверно. | warn | тестировщик | Удалить блок `describe` вместе с константами `LINE` и `mentor`. Строка судьбы: «строка про ментора в четырёх состояниях → снимки `runningKey`, `requested`, `left`, `enrolledHere`». |
+| 5 | TST-09 / D-126 | `docs/state/index.md:163`, `docs/state/openSchoolUi/profile/index.md:45-48` | У модуля `profile` пропало `section: true`: из раздела он стал вспомогательным. По `UiSections` (D-UI-119) раздел — это модуль, где есть сторис, в которую ведут только корневые. Теперь в `viewProfile` ведут пять не корневых сторис. Бриф («Читаемость графа», п. 2: «`profile` — раздел, нарушения нет») ошибся, автор изменение не назвал. UI-37 проходит: источников два, `streams` и `mentoring`. Но если пропадёт вход из `mentoring`, `arch:check` упадёт. На работу бота `section` не влияет, он есть только в графе и документах. | warn | автор / orchestrator | Записать в отчёт и в `summary.md`: «`profile` — вспомогательный, источники `streams`, `mentoring`». Удобно ли, что модуль из меню считается вспомогательным, — вопрос в `discussion.md` `dmg-ui`, если это мешает. |
+| 6 | CODE-04 | `platform/ui/src/streams/shared/enrollment-request-data.ts:8-9`; `enrollment-request.scode.test.ts:117` (заголовок теста) | Написано «профиля нет — … вид пишет «Студент»», но вид без `applicant` строки не пишет вовсе, см. снимок `enrollmentRequest noProfile`. Утверждение было ложным и раньше, срез переписал эти строки и ошибку оставил. | info | автор (JSDoc), тестировщик (заголовок) | «Профиля нет — строки человека нет». |
+| 7 | — | `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts:764` | Заголовок говорит «итог «принята» без действий», а после принятия на экране остаётся «👤 Профиль». Проверки проходят, потому что смотрят только на отсутствие `APPROVE`/`DECLINE`. Сама правка `:769` (два `toContain`) нормальная: e2e держит проводку имени и ника, формат строки держит снимок. | info | тестировщик | «итог «принята», действий решения нет». |
+| 8 | CODE-04 | `frontend/app/src/profile-person.ts:5` | JSDoc «Человек для экрана и уведомления профиля» после переезда устарел: потребителей теперь пять модулей. | info | автор | «Человек для строк экранов и уведомлений». |
+| 9 | CODE-04 | `platform/ui/src/profile/shared/person-data.ts:18` | JSDoc `PersonVo` перечисляет поля без `directChannel`. Поле давно в схеме, но теперь уходит в данные семи чужих экранов. | info | автор | Дописать «и признак личного канала». |
+| 10 | — (ООП, проект) | `contactOf` в 5 файлах: `group-request.screen.ts:37`, `enrollment-request.screen.ts:36`, `stream-enroll.screen.ts:68`, `stream-card.screen.ts:54`, `stream-invite.screen.ts:36` | Одна и та же функция примеров повторена пять раз. Константа `PERSON_EXAMPLE_COMMUNITY` для неё уже общая. | info | автор | Одна сборка примера рядом с `PERSON_EXAMPLE_COMMUNITY` (`person-data.ts:48`) — заодно константа перестанет разрывать пару `const PersonVo` / `type PersonVo`. Можно отложить. |
+| 11 | — | `platform/ui/src/streams/view-stream-students/stream-students.screen.ts:36` | `personOf` возвращает `Record<string, unknown>` и теряет тип `PersonVo`. Схему примера всё равно ловит UI-20. | info | автор | Тип `PersonVo`. |
+| 12 | CODE-04 | `platform/ui/src/streams/decide-group-join/decide-group-join.story.ts:9` | «профиль подавшего — связь `leads` на `viewProfile`» пересказывает код на строке `leads` ниже. | info | автор | Убрать фразу. |
+| 13 | — (UX, Ф12) | `ContactLinks` `CONTACT_TEXTS.noNick` на экранах `enrollmentRequest` и `groupRequest` | Подсказка «…если вы учитесь в одном потоке, — в группе потока» написана для студента. Здесь её читают ментор или организатор о человеке, который ещё не в потоке или группе. Кирпич менять вне границ. | info | orchestrator → ручная панель Ф12 | Добавить в «Риски» Ф12 рядом с перегрузом карточки и двойным ником. |
+
+Мелочь без отдельной строки: в пяти видах повторяется проверка `data.x !== undefined && contact !== undefined`. Второе условие нужно только для сужения типа, на поведение не влияет.
+
+## Сверка с брифом
+
+- **Р-1, Р-10:** выполнены.
+  - Переезд `ProfilePerson` — 100% similarity, экспорт из `fe-app`. Три импортёра в `profile` переведены, старых путей нет.
+  - Зависимость `fe-profile-chat` только у `streams/chat` и `courses/chat`. Импорты — только `…/public` (UI-32). `bun.lock` — ровно 2 строки.
+- **Р-2:** формы данных совпадают с таблицей брифа. `PersonContactVo` лежит в `person-data.ts`, у `streamStudents` и `studentHistory` — `PersonVo` без адреса.
+- **Р-3, Р-5:** `ContactLinks` стоит на пяти экранах, `PersonLabel` — на семи. Фолбэки «Студент»/«студент» перенесены в вид. `communityAsk` удалён. `StreamsFacts.communityUrl` обязателен, `CoursesFacts` вынесен в `*.types.ts`. Оболочка правлена одной строкой.
+- **Р-4:** действие «👤 Профиль» есть на пяти экранах. В `leads` пяти сторис — `ViewProfileStoryDef`; у `decideGroupJoin` `leads` создан. Это допустимое отступление: раньше `leads` у этой сторис не было.
+- **Р-6:** новых чтений нет, сторож N+1 (`stream-students.scode.test.ts`, `test.each([2,5,25])`) не тронут.
+- **Р-7, CH-01:** добавлены 7 `temporary` и 3 `noNick`, все в `cases`. Снимки новые: пометка временного имени есть, двойной ник на `temporary` (кроме `streamStudents`/`studentHistory`) допущен брифом. Подсказка без ника на карточке потока стоит перед «Войти в группу», кнопка «👥 Группа сообщества» — перед «Войти в группу». Лимиты по `arch:check` в порядке.
+- **Р-11:** выполнено, генератор не запускался.
+- **Р-12:** e2e всё-таки поменялся (`:769`). Отступление обоснованное: греп брифа не поймал строку без «Кто:».
+- **Отступления автора** (имя `temporary`, `leads` у `decideGroupJoin`, `mentorOf` стал нестатическим, наборы тестов правил тестировщик) — принимаю.
+- **Документы:** `frontend.md`, `ui-module.md` и комментарий `streams-facts.types.ts` обновлены, `docs/state` перегенерирован. Не хватает объяснения смены `section` (п. 5).
+- **Критерии приёмки 2–9:** по диффу подтверждаю. «Р-N»/«бриф» в диффе не встречаются, моков в диффе нет.
+
+## Граф: 684/1202 → 689/1212 вместо ожидаемых +15 рёбер
+
+Сверил по `.dmg/graph.json`:
+- **Узлы +5:** пять действий `…/profile`, у каждого `parent` — его экран. «Действие экрана» в `docs/state`: 222 → 227.
+- **Рёбра +10:**
+  - 5 `leads` — из `decideEnrollmentRequest`, `decideGroupJoin`, `viewStream`, `viewStreamStudents`, `viewStudentHistory` в `viewProfile`;
+  - 5 `leadsTo` — из `…/profile` в `profile/profile`.
+- **Почему не +15:** бриф ждал 5 рёбер `includes` от экрана к действию, но в графе `dmg-ui` действие привязано к экрану свойством `parent`, ребра нет. Пример: у `streams/enrollmentRequest` исходящих рёбер только `reads` и `catches`. По D-UI-??: «Действие — узел под экраном». Объяснение автора верное.
+- **Входы:** `startsFrom` у `viewProfile` перечисляет все пять действий.
+- **Чего брифом не предусмотрено:** смена `section` у `profile` (п. 5).
+
+## UI-30/31/32/36, DOM-18, ARC-04, приватность
+
+- **UI-30:** логика `streams`/`mentoring`/`courses` берёт только `@u7-scl/fe-app` и описание `@u7-scl/ui` (`ProfileScreenDef`). `fe-app` импортирует только `@u7-scl/ui` (тип) и домен — нарушений нет.
+- **UI-31/32:** каналы берут `ContactLinks` только из `@u7-scl/fe-profile-chat/public`.
+- **UI-36 / UI-03:** переход — на `ProfileScreenDef`, это `start` сторис `viewProfile`. Сторис стоит в `leads`.
+- **DOM-18:** доступность везде вида `Visible.when(<person> !== undefined)` — это наличие данных, решения о человеке нет. `done` берёт `uuid` человека через `CardGuard.required`. Тесты перехода проверяют `uuid` человека, а не запись.
+- **ARC-04:** чужие контракты не правились.
+- **Приватность:**
+  - `telegramId` и `roles` в данные не уходят: `ProfilePerson.of` собирает `uuid`, `name`, `nick?`, `nameSource?`, `directChannel?`. Защита — перенесённый `profile-person.test.ts`.
+  - `directChannel` (в том числе `blocked`) теперь лежит в данных экранов чужих людей и в снимке беседы. Бриф это допустил как безвредное и открытое по умолчанию — согласен, но см. п. 9.
+- **ux § 9:** пометка временного имени и ник одинаковы для всех читателей — `PersonLabel` и `ContactLinks` от зрителя не зависят.
+
+## Тесты: удаления и новые определения
+
+**Удаления из таблицы Red (14):** покрытие сверил по `.snap`, все защищены.
+- `streamStudents studying` — «🏃 Алия Сеитова 2/3»;
+- `single` — «1/1» не рисуется;
+- `studentHistory full` — без «Страница»;
+- `noName` — «— студент»;
+- `paged` — «Страница: 2 из 3»;
+- `groupRequest pending` / `noProfile` / `approved` / `declined` / `noNick`;
+- `streamEnroll withMentor` / `withMentorNoNick` / `openKey` / `openJoin` (в последних двух строки про ментора нет);
+- «нет ника» в `group-request.scode` → `profile-person.test.ts`;
+- два теста `communityUrl` в `stream-enroll.scode` — защищали отменённое поведение.
+
+**Новые 16 определений:** превью идёт через `OpenSchoolBotCodes`, то есть доступность в снимке считает настоящий код. Это подтверждают:
+- снимки `noProfile` и `noName` — там нет «👤 Профиль»;
+- `dmg-ui/discussion.md:106`.
+
+Поэтому снимок видит «есть/нет кнопки». Владелец доступности по `story-screen-notification-run.md` § 9 — тест кода экрана, так что сами проверки уместны. Лишнее другое: они разнесены по отдельным определениям поверх тех же сценариев, которые уже есть в файлах (п. 1–3). Тесты перехода (5) снимок не различает — они нужны.
+
+## Сомнение автора: таблица `cases` перечисляется руками
+
+**Что уже защищено:** в `arch:check` для каждого примера набора работают UI-20 (пример проходит схемы) и CH-01 (пример рендерится через представления и влезает в лимиты). Пример без записи в `cases` не останется непроверенным по схеме, падению вида и лимиту.
+
+**Чего нет:** регрессии текста. Изменение строк такого примера никто не увидит, и проверки полноты `cases` в проекте нет.
+
+**Оценка:** это долг, а не `discussion`: поведение понятно, способ ясен, решение дешёвое.
+
+**Рекомендация (по умолчанию):** запись в `roadmap/debt/tests.md` с решением «тест полноты»:
+- обойти `OpenSchoolUiSetDef.modules → screens/notifications → examples`;
+- сверить с объединением всех таблиц `cases` файла и явным списком «без снимка, причина»;
+- автоматически перечислять не нужно: в файле группы с разными субъектами.
+
+Цена — один тест. Сделать можно в Ф12 или отдельным срезом.
+
+**Для `dmg-ui`:** если `ExamplePreview` получит обход примеров набора, это кандидат в `dmg-ui/discussion.md`. Обязательным это не считаю.
+
+## Дубль вне границ
+
+- `frontend/streams/chat/src/student-group/group-person.ts` (и его тест) — второй формат человека «Имя (@ник)» рядом с `PersonLabel` + `ContactLinks`. Его ещё используют `groupOutsiders` и уведомления второй очереди. Бриф держит их вне Ф11; свести при второй очереди входов.
+- `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts:987` — строка `Аскар (@askar_zh)` на «Участниках без основания» повторяет снимок `groupOutsiders`. Как проверка проводки она допустима, отмечаю только для сведения.
+
+## Проверенные ID
+
+UI-03, UI-07, UI-20, UI-24, UI-30, UI-31, UI-32, UI-35, UI-36, UI-37, CH-01, DOM-18, ARC-04, ERR-07, CODE-04, TST-05, TST-08, TST-09, DOC-11, D-126, D-OS-8. Кроме того — проектные правила: ООП, `*.types.ts`, моки.
+
+## Кандидат в машинную проверку
+
+1. TST-08 «тест кода или вида повторяет снимок превью» повторяется третий срез подряд (Ф9, Ф10, Ф11). Машиной это не поймать. Реалистичная автоматизация на уровне теста — проверка полноты `cases` (см. выше). Дубли с кодом остаются на ревью.
+2. Хелпер, который фильтрует действие из `actionNames` (п. 1), — повод добавить в чеклист ревью строку «фильтр действий в хелпере теста — признак параллельного теста».
+
+## Итог
+
+- Сделано: ревью диффа; сверка графа (`.dmg/graph.json`), снимков (`.snap`), `docs/state` и `UiSections` в `dmg-ui`.
+- Отклонения: нет.
+- Проверки: `git diff`/`git show`; python-разбор `.dmg/graph.json` (счёт и виды рёбер, рёбра от `enrollmentRequest`, `leads` в `viewProfile`); выборка записей `.snap`. `bun run check` и `arch:check` не перезапускал, опираюсь на зелёный гейт из вызова.
+- Эскалации: нет.
+- Сомнения:
+  - Бриф, «Читаемость графа», п. 2 и п. 4 → ожидания по `section` и по `includes` неверны → в образце брифа UI проверять `section` модуля-цели по `UiSections` и не считать `includes` к действиям → в будущих брифах числа графа сойдутся, а смена вида модуля станет видна до Green.
+  - Бриф, «Судьба тестов», строка `stream-enroll.view.test.ts:259` → основание «оставить» неверно (п. 4) → до решения «оставить» сверять `.snap` грепом → меньше лишних тестов.
+- Навигация: смысл `section` модуля → в `rules.md` нет, нашёл в `node_modules/dmg-ui/packages/core/src/graph/ui-sections.ts`. Считает ли превью доступность кодом → `node_modules/dmg-ui/discussion.md:106` и снимки `noProfile`.
+
+### Red — правки по ревью
+
+Принял пункты 1, 2, 3, 4, 6 (заголовок) и 7. Прод-код не трогал. `bun run scripts/agent-gate.ts` зелёный (check в 21 пакете, включая `frontend/*`, `platform/ui` и `runners/u7-bot`).
+
+Первый прогон гейта упал на 3 тестах `runners/u7-bot/tests/worlds/manifest-and-seed.test.ts` («логирует активный мир при наличии world.json»). Отдельно файл дал 6 pass, повторный полный гейт зелёный. Вероятно, это пересечение с параллельным прогоном автора по общему каталогу в /tmp, но причину я не выяснял.
+
+Все пути ниже от `/home/nur/dev/kalki/u7-school-my-profile/`.
+
+**Правки**
+
+1. **`frontend/streams/logic/src/decide-group-join/group-request.scode.test.ts`**
+   - Фильтр `profile` в `actionNames` убран.
+   - «Принять и отклонить доступны» теперь ждёт `['approve','decline','profile']`.
+   - Решённая заявка ждёт `['profile']`, тест переименован «действий решения нет — остаётся строка итога и «Профиль»».
+   - Остальные три проверки «после решения действий нет» тоже стали `['profile']`: без фильтра там осталась только эта кнопка.
+   - `test.each` доступности и отдельный «скрыт при пустом профиле» удалены.
+   - Проверка `not.toContain('profile')` дописана в тест данных «профиля нет (пустой ответ)».
+2. **`frontend/streams/logic/src/decide-enrollment-request/enrollment-request.scode.test.ts`**
+   - В «заявка ждёт» `profile` добавлен в цикл доступности. В «решена или чужая» добавлена проверка, что `profile` нет.
+   - Новые тесты «ждёт, доступен», «решена, скрыт» и «пустой профиль, скрыт» удалены. Остался только тест перехода.
+   - Проверка скрытия дописана в тест данных. Фильтра `actionNames` в этом файле не было. Заголовок теста: «профиля нет — строки человека нет».
+3. **Остальные файлы по пункту 3**
+   - `frontend/streams/logic/src/view-stream-students/stream-students.scode.test.ts`: отдельный «скрыт при пустом профиле» удалён, проверка добавлена в «профиля нет — человека в блоке нет».
+   - `frontend/mentoring/logic/src/view-student-history/student-history.scode.test.ts`: то же. Фильтр убран, полные списки теперь `['byDay','byWeek','profile','toStudent']` и `['profile','toStudent']`.
+   - `frontend/streams/logic/src/view-stream/stream-card.scode.test.ts`: фильтр убран, `'profile'` добавлен после `'students'` во все 6 полных списков. Это порядок из Def, прогон его подтвердил. Тест «скрыт без ментора» и тест перехода оставлены.
+   - Тесты перехода во всех пяти файлах оставлены.
+4. **`frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts`**: `describe` «строка про ментора» удалён вместе с `LINE` и `mentor`. Строку держат снимки `runningKey`, `requested`, `left`, `enrolledHere`.
+7. **`runners/u7-bot/tests/e2e/streams-group.e2e.test.ts`**: заголовок теста «Принять» теперь «…на экране итог «принята», действий решения нет; человеку бот не пишет».
+
+**Число определений** (по файлам, до → после)
+
+| Файл | До | После |
+|---|---|---|
+| `group-request.scode.test.ts` | 7 (блок «Профиль», считая 3 прогона `test.each` отдельно) | 1 определение в блоке: остался только переход; тесты вне блока без изменений |
+| `enrollment-request.scode.test.ts` | 4 в блоке «Профиль» | 1 (переход) |
+| `stream-students.scode.test.ts` | 3 в блоке «Профиль» | 2 |
+| `student-history.scode.test.ts` | 3 | 2 |
+| `stream-card.scode.test.ts` | 3 | 3 (менялись только списки) |
+| `stream-enroll.view.test.ts` | 1 `describe` с `test.each` | удалён |
+
+Определений удалено 8: group-request 2, enrollment-request 3, stream-students 1, student-history 1, `stream-enroll.view` 1. Новых определений нет. Итого относительно состояния до ревью `streams/logic` даёт 645 pass (было 653), `mentoring/logic` 127 (было 128), `streams/chat` 174 (было 178).
+
+### Green — правки по ревью
+
+Принял п. 6, 8, 9, 10, 11, 12. Тесты не трогал. Гейт зелёный: `bun run scripts/agent-gate.ts` — 21 пакет, `check` без ошибок. `arch:check` — 0 нарушений. Граф прежний: 689 узлов, 1212 рёбер. `docs gen` ничего не записал, `docs/state` не изменился. Сверх этого прогнал `open-school-bot.preview.test.ts` — 490 pass, 0 fail, так что `.snap` остался прежним.
+
+- **п. 6**, `platform/ui/src/streams/shared/enrollment-request-data.ts`: в JSDoc теперь «Профиля нет — строки человека нет»; слова про «Студент» убраны.
+- **п. 8**, `frontend/app/src/profile-person.ts`: «Человек для строк экранов и уведомлений».
+- **п. 9**, `platform/ui/src/profile/shared/person-data.ts`: в JSDoc `PersonVo` добавлен «признак личного канала». Пару `const PersonVo` / `type PersonVo` не трогал.
+- **п. 10**: пять локальных `contactOf` заменены одним статическим методом `PersonContactExample.of(person)`.
+  - Класс лежит в `person-data.ts` рядом с `PERSON_EXAMPLE_COMMUNITY` и `PersonContactVo`.
+  - Вместо свободной функции — класс со статическим методом: так принято в проекте (ООП, как `ProfilePerson` и `PersonLabel`), готовой константы-примера для варьируемого человека нет.
+  - Локальные `contactOf` и импорты `PERSON_EXAMPLE_COMMUNITY` убраны из `group-request.screen.ts`, `enrollment-request.screen.ts`, `stream-enroll.screen.ts`, `stream-card.screen.ts`, `stream-invite.screen.ts`.
+  - `PersonContactExample` пока не экспортирован из `platform/ui/src/index.ts`: примеры живут внутри описания, снаружи он не нужен.
+- **п. 11**, `stream-students.screen.ts`: `personOf` теперь `(i, fields: Partial<PersonVo>) => PersonVo`.
+- **п. 12**, `decide-group-join.story.ts`: из JSDoc убрана фраза про `leads` на `viewProfile`.

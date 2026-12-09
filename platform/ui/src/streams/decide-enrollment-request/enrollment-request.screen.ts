@@ -9,10 +9,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import {
-  PERSON_EXAMPLE_COMMUNITY,
-  type PersonContactVo,
-} from '../../profile/shared/person-data';
+import { PersonContactExample } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import {
   ENROLLMENT_REQUEST_EXAMPLE,
@@ -31,12 +28,6 @@ const APPLICANT = {
   nick: 'aliya_student',
   nameSource: 'given',
 } as const;
-
-/** Связь с человеком примеров: группа сообщества школы. */
-const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
-  person,
-  communityUrl: PERSON_EXAMPLE_COMMUNITY,
-});
 
 /**
  * Заявка в идущий поток: ментор решает, пускать ли человека. Заявка — из
@@ -98,7 +89,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: contactOf(APPLICANT),
+        applicant: PersonContactExample.of(APPLICANT),
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },
@@ -110,7 +101,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: contactOf({
+        applicant: PersonContactExample.of({
           uuid: APPLICANT.uuid,
           name: APPLICANT.name,
           nameSource: 'given',
@@ -126,7 +117,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: contactOf({
+        applicant: PersonContactExample.of({
           ...APPLICANT,
           name: 'Алия',
           nameSource: 'default',
@@ -163,7 +154,10 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: contactOf({ ...APPLICANT, name: LONG_STUDENT_NAME }),
+        applicant: PersonContactExample.of({
+          ...APPLICANT,
+          name: LONG_STUDENT_NAME,
+        }),
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },

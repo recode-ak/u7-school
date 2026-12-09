@@ -138,13 +138,8 @@ type Opened = Awaited<ReturnType<typeof open>>;
 
 const dataOf = (screen: Opened) => screen.view().data as Data;
 
-/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen
-    .view()
-    .actions.flatMap((action) =>
-      action.name === 'profile' ? [] : [action.name],
-    );
+  screen.view().actions.map((action) => action.name);
 
 /** Студент так, как его собирает код: поля показа записи профиля. */
 const STUDENT_PERSON = ProfilePerson.of(profileOf(STUDENT_USER, STUDENT_NAME));
@@ -186,7 +181,12 @@ describe('история шагов — публичность', () => {
 
     const screen = await open(world.kit(), undefined, MENTOR);
 
-    expect(actionNames(screen)).toEqual(['byDay', 'byWeek', 'toStudent']);
+    expect(actionNames(screen)).toEqual([
+      'byDay',
+      'byWeek',
+      'profile',
+      'toStudent',
+    ]);
   });
 });
 
@@ -204,7 +204,7 @@ describe('история шагов — чтения', () => {
     ]);
   });
 
-  test('профиля студента нет — человека в данных нет, экран открыт', async () => {
+  test('профиля студента нет — человека в данных и «Профиля» нет, экран открыт', async () => {
     const world = new MentoringWorld()
       .withStream(streamOf(1))
       .withStudent({ status: 'active' })
@@ -214,6 +214,7 @@ describe('история шагов — чтения', () => {
 
     expect(screen.view().status).toBe('ready');
     expect('person' in dataOf(screen)).toBe(false);
+    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('отказ getUsersByIds — человека нет, история показана', async () => {
@@ -422,17 +423,6 @@ describe('история шагов — «Профиль»', () => {
     });
   });
 
-  test('профиля студента нет (пустой ответ): «Профиль» скрыт', async () => {
-    const world = new MentoringWorld()
-      .withStream(streamOf(1))
-      .withStudent({ status: 'active' })
-      .withHistory(history(2));
-
-    const screen = await open(world.kit());
-
-    expect(profileOfScreen(screen)).toBeUndefined();
-  });
-
   test('«Профиль» ведёт на профиль студента (uuid человека, а не записи студента)', async () => {
     const screen = await open(worldOf(history(2)).kit());
 
@@ -448,7 +438,7 @@ describe('история шагов — пусто и возврат', () => {
 
     expect(dataOf(screen).steps).toEqual([]);
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
-    expect(actionNames(screen)).toEqual(['toStudent']);
+    expect(actionNames(screen)).toEqual(['profile', 'toStudent']);
   });
 
   test.each(['day', 'week'] as const)(
@@ -464,7 +454,7 @@ describe('история шагов — пусто и возврат', () => {
         page: 0,
         pages: 1,
       });
-      expect(actionNames(screen)).toEqual(['toStudent']);
+      expect(actionNames(screen)).toEqual(['profile', 'toStudent']);
     },
   );
 

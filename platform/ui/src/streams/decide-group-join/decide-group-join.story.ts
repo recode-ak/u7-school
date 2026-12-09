@@ -6,7 +6,7 @@ import { GroupRequestScreenDef } from './group-request.screen';
 /**
  * Решение по заявке в группу студентов: организатор открывает заявку по ссылке
  * уведомления и принимает её или отклоняет. Выходов нет — возврат «Назад»
- * беседы; профиль подавшего — связь `leads` на `viewProfile`.
+ * беседы.
  */
 export const DecideGroupJoinStoryDef = StoryDef.define({
   name: 'decideGroupJoin',

@@ -33,10 +33,7 @@ const userOf = (i: number): string =>
   `00000000-0000-4000-8000-0000000d${String(i).padStart(4, '0')}`;
 
 /** Человек в блоке студента примеров: имя задано, ник есть. */
-const personOf = (
-  i: number,
-  fields: Record<string, unknown> = {},
-): Record<string, unknown> => ({
+const personOf = (i: number, fields: Partial<PersonVo> = {}): PersonVo => ({
   uuid: userOf(i),
   name: 'Алия Сеитова',
   nick: 'aliya_seitova',

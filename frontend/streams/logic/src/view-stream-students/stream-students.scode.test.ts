@@ -258,11 +258,12 @@ describe('карточка студентов — блок студента', ()
     }
   });
 
-  test('профиля нет — человека в блоке нет, имени-замены код не подставляет', async () => {
+  test('профиля нет — человека в блоке и «Профиля» нет, имени-замены код не подставляет', async () => {
     const screen = await open(worldOf([seed('on_track')]).kit());
 
     expect(dataOf(screen).student).not.toHaveProperty('person');
     expect(dataOf(screen).student).not.toHaveProperty('name');
+    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('выбывший: состояние «ушёл», статуса и последнего занятия нет даже при свежей активности, признаки исхода переданы — по ним вид назовёт причину ухода', async () => {
@@ -717,12 +718,6 @@ describe('карточка студентов — «Профиль»', () => {
       screen.view().actions.find((action) => action.name === 'profile')
         ?.availability,
     ).toEqual({ kind: 'available' });
-  });
-
-  test('профиль не прочитан (пустой ответ): «Профиль» скрыт', async () => {
-    const screen = await open(worldOf([seed('on_track')]).kit());
-
-    expect(actionNames(screen)).not.toContain('profile');
   });
 
   test('«Профиль» ведёт на профиль показанного студента (uuid человека, а не записи студента)', async () => {
