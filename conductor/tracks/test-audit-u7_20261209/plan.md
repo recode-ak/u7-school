@@ -74,7 +74,7 @@
 - `bun run check` u7-school и `check` обоих пакетов зелёные (документы, ссылки); число тестов не изменилось;
 - базовая линия и таблица «модуль → фаза» в `summary.md`; `roadmap/test-audit.md` удалён, `roadmap/test-modes.md` дополнен.
 
-## Фаза 2: пакеты — контрактный набор `VersionedRepository`, T-DEBT-24, релизы
+## Фаза 2: пакеты — контрактный набор `VersionedRepository`, T-DEBT-24, релизы [checkpoint: ba8ed25]
 
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/versioned-repo-contract.md`): API фабрики набора в `dmg-core/testing` (что даёт наследник: конструктор, запись-образец, `stored()`/`write()`), состав (устаревшая версия, занятый uuid, записи нет, `VERSION_CONFLICT` по `expectedVersion`; фолбэки `BaseEntityFields` — нет, Б-9; «битая запись» — да, В-5; «фейк ≡ настоящий» — как наследник задаёт сценарии выборок `find*` один раз и прогоняет их на фейке и на json-repo, В-5), номер `D-NN` пакета по `process/numbering.md`, гайд testing-kit; T-DEBT-24 — какие тесты остаются владельцами свойств в `dmg-ui` `c3c379a`
 - [x] Task: Red — `dmg-test-designer`: набор ловит сломанный наследник (мутации: не проверяет версию, перезаписывает занятый uuid); проходит на `MemoryRepo`/эталоне. Запустить и убедиться, что падают — 17 из 17 красные; коммит вместе с Green (`dmg-core` `03bed7f`)
@@ -83,7 +83,7 @@
 - [x] Task: T-DEBT-24 в `dmg-ui` (Sonnet): по одному тесту владельца на свойство, мусорные записи `disabled` — один параметризованный; строки «что защищал → где покрыто»; `bun run check`, `bun run smoke` — `dmg-ui` `393a5b7`
 - [x] Task: Ревью — `dmg-reviewer` обоих пакетов; правки — `dmg-core` `52d5e9f`, `dmg-ui` `6335f4c`, `a6e391c` (DEBT-UI-71)
 - [x] Task: Релизы по `RELEASING.md` пакетов: `dmg-core` (с правками знания Ф1), затем `dmg-ui` на новый `dmg-core`; тег и push — `herald ask` без таймаута; подъём версий в u7-school (flash), `bun install`, `bun run check`; после подъёма — в проектных документах заменить обходы на прямые ссылки: лист «Тесты UI» `dmg-ui` (`docs/architecture/ui-module.md`, `AGENTS.md`, скил `architecture`), решение пакета «объявленное держит снимок» → его ID (`docs/decisions.md` D-OS-17, роль аудитора), «Уровни проверки» (ревью Ф1, #22); до релиза проект и параллельный трек видят старые правила установленного пакета (ревью Ф1, #16) — `dmg-core` v0.19.0 `d9b89e5`, `dmg-ui` v0.26.0 `3165587` (push — подтверждение Нурболата в терминале); подъём `9ccd7e6`, ссылки `4c6d903`
-- [ ] Task: Conductor - User Manual Verification 'Пакеты: набор VersionedRepository, T-DEBT-24, релизы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Пакеты: набор VersionedRepository, T-DEBT-24, релизы' (Protocol in workflow.md) `ba8ed25`
 
 **Приёмка Ф2:**
 - red набора был красным, зелёный после; набор роняет мутантов;
