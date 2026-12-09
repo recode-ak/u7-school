@@ -282,18 +282,6 @@ describe('FulfillWishEr — отказ курса', () => {
     );
     expect(ctx.oplog.records).toEqual([failedRecord(error)]);
   });
-
-  it('сбой вызова (исключение) → SERVER_INTERNAL, ничего не записано', async () => {
-    seed(courseWish('expressed'));
-    course.answer(GetCoursesIncludingModuleUcDef, () => {
-      throw new Error('курсы недоступны');
-    });
-
-    expectErr(await makeEr().handle(enrolled()), 'SERVER_INTERNAL');
-
-    expect(wishes.saved).toEqual([]);
-    expect(ctx.logs.map((l) => l.level)).toEqual(['error']);
-  });
 });
 
 describe('FulfillWishEr.subscribe', () => {

@@ -1,15 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { ListStreamGroupRecipientsUc } from './list-stream-group-recipients.uc';
-import {
-  MENTOR_ID,
-  makeEnv,
-  mentor,
-  REQ,
-  state,
-  system,
-} from './stream-uc.fixture';
+import { MENTOR_ID, makeEnv, REQ, state, system } from './stream-uc.fixture';
 
 // Получатели групповых уведомлений потока — организаторы школы и ментор
 // потока: один query вместо ментора потока. Организаторов UC берёт из
@@ -51,13 +44,5 @@ describe('ListStreamGroupRecipientsUc', () => {
 
   it('потока нет — только организаторы, не ошибка', async () => {
     expect(expectOk(await ask(S(2), [ORG]))).toEqual([{ userId: ORG }]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    const res = await ask(S(1), [ORG], mentor as never);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

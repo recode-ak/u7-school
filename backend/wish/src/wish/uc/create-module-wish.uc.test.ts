@@ -10,13 +10,7 @@ import {
   type WishState,
   type WishStatus,
 } from '@u7-scl/domain/wish';
-import {
-  CoreErrors,
-  GuestCaller,
-  type Identified,
-  ok,
-  UserCaller,
-} from 'dmg-core';
+import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectErr,
@@ -161,19 +155,6 @@ describe('CreateModuleWishUc', () => {
     const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
     expectErr(res, 'SERVER_INTERNAL');
-    expect(await stored()).toEqual([]);
-  });
-
-  it('вызывающий guest — UNAUTHORIZED, ничего не записано', async () => {
-    const res = await makeUc().handle(
-      { moduleId },
-      new GuestCaller(),
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
     expect(await stored()).toEqual([]);
   });
 });

@@ -36,7 +36,7 @@
 | `backend/peer-review` | 5 | 13 | 92 | 0,19 | |
 | `backend/questionnaire` | 5 | 16 | 91 | 0,21 | |
 | `backend/wish` | 5 | 11 | 100 | 0,21 | |
-| `backend/dossier` | 5 | 1 | 1 | 0,12 | |
+| `backend/dossier` | 5 | 1 | 1 | 0,12 | 0 (файла нет) |
 | `frontend/streams` | 6 | 75 | 829 | 0,70 | |
 | `frontend/learning` | 6 | 24 | 518 | 0,58 | |
 | `frontend/app` | 6 | 11 | 123 | 0,16 | |
@@ -826,6 +826,18 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream/stream/stream.marks.test.ts`: «служебное: topic.announcedAt» (файл удалён) | В-1 | вложенный `F.service` у `topic.announcedAt` | снимок `docs/state/open-school/stream/stream.md`: у `topic` «внутри: служебное»; снятие метки роняет `bun run docs:gen --check` (мутация O) |
 | `stream/student/student.marks.test.ts`: «state: studySessions[].remindersSent» (файл удалён) | В-1 | вложенный `F.service` | снимок `docs/state/open-school/stream/student.md`: у `studySessions` «внутри: служебное»; снятие метки роняет `docs:gen --check` |
 
+### Ф5 · массовый проход `backend/` (по признакам § 6.3): 1310 → 1253
+
+Разметка — `inventory/f5/markup.md` (flash); из 72 кандидатов разметки взяты 50 после сверки оркестратором (список — `inventory/f5/prompt-mass.md`), остальные 22 — суждением по модулям: `fetch` и ошибка фасада как ответ UC, `Err` чужого UC в ER (лог, oplog), ветка Job «порт не привязан», своя схема входа (`min(1)`), «версия расходится» и «версия совпадает». Пути — от `backend/`.
+
+| Признак | Тесты | Что защищал → почему не нужно |
+|---|---|---|
+| Б-9, `UNAUTHORIZED` (В-1) | 37 `it` в `*.uc.test.ts`: `course` — `get-snapshot-steps` (`it.each` студент, автор, гость); `questionnaire` — `answer`, `get-questionnaires-by-user`, `get-respondent-view`, `go-back`, `keep-answer`, `skip-clarification`; `stream/group-participant` — `accept-group-join`, `accept-outsider-leave`, `approve-join-request`, `decline-join-request`, `exclude-outsider`, `get-group-invite`, `get-group-join-request`, `list-group-outsiders`, `list-group-reactions` (×3 по `for` реакций), `list-school-organizers`, `request-group-join`; `stream/stream` — `edit-stream`, `get-stream-enrollment-key`, `get-stream-progress`, `list-abandonment-recipients`, `list-course-mentors`, `list-stream-group-exclusions`, `list-stream-group-recipients`, `list-stream-mentors`, `list-stream-topic-places`, `list-topic-warning-recipients`, `sync-stream-content`; `stream/student` — `accept-group-leave`, `list-group-exclusions`; `user` — `join-community`, `leave-community` (`it.each` админ, наставник); `wish` — `cancel-wish`, `create-course-wish`, `create-module-wish`, `list-user-wishes` | допуск по `callers` — фреймворк (`use-case-from-def`), `callers` UC — в снимке `docs/state/open-school/<m>/` (`docs:gen --check`) |
+| Б-9, исключение порта → `SERVER_INTERNAL` | `course/src/course/uc/get-course.uc.test.ts` «сбой репозитория — SERVER_INTERNAL…», `course/src/module/uc/get-module-snapshot.uc.test.ts` «сбой репозитория модулей…», `wish/src/wish/er/fulfill-wish.er.test.ts` «сбой вызова (исключение)…», `wish/src/wish/er/invite-wishers.er.test.ts` «сбой потоков (исключение)…» | обёртку исключения в `SERVER_INTERNAL` делает фреймворк; `Err` чужого UC в тех же ER остался (своя ответственность ER) |
+| Б-9, «версия не прислана» | `stream/src/stream/uc/edit-stream.uc.test.ts`, `…/sync-stream-content.uc.test.ts`: «expectedVersion не передан — сверки нет» | сверку `expectedVersion` делает фреймворк UoW; «версия расходится» в тех же файлах — к суждению |
+| Б-8, значения своего `picklist`, схема выхода (Р-4) | `stream/src/student/uc/complete-student.uc.test.ts` «исход abandoned не принимается», `…/mark-abandoned.uc.test.ts` «причина voluntary не принимается», `user/src/user/uc/join-community.uc.test.ts`, `…/leave-community.uc.test.ts` «ключ вне списка — INPUT_VALIDATION», `questionnaire/src/questionnaire/uc/get-respondent-view.uc.test.ts` «выход проходит схему выхода Def» | значения `picklist` входа (`F.picklist(['inactivity','by_mentor'])`, `MODULE_OUTCOMES`, `UserCommunityName`) и схема выхода — объявление Def в снимке; разбор — фреймворк |
+| Б-7, `callers` и состав | `user/src/user/uc/get-users-by-ids.uc.test.ts` «без пользователя-актора (%s) — отвечает» (система, гость); `dossier/src/dossier.module.test.ts` (файл: состав пустого модуля) | `callers` и состав модуля — снимок `docs/state`, `arch:check` |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -856,6 +868,8 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф3 · ревью (`dmg-reviewer`) | Sonnet | 0 блокеров, 2 error + 3 warning — все о строках «где покрыто» (приём полей state, «корень не массив», «пустой список»), код не менялся; 24 строки перепроверены — 3,5 мин, 114k |
 | Ф4 · разметка `platform/` (`dmg-test-designer`, pi) | flash | 127 файлов; признаки путает (положительные переходы как Б-21, вопросы Ar как Б-8, пороги правил как Б-12) — массовый список сверен оркестратором и сужен до § 6.3 — $0.19, 70 ходов |
 | Ф4 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2078 → 2036 — $0.03, 25 ходов |
+| Ф5 · разметка `backend/` (`dmg-test-designer`, pi) | flash | 152 файла, 865 `it`; массовый список снова шире § 6.3 (`fetch`, `Err` чужого UC, ветка Job как Б-9) — сужен оркестратором 72 → 50 — $0.21, 77 ходов |
+| Ф5 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (один лишний реэкспорт `anonymous` убран уборкой), 1310 → 1253 — $0.08, 73 хода |
 | Ф4 · эталон `wish` (`dmg-test-designer`) | Opus, xhigh | 154 → 82, 21 мутация прод-кода подтверждает «где покрыто», 3 слабых теста переписаны (Б-16), 8 уроков → бриф и чек-лист § 7 — 18 мин, 311k |
 | Ф4 · `course`, `user`, `dossier`, `kernel` (`dmg-test-designer`) | Sonnet | 345 → 177, ≈45 мутаций, 3 дыры; удалил `index.test.ts` (§ 6.3, держит `tsc`) — 11 мин, 249k |
 | Ф4 · `stream/student` | Sonnet | 488 → 266, ≈45 мутаций; удалил `student.errors.test.ts` (требование Т10, не литерал Def) — возвращён оркестратором, урок 11 брифа — 13 мин, 295k |

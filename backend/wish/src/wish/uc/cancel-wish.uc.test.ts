@@ -5,7 +5,7 @@ import {
   type WishStatus,
   type WishTargetVo,
 } from '@u7-scl/domain/wish';
-import { GuestCaller, type Identified, UserCaller } from 'dmg-core';
+import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectErr,
@@ -123,21 +123,6 @@ describe('CancelWishUc', () => {
     const error = expectErr(res, 'ACCESS_DENIED');
     expect(error.payload).toMatchObject({ rule: 'isAuthor' });
     expect(wishes.saved).toEqual([]);
-    expect(statuses()).toEqual(['expressed']);
-  });
-
-  it('вызывающий guest — UNAUTHORIZED, ничего не записано', async () => {
-    seed('expressed');
-
-    const res = await makeUc().handle(
-      courseTarget,
-      new GuestCaller(),
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
     expect(statuses()).toEqual(['expressed']);
   });
 });

@@ -4,7 +4,6 @@ import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import {
-  anonymous,
   approvedBy,
   DECLINED,
   eventsOf,
@@ -101,10 +100,5 @@ describe('DeclineJoinRequestUc', () => {
       await ask(mentor, '99999999-9999-4999-8999-999999999990'),
       'ACCESS_DENIED',
     );
-  });
-
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
-    expect(env.participants.saved).toEqual([]);
   });
 });

@@ -16,7 +16,6 @@ import {
   serveByStream,
   state,
   student,
-  system,
   T0,
 } from './stream-uc.fixture';
 
@@ -82,12 +81,6 @@ describe('GetStreamProgressUc — права', () => {
     seed(member(1, 'active'));
 
     expectOk(await ask(caller));
-  });
-
-  it('вызывающий system не допущен — UNAUTHORIZED', async () => {
-    const error = expectErr(await ask(system as never), 'UNAUTHORIZED');
-
-    expect(error.payload).toEqual({ callerKind: 'system' });
   });
 });
 

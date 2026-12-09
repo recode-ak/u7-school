@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import {
-  GetRespondentViewUcDef,
-  QuestionnaireModuleDef,
-} from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GetRespondentViewUc } from './get-respondent-view.uc';
 import {
@@ -60,13 +56,6 @@ describe('GetRespondentViewUc', () => {
     });
   });
 
-  it('выход проходит схему выхода Def', async () => {
-    env.seed(state('in_progress'));
-    expect(
-      v.safeParse(GetRespondentViewUcDef.output, expectOk(await run())).success,
-    ).toBe(true);
-  });
-
   it('чтение ничего не пишет и не публикует', async () => {
     env.seed(state('in_progress'));
     expectOk(await run());
@@ -82,11 +71,6 @@ describe('GetRespondentViewUc', () => {
   it('чужой человек — ACCESS_DENIED', async () => {
     env.seed(state('in_progress'));
     expectErr(await run(outsider), 'ACCESS_DENIED');
-  });
-
-  it('гость — UNAUTHORIZED', async () => {
-    env.seed(state('in_progress'));
-    expectErr(await run(new GuestCaller()), 'UNAUTHORIZED');
   });
 
   it('анкеты нет — QUESTIONNAIRE_NOT_FOUND с payload', async () => {

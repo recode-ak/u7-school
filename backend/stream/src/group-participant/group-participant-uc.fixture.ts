@@ -13,7 +13,6 @@ import { GroupParticipantId } from './group-participant-id';
 export { organizer } from '../stream/uc/stream-uc.fixture';
 export {
   admin,
-  anonymous,
   guestRole,
   makeEnv,
   mentor,

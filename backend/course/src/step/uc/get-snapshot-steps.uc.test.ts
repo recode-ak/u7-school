@@ -1,16 +1,13 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
-  anonymous,
-  author,
   makeContentEnv,
   REQ,
   STEP_1,
   STEP_2,
   STEP_3,
   STEP_4,
-  student,
   system,
   textStep,
 } from '../../content-uc.fixture';
@@ -84,22 +81,5 @@ describe('GetSnapshotStepsUc', () => {
     expect(env.asked.steps).toHaveLength(1);
     expect(env.asked.stepById).toEqual([]);
     expect(env.asked.modules).toEqual([]);
-  });
-
-  it.each([
-    ['студент', student],
-    ['автор модуля', author],
-    ['гость', anonymous],
-  ])('%s не допущен (callers: system) — UNAUTHORIZED', async (_, caller) => {
-    env.steps.seed(textStep(STEP_1, 'draft'));
-
-    const error = expectErr(
-      await get([STEP_1], caller as never),
-      'UNAUTHORIZED',
-    );
-
-    expect(error.payload).toMatchObject({
-      callerKind: caller === anonymous ? 'guest' : 'user',
-    });
   });
 });

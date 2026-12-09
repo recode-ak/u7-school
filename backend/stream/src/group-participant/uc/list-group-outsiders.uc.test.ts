@@ -8,7 +8,6 @@ import {
   studentState,
 } from '../../student/uc/student-uc.fixture';
 import {
-  anonymous,
   LISTED,
   makeEnv,
   mentor,
@@ -95,9 +94,5 @@ describe('ListGroupOutsidersUc', () => {
 
   it('ментор школы не вправе смотреть список — ACCESS_DENIED', async () => {
     expectErr(await ask(mentor), 'ACCESS_DENIED');
-  });
-
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
   });
 });

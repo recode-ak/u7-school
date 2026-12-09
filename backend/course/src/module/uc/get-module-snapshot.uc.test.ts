@@ -267,12 +267,4 @@ describe('GetModuleSnapshotUc — отказы', () => {
 
     expect(env.asked.lessons).toEqual([]);
   });
-
-  it('сбой репозитория модулей — SERVER_INTERNAL, а не MODULE_NOT_FOUND', async () => {
-    env.modules.findById = async () => {
-      throw new Error('диск недоступен');
-    };
-
-    expectErr(await snapshot(anonymous), 'SERVER_INTERNAL');
-  });
 });

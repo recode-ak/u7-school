@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   OTHER_ID,
   owner,
   studentState,
 } from '../../student/uc/student-uc.fixture';
 import {
-  anonymous,
   approvedBy,
   eventsOf,
   GROUP_INVITE,
@@ -97,15 +96,6 @@ describe('GetGroupInviteUc', () => {
 
     expect(expectOk(await ask(WITH_LINK))).toEqual({});
   });
-
-  it('вызывающий — гость: UNAUTHORIZED, ссылки нет', async () => {
-    env.seedStudents(studying());
-
-    // Тип вызывающего задан Def (`callers: user`), гость в него не входит:
-    // приведение — как у соседних UC (`get-stream-enrollment-key.uc.test.ts`).
-    expectErr(await ask(WITH_LINK, anonymous as never), 'UNAUTHORIZED');
-  });
-
   it('читает и ничего не пишет: ни записи участника и студента, ни событий', async () => {
     env.seedStudents(studying());
 

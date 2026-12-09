@@ -4,7 +4,7 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   approvedBy,
   makeEnv,
@@ -12,7 +12,7 @@ import {
 } from '../../group-participant/group-participant-uc.fixture';
 import { ListGroupExclusionsUc } from './list-group-exclusions.uc';
 import {
-  mentor,
+  type mentor,
   OTHER_STREAM,
   REQ,
   STUDENT,
@@ -127,15 +127,5 @@ describe('ListGroupExclusionsUc', () => {
     expect(expectOk(await ask())).toEqual([
       { community: STUDENT_GROUP_KEY, person: USER },
     ]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    const res = await ask(STUDENT, mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

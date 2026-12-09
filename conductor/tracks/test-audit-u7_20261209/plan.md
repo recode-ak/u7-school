@@ -123,7 +123,7 @@
 
 ## Фаза 5: аудит `backend/` (151 файл)
 
-- [x] Task: Разметка `backend/*` (flash)
+- [x] Task: Разметка `backend/*` (flash) `58939e1`
     - разметка — `inventory/f5/markup.md` (flash, $0.21, 77 ходов): 152 файла, 865 `it`; из 72 «массовых» сверкой оркестратора оставлено 50 (`inventory/f5/prompt-mass.md`), 22 — к суждению (`fetch`, `Err` чужого UC, ветка Job, своя схема); бриф суждения — `slices/audit-backend.md`
 - [ ] Task: `backend/stream`, `backend/course`, `backend/user` (Sonnet); smoke модуля по строке «Модуль» (решение пакета о пирамиде): `stream` — переездом теста T-DEBT-25 (ФР-5), `course` — новый, `wish` и `peer-review` — на настоящий репозиторий; отступление от «новых тестов нет» — в `summary.md`: Б-1 — матрица Policy и решения Ar в UC; у UC остаётся своя ответственность (загрузка, Policy, ошибки, `callers`, вход, запись в UoW)
 - [ ] Task: `backend/peer-review`, `backend/questionnaire`, `backend/wish` (в том числе `cancel-wish.uc.test.ts`), `backend/dossier` (Sonnet)

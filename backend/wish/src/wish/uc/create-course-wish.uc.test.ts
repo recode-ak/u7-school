@@ -16,13 +16,7 @@ import {
   type WishStatus,
 } from '@u7-scl/domain/wish';
 import { coursePools } from '@u7-scl/domain/wish/testing';
-import {
-  CoreErrors,
-  GuestCaller,
-  type Identified,
-  ok,
-  UserCaller,
-} from 'dmg-core';
+import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectErr,
@@ -256,18 +250,5 @@ describe('CreateCourseWishUc', () => {
       expectErr(res, 'SERVER_INTERNAL');
       expect(await storedFor(plainCourseId)).toEqual([]);
     });
-  });
-
-  it('вызывающий guest — UNAUTHORIZED, ничего не записано', async () => {
-    const res = await makeUc().handle(
-      { courseId: plainCourseId },
-      new GuestCaller(),
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
-    expect(await storedFor(plainCourseId)).toEqual([]);
   });
 });

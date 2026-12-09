@@ -1,13 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { WishModuleDef, type WishState } from '@u7-scl/domain/wish';
-import { GuestCaller, type Identified, UserCaller } from 'dmg-core';
+import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
-import {
-  expectErr,
-  expectOk,
-  TEST_TRACE,
-  testAppContext,
-} from 'dmg-core/testing';
+import { expectOk, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { WishRepoFake } from '../wish.repo.fake';
 import { ListUserWishesUc } from './list-user-wishes.uc';
 
@@ -55,16 +50,6 @@ describe('ListUserWishesUc', () => {
     const res = expectOk(await makeUc().handle({}, asActor, TEST_TRACE));
 
     expect(res).toEqual(all);
-  });
-
-  it('вызывающий guest — UNAUTHORIZED', async () => {
-    wishes.seed(makeWish());
-
-    const res = await makeUc().handle({}, new GuestCaller(), TEST_TRACE);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
   });
 
   it('query ничего не пишет: файл не изменился', async () => {

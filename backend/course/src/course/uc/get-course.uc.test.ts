@@ -46,12 +46,4 @@ describe('GetCourseUc — отказы', () => {
     expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ courseId: MISSING });
   });
-
-  it('сбой репозитория — SERVER_INTERNAL, а не COURSE_NOT_FOUND', async () => {
-    env.courses.findById = async () => {
-      throw new Error('диск недоступен');
-    };
-
-    expectErr(await get(), 'SERVER_INTERNAL');
-  });
 });

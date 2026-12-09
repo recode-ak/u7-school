@@ -328,17 +328,6 @@ describe('InviteWishersEr — отказ других модулей', () => {
     ]);
   });
 
-  it('сбой потоков (исключение) → SERVER_INTERNAL, ничего не опубликовано', async () => {
-    seed(moduleWish('expressed'));
-    streams.answer(GetStreamPresenceUcDef, () => {
-      throw new Error('потоки недоступны');
-    });
-
-    expectErr(await makeEr().handle(created()), 'SERVER_INTERNAL');
-
-    expect(ctx.published).toEqual([]);
-  });
-
   it('отказ пользователей → ошибка, ничего не опубликовано', async () => {
     seed(moduleWish('expressed'));
     users.answer(GetTelegramAddressesUcDef, () =>

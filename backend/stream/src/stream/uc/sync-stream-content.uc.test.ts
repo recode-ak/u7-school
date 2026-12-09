@@ -9,7 +9,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import {
   admin,
-  anonymous,
   guestRole,
   makeEnv,
   mentor,
@@ -225,12 +224,6 @@ describe('SyncStreamContentUc — версия (D-57)', () => {
 
     expect(streamSnapshot()).toEqual(WITH_BEHIND);
   });
-
-  it('expectedVersion не передан — сверки нет', async () => {
-    env.streams.seed(state('active', { contentSnapshot: OLD, version: 7 }));
-
-    expectOk(await uc().handle(input, mentor, REQ));
-  });
 });
 
 describe('SyncStreamContentUc — права', () => {
@@ -251,12 +244,6 @@ describe('SyncStreamContentUc — права', () => {
     expectErr(res, 'ACCESS_DENIED');
     expect(env.streams.saved).toEqual([]);
     expect(env.students.saved).toEqual([]);
-  });
-
-  it('анонимный вызывающий — UNAUTHORIZED', async () => {
-    const res = await uc().handle(input, anonymous, REQ);
-
-    expectErr(res, 'UNAUTHORIZED');
   });
 });
 

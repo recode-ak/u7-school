@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   EXCLUDED,
   eventsOf,
   LISTED,
   makeEnv,
-  mentor,
+  type mentor,
   PARTICIPANT,
   PENDING,
   participantState,
@@ -69,17 +69,6 @@ describe('AcceptOutsiderLeaveUc', () => {
 
     expectOk(await ask());
 
-    expect(env.participants.saved).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.participants.seed(participantState({ outsider: LISTED }));
-
-    const res = await ask(mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
     expect(env.participants.saved).toEqual([]);
   });
 });

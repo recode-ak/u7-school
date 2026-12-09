@@ -4,8 +4,6 @@ import { type ReadonlyAr, SystemCaller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { JoinCommunityUc } from './join-community.uc';
 import {
-  asAdmin,
-  asMember,
   MEMBER_ID,
   MISSING_ID,
   makeEnv,
@@ -68,35 +66,4 @@ describe('JoinCommunityUc', () => {
     expect(error.payload).toEqual({ uuid: MISSING_ID });
     expect(env.users.saved).toEqual([]);
   });
-
-  it('ключ вне списка — INPUT_VALIDATION, роль не выдана', async () => {
-    expectErr(
-      await uc().handle(
-        { userId: MEMBER_ID, community: 'other' } as never,
-        system,
-        REQ,
-      ),
-      'INPUT_VALIDATION',
-    );
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['GUEST']);
-    expect(env.users.saved).toEqual([]);
-  });
-
-  it.each([
-    ['администратор', asAdmin],
-    ['наставник', asMember],
-  ])(
-    '%s (UserCaller) отклонён по callers — UNAUTHORIZED',
-    async (_, caller) => {
-      const error = expectErr(
-        await uc().handle(input, caller as never, REQ),
-        'UNAUTHORIZED',
-      );
-
-      expect(error.payload).toMatchObject({ callerKind: 'user' });
-      expect(env.stored(MEMBER_ID).roles).toEqual(['GUEST']);
-      expect(env.users.saved).toEqual([]);
-    },
-  );
 });

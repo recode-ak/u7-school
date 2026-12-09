@@ -59,17 +59,6 @@ describe('MarkAbandonedUc', () => {
     },
   );
 
-  it('причина voluntary не принимается — INPUT_VALIDATION', async () => {
-    const res = await uc().handle(
-      { streamId: STREAM, studentId: STUDENT, cause: 'voluntary' } as never,
-      mentor,
-      REQ,
-    );
-
-    expectErr(res, 'INPUT_VALIDATION');
-    expect(stored().status).toBe('active');
-  });
-
   it('студента нет — STUDENT_NOT_FOUND; потока нет — STREAM_NOT_FOUND', async () => {
     expectErr(
       await uc().handle(

@@ -4,7 +4,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetStreamEnrollmentKeyUc } from './get-stream-enrollment-key.uc';
 import {
   admin,
-  anonymous,
   makeEnv,
   mentor,
   organizer,
@@ -64,12 +63,6 @@ describe('GetStreamEnrollmentKeyUc', () => {
 
     expectErr(res, 'ACCESS_DENIED');
     expect(JSON.stringify(res)).not.toContain('зимний-набор');
-  });
-
-  it('гость не допущен (callers: user) — UNAUTHORIZED', async () => {
-    const res = await uc().handle(input, anonymous as never, REQ);
-
-    expectErr(res, 'UNAUTHORIZED');
   });
 
   it('потока нет — STREAM_NOT_FOUND { streamId }', async () => {

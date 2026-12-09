@@ -118,17 +118,6 @@ describe('CompleteStudentUc', () => {
     ]);
   });
 
-  it('исход abandoned не принимается — INPUT_VALIDATION', async () => {
-    const res = await uc().handle(
-      { streamId: STREAM, studentId: STUDENT, outcome: 'abandoned' } as never,
-      mentor,
-      REQ,
-    );
-
-    expectErr(res, 'INPUT_VALIDATION');
-    expect(stored().status).toBe('active');
-  });
-
   it('студента нет — STUDENT_NOT_FOUND', async () => {
     const error = expectErr(
       await uc().handle(

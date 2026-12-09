@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import type { QuestionnairePool } from '@u7-scl/domain/questionnaire';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import {
@@ -127,11 +127,6 @@ describe('SkipClarificationUc — доступ (isRespondent)', () => {
     ['администратор', admin],
   ])('%s — ACCESS_DENIED, ничего не записано', async (_, who) => {
     expectErr(await run(to('q1'), who), 'ACCESS_DENIED');
-    untouched();
-  });
-
-  it('гость — UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await run(to('q1'), new GuestCaller()), 'UNAUTHORIZED');
     untouched();
   });
 });

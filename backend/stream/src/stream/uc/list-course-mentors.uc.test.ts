@@ -12,7 +12,6 @@ import {
   MENTOR_ID,
   MODULE,
   makeEnv,
-  mentor,
   OTHER_ID,
   REQ,
   state,
@@ -110,19 +109,5 @@ describe('ListCourseMentorsUc', () => {
     const res = await ucWith(failing).handle({ courseId: COURSE }, system, REQ);
 
     expectErr(res, 'SERVER_INTERNAL');
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.answerWith();
-
-    const res = await ucWith(courseOf([])).handle(
-      { courseId: COURSE },
-      mentor as never,
-      REQ,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

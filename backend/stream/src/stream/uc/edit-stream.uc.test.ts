@@ -4,7 +4,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { EditStreamUc } from './edit-stream.uc';
 import {
   admin,
-  anonymous,
   FUTURE_START,
   makeEnv,
   mentor,
@@ -60,17 +59,6 @@ describe('EditStreamUc — права и поиск', () => {
     const res = await uc().handle({ ...base, title: 'Другое' }, caller, REQ);
 
     expectErr(res, 'ACCESS_DENIED');
-    nothingWritten();
-  });
-
-  it('гость не допущен (callers: user) — UNAUTHORIZED', async () => {
-    const res = await uc().handle(
-      { ...base, title: 'Другое' },
-      anonymous as never,
-      REQ,
-    );
-
-    expectErr(res, 'UNAUTHORIZED');
     nothingWritten();
   });
 
@@ -509,9 +497,5 @@ describe('EditStreamUc — версия (D-57)', () => {
 
     expect(expectOk(res)).toEqual({ changed: true });
     expect(savedState()).toMatchObject({ title: 'Другое', version: 4 });
-  });
-
-  it('expectedVersion не передан — сверки нет', async () => {
-    expectOk(await uc().handle({ ...base, title: 'Другое' }, mentor, REQ));
   });
 });

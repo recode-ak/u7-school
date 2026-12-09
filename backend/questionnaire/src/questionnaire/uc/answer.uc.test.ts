@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import type { QuestionnairePool } from '@u7-scl/domain/questionnaire';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { AnswerUc } from './answer.uc';
@@ -188,9 +188,4 @@ describe('AnswerUc — доступ (isRespondent)', () => {
       expect(env.stored().answers).toEqual([]);
     },
   );
-
-  it('гость — UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await run(to('q1', 'yes'), new GuestCaller()), 'UNAUTHORIZED');
-    untouched();
-  });
 });

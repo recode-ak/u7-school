@@ -5,14 +5,14 @@ import {
   STUDENT_GROUP_KEY,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   approvedBy,
   DECLINED,
   EXCLUDED,
   LISTED,
   makeEnv,
-  mentor,
+  type mentor,
   PARTICIPANT,
   PENDING,
   participantState,
@@ -112,14 +112,6 @@ for (const { name, make, hit, miss } of REACTIONS) {
 
     it('участника нет — пусто, не ошибка', async () => {
       expect(expectOk(await ask())).toEqual([]);
-    });
-
-    it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-      const res = await ask(mentor);
-
-      expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-        callerKind: 'user',
-      });
     });
   });
 }
