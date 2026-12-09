@@ -3061,3 +3061,174 @@ describe('StudentAr.sessionStats (Р-8)', () => {
     ).toBe(67);
   });
 });
+
+// ── Сводка человека: моменты учёбы, конец участия, исход «как есть» (Р-3, Р-5, Р-6) ──
+// Подсчёт дней и недель по моментам — `StudyCalendar`, сборка строк — `UserStudyDqs`;
+// здесь — три вопроса записи. Моменты в тестах не совпадают друг с другом: порядок
+// и дубли `studyMoments` не предмет проверки.
+
+describe('StudentAr.studyMoments — моменты учёбы (Р-6)', () => {
+  const sorted = (moments: readonly number[]) =>
+    [...moments].sort((a, b) => a - b);
+  const momentsOf = (extra: Partial<StudentState>) =>
+    sorted(restore('active', extra).studyMoments());
+
+  it('завершённые шаги студента — момент на каждый completedAt', () => {
+    expect(
+      momentsOf({
+        steps: [
+          completed(STEP_1, B, B + mins(5)),
+          completed(STEP_2, B, B + mins(9)),
+        ],
+      }),
+    ).toEqual([B + mins(5), B + mins(9)]);
+  });
+
+  it('зачёт синхронизацией — не занятие: остаётся только работа студента', () => {
+    expect(
+      momentsOf({
+        steps: [
+          credited(STEP_1, B, B + mins(2)),
+          completed(STEP_2, B, B + mins(9)),
+        ],
+      }),
+    ).toEqual([B + mins(9)]);
+  });
+
+  it('выданный незавершённый шаг — не занятие («призрак» без работы)', () => {
+    expect(momentsOf({ steps: [issued(STEP_1, B)] })).toEqual([]);
+  });
+
+  it('занятие даёт startedAt и lastActionAt', () => {
+    expect(
+      momentsOf({
+        studySessions: [
+          closedSession(B, B + mins(30), 'self', {
+            lastActionAt: B + mins(25),
+          }),
+        ],
+      }),
+    ).toEqual([B, B + mins(25)]);
+  });
+
+  it('открытое занятие тоже даёт моменты', () => {
+    expect(
+      momentsOf({
+        studySessions: [openSession(B, { lastActionAt: B + mins(12) })],
+      }),
+    ).toEqual([B, B + mins(12)]);
+  });
+
+  it('восстановленное занятие: только lastActionAt — начало оценено, а не измерено', () => {
+    expect(
+      momentsOf({
+        studySessions: [
+          closedSession(B, B + mins(10), 'reconstructed', {
+            lastActionAt: B + mins(10),
+          }),
+        ],
+      }),
+    ).toEqual([B + mins(10)]);
+  });
+
+  it('шаги и несколько занятий складываются в одно множество моментов', () => {
+    expect(
+      momentsOf({
+        steps: [completed(STEP_1, B, B + mins(5))],
+        studySessions: [
+          closedSession(B, B + mins(30), 'self', {
+            lastActionAt: B + mins(20),
+          }),
+          closedSession(B + DAY, B + DAY + mins(40), 'self', {
+            lastActionAt: B + DAY + mins(35),
+          }),
+        ],
+      }),
+    ).toEqual([B, B + mins(5), B + mins(20), B + DAY, B + DAY + mins(35)]);
+  });
+
+  it('нет шагов и занятий — пусто', () => {
+    expect(restore('active').studyMoments()).toEqual([]);
+  });
+
+  it('lastActivityAt правилом не затронут: выдача шага остаётся активностью', () => {
+    const ar = restore('active', { steps: [issued(STEP_1, B)] });
+
+    expect(ar.lastActivityAt()).toBe(B);
+    expect(ar.studyMoments()).toEqual([]);
+  });
+});
+
+describe('StudentAr.endedAt — конец участия (Р-5)', () => {
+  const UPDATED = T0 + 3 * DAY;
+  const COMPLETED = T0 + 2 * DAY;
+
+  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+    'завершённая запись (%s) — completedAt',
+    (status) => {
+      const ar = restore(status, {
+        completedAt: COMPLETED,
+        updatedAt: UPDATED,
+      });
+
+      expect(ar.endedAt()).toBe(COMPLETED);
+    },
+  );
+
+  it('завершённая старая запись без completedAt — updatedAt', () => {
+    const ar = restore('advanced', { updatedAt: UPDATED });
+
+    expect(ar.endedAt()).toBe(UPDATED);
+  });
+
+  it('ушедший — updatedAt (дата ухода не хранится, приблизительная)', () => {
+    const ar = restore('abandoned', {
+      abandonDetails: { who: 'self', cause: 'voluntary' },
+      updatedAt: UPDATED,
+    });
+
+    expect(ar.endedAt()).toBe(UPDATED);
+  });
+
+  it.each(['enrolled', 'active', 'requested', 'declined'] as const)(
+    '%s — конца нет',
+    (status) => {
+      expect(restore(status, { updatedAt: UPDATED }).endedAt()).toBeUndefined();
+    },
+  );
+});
+
+describe('StudentAr.studyOutcome — исход «как есть» (Р-3)', () => {
+  it.each([
+    'enrolled',
+    'active',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+  ] as const)('%s — статус без причины', (status) => {
+    expect(restore(status).studyOutcome()).toStrictEqual({ status });
+  });
+
+  it.each([
+    ['voluntary', 'self'],
+    ['by_mentor', 'mentor'],
+    ['inactivity', 'mentor'],
+  ] as const)('ушёл, причина %s — статус и причина', (cause, who) => {
+    const ar = restore('abandoned', { abandonDetails: { who, cause } });
+
+    expect(ar.studyOutcome()).toStrictEqual({ status: 'abandoned', cause });
+  });
+
+  it('старая запись abandoned без abandonDetails — ушёл, причина не записана', () => {
+    expect(restore('abandoned').studyOutcome()).toStrictEqual({
+      status: 'abandoned',
+    });
+  });
+
+  it.each(['requested', 'declined'] as const)(
+    '%s — не участник, исхода нет',
+    (status) => {
+      expect(restore(status).studyOutcome()).toBeUndefined();
+    },
+  );
+});

@@ -36,6 +36,7 @@ import {
   type SessionSummary,
   WARN_AFTER_DAYS,
 } from './student.types';
+import type { StudyOutcome } from './study-outcome.types';
 import { StudySessionLog, StudySessionViewVo } from './study-session-log';
 
 const {
@@ -419,6 +420,37 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
+   * Конец участия: у завершённой — момент выпуска (`graduatedAt`), у
+   * ушедшей — `updatedAt`. Дата ухода не хранится, поэтому приблизительная:
+   * после ухода запись меняет только `reinstate`, а он делает её живой.
+   * Живая запись и не участник — `undefined`.
+   */
+  endedAt(): Timestamp | undefined {
+    switch (this.outcomeCategory()) {
+      case 'completed':
+        return this.graduatedAt();
+      case 'abandoned':
+        return this.state.updatedAt;
+      default:
+        return undefined;
+    }
+  }
+
+  /**
+   * Исход участия «как есть»: статус участника и причина ухода, если она
+   * записана (старые `abandoned` без `abandonDetails` — без причины).
+   * Единственная точка знания «статус + причина → исход»; не участник
+   * (заявка, отклонённая) — `undefined`.
+   */
+  studyOutcome(): StudyOutcome | undefined {
+    const status = MEMBER_STATUSES.find((it) => it === this.state.status);
+    if (status === undefined) return undefined;
+    const cause =
+      status === 'abandoned' ? this.state.abandonDetails?.cause : undefined;
+    return cause === undefined ? { status } : { status, cause };
+  }
+
+  /**
    * Точка отсчёта срока пересмотра: выпуск или последнее «оставить»,
    * что позже. Запись без основания — `undefined`.
    */
@@ -508,6 +540,20 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       if (latest === undefined || at > latest) latest = at;
     }
     return latest;
+  }
+
+  /**
+   * Моменты учёбы — материал «дней занятий» и «недель» сводки: завершения
+   * своих шагов и моменты занятий (`StudySessionLog.moments`). Отличие от
+   * `lastActivityAt` сознательное: выдача шага — активность для отсчёта
+   * бездействия, но не занятие, иначе шаг, выданный при запуске потока, дал
+   * бы «день занятия» без работы. Порядок и повторы не гарантируются.
+   */
+  studyMoments(): Timestamp[] {
+    const completions = this.ownSteps().flatMap((step) =>
+      step.completedAt === undefined ? [] : [step.completedAt],
+    );
+    return [...completions, ...this.sessions().moments()];
   }
 
   /**

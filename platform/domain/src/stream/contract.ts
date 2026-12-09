@@ -73,6 +73,7 @@ export {
 } from './stream/uc/get-stream-presence.uc';
 export { GetStreamProgressUcDef } from './stream/uc/get-stream-progress.uc';
 export { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
+export { GetUserMentoringUcDef } from './stream/uc/get-user-mentoring.uc';
 export { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 export { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
 export { ListStreamGroupExclusionsUcDef } from './stream/uc/list-stream-group-exclusions.uc';
@@ -96,7 +97,11 @@ export { SessionSweepJobDef } from './student/job/session-sweep.job';
 export type { StudentView } from './student/student.ar';
 export { StudentErrors } from './student/student.errors';
 export { StudentEvents } from './student/student.events';
-export type { ModuleOutcome, StudentStatus } from './student/student.state';
+export type {
+  MemberStatus,
+  ModuleOutcome,
+  StudentStatus,
+} from './student/student.state';
 export type {
   CompletionResult,
   LagLevel,
@@ -112,6 +117,10 @@ export type {
   StudentCard,
   TimeCategory,
 } from './student/student.types';
+export type {
+  AbandonCause,
+  StudyOutcome,
+} from './student/study-outcome.types';
 export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 export { ApproveEnrollmentRequestUcDef } from './student/uc/approve-enrollment-request.uc';
 export { CompleteStepUcDef } from './student/uc/complete-step.uc';
@@ -132,6 +141,7 @@ export {
   GetStudentProgressUcDef,
   type StudentProgress,
 } from './student/uc/get-student-progress.uc';
+export { GetUserStudyUcDef } from './student/uc/get-user-study.uc';
 export { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
 export { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 export { ListEnrollmentRequestsUcDef } from './student/uc/list-enrollment-requests.uc';
@@ -147,3 +157,15 @@ export type {
   GroupMemberTarget,
   StudentGroupKey,
 } from './student-group.types';
+export type {
+  OutcomeCount,
+  UserMentoring,
+  UserMentoringRow,
+  UserMentoringSummary,
+} from './user-mentoring.types';
+export type {
+  StudyRhythm,
+  UserStudy,
+  UserStudyRow,
+  UserStudySummary,
+} from './user-study.types';

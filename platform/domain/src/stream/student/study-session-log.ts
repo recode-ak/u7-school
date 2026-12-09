@@ -135,6 +135,19 @@ export class StudySessionLog {
   }
 
   /**
+   * Моменты занятий — начало и последнее действие каждого занятия. У
+   * восстановленного (`reconstructed`) только последнее действие: начало
+   * оценено по медиане, а не измерено. Порядок и повторы не гарантируются.
+   */
+  moments(): Timestamp[] {
+    return this.sessions.flatMap((session) =>
+      session.closedBy === 'reconstructed'
+        ? [session.lastActionAt]
+        : [session.startedAt, session.lastActionAt],
+    );
+  }
+
+  /**
    * Итог занятия: длительность в полных минутах и шаги, отмеченные самим
    * студентом в отрезке `[startedAt, endedAt]` (открытое — до последнего
    * действия); зачтённые синхронизацией не в счёт.

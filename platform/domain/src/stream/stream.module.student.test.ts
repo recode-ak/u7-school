@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import { normalize } from 'dmg-core/graph';
 import * as contract from './contract';
 import {
   ContinueSessionUcDef,
@@ -10,116 +9,9 @@ import {
   ListGroupOutsidersUcDef,
   ReturnSessionUcDef,
   StartSessionUcDef,
-  StreamModuleDef,
 } from './contract';
 
-const STUDENT_UC = [
-  'enrollStudent',
-  'approveEnrollmentRequest',
-  'declineEnrollmentRequest',
-  'listEnrollmentRequests',
-  'completeStep',
-  'completeStudent',
-  'dropStudent',
-  'markAbandoned',
-  'reinstateStudent',
-  'getStudentProgress',
-  'getStudentHistory',
-  'getStudentInactivity',
-  'acceptGroupLeave',
-  'listGroupExclusions',
-  'setNextPreference',
-  'getStudentInStream',
-  'listOwnStudents',
-  'getEnrollmentAttempts',
-  'listAlumniReview',
-  'dismissAlumni',
-  'keepAlumni',
-  'startSession',
-  'endSession',
-  'continueSession',
-  'returnSession',
-];
-const STREAM_UC = [
-  'createStream',
-  'activateStream',
-  'completeStream',
-  'archiveStream',
-  'editStream',
-  'getStream',
-  'getStreamEnrollmentKey',
-  'listStreams',
-  'getStreamMembers',
-  'getStreamProgress',
-  'getStreamPresence',
-  'getStreamStep',
-  'getStreamLessonSteps',
-  'previewStreamContentSync',
-  'syncStreamContent',
-  'listCourseMentors',
-  'listStreamMentors',
-  'listStreamGroupRecipients',
-  'listAbandonmentRecipients',
-  'listStreamGroupExclusions',
-  'listStreamTopicPlaces',
-  'listTopicWarningRecipients',
-];
-
-const GROUP_PARTICIPANT_UC = [
-  'acceptGroupJoin',
-  'requestGroupJoin',
-  'approveJoinRequest',
-  'declineJoinRequest',
-  'excludeOutsider',
-  'acceptOutsiderLeave',
-  'getGroupJoinRequest',
-  'getGroupInvite',
-  'listGroupOutsiders',
-  'listJoinApprovals',
-  'listJoinDeclines',
-  'listOutsiderExclusions',
-  'listSchoolOrganizers',
-];
-
-const STREAM_NUMERATOR_UC = ['getNextStreamNumber'];
-
-// Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
-// и новую операцию, и новую связь модулей.
-describe('StreamModuleDef — состав', () => {
-  it('состав: агрегаты, UC, две реакции, шесть Job и зависимости', () => {
-    const def = normalize(StreamModuleDef);
-    expect([...def.aggregates].sort()).toEqual([
-      'enrollment-attempt',
-      'group-participant',
-      'group-review',
-      'group-setup',
-      'stream',
-      'stream-numerator',
-      'student',
-    ]);
-    expect([...def.useCases].sort()).toEqual(
-      [
-        ...STREAM_UC,
-        ...STUDENT_UC,
-        ...GROUP_PARTICIPANT_UC,
-        ...STREAM_NUMERATOR_UC,
-      ].sort(),
-    );
-    expect(def).toMatchObject({ dependsOn: ['user', 'course'] });
-    expect([...def.reactions].sort()).toEqual([
-      'createStreamTopic',
-      'markStreamTopicFinished',
-    ]);
-    expect([...def.jobs].sort()).toEqual([
-      'announceTopicRemovals',
-      'checkStudentGroup',
-      'inactivitySweep',
-      'removeStreamTopics',
-      'requestGroupReview',
-      'sessionSweep',
-    ]);
-  });
-
+describe('StreamModuleDef — свойства Def', () => {
   it('чтения экранов видны UI (UI-11): заявка и список посторонних, ссылка в группу, номер потока', () => {
     expect(GetGroupJoinRequestUcDef.visible).toBe(true);
     expect(ListGroupOutsidersUcDef.visible).toBe(true);

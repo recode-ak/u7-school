@@ -1,0 +1,90 @@
+import { beforeEach, describe, expect, it } from 'bun:test';
+import { StreamAr } from '@u7-scl/domain/stream';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { expectOk } from 'dmg-core/testing';
+import {
+  MENTOR_ID,
+  makeEnv,
+  OTHER_ID,
+  owner,
+  REQ,
+  streamOf,
+  studentState,
+} from '../../student/uc/student-uc.fixture';
+import { GetUserMentoringUc } from './get-user-mentoring.uc';
+
+// Сводка «Менторство» человека: UC — только проводка. Потоки — выборка по
+// `mentorId` из входа, участники — по каждому потоку (`findByStream`), сборка —
+// `UserMentoringDqs`. Корзины исходов, счёт людей, заявки — тесты DQS
+// (user-mentoring.dqs.test.ts).
+
+const OWN_1 = '11111111-1111-4111-8111-111111111111';
+const OWN_2 = '22222222-2222-4222-8222-222222222223';
+const FOREIGN_1 = '33333333-3333-4333-8333-333333333334';
+const MY_STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f10';
+const MY_SECOND_STREAM = 'a1111111-1111-4111-8111-111111111111';
+const FOREIGN_STREAM = 'a2222222-2222-4222-8222-222222222222';
+
+let env: ReturnType<typeof makeEnv>;
+const ask = (userId: string) =>
+  new GetUserMentoringUc(env.deps, StreamModuleDef).handle(
+    { userId },
+    owner,
+    REQ,
+  );
+
+beforeEach(() => {
+  env = makeEnv();
+  const streams = [
+    streamOf('active', { uuid: MY_STREAM, mentorId: MENTOR_ID }),
+    streamOf('completed', { uuid: MY_SECOND_STREAM, mentorId: MENTOR_ID }),
+    streamOf('active', { uuid: FOREIGN_STREAM, mentorId: OTHER_ID }),
+  ];
+  env.seedStreams(...streams);
+  // Выборка фейка отвечает по фильтру: ответит правильно, только если UC передал mentorId.
+  env.streams.findAll = async (filter) =>
+    streams
+      .filter(
+        (s) => filter?.mentorId === undefined || s.mentorId === filter.mentorId,
+      )
+      .map((s) => StreamAr.restore(s));
+  env.seedStudents(
+    studentState('active', { uuid: OWN_1, userId: OWN_1, streamId: MY_STREAM }),
+    studentState('advanced', {
+      uuid: OWN_2,
+      userId: OWN_2,
+      streamId: MY_SECOND_STREAM,
+    }),
+    studentState('active', {
+      uuid: FOREIGN_1,
+      userId: FOREIGN_1,
+      streamId: FOREIGN_STREAM,
+    }),
+  );
+});
+
+describe('GetUserMentoringUc', () => {
+  it('потоки только указанного ментора: поток другого ментора не попадает', async () => {
+    const res = expectOk(await ask(MENTOR_ID));
+
+    expect(res.streams.map((row) => row.streamId).sort()).toEqual(
+      [MY_STREAM, MY_SECOND_STREAM].sort(),
+    );
+  });
+
+  it('участники каждого потока подгружены: людей в строке и в итогах — только из потоков ментора', async () => {
+    const res = expectOk(await ask(MENTOR_ID));
+
+    const rowOf = (streamId: string) =>
+      res.streams.find((row) => row.streamId === streamId);
+    expect(rowOf(MY_STREAM)?.students).toBe(1);
+    expect(rowOf(MY_SECOND_STREAM)?.students).toBe(1);
+    expect(res.summary?.people).toBe(2);
+  });
+
+  it('у человека без потоков — пустой список без summary', async () => {
+    const res = expectOk(await ask('99999999-9999-4999-8999-999999999999'));
+
+    expect(res).toStrictEqual({ streams: [] });
+  });
+});

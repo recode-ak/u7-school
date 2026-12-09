@@ -1,5 +1,6 @@
 import {
   GetStudentProgressUcDef,
+  SchoolDay,
   StreamMembersDqs,
   type StreamModuleDef,
   StudentErrors,
@@ -39,7 +40,7 @@ export class GetStudentProgressUc extends UseCaseFromDef<
     _: undefined,
     __: UnitOfWork,
   ) {
-    const { students, streams } = this.resolve;
+    const { students, streams, schoolZone } = this.resolve;
     const student = await students.findById(studentId);
     if (!student) return StudentErrors.NOT_FOUND.err();
     const view = student.viewAt(this.now());
@@ -61,6 +62,7 @@ export class GetStudentProgressUc extends UseCaseFromDef<
         module: dqs.computeProgress(),
         projects: dqs.computeStreamProjectProgress(),
         awaitsOutcome: dqs.awaitsOutcome(),
+        days: dqs.daysInStudy(new SchoolDay(schoolZone), this.now()),
         card: dqs.computeStudentCard(lag),
         tree: dqs.buildNavigationTree(),
         step:

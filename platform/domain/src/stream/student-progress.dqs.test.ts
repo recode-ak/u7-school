@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'bun:test';
+import { LocalZone } from '@u7-scl/kernel';
+import { SchoolDay } from './school-day';
 import { StudentAr } from './student/student.ar';
 import { closedSession, stored } from './student/student.fixture';
 import type { StudentState, StudySession } from './student/student.state';
@@ -567,4 +569,111 @@ describe('StudentProgressDqs.buildStepHistory', () => {
     expect(entry?.stepId).toBe(UNKNOWN);
     expect(entry?.position).toBeUndefined();
   });
+});
+
+// Сумма времени и дни в обучении — для сводки человека и экрана прогресса (Р-4, Р-9).
+
+describe('StudentProgressDqs.studyTime — сумма времени на шагах', () => {
+  it('сумма времени по шагам, у которых оно есть', () => {
+    const student = timed([done(A, 3), done(B, 5)], WHOLE);
+
+    expect(dqs(student).studyTime()).toBe(8 * MIN);
+  });
+
+  it('шаг без времени (завершён вне занятий) в сумму не входит', () => {
+    const outside = done(B, 5, T + 2 * 24 * 60 * MIN);
+    const student = timed([done(A, 3), outside], WHOLE);
+
+    expect(dqs(student).studyTime()).toBe(3 * MIN);
+  });
+
+  it('шаг нулевой длины внутри занятия — 0, а не «нет данных»', () => {
+    expect(dqs(timed([done(A, 0)], WHOLE)).studyTime()).toBe(0);
+  });
+
+  it('ни у одного шага нет времени — undefined: нет занятий, шаги выданы или зачтены синхронизацией', () => {
+    const synced: Step = {
+      stepId: B,
+      status: 'completed',
+      issuedAt: T,
+      completedAt: T,
+      completionSource: 'content_sync',
+    };
+
+    expect(dqs(studentOf([done(A, 5)])).studyTime()).toBeUndefined();
+    expect(dqs(timed([open(A)], WHOLE)).studyTime()).toBeUndefined();
+    expect(dqs(timed([synced], WHOLE)).studyTime()).toBeUndefined();
+    expect(dqs(timed([], WHOLE)).studyTime()).toBeUndefined();
+  });
+});
+
+describe('StudentProgressDqs.daysInStudy — дни в обучении по дням школы', () => {
+  const school = new SchoolDay(LocalZone.of('Asia/Oral'));
+  const DAY = 24 * 60 * MIN;
+  /** 2026-06-01 10:00 UTC = 15:00 по Уральску. */
+  const ENROLLED = Date.UTC(2026, 5, 1, 10);
+  const daysOf = (
+    status: StudentState['status'],
+    at: number,
+    extra: Partial<StudentState> = {},
+  ) =>
+    dqs(
+      StudentAr.restore(stored(status, { enrolledAt: ENROLLED, ...extra })),
+    ).daysInStudy(school, at);
+
+  it('в день записи — 1-й день', () => {
+    expect(daysOf('active', ENROLLED)).toBe(1);
+    expect(daysOf('active', ENROLLED + 3 * 60 * MIN)).toBe(1);
+  });
+
+  it('через двое суток — 3-й день', () => {
+    expect(daysOf('active', ENROLLED + 2 * DAY)).toBe(3);
+  });
+
+  it('зачислен до старта потока (enrolled) тоже считается от дня записи', () => {
+    expect(daysOf('enrolled', ENROLLED + DAY)).toBe(2);
+  });
+
+  it('не меньше 1: «сейчас» раньше записи (расхождение часов) — 1', () => {
+    expect(daysOf('active', ENROLLED - 5 * DAY)).toBe(1);
+  });
+
+  it('день школы, а не UTC: запись 23:30 по школе, «сейчас» 00:30 — уже 2-й день', () => {
+    const late = Date.UTC(2026, 5, 1, 18, 30);
+
+    expect(
+      daysOf('active', Date.UTC(2026, 5, 1, 19, 30), { enrolledAt: late }),
+    ).toBe(2);
+  });
+
+  it('у закрытой записи конец — endedAt, а не «сейчас»: ушедший', () => {
+    const left = daysOf('abandoned', ENROLLED + 400 * DAY, {
+      abandonDetails: { who: 'self', cause: 'voluntary' },
+      updatedAt: ENROLLED + 2 * DAY,
+    });
+
+    expect(left).toBe(3);
+  });
+
+  it('у закрытой записи конец — endedAt, а не «сейчас»: завершил (completedAt, не updatedAt)', () => {
+    const graduate = daysOf('advanced', ENROLLED + 400 * DAY, {
+      completedAt: ENROLLED + 4 * DAY,
+      updatedAt: ENROLLED + 9 * DAY,
+    });
+
+    expect(graduate).toBe(5);
+  });
+
+  it('у живой записи конец — «сейчас», updatedAt не участвует', () => {
+    expect(
+      daysOf('active', ENROLLED + 6 * DAY, { updatedAt: ENROLLED + DAY }),
+    ).toBe(7);
+  });
+
+  it.each(['requested', 'declined'] as const)(
+    '%s — не участник, дней нет',
+    (status) => {
+      expect(daysOf(status, ENROLLED + 2 * DAY)).toBeUndefined();
+    },
+  );
 });

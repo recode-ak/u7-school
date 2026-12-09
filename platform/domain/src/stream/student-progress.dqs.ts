@@ -1,5 +1,6 @@
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
-import type { ReadonlyAr } from 'dmg-core';
+import type { ReadonlyAr, Timestamp } from 'dmg-core';
+import type { SchoolDay } from './school-day';
 import { DurationSample } from './student/duration-sample';
 import type { StudentAr } from './student/student.ar';
 import type { StepRecord } from './student/student.state';
@@ -274,6 +275,32 @@ export class StudentProgressDqs {
       else stats.deep++;
     }
     return stats;
+  }
+
+  /**
+   * Время на шагах (мс): сумма `studyTimeOf` по тем же шагам, что статистика
+   * времени; ни у одного шага времени нет — `undefined`, а не 0.
+   */
+  studyTime(): number | undefined {
+    let total: number | undefined;
+    for (const step of stepsOf(this.student)) {
+      const duration = this.student.studyTimeOf(step.stepId);
+      if (duration !== undefined) total = (total ?? 0) + duration;
+    }
+    return total;
+  }
+
+  /**
+   * Дни в обучении: дни школы от дня зачисления до дня конца участия
+   * (`endedAt`, у живой — `at`) включительно, не меньше 1. Только участник:
+   * у заявки и отклонённой — `undefined`. Конец — выход, а не «сегодня»
+   * (Р-9 брифа `user-study`).
+   */
+  daysInStudy(day: SchoolDay, at: Timestamp): number | undefined {
+    if (!this.student.isMember()) return undefined;
+    const end = this.student.endedAt() ?? at;
+    const from = day.dayNumber(this.student.view().enrolledAt);
+    return Math.max(1, day.dayNumber(end) - from + 1);
   }
 
   /** Медиана минут на шаг (устойчива к выбросам) и преобладающая категория времени. */

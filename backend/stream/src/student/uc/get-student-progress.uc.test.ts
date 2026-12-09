@@ -214,3 +214,27 @@ describe('GetStudentProgressUc — «ждёт итога» (awaitsOutcome)', () 
     expect(await awaits()).toBe(true);
   });
 });
+
+// Дни в обучении (`progress.days`): правило — `StudentProgressDqs.daysInStudy`
+// (student-progress.dqs.test.ts); здесь — что UC передаёт зону школы и «сейчас».
+
+describe('GetStudentProgressUc — дни в обучении (days)', () => {
+  /** 23:30 по школе (Asia/Oral, UTC+5), день записи; «сейчас» — 00:30 следующего дня. */
+  const ENROLLED = Date.UTC(2026, 5, 1, 18, 30);
+  const NOW = Date.UTC(2026, 5, 1, 19, 30);
+
+  const daysOf = async (status: StudentState['status']) => {
+    env = makeEnv(NOW);
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(studentState(status, { enrolledAt: ENROLLED }));
+    return expectOk(await ask()).progress?.days;
+  };
+
+  it('days считается по дням школы: 23:30 и 00:30 — второй день (в UTC был бы первый)', async () => {
+    expect(await daysOf('active')).toBe(2);
+  });
+
+  it('у заявки поля days нет', async () => {
+    expect(await daysOf('requested')).toBeUndefined();
+  });
+});

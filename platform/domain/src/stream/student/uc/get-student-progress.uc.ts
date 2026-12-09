@@ -50,6 +50,12 @@ export const GetStudentProgressUcDef = UseCaseDef.define({
           awaitsOutcome: F.boolean(
             'Программа пройдена, итога нет — запись ждёт решения ментора',
           ),
+          days: v.pipe(
+            v.optional(F.int('Дней в обучении')),
+            v.description(
+              'Дней в обучении по дням школы: от дня зачисления (первый день) до конца участия, у живой записи — до сегодня; у заявки и отклонённой — нет',
+            ),
+          ),
           card: StudentCardVo,
           tree: NavigationTreeVo,
           step: v.optional(

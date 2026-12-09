@@ -74,4 +74,6 @@ export type {
 } from './student-group.types';
 export * from './student-progress.dqs';
 export * from './student-reinstatement.dcs';
+export * from './user-mentoring.dqs';
+export * from './user-study.dqs';
 export const STREAM_DOMAIN_VERSION = '1.0.0';

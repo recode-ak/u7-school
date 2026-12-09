@@ -349,7 +349,14 @@
 
 - Q-2…Q-5, Q-7, Q-8 — по рекомендации брифа.
 - Q-6: состав `user.module.test.ts` — в области трека, удаляется отдельным коммитом в шаге ревью Ф2 (TST-08); `peer-review.module.test.ts` — в Ф3; `course.module.test.ts`, `questionnaire.module.test.ts` — вне трека, путь в `T-DEBT-15`.
-- Q-1 — вопрос Нурболату через herald (`q_f3u1c49v1r`); Ф2 не блокирует.
+- Q-1 — вопрос Нурболату (`q_f3u1c49v1r`): без ответа принят А по таймауту — слова как в сообщении об итоге; spec, решение 7 — поправлено.
+
+- Вопросы Red (orchestrator, тактика):
+  - порядок `getUserMentoring.streams[]` — `startDate` по убыванию (свежие сверху, как `ordered()`);
+  - поток без участников — строка `students: 0`, `outcomes: []`; `summary` есть, если есть хоть один поток (`people: 0`, `outcomes: []`);
+  - участник потока — самая новая запись-**участник** человека (сначала `isMember()`, затем самая новая): поздняя заявка или отклонённая не стирает прошлое участие;
+  - строка без найденного потока — без `title`, `steps` и `studyMs` (как `listOwnStudents`);
+  - `UserStudyDqs(records).streamIds()` / `.build(streams, day, at)`, `UserMentoringDqs(streams, students).build()` — форма из Red принята.
 
 ## Правила (ID `rules.md`)
 

@@ -41,6 +41,7 @@ import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
 import { GetStreamProgressUc } from './stream/uc/get-stream-progress.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
+import { GetUserMentoringUc } from './stream/uc/get-user-mentoring.uc';
 import { ListAbandonmentRecipientsUc } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
 import { ListStreamGroupExclusionsUc } from './stream/uc/list-stream-group-exclusions.uc';
@@ -70,6 +71,7 @@ import { GetStudentHistoryUc } from './student/uc/get-student-history.uc';
 import { GetStudentInStreamUc } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
+import { GetUserStudyUc } from './student/uc/get-user-study.uc';
 import { KeepAlumniUc } from './student/uc/keep-alumni.uc';
 import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
 import { ListEnrollmentRequestsUc } from './student/uc/list-enrollment-requests.uc';
@@ -179,6 +181,8 @@ export const streamMap = {
     returnSession: ReturnSessionUc,
     getStudentInStream: GetStudentInStreamUc,
     listOwnStudents: ListOwnStudentsUc,
+    getUserStudy: GetUserStudyUc,
+    getUserMentoring: GetUserMentoringUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,
     listAlumniReview: ListAlumniReviewUc,
     dismissAlumni: DismissAlumniUc,

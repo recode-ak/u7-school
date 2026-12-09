@@ -38,6 +38,7 @@ import { GetStreamMembersUcDef } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUcDef } from './stream/uc/get-stream-presence.uc';
 import { GetStreamProgressUcDef } from './stream/uc/get-stream-progress.uc';
 import { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
+import { GetUserMentoringUcDef } from './stream/uc/get-user-mentoring.uc';
 import { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
 import { ListStreamGroupExclusionsUcDef } from './stream/uc/list-stream-group-exclusions.uc';
@@ -67,6 +68,7 @@ import { GetStudentHistoryUcDef } from './student/uc/get-student-history.uc';
 import { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
+import { GetUserStudyUcDef } from './student/uc/get-user-study.uc';
 import { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
 import { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 import { ListEnrollmentRequestsUcDef } from './student/uc/list-enrollment-requests.uc';
@@ -79,8 +81,8 @@ import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 import { StartSessionUcDef } from './student/uc/start-session.uc';
 
 /**
- * Модуль потоков: поток (23 UC, две реакции темы), студент (29 UC, Jobs
- * бездействия и занятий), участник группы студентов (13 UC), круг пересмотра
+ * Модуль потоков: поток (UC, две реакции темы), студент (UC, Jobs
+ * бездействия и занятий), участник группы студентов (UC), круг пересмотра
  * выпускников (Job пересмотра), попытки ввода кодового слова, нумератор
  * потоков школы (UC номера следующего потока) и Job удаления тем по сроку.
  */
@@ -122,6 +124,7 @@ export const StreamModuleDef = ModuleDef.define({
     ListStreamTopicPlacesUcDef,
     ListTopicWarningRecipientsUcDef,
     ListAbandonmentRecipientsUcDef,
+    GetUserMentoringUcDef,
     EnrollStudentUcDef,
     ApproveEnrollmentRequestUcDef,
     DeclineEnrollmentRequestUcDef,
@@ -137,6 +140,7 @@ export const StreamModuleDef = ModuleDef.define({
     AcceptGroupLeaveUcDef,
     ListGroupExclusionsUcDef,
     ListOwnStudentsUcDef,
+    GetUserStudyUcDef,
     SetNextPreferenceUcDef,
     StartSessionUcDef,
     ContinueSessionUcDef,

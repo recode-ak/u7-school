@@ -6,6 +6,10 @@ const HOUR_MS = 3_600_000;
 /** Наибольшее смещение зоны от UTC (UTC+14…UTC−12), часов: окно поиска дня. */
 const MAX_OFFSET_HOURS = 14;
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const DAY_MS = 24 * HOUR_MS;
+const WEEK_DAYS = 7;
+/** 1970-01-01 — четверг: дней от понедельника его недели (сдвиг номера недели). */
+const EPOCH_DAY_FROM_MONDAY = 3;
 
 /** Високосный год по григорианскому календарю. */
 function isLeapYear(year: number): boolean {
@@ -102,6 +106,28 @@ export class SchoolDay {
   /** День школы, в который попадает момент. */
   dayOf(at: Timestamp): string {
     return this.zone.formatInput(at).slice(0, 'YYYY-MM-DD'.length);
+  }
+
+  /**
+   * Номер дня школы, в который попадает момент: число суток от 1970-01-01
+   * до этого дня. Соседние дни — соседние номера; ключ для счёта «дней
+   * занятий» и расстояния в днях.
+   */
+  dayNumber(at: Timestamp): number {
+    const parts = dayParts(this.dayOf(at));
+    // `dayOf` всегда отдаёт настоящий день: иначе — дефект зоны, ошибка сборки.
+    if (parts === undefined) {
+      throw new Error(`SchoolDay: зона дала не день для момента ${at}`);
+    }
+    return Date.UTC(parts.year, parts.month - 1, parts.date) / DAY_MS;
+  }
+
+  /**
+   * Номер недели школы, в которую попадает момент: неделя — с понедельника
+   * по воскресенье дня школы, соседние недели — соседние номера.
+   */
+  weekNumber(at: Timestamp): number {
+    return Math.floor((this.dayNumber(at) + EPOCH_DAY_FROM_MONDAY) / WEEK_DAYS);
   }
 
   /**
