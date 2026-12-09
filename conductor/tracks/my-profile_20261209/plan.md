@@ -65,11 +65,11 @@
 ## Фаза 3: `peer-review` — отзывы о человеке
 
 - [x] Task: Проверить соседа: `git log main -- frontend/peer-review frontend/school`, `herald inbox` — слит ли вынос общего `review-texts.ts` (ФР-2 `test-audit-u7`); слит — `git merge main` до работы — main не сдвинулся с базы `47d0354`, вынос не слит, merge не нужен
-- [x] Task: Бриф `slices/reviews-about.md` — `dmg-tech-lead`: `getUserReviewStats { userId }` (получено, потоков), `listReviewsAbout { userId }` (`allowAll`, по всем потокам, новые сверху), `listMyReviews` — `visible: true` вместе с экраном в Ф9
-- [x] Task: Red — `dmg-test-designer`: счётчик, список о человеке, пусто, отзыв о другом не попадает
-- [x] Task: Green — `dmg-domain-author` (`ReviewsAboutDqs`, два Def, тест состава домена удалить — Q-6), `dmg-api-author` (два UC через готовый `findByRecipient`, `listMyReviews` — через DQS, вертикаль `backend` — два dispatch); `bun run check`
-- [x] Task: Аудит — `dmg-security-auditor` (тексты всем — решение 6 spec; что отдаётся об авторе) и ревью — `dmg-reviewer`
-- [ ] Task: Conductor - User Manual Verification 'peer-review: отзывы о человеке' (Protocol in workflow.md)
+- [x] Task: Бриф `slices/reviews-about.md` — `dmg-tech-lead`: `getUserReviewStats { userId }` (получено, потоков), `listReviewsAbout { userId }` (`allowAll`, по всем потокам, новые сверху), `listMyReviews` — `visible: true` вместе с экраном в Ф9 `886d1d1`
+- [x] Task: Red — `dmg-test-designer`: счётчик, список о человеке, пусто, отзыв о другом не попадает `7571b25` (пусто — тавтология `map`/`Set`, снято ревью; «о другом» — владелец `review.json-repo.test.ts`)
+- [x] Task: Green — `dmg-domain-author` (`ReviewsAboutDqs`, два Def, тест состава домена удалить — Q-6), `dmg-api-author` (два UC через готовый `findByRecipient`, `listMyReviews` — через DQS, вертикаль `backend` — два dispatch); `bun run check` `7571b25`
+- [x] Task: Аудит — `dmg-security-auditor` (тексты всем — решение 6 spec; что отдаётся об авторе) и ревью — `dmg-reviewer` `4ea31b5`, тест свойств Def `getReviewOccasions` — `f0afef0`
+- [x] Task: Conductor - User Manual Verification 'peer-review: отзывы о человеке' (Protocol in workflow.md)
 
 **Приёмка Ф3:** критерий 7 на уровне UC; тест состава домена `peer-review.module.test.ts` удалён, вертикаль `backend` дополнена; репозиторий не менялся; `bun run check` зелёный.
 
