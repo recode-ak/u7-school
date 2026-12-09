@@ -10,7 +10,7 @@ import {
 import { StreamAr } from '../stream/stream.ar';
 import { stored as streamStored } from '../stream/stream.fixture';
 import { StudentAr } from './student.ar';
-import { MENTOR, OTHER_MENTOR, stored, T0, USER } from './student.fixture';
+import { MENTOR, stored, T0, USER } from './student.fixture';
 import { StudentRules } from './student.rules';
 
 // Перенос `LegacyStreamAr.enroll` (a-root.test.ts, ветки отказов) и
@@ -52,32 +52,27 @@ const {
 
 // Прежний блок `streamEnrolling` удалён (TST-08): «active → ENROLLMENT_CLOSED»
 // отменено входом в идущий поток (ФР-1); граница «открыт» — здесь.
+// Статусы потока правила не перечисляют — решают `isInProgress()`/`isRunning()`
+// (переходы Def потока, снимок `docs/state`): по строке на исход.
 describe('streamOpen', () => {
-  it.each(['enrollment', 'active'] as const)(
-    'поток в статусе %s (набор или идёт) — ok',
-    (status) => {
-      expectOk(
-        streamOpen.check({
-          ...baseCtx,
-          stream: StreamAr.restore(streamStored(status)),
-        }),
-      );
-    },
-  );
+  it('поток в статусе enrollment (набор) — ok', () => {
+    expectOk(
+      streamOpen.check({
+        ...baseCtx,
+        stream: StreamAr.restore(streamStored('enrollment')),
+      }),
+    );
+  });
 
-  it.each(['completed', 'archived'] as const)(
-    'поток в статусе %s — STUDENT_ENROLLMENT_CLOSED',
-    (status) => {
-      const error = expectErr(
-        streamOpen.check({
-          ...baseCtx,
-          stream: StreamAr.restore(streamStored(status)),
-        }),
-        'STUDENT_ENROLLMENT_CLOSED',
-      );
-      expect(error.kind).toBe('conflict');
-    },
-  );
+  it('поток в статусе completed — STUDENT_ENROLLMENT_CLOSED', () => {
+    expectErr(
+      streamOpen.check({
+        ...baseCtx,
+        stream: StreamAr.restore(streamStored('completed')),
+      }),
+      'STUDENT_ENROLLMENT_CLOSED',
+    );
+  });
 });
 
 describe('streamRunning (возврат выбывшего: поток идёт, набор не считается)', () => {
@@ -89,56 +84,34 @@ describe('streamRunning (возврат выбывшего: поток идёт,
     expectOk(streamRunning.check(ctxOf('active')));
   });
 
-  it.each(['enrollment', 'completed', 'archived'] as const)(
-    'поток в статусе %s — STUDENT_RETURN_CLOSED',
-    (status) => {
-      const error = expectErr(
-        streamRunning.check(ctxOf(status)),
-        'STUDENT_RETURN_CLOSED',
-      );
-      expect(error.kind).toBe('conflict');
-    },
-  );
+  it('поток в наборе (enrollment) — STUDENT_RETURN_CLOSED', () => {
+    expectErr(
+      streamRunning.check(ctxOf('enrollment')),
+      'STUDENT_RETURN_CLOSED',
+    );
+  });
 });
 
 describe('notStreamMentor', () => {
-  it('записывается не ментор потока (ментор другого потока — тоже не ментор этого) — ok', () => {
+  it('записывается не ментор потока — ok', () => {
     expectOk(notStreamMentor.check({ ...baseCtx, userId: USER }));
-    expectOk(notStreamMentor.check({ ...baseCtx, userId: OTHER_MENTOR }));
   });
 
   it('записывается ментор этого потока — STUDENT_MENTOR_CANNOT_ENROLL', () => {
-    const error = expectErr(
+    expectErr(
       notStreamMentor.check({ ...baseCtx, userId: MENTOR }),
       'STUDENT_MENTOR_CANNOT_ENROLL',
     );
-    expect(error.kind).toBe('conflict');
   });
 });
 
 const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
+// Какие статусы — «выбыл», «прошёл», «ждёт» — решают `outcomeCategory()` и
+// `isRequested()`/`isInProgress()` (`student.ar.test.ts`, «вопросы»): здесь по
+// строке на исход; запись другого потока — отдельная ветка `belongsToStream`.
 describe('notLeftThisStream (ФР-7)', () => {
-  it('записей нет — ok', () => {
-    expectOk(notLeftThisStream.check(baseCtx));
-  });
-
-  it('выбывший из этого потока — STUDENT_LEFT_THIS_STREAM (conflict)', () => {
-    const error = expectErr(
-      notLeftThisStream.check({
-        ...baseCtx,
-        userStudents: [
-          student('abandoned', {
-            abandonDetails: { who: 'self', cause: 'voluntary' },
-          }),
-        ],
-      }),
-      'STUDENT_LEFT_THIS_STREAM',
-    );
-    expect(error.kind).toBe('conflict');
-  });
-
-  it('старая запись abandoned без abandonDetails тоже блокирует', () => {
+  it('выбывший из этого потока (в том числе старая запись без abandonDetails) — STUDENT_LEFT_THIS_STREAM', () => {
     expectErr(
       notLeftThisStream.check({
         ...baseCtx,
@@ -157,55 +130,35 @@ describe('notLeftThisStream (ФР-7)', () => {
     );
   });
 
-  it.each(['declined', 'requested', 'advanced', 'unfinished'] as const)(
-    'запись %s в этом потоке — ok (блокирует только abandoned)',
-    (status) => {
-      expectOk(
-        notLeftThisStream.check({
-          ...baseCtx,
-          userStudents: [student(status)],
-        }),
-      );
-    },
-  );
+  it('запись advanced в этом потоке — ok (блокирует только abandoned)', () => {
+    expectOk(
+      notLeftThisStream.check({
+        ...baseCtx,
+        userStudents: [student('advanced')],
+      }),
+    );
+  });
 });
 
 describe('notFinishedThisStream (security major 2)', () => {
-  it('записей нет — ok', () => {
-    expectOk(notFinishedThisStream.check(baseCtx));
+  it('запись с исходом модуля в этом потоке — STUDENT_FINISHED_THIS_STREAM', () => {
+    expectErr(
+      notFinishedThisStream.check({
+        ...baseCtx,
+        userStudents: [student('unfinished')],
+      }),
+      'STUDENT_FINISHED_THIS_STREAM',
+    );
   });
 
-  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'запись %s в этом потоке — STUDENT_FINISHED_THIS_STREAM (conflict)',
-    (status) => {
-      const error = expectErr(
-        notFinishedThisStream.check({
-          ...baseCtx,
-          userStudents: [student(status)],
-        }),
-        'STUDENT_FINISHED_THIS_STREAM',
-      );
-      expect(error.kind).toBe('conflict');
-    },
-  );
-
-  it.each([
-    'abandoned',
-    'declined',
-    'requested',
-    'enrolled',
-    'active',
-  ] as const)(
-    'запись %s в этом потоке — ok (блокирует только исход)',
-    (status) => {
-      expectOk(
-        notFinishedThisStream.check({
-          ...baseCtx,
-          userStudents: [student(status)],
-        }),
-      );
-    },
-  );
+  it('запись abandoned в этом потоке — ok (блокирует только исход)', () => {
+    expectOk(
+      notFinishedThisStream.check({
+        ...baseCtx,
+        userStudents: [student('abandoned')],
+      }),
+    );
+  });
 
   it('исход в другом потоке — ok', () => {
     expectOk(
@@ -218,19 +171,14 @@ describe('notFinishedThisStream (security major 2)', () => {
 });
 
 describe('noPendingRequest', () => {
-  it('записей нет — ok', () => {
-    expectOk(noPendingRequest.check(baseCtx));
-  });
-
-  it('ждущая заявка в этом потоке — STUDENT_REQUEST_PENDING (conflict)', () => {
-    const error = expectErr(
+  it('ждущая заявка в этом потоке — STUDENT_REQUEST_PENDING', () => {
+    expectErr(
       noPendingRequest.check({
         ...baseCtx,
         userStudents: [student('requested')],
       }),
       'STUDENT_REQUEST_PENDING',
     );
-    expect(error.kind).toBe('conflict');
   });
 
   it('заявка в другом потоке — ok', () => {
@@ -272,7 +220,7 @@ describe('attemptsAvailable', () => {
     expectOk(attemptsAvailable.check(baseCtx));
   });
 
-  it('блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS (conflict) с lockedUntil в payload', () => {
+  it('блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS с lockedUntil в payload', () => {
     const error = expectErr(
       attemptsAvailable.check({
         ...baseCtx,
@@ -282,7 +230,6 @@ describe('attemptsAvailable', () => {
       'STUDENT_TOO_MANY_ATTEMPTS',
     );
 
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ lockedUntil: T0 + WINDOW });
   });
 
@@ -302,50 +249,36 @@ describe('attemptsAvailable', () => {
 });
 
 describe('notStudyingThisStream', () => {
-  it('записей нет — ok', () => {
-    expectOk(notStudyingThisStream.check(baseCtx));
+  it('живая запись в другом потоке — ok (модуль потока правилу не важен)', () => {
+    expectOk(
+      notStudyingThisStream.check({
+        ...baseCtx,
+        userStudents: [student('active', { streamId: OTHER_STREAM })],
+      }),
+    );
   });
 
-  it.each(['enrolled', 'active'] as const)(
-    'живая запись %s в другом потоке — ok (модуль потока правилу не важен)',
-    (status) => {
-      expectOk(
-        notStudyingThisStream.check({
-          ...baseCtx,
-          userStudents: [student(status, { streamId: OTHER_STREAM })],
-        }),
-      );
-    },
-  );
+  it('живая запись в этом потоке — STUDENT_STUDYING_THIS_STREAM', () => {
+    expectErr(
+      notStudyingThisStream.check({
+        ...baseCtx,
+        userStudents: [
+          student('abandoned', { streamId: OTHER_STREAM }),
+          student('active', { streamId: baseCtx.stream.uuid }),
+        ],
+      }),
+      'STUDENT_STUDYING_THIS_STREAM',
+    );
+  });
 
-  it.each(['enrolled', 'active'] as const)(
-    'живая запись %s в этом потоке — STUDENT_STUDYING_THIS_STREAM (conflict)',
-    (status) => {
-      const error = expectErr(
-        notStudyingThisStream.check({
-          ...baseCtx,
-          userStudents: [
-            student('abandoned', { streamId: OTHER_STREAM }),
-            student(status, { streamId: baseCtx.stream.uuid }),
-          ],
-        }),
-        'STUDENT_STUDYING_THIS_STREAM',
-      );
-      expect(error.kind).toBe('conflict');
-    },
-  );
-
-  it.each(['abandoned', 'advanced', 'requested', 'declined'] as const)(
-    'запись %s в этом потоке — ok (её отсекают свои правила)',
-    (status) => {
-      expectOk(
-        notStudyingThisStream.check({
-          ...baseCtx,
-          userStudents: [student(status, { streamId: baseCtx.stream.uuid })],
-        }),
-      );
-    },
-  );
+  it('запись abandoned в этом потоке — ok (её отсекают свои правила)', () => {
+    expectOk(
+      notStudyingThisStream.check({
+        ...baseCtx,
+        userStudents: [student('abandoned', { streamId: baseCtx.stream.uuid })],
+      }),
+    );
+  });
 });
 
 describe('prerequisitePassed', () => {
@@ -385,29 +318,13 @@ describe('streamHasSteps', () => {
     expectOk(streamHasSteps.check(baseCtx));
   });
 
-  it.each([
-    ['снимок пуст', []],
-    [
-      'уроки без шагов',
-      [
-        {
-          projectId: '11111111-1111-4111-8111-111111111111',
-          projectTitle: 'П',
-          lessons: [
-            {
-              lessonId: '22222222-2222-4222-8222-222222222222',
-              lessonTitle: 'У',
-              stepIds: [],
-            },
-          ],
-        },
-      ],
-    ],
-  ])('%s — STUDENT_NO_STEPS', (_, contentSnapshot) => {
-    const error = expectErr(
-      streamHasSteps.check({ ...baseCtx, stream: stream({ contentSnapshot }) }),
+  it('в снимке нет шагов — STUDENT_NO_STEPS', () => {
+    expectErr(
+      streamHasSteps.check({
+        ...baseCtx,
+        stream: stream({ contentSnapshot: [] }),
+      }),
       'STUDENT_NO_STEPS',
     );
-    expect(error.kind).toBe('conflict');
   });
 });

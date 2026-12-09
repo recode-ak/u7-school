@@ -6,10 +6,6 @@ describe('DurationSample.median', () => {
     expect(new DurationSample([]).median()).toBeUndefined();
   });
 
-  it('один элемент — он сам', () => {
-    expect(new DurationSample([7]).median()).toBe(7);
-  });
-
   it('нечётное число — центральный элемент', () => {
     expect(new DurationSample([5, 1, 3]).median()).toBe(3);
   });

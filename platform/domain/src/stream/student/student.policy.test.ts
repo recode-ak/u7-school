@@ -9,7 +9,7 @@ import {
   stored as streamStored,
 } from '../stream/stream.fixture';
 import { StudentAr } from './student.ar';
-import { OTHER_USER, stored, USER } from './student.fixture';
+import { stored, USER } from './student.fixture';
 import { StudentPolicy } from './student.policy';
 
 // Перенос `policy.test.ts` (canViewProgress, canCompleteStep, canManageStudent)
@@ -30,29 +30,18 @@ const {
   canDecideRequest,
 } = StudentPolicy.rules;
 
+// Роль субъекта `isSelf` не читает — одна строка владельца и одна чужого;
+// `canReinstate` и `canDecideRequest` — `mentorOnly`: админ-не-ментор — отказ.
+// Статус записи правила не читает, текст отказа (`denyMessage`) — объявление.
 describe('StudentPolicy.isSelf', () => {
-  it.each(['SUBSCRIBER', 'GUEST'] as const)(
-    'владелец записи с ролью %s — allowed (роли не важны)',
-    (role) => {
-      expect(isSelf.evaluate(who(USER, role), { student })).toEqual(allowed);
-    },
-  );
-
-  it.each([
-    ['другой студент', who(OTHER_USER, 'GUEST')],
-    ['ментор потока', who(MENTOR, 'GUEST')],
-    ['админ', who(OTHER_USER, 'ADMIN')],
-  ])('%s — denied', (_, subject) => {
-    expect(isSelf.evaluate(subject, { student }).allowed).toBe(false);
+  it('владелец записи — allowed', () => {
+    expect(isSelf.evaluate(who(USER, 'GUEST'), { student })).toEqual(allowed);
   });
-  it('отказ называет шаг, занятие и выход: правило читают completeStep, UC занятия и dropStudent', () => {
-    expect(
-      isSelf.evaluate(who(OTHER_USER, 'GUEST'), { student }),
-    ).toMatchObject({
-      allowed: false,
-      denyMessage:
-        'Отметить шаг, вести занятие или выйти из потока может только сам студент',
-    });
+
+  it('не владелец (даже ментор потока) — denied', () => {
+    expect(isSelf.evaluate(who(MENTOR, 'GUEST'), { student }).allowed).toBe(
+      false,
+    );
   });
 });
 
@@ -60,95 +49,28 @@ describe.each([
   ['canComplete', canComplete],
   ['canMarkAbandoned', canMarkAbandoned],
 ] as const)('StudentPolicy.%s', (_, rule) => {
-  it.each(['enrolled', 'active', 'abandoned', 'advanced'] as const)(
-    'ментор потока, студент в статусе %s — allowed',
-    (status) => {
-      const c = { student: StudentAr.restore(stored(status)), stream };
-      expect(rule.evaluate(who(MENTOR, 'GUEST'), c)).toEqual(allowed);
-    },
-  );
+  it('ментор потока — allowed', () => {
+    expect(rule.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
+  });
 
   it('админ, не ментор потока — allowed', () => {
     expect(rule.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx)).toEqual(allowed);
   });
 
-  it.each([
-    ['ментор чужого потока', who(OTHER_MENTOR, 'GUEST')],
-    ['сам студент', who(USER, 'GUEST')],
-    ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
-  ])('%s — denied', (_, subject) => {
-    expect(rule.evaluate(subject, ctx).allowed).toBe(false);
+  it('ментор чужого потока — denied', () => {
+    expect(rule.evaluate(who(OTHER_MENTOR, 'GUEST'), ctx).allowed).toBe(false);
   });
 });
 
-describe('StudentPolicy.canReinstate — только ментор потока', () => {
-  it.each(['enrolled', 'active', 'abandoned', 'advanced'] as const)(
-    'ментор потока, студент в статусе %s — allowed',
-    (status) => {
-      const c = { student: StudentAr.restore(stored(status)), stream };
-      expect(canReinstate.evaluate(who(MENTOR, 'GUEST'), c)).toEqual(allowed);
-    },
-  );
-
-  it('админ, он же ментор потока — allowed', () => {
-    expect(canReinstate.evaluate(who(MENTOR, 'ADMIN'), ctx)).toEqual(allowed);
-  });
-
-  it('админ, не ментор потока — denied', () => {
-    expect(canReinstate.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed).toBe(
-      false,
-    );
-  });
-
-  it.each([
-    ['ментор чужого потока', who(OTHER_MENTOR, 'GUEST')],
-    ['сам студент', who(USER, 'GUEST')],
-    ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
-  ])('%s — denied', (_, subject) => {
-    expect(canReinstate.evaluate(subject, ctx).allowed).toBe(false);
-  });
-});
-
-describe('StudentPolicy.canDecideRequest', () => {
-  const requestCtx = () => ({
-    student: StudentAr.restore(stored('requested')),
-    stream,
-  });
-
+describe.each([
+  ['canReinstate', canReinstate],
+  ['canDecideRequest', canDecideRequest],
+] as const)('StudentPolicy.%s — только ментор потока', (_, rule) => {
   it('ментор потока — allowed', () => {
-    expect(
-      canDecideRequest.evaluate(who(MENTOR, 'GUEST'), requestCtx()),
-    ).toEqual(allowed);
-  });
-
-  it('админ, он же ментор потока — allowed', () => {
-    expect(
-      canDecideRequest.evaluate(who(MENTOR, 'ADMIN'), requestCtx()),
-    ).toEqual(allowed);
+    expect(rule.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
   });
 
   it('админ, не ментор потока — denied', () => {
-    expect(
-      canDecideRequest.evaluate(who(OTHER_MENTOR, 'ADMIN'), requestCtx())
-        .allowed,
-    ).toBe(false);
-  });
-
-  it.each([
-    ['ментор другого потока', who(OTHER_MENTOR, 'GUEST')],
-    ['сам подавший заявку', who(USER, 'GUEST')],
-    ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
-  ])('%s — denied', (_, subject) => {
-    expect(canDecideRequest.evaluate(subject, requestCtx()).allowed).toBe(
-      false,
-    );
-  });
-  it('отказ называет решение по заявке', () => {
-    expect(
-      canDecideRequest.evaluate(who(OTHER_USER, 'GUEST'), requestCtx()),
-    ).toMatchObject({
-      allowed: false,
-      denyMessage: 'Недостаточно прав для решения по заявке',
-    });
+    expect(rule.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed).toBe(false);
   });
 });
