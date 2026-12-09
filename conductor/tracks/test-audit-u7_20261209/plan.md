@@ -71,9 +71,10 @@
 
 ## Фаза 2: пакеты — контрактный набор `VersionedRepository`, T-DEBT-24, релизы
 
-- [ ] Task: Бриф — `dmg-tech-lead` (`slices/versioned-repo-contract.md`): API фабрики набора в `dmg-core/testing` (что даёт наследник: конструктор, запись-образец, `stored()`/`write()`), состав (устаревшая версия, занятый uuid, записи нет, `VERSION_CONFLICT` по `expectedVersion`; фолбэки `BaseEntityFields` — нет, Б-9), номер `D-NN` пакета по `process/numbering.md`, гайд testing-kit; T-DEBT-24 — какие тесты остаются владельцами свойств в `dmg-ui`
+- [ ] Task: Бриф — `dmg-tech-lead` (`slices/versioned-repo-contract.md`): API фабрики набора в `dmg-core/testing` (что даёт наследник: конструктор, запись-образец, `stored()`/`write()`), состав (устаревшая версия, занятый uuid, записи нет, `VERSION_CONFLICT` по `expectedVersion`; фолбэки `BaseEntityFields` — нет, Б-9; «битая запись» — да, В-5; «фейк ≡ настоящий» — как наследник задаёт сценарии выборок `find*` один раз и прогоняет их на фейке и на json-repo, В-5), номер `D-NN` пакета по `process/numbering.md`, гайд testing-kit; T-DEBT-24 — какие тесты остаются владельцами свойств в `dmg-ui`
 - [ ] Task: Red — `dmg-test-designer`: набор ловит сломанный наследник (мутации: не проверяет версию, перезаписывает занятый uuid); проходит на `MemoryRepo`/эталоне. Запустить и убедиться, что падают
 - [ ] Task: Green — автор пакета (Opus): фабрика в `dmg-core/src/testing`, экспорт, гайд, решение, `debt.md`/документы по `docs:impact`. `bun run check`, `bun run e2e`
+- [ ] Task: Образец пакета (В-6): тесты учебного модуля `dmg-core` (`src/testing/example/**`) и шаблоны `gen` (`src/gen/kinds/*.ts`) — к пирамиде Ф1 (`test-strategy.md` § 5.2 П5, П7, П8, П13); заготовка — один настоящий red-сценарий или ничего (Opus, high); `bun run check`, `bun run e2e`
 - [ ] Task: T-DEBT-24 в `dmg-ui` (Sonnet): по одному тесту владельца на свойство, мусорные записи `disabled` — один параметризованный; строки «что защищал → где покрыто»; `bun run check`, `bun run smoke`
 - [ ] Task: Ревью — `dmg-reviewer` обоих пакетов; правки
 - [ ] Task: Релизы по `RELEASING.md` пакетов: `dmg-core` (с правками знания Ф1), затем `dmg-ui` на новый `dmg-core`; тег и push — `herald ask` без таймаута; подъём версий в u7-school (flash), `bun install`, `bun run check`
@@ -86,6 +87,8 @@
 - теги пакетов есть, версии в `package.json` u7-school подняты, `bun run check` зелёный.
 
 ## Фаза 3: u7-school — json-репозитории на контрактный набор (ФР-3)
+
+Объём расширен по Ф1: вместе с переводом на набор — «битая запись», фолбэки, «невалидный JSON», «корень не массив», повтор инвариантов state удаляются (`test-strategy.md` § 6.2 п. 4); выборки `find*` — сценарии один раз, прогон на фейке и на json-repo («фейк ≡ настоящий», В-5).
 
 - [ ] Task: Образец — `backend/wish/src/infra/wish.json-repo.test.ts` на набор (Sonnet, проверка Opus): копии проверок версий удалены, своё поведение репозитория осталось; строки «что защищал → где покрыто»
 - [ ] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и `backend/stream/src/stream/uc/sync-stream-content.uc.test.ts` по образцу (flash); `bun run check`
