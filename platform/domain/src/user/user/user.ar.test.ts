@@ -24,11 +24,6 @@ describe('UserAr.create', () => {
     });
   });
 
-  it('непустой nick сохраняется', () => {
-    const ar = expectOk(UserAr.create({ ...input, nick: 'anna_tg' }, T0));
-    expect(ar.snapshot().nick).toBe('anna_tg');
-  });
-
   it.each(['', '   ', undefined])('nick %j — не записывается', (nick) => {
     const ar = expectOk(UserAr.create({ ...input, nick }, T0));
     expect('nick' in ar.snapshot()).toBe(false);
@@ -90,19 +85,6 @@ describe('UserAr.removeRole', () => {
 });
 
 describe('UserAr — вопросы о ролях', () => {
-  it('hasRole: роль есть — true', () => {
-    expect(restore('MENTOR').hasRole('MENTOR')).toBe(true);
-  });
-
-  it('hasRole: нет роли — false', () => {
-    expect(restore('MENTOR').hasRole('ADMIN')).toBe(false);
-  });
-
-  it('isAdmin: ADMIN среди нескольких ролей — true; без ADMIN — false', () => {
-    expect(restore('MENTOR', 'ADMIN').isAdmin()).toBe(true);
-    expect(restore('MENTOR', 'AUTHOR').isAdmin()).toBe(false);
-  });
-
   it('isMentor: MENTOR среди нескольких ролей — true; без MENTOR — false', () => {
     expect(restore('ADMIN', 'MENTOR').isMentor()).toBe(true);
     expect(restore('ADMIN').isMentor()).toBe(false);

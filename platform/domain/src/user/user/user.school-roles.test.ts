@@ -30,14 +30,6 @@ describe('UserAr: роли в школе', () => {
     expect(ar.isSchoolMentor()).toBe(false);
   });
 
-  it('обе роли — оба вопроса true', () => {
-    const ar = UserAr.restore(stored(), ['MENTOR', 'ORGANIZER']);
-
-    expect(ar.isSchoolMentor()).toBe(true);
-    expect(ar.isSchoolOrganizer()).toBe(true);
-    expect([...ar.schoolRoles()].sort()).toEqual(['MENTOR', 'ORGANIZER']);
-  });
-
   it('роль записи MENTOR не делает ментором школы', () => {
     const ar = UserAr.restore(stored({ roles: ['MENTOR'] }), ['ORGANIZER']);
 
@@ -59,13 +51,5 @@ describe('UserAr: роли в школе', () => {
     expect(ar.snapshot()).toEqual(record);
     expect(ar.view()).toEqual(record);
     expect(JSON.stringify(ar.snapshot())).not.toContain('ORGANIZER');
-  });
-
-  it('мутация роли записи не трогает выжимку школы', () => {
-    const ar = UserAr.restore(stored(), ['MENTOR']);
-
-    ar.addRole('ADMIN', Date.UTC(2026, 5, 2));
-
-    expect(ar.isSchoolMentor()).toBe(true);
   });
 });

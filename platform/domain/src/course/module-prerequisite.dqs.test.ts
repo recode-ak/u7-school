@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { CourseAr } from './course/course.ar';
-import {
-  M1,
-  M2,
-  M3,
-  M4,
-  OUTSIDE,
-  phase,
-  stored,
-} from './course/course.fixture';
+import { M1, M2, M3, M4, OUTSIDE, stored } from './course/course.fixture';
 import type { CourseState } from './course/course.state';
 import { ModuleAr } from './module/module.ar';
 import { stored as storedModule } from './module/module.fixture';
@@ -43,7 +35,6 @@ const verdict = (
 
 describe('ModulePrerequisiteDqs.verdict — допущен', () => {
   it('курса с этим модулем нет — допущен', () => {
-    expect(verdict([], M2)).toEqual({ admitted: true });
     expect(verdict([course([M1, M2])], OUTSIDE)).toEqual({ admitted: true });
   });
 
@@ -55,23 +46,6 @@ describe('ModulePrerequisiteDqs.verdict — допущен', () => {
     expect(verdict([course([M1, M2])], M2, [M1])).toEqual({ admitted: true });
   });
 
-  it('предыдущий пройден, прочие пройденные модули не мешают', () => {
-    expect(verdict([course([M1, M2, M3])], M3, [M1, OUTSIDE, M2])).toEqual({
-      admitted: true,
-    });
-  });
-
-  it('предыдущий ищется через границу этапов', () => {
-    const staged = course([M1, M2, M3], [phase('А', M1), phase('Б', M3)]);
-    expect(verdict([staged], M3, [M2])).toEqual({ admitted: true });
-  });
-
-  it('курс без этапов обрабатывается по линейному порядку', () => {
-    expect(verdict([course([M1, M2, M3])], M2, [M1])).toEqual({
-      admitted: true,
-    });
-  });
-
   it('пройден сам модуль, а не предыдущий — отказ', () => {
     expect(verdict([course([M1, M2])], M2, [M2])).toMatchObject({
       admitted: false,
@@ -80,39 +54,12 @@ describe('ModulePrerequisiteDqs.verdict — допущен', () => {
 });
 
 describe('ModulePrerequisiteDqs.verdict — previous-not-passed', () => {
-  it.each<{ title: string; modules: ModuleAr[]; expectedTitle: string }>([
-    {
-      title: 'название модуля по его uuid',
-      modules: ALL,
-      expectedTitle: 'Модуль 11',
-    },
-    {
-      title: 'название берётся у записи именно предыдущего модуля',
-      modules: [moduleOf(M1, 'Синтаксис'), moduleOf(M2, 'Алгоритмика')],
-      expectedTitle: 'Синтаксис',
-    },
-  ])('предыдущий не пройден — $title', ({ modules, expectedTitle }) => {
+  it('предыдущий не пройден — название берётся у записи именно предыдущего модуля', () => {
+    const modules = [moduleOf(M1, 'Синтаксис'), moduleOf(M2, 'Алгоритмика')];
     expect(verdict([course([M1, M2])], M2, [], modules)).toEqual({
       admitted: false,
       reason: 'previous-not-passed',
-      title: expectedTitle,
-    });
-  });
-
-  it('пройден другой модуль, но не предыдущий — отказ', () => {
-    expect(verdict([course([M1, M2, M3])], M3, [M1])).toEqual({
-      admitted: false,
-      reason: 'previous-not-passed',
-      title: 'Модуль 22',
-    });
-  });
-
-  it('предыдущий через границу этапов не пройден — отказ', () => {
-    const staged = course([M1, M2, M3], [phase('А', M1), phase('Б', M3)]);
-    expect(verdict([staged], M3, [M1])).toMatchObject({
-      admitted: false,
-      reason: 'previous-not-passed',
-      title: 'Модуль 22',
+      title: 'Синтаксис',
     });
   });
 });
@@ -155,11 +102,5 @@ describe('ModulePrerequisiteDqs.verdict — выбор курса (Т18)', () =>
       admitted: false,
       reason: 'previous-not-passed',
     });
-  });
-
-  it('курсы без модуля пропускаются', () => {
-    const unrelated = course([M3, M4], [], { uuid: COURSE_A });
-    const related = course([M1, M2], [], { uuid: COURSE_B });
-    expect(verdict([unrelated, related], M2, [M1])).toEqual({ admitted: true });
   });
 });

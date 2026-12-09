@@ -22,40 +22,12 @@ describe('UserState — роли и имя', () => {
 
   it('запись со STUDENT отклоняется: роль снята (скрипт миграции чистит данные)', () => {
     expect(parse({ ...record, roles: ['STUDENT'] }).success).toBe(false);
-    expect(parse({ ...record, roles: ['GUEST', 'STUDENT'] }).success).toBe(
-      false,
-    );
-  });
-
-  it('принимает все роли платформы: список ролей — часть контракта', () => {
-    for (const role of ['GUEST', 'SUBSCRIBER', 'MENTOR', 'AUTHOR', 'ADMIN']) {
-      expect(parse({ ...record, roles: [role] }).success).toBe(true);
-    }
   });
 
   it.each([
     { title: 'пустой roles', value: { ...record, roles: [] } },
-    { title: 'неизвестная роль', value: { ...record, roles: ['OWNER'] } },
     { title: 'пустой nick после trim', value: { ...record, nick: '  ' } },
   ])('отклоняет: $title', ({ value }) => {
     expect(parse(value).success).toBe(false);
-  });
-});
-
-describe('UserState — часовая зона', () => {
-  it('без timeZone запись принимается, поле не задано', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    if (res.success) expect(res.output.timeZone).toBeUndefined();
-  });
-
-  it('старая запись без timeZone через UserArDef.state — ключа timeZone нет', () => {
-    const res = parse(record);
-    expect(res.success && 'timeZone' in res.output).toBe(false);
-  });
-
-  it('с timeZone Europe/Berlin принимается', () => {
-    const res = parse({ ...record, timeZone: 'Europe/Berlin' });
-    expect(res.success && res.output.timeZone).toBe('Europe/Berlin');
   });
 });

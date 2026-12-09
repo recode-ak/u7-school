@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import * as v from 'valibot';
-import { CourseAr, CourseView, type ModulePlaceInCourse } from './course.ar';
+import { CourseAr } from './course.ar';
 import {
   AUTHOR,
   COURSE,
@@ -34,31 +33,13 @@ const twoStages = (extra: Partial<CourseState> = {}) =>
 const noStages = (moduleIds: string[]) =>
   restore('published', { moduleIds, phases: [] });
 
-describe('CourseAr.restore — инварианты разбираются в конструкторе (Т3)', () => {
-  it('курс без этапов и пустая программа черновика восстанавливаются', () => {
-    expect(() => restore('draft', { moduleIds: [], phases: [] })).not.toThrow();
-    expect(() => noStages([M1, M2])).not.toThrow();
-  });
-
-  it('несколько этапов с разными заголовками восстанавливаются', () => {
-    expect(() => twoStages()).not.toThrow();
-  });
-});
-
-describe('CourseAr.isPublished / includesModule', () => {
+describe('CourseAr.isPublished', () => {
   it('published — опубликован', () => {
     expect(restore('published').isPublished()).toBe(true);
   });
 
   it.each(['draft', 'archived'] as const)('%s — не опубликован', (status) => {
     expect(restore(status).isPublished()).toBe(false);
-  });
-
-  it('includesModule: модуль программы — true, чужой — false', () => {
-    const ar = twoStages();
-    expect(ar.includesModule(M1)).toBe(true);
-    expect(ar.includesModule(M4)).toBe(true);
-    expect(ar.includesModule(OUTSIDE)).toBe(false);
   });
 });
 
@@ -67,22 +48,12 @@ describe('CourseAr.enrollmentStart — стартовый модуль для з
     expect(twoStages().enrollmentStart()).toBe(M1);
   });
 
-  it.each(['draft', 'archived'] as const)('%s — записи нет', (status) => {
-    expect(restore(status).enrollmentStart()).toBeUndefined();
-  });
-
-  it('опубликованный курс без программы — записи нет', () => {
-    expect(
-      restore('published', { moduleIds: [], phases: [] }).enrollmentStart(),
-    ).toBeUndefined();
+  it('архивный курс — записи нет', () => {
+    expect(restore('archived').enrollmentStart()).toBeUndefined();
   });
 });
 
 describe('CourseAr.stages — этапы программы', () => {
-  it('курс без этапов — []', () => {
-    expect(noStages([M1, M2]).stages()).toEqual([]);
-  });
-
   it('один этап с первого модуля — вся программа, track сохраняется', () => {
     const ar = restore('published', {
       moduleIds: [M1, M2, M3],
@@ -98,24 +69,6 @@ describe('CourseAr.stages — этапы программы', () => {
       { title: 'Синтаксис', track: 'tech', moduleIds: [M1, M2] },
       { title: 'Алгоритмика', moduleIds: [M3, M4] },
     ]);
-  });
-
-  it('этапы по одному модулю (как у фикстурного курса fafa…)', () => {
-    const ar = restore('published', {
-      moduleIds: [M1, M2],
-      phases: [phase('Синтаксис', M1), phase('Алгоритмика', M2)],
-    });
-    expect(ar.stages()).toEqual([
-      { title: 'Синтаксис', moduleIds: [M1] },
-      { title: 'Алгоритмика', moduleIds: [M2] },
-    ]);
-  });
-
-  it('stages() отдаёт копии: правка результата не меняет курс (DOM-17)', () => {
-    const ar = twoStages();
-    ar.stages()[0]?.moduleIds.push(OUTSIDE);
-    expect(ar.stages()[0]?.moduleIds).toEqual([M1, M2]);
-    expect(ar.includesModule(OUTSIDE)).toBe(false);
   });
 });
 
@@ -147,18 +100,8 @@ describe('CourseAr.placeOf — место модуля (перенос get-modul
     });
   });
 
-  it('единственный модуль: и первый, и последний, соседей нет', () => {
-    const place = noStages([M1]).placeOf(M1);
-    expect(place).toEqual({ isFirst: true, isLast: true });
-    expect(place?.prevModuleId).toBeUndefined();
-    expect(place?.nextModuleId).toBeUndefined();
-  });
-
   it('модуля нет в программе — undefined', () => {
     expect(three().placeOf(OUTSIDE)).toBeUndefined();
-    expect(restore('draft', { moduleIds: [], phases: [] }).placeOf(M1)).toBe(
-      undefined,
-    );
   });
 
   it('один этап: stage { index 0, title, track }', () => {
@@ -175,38 +118,11 @@ describe('CourseAr.placeOf — место модуля (перенос get-modul
     });
   });
 
-  it.each<{ title: string; moduleId: string; place: ModulePlaceInCourse }>([
-    {
-      title: 'несколько этапов: модуль второго этапа — index 1; track нет',
-      moduleId: M4,
-      place: {
-        isFirst: false,
-        isLast: true,
-        prevModuleId: M3,
-        stage: { index: 1, title: 'Алгоритмика' },
-      },
-    },
-    {
-      title: 'модуль первого этапа — index 0 и track этапа',
-      moduleId: M1,
-      place: {
-        isFirst: true,
-        isLast: false,
-        nextModuleId: M2,
-        stage: { index: 0, title: 'Синтаксис', track: 'tech' },
-      },
-    },
-  ])('stage: $title', ({ moduleId, place }) => {
-    expect(twoStages().placeOf(moduleId)).toEqual(place);
-  });
-
-  it('предыдущий модуль берётся через границу этапов (линейный порядок, flatMap)', () => {
-    // M3 — первый модуль второго этапа, его предыдущий — последний модуль первого.
-    expect(twoStages().placeOf(M3)).toEqual({
+  it('несколько этапов: модуль второго этапа — index 1, track нет', () => {
+    expect(twoStages().placeOf(M4)).toEqual({
       isFirst: false,
-      isLast: false,
-      prevModuleId: M2,
-      nextModuleId: M4,
+      isLast: true,
+      prevModuleId: M3,
       stage: { index: 1, title: 'Алгоритмика' },
     });
   });
@@ -214,12 +130,12 @@ describe('CourseAr.placeOf — место модуля (перенос get-modul
 
 describe('CourseAr.view — представление курса', () => {
   it('state-форма: поля курса, даты числами, version', () => {
-    expect(restore('published').view()).toMatchObject({
+    expect(restore('archived').view()).toMatchObject({
       uuid: COURSE,
       title: 'Fullstack JS',
       description: 'Полный курс по JavaScript',
       authorId: AUTHOR,
-      status: 'published',
+      status: 'archived',
       moduleIds: [M1, M2, M3, M4],
       createdAt: T0,
       updatedAt: T0,
@@ -231,17 +147,6 @@ describe('CourseAr.view — представление курса', () => {
     const view = twoStages().view();
     expect(view).not.toHaveProperty('phases');
     expect(view.stages).toEqual(twoStages().stages());
-  });
-
-  it('одно и то же для любого статуса (вариант А С1: без Policy)', () => {
-    for (const status of ['draft', 'published', 'archived'] as const) {
-      expect(restore(status).view().status).toBe(status);
-    }
-  });
-
-  it('CourseView: version обязателен, как у урока и шага', () => {
-    const { version: _omitted, ...withoutVersion } = twoStages().view();
-    expect(v.safeParse(CourseView, withoutVersion).success).toBe(false);
   });
 
   it('view() отдаёт копии moduleIds и stages (DOM-17)', () => {

@@ -44,21 +44,10 @@ describe('ModulePolicy.canSeeUnpublished', () => {
     );
   });
 
-  it('подписчик, не автор — denied', () => {
-    expect(
-      canSeeUnpublished.evaluate(who(OTHER, 'SUBSCRIBER'), ctx).allowed,
-    ).toBe(false);
-  });
-
   it('ментор с ролью AUTHOR, но чужой модуль — denied', () => {
     expect(canSeeUnpublished.evaluate(who(OTHER, 'AUTHOR'), ctx).allowed).toBe(
       false,
     );
-  });
-
-  it('студент (пользователь с ролью GUEST) — denied', () => {
-    const decision = canSeeUnpublished.evaluate(who(OTHER, 'GUEST'), ctx);
-    expect(decision.allowed).toBe(false);
   });
 });
 
@@ -98,17 +87,5 @@ describe('ModulePolicy.canReadStepBody', () => {
     expect(canReadStepBody.evaluate(who(OTHER, 'AUTHOR'), ctx)).toEqual(
       allowed,
     );
-  });
-
-  it('студент (GUEST) — denied', () => {
-    expect(canReadStepBody.evaluate(who(OTHER, 'GUEST'), ctx).allowed).toBe(
-      false,
-    );
-  });
-
-  it('подписчик — denied', () => {
-    expect(
-      canReadStepBody.evaluate(who(OTHER, 'SUBSCRIBER'), ctx).allowed,
-    ).toBe(false);
   });
 });

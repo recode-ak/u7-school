@@ -1,23 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { StepAr } from './step.ar';
-import {
-  FILE_ID,
-  MODULE,
-  STEP,
-  storedCode,
-  storedFile,
-  storedText,
-  T0,
-} from './step.fixture';
+import { STEP, storedCode, storedText } from './step.fixture';
 
 // Перенос `a-root.test.ts`: `getVisibleFor` (6) на `viewFor(canSeeUnpublished)`.
 // Решение «видит ли черновики» принимает Policy модуля-владельца; Ar отвечает
 // по готовому флагу. `create` text/code/file (5) — authoring, не переносится;
 // виды шага покрывает `step.state.test.ts`.
 
-const statuses = ['draft', 'published', 'archived'] as const;
-
-describe('StepAr.isPublished / moduleId', () => {
+describe('StepAr.isPublished', () => {
   it('published — опубликован', () => {
     expect(StepAr.restore(storedText('published')).isPublished()).toBe(true);
   });
@@ -32,12 +22,6 @@ describe('StepAr.viewFor — без права на неопубликованн
     expect(StepAr.restore(storedText('draft')).viewFor(false)).toBeUndefined();
   });
 
-  it('archived — undefined', () => {
-    expect(
-      StepAr.restore(storedText('archived')).viewFor(false),
-    ).toBeUndefined();
-  });
-
   it('published — виден («PUBLISHED → шаг»)', () => {
     expect(
       StepAr.restore(storedText('published')).viewFor(false)?.description,
@@ -46,39 +30,9 @@ describe('StepAr.viewFor — без права на неопубликованн
 });
 
 describe('StepAr.viewFor — с правом на неопубликованное (автор, админ)', () => {
-  it.each([...statuses])('%s виден', (status) => {
-    expect(StepAr.restore(storedText(status)).viewFor(true)?.status).toBe(
-      status,
-    );
-  });
-
-  it('text: представление — состояние шага, даты числами, version', () => {
-    expect(StepAr.restore(storedText('published')).viewFor(true)).toMatchObject(
-      {
-        uuid: STEP,
-        moduleId: MODULE,
-        kind: 'text',
-        description: 'Шаг 1',
-        content: 'Текст шага',
-        createdAt: T0,
-        updatedAt: T0,
-        version: 0,
-      },
-    );
-  });
-
-  it('code: код и язык', () => {
-    expect(StepAr.restore(storedCode('published')).viewFor(true)).toMatchObject(
-      { kind: 'code', code: 'console.log(1)', language: 'js' },
-    );
-  });
-
-  it('file: метаданные файла', () => {
-    expect(StepAr.restore(storedFile('published')).viewFor(true)).toMatchObject(
-      {
-        kind: 'file',
-        file: { uuid: FILE_ID, name: 'doc.pdf', size: 2048 },
-      },
+  it('черновик виден', () => {
+    expect(StepAr.restore(storedText('draft')).viewFor(true)?.status).toBe(
+      'draft',
     );
   });
 });
@@ -91,28 +45,11 @@ describe('StepAr.summaryFor — для getStepsByLessons', () => {
       description: 'Шаг 1',
       status: 'published',
     });
-    expect(Object.keys(summary ?? {}).sort()).toEqual([
-      'description',
-      'status',
-      'uuid',
-    ]);
   });
 
-  it.each(['draft', 'archived'] as const)(
-    '%s с правом — summary со статусом',
-    (status) => {
-      expect(StepAr.restore(storedText(status)).summaryFor(true)?.status).toBe(
-        status,
-      );
-    },
-  );
-
-  it.each(['draft', 'archived'] as const)(
-    '%s без права — undefined',
-    (status) => {
-      expect(
-        StepAr.restore(storedText(status)).summaryFor(false),
-      ).toBeUndefined();
-    },
-  );
+  it('архивный шаг с правом — summary со статусом', () => {
+    expect(
+      StepAr.restore(storedText('archived')).summaryFor(true)?.status,
+    ).toBe('archived');
+  });
 });

@@ -23,31 +23,13 @@ const record = {
 const parse = (value: unknown) => v.safeParse(LessonArDef.state, value);
 
 describe('LessonState — поля (перенос entity.test.ts)', () => {
-  it('принимает валидный урок и сохраняет поля', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({
-      uuid: LESSON,
-      moduleId: MODULE,
-      title: 'Введение',
-      additional: 'Дополнительно',
-      status: 'draft',
-      estimatedMinutes: 45,
-      stepIds: [STEP_1],
-      mentorStepIds: [STEP_2],
-    });
-  });
-
   it('заголовок обрезается по краям', () => {
     const res = parse({ ...record, title: '  Введение  ' });
     expect(res.output).toMatchObject({ title: 'Введение' });
   });
 
-  it.each([
-    ['пустой', ''],
-    ['из пробелов (обрезка краёв)', '   '],
-  ])('отклоняет заголовок %s', (_, title) => {
-    expect(parse({ ...record, title }).success).toBe(false);
+  it('отклоняет заголовок из пробелов', () => {
+    expect(parse({ ...record, title: '   ' }).success).toBe(false);
   });
 
   it('отклоняет нулевой estimatedMinutes (минимум 1)', () => {

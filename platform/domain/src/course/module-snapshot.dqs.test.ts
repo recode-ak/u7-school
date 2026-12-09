@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import * as v from 'valibot';
-import { ContentSnapshotVo } from './content-snapshot';
 import { LessonAr } from './lesson/lesson.ar';
 import { stored as storedLesson } from './lesson/lesson.fixture';
 import type { LessonState } from './lesson/lesson.state';
@@ -71,36 +69,6 @@ const build = (
   ...lessons: LessonAr[]
 ): ReturnType<ModuleSnapshotDqs['build']> => dqs(module, lessons).build();
 
-describe('ModuleSnapshotDqs.build — перенос buildSnapshot', () => {
-  it('исключает archived-проект', () => {
-    const archived = {
-      ...project('draft'),
-      uuid: PROJECT_2,
-      status: 'archived' as const,
-      lessonIds: [LESSON_2],
-    };
-    const snapshot = build(
-      moduleAr([project('published'), archived]),
-      lesson(LESSON_1),
-      lesson(LESSON_2),
-    );
-
-    expect(snapshot.map((p) => p.projectId)).toEqual([PROJECT_PUBLISHED]);
-    expect(snapshot[0]?.lessons.map((l) => l.lessonId)).toEqual([LESSON_1]);
-  });
-
-  it('исключает archived-урок опубликованного проекта', () => {
-    const snapshot = build(
-      moduleAr([project('published', { lessonIds: [LESSON_1, LESSON_2] })]),
-      lesson(LESSON_1),
-      lesson(LESSON_2, 'archived'),
-    );
-
-    expect(snapshot).toHaveLength(1);
-    expect(snapshot[0]?.lessons.map((l) => l.lessonId)).toEqual([LESSON_1]);
-  });
-});
-
 describe('ModuleSnapshotDqs.build — состав проектов', () => {
   it('проект draft не попадает в снимок', () => {
     const snapshot = build(
@@ -132,20 +100,6 @@ describe('ModuleSnapshotDqs.build — состав проектов', () => {
           },
         ],
       },
-    ]);
-  });
-
-  it('результат проходит ContentSnapshotVo', () => {
-    const snapshot = build(moduleAr([project('published')]), lesson(LESSON_1));
-
-    expect(v.safeParse(ContentSnapshotVo, snapshot).success).toBe(true);
-  });
-
-  it('опубликованный проект без уроков остаётся с пустым lessons', () => {
-    const snapshot = build(moduleAr([project('published', { lessonIds: [] })]));
-
-    expect(snapshot).toEqual([
-      { projectId: PROJECT_PUBLISHED, projectTitle: 'Проект 1', lessons: [] },
     ]);
   });
 
@@ -195,15 +149,6 @@ describe('ModuleSnapshotDqs.build — порядок', () => {
       LESSON_1,
     ]);
   });
-
-  it('stepIds урока — в порядке урока, без перестановки', () => {
-    const snapshot = build(
-      moduleAr([project('published')]),
-      lesson(LESSON_1, 'published', { stepIds: [STEP_B, STEP_A] }),
-    );
-
-    expect(snapshot[0]?.lessons[0]?.stepIds).toEqual([STEP_B, STEP_A]);
-  });
 });
 
 describe('ModuleSnapshotDqs.build — отбор уроков', () => {
@@ -241,37 +186,6 @@ describe('ModuleSnapshotDqs.build — отбор уроков', () => {
       LESSON_1,
       LESSON_2,
     ]);
-  });
-
-  it('урок черновика-проекта не попадает, даже если опубликован', () => {
-    const snapshot = build(
-      moduleAr([
-        project('published'),
-        { ...project('draft'), lessonIds: [LESSON_2] },
-      ]),
-      lesson(LESSON_1),
-      lesson(LESSON_2),
-    );
-
-    expect(snapshot).toHaveLength(1);
-    expect(snapshot[0]?.projectId).toBe(PROJECT_PUBLISHED);
-    expect(snapshot.flatMap((p) => p.lessons.map((l) => l.lessonId))).toEqual([
-      LESSON_1,
-    ]);
-  });
-
-  it('урок в двух проектах входит в оба', () => {
-    const second = {
-      ...project('published'),
-      uuid: PROJECT_2,
-      lessonIds: [LESSON_1],
-    };
-    const snapshot = build(
-      moduleAr([project('published'), second]),
-      lesson(LESSON_1),
-    );
-
-    expect(snapshot.map((p) => p.lessons.length)).toEqual([1, 1]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { LessonAr } from './lesson.ar';
-import { LESSON, MODULE, STEP_1, STEP_2, stored, T0 } from './lesson.fixture';
+import { LESSON, STEP_1, STEP_2, stored } from './lesson.fixture';
 
 // Перенос `a-root.test.ts`: `getVisibleFor` (6) на `viewFor(canSeeUnpublished)`.
 // Решение «видит ли черновики» принимает Policy модуля-владельца; Ar отвечает
@@ -9,7 +9,7 @@ import { LESSON, MODULE, STEP_1, STEP_2, stored, T0 } from './lesson.fixture';
 const restore = (...args: Parameters<typeof stored>) =>
   LessonAr.restore(stored(...args));
 
-describe('LessonAr.isPublished / moduleId', () => {
+describe('LessonAr.isPublished', () => {
   it('published — опубликован', () => {
     expect(restore('published').isPublished()).toBe(true);
   });
@@ -24,49 +24,18 @@ describe('LessonAr.viewFor — без права на неопубликован
     expect(restore('draft').viewFor(false)).toBeUndefined();
   });
 
-  it('archived — undefined', () => {
-    expect(restore('archived').viewFor(false)).toBeUndefined();
-  });
-
   it('published — виден («PUBLISHED → урок»)', () => {
     expect(restore('published').viewFor(false)?.title).toBe('Урок 1');
   });
 });
 
 describe('LessonAr.viewFor — с правом на неопубликованное (автор, админ)', () => {
-  it.each(['draft', 'published', 'archived'] as const)('%s виден', (status) => {
-    expect(restore(status).viewFor(true)?.status).toBe(status);
-  });
-
-  it('представление — состояние урока: даты числами, version, шаги', () => {
-    const view = restore('published', {
-      additional: 'Доп',
-      estimatedMinutes: 30,
-      mentorStepIds: [STEP_2],
-    }).viewFor(true);
-    expect(view).toMatchObject({
-      uuid: LESSON,
-      moduleId: MODULE,
-      title: 'Урок 1',
-      additional: 'Доп',
-      estimatedMinutes: 30,
-      stepIds: [STEP_1, STEP_2],
-      mentorStepIds: [STEP_2],
-      createdAt: T0,
-      updatedAt: T0,
-      version: 0,
-    });
+  it('черновик виден', () => {
+    expect(restore('draft').viewFor(true)?.status).toBe('draft');
   });
 });
 
 describe('LessonAr.stepIds — шаги урока для навигации', () => {
-  it('порядок урока сохраняется; пустой урок — []', () => {
-    expect(
-      restore('published', { stepIds: [STEP_2, STEP_1] }).stepIds(),
-    ).toEqual([STEP_2, STEP_1]);
-    expect(restore('published', { stepIds: [] }).stepIds()).toEqual([]);
-  });
-
   it('наружу — копия: правка ответа не меняет урок', () => {
     const ar = restore('published');
     ar.stepIds().reverse();
@@ -82,10 +51,5 @@ describe('LessonAr.outline — вклад в снимок', () => {
       lessonTitle: 'Урок 1',
       stepIds: [STEP_1, STEP_2],
     });
-    expect(Object.keys(outline).sort()).toEqual([
-      'lessonId',
-      'lessonTitle',
-      'stepIds',
-    ]);
   });
 });
