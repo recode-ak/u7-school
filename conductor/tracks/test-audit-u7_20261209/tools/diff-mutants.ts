@@ -161,6 +161,8 @@ class FileFacts {
   /** Выражение субъекта для добавленной роли: `subject` файла или `caller.subject()`. */
   readonly subject: string | undefined;
   readonly roles: string[];
+  /** Ключи констант-раскладок файла (`DATA_FILES.user`, `DATA_FILES['group-setup']`). */
+  readonly constKeys = new Map<string, Set<string>>();
 
   constructor(
     text: string,
@@ -175,6 +177,13 @@ class FileFacts {
       const set = this.predicates.get(m[1] ?? '') ?? new Set<string>();
       set.add(m[2] ?? '');
       this.predicates.set(m[1] ?? '', set);
+    }
+    for (const m of text.matchAll(
+      /\b([A-Z][A-Z0-9_]+)(?:\.(\w+)|\['([\w-]+)'\])/g,
+    )) {
+      const set = this.constKeys.get(m[1] ?? '') ?? new Set<string>();
+      set.add(m[2] ?? m[3] ?? '');
+      this.constKeys.set(m[1] ?? '', set);
     }
     for (const m of text.matchAll(/\bconst (\w+) = (\w+Policy)\.rules;/g))
       this.aliases.set(m[1] ?? '', m[2] ?? '');
@@ -243,6 +252,21 @@ const ALL_OPS: Op[] = [
   rep('every → some', '.every(', '.some('),
   rep('max → min', 'Math.max', 'Math.min'),
   rep('min → max', 'Math.min', 'Math.max'),
+  // ревью Ф7: проводка сборки — пустой аргумент, соседний ключ раскладки, первый токен вместо любого
+  one('аргумент → []', (l) => {
+    const m = /^(\s*)[a-z]\w*(?:\.\w+)+,$/.exec(l);
+    return m ? `${m[1]}[],` : undefined;
+  }),
+  {
+    name: 'ключ константы → соседний',
+    apply: (l, f) =>
+      swaps(l, /\b([A-Z][A-Z0-9_]+)(?:\.(\w+)|\['([\w-]+)'\])/, (m) =>
+        [...(f.constKeys.get(m[1] ?? '') ?? [])]
+          .filter((k) => k !== (m[2] ?? m[3]))
+          .map((k) => `${m[1]}['${k}']`),
+      ),
+  },
+  rep('includes → первый', /\.includes\(/, '[0] === ('),
   rep('true → false', /\btrue\b/, 'false'),
   rep('false → true', /\bfalse\b/, 'true'),
   // ревью Ф5: подмена правила или признака соседним — тест на одном субъекте её не видит
@@ -387,11 +411,34 @@ const mutants = (m: string): Mutant[] =>
 
 /** Мутант на копии: подменить строку, прогнать, вернуть файл. */
 class Bench {
+  /** Модули, чьи тесты на копии без мутаций уже прошли. */
+  private readonly clean = new Set<string>();
+
   constructor(
     private readonly tree: ScratchTree,
     private readonly extra: (m: string) => string[],
     private readonly snapshot = false,
   ) {}
+
+  private dirs(module: string): string[] {
+    return [...testDirs(module), ...extraTests, ...this.extra(module)].filter(
+      (d) => existsSync(this.tree.file(d)),
+    );
+  }
+
+  /** Прогон без мутаций зелёный: иначе каждый мутант «убит» ложно (Ф7 — копия без `data/fixtures`). */
+  private async ensureClean(module: string): Promise<void> {
+    if (this.clean.has(module)) return;
+    const paths = this.dirs(module).map((d) => `./${d}`);
+    // один повтор: под нагрузкой потоков тест с таймером бывает красным (планировщик сборки, Ф8)
+    let run = await TestRun.exec(this.tree.root, paths);
+    if (run.killed) run = await TestRun.exec(this.tree.root, paths);
+    if (run.killed)
+      throw new Error(
+        `${this.tree.root}: тесты ${module} без мутаций красные — счёт мутантов неверен: ${run.fails.slice(0, 5).join(' | ')}`,
+      );
+    this.clean.add(module);
+  }
 
   async try(
     mut: Mutant,
@@ -403,14 +450,11 @@ class Bench {
     const lines = original.split('\n');
     const k = lineIndex >= 0 ? lineIndex : this.locate(lines, mut);
     if (k < 0) return 'нет строки';
+    await this.ensureClean(mut.module);
     lines[k] = mut.next;
     try {
       writeFileSync(file, lines.join('\n'));
-      const dirs = [
-        ...testDirs(mut.module),
-        ...extraTests,
-        ...this.extra(mut.module),
-      ].filter((d) => existsSync(this.tree.file(d)));
+      const dirs = this.dirs(mut.module);
       const tests = await TestRun.exec(
         this.tree.root,
         dirs.map((d) => `./${d}`),

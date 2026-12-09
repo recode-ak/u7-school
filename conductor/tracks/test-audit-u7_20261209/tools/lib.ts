@@ -1,5 +1,5 @@
 // Общее для скриптов оркестратора трека: аргументы, дерево на коммите, прогон bun test, имена тестов.
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Glob } from 'bun';
@@ -66,6 +66,9 @@ export const workDir = (args: Args) => {
  * Копия дерева на коммите — `git worktree` в рабочем каталоге с `bun install`.
  * Мутации идут только в копиях: рабочее дерево репозитория не трогается.
  */
+/** Фикстуры данных вне git, нужные тестам копии. */
+const FIXTURES = 'data/fixtures';
+
 export class ScratchTree {
   private constructor(
     readonly root: string,
@@ -99,6 +102,10 @@ export class ScratchTree {
       const inst = run(['bun', 'install', '--frozen-lockfile'], dir);
       if (inst.code !== 0) throw new Error(`bun install в ${dir}: ${inst.out}`);
     }
+    // фикстуры данных не в git: без них `DataDirAudit` красит прогон без мутаций — все мутанты «убиты» ложно (Ф7)
+    const fixtures = join(repo, FIXTURES);
+    if (existsSync(fixtures) && !existsSync(join(dir, FIXTURES)))
+      cpSync(fixtures, join(dir, FIXTURES), { recursive: true });
     return new ScratchTree(dir, full);
   }
 
