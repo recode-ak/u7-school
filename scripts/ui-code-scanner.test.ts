@@ -13,6 +13,7 @@ const file = (path: string, text: string) => ({ path, text });
 const CHANNEL = 'runners/u7-bot/src/ui/school/a.view.ts';
 const UI = 'platform/ui/src/school/explore-school/a.ts';
 const FRONT = 'frontend/school/chat/src/explore-school/a.view.ts';
+const FRONT_APP = 'frontend/app/src/card-guard.ts';
 
 /** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
 const RUNNER_PACKAGES = {
@@ -133,7 +134,7 @@ describe('UiCodeScanner: запреты текста — канал, описа�
     'const store = new AsyncLocalStorage();',
   ].join('\n');
 
-  for (const path of [CHANNEL, UI, FRONT]) {
+  for (const path of [CHANNEL, UI, FRONT, FRONT_APP]) {
     it(`${path}: MdText, init(resolve, поле x!:, AsyncLocalStorage — по строке`, () => {
       const lines = scan(file(path, TEXT));
 
