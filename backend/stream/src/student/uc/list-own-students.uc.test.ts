@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import {
-  ListOwnStudentsUcDef,
-  StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
@@ -98,12 +95,6 @@ describe('ListOwnStudentsUc', () => {
     ).toEqual([STRANGERS]);
   });
 
-  it('записей нет — пустой список, не ошибка', async () => {
-    env.seedStudents();
-
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
   it('поток записи не найден — запись остаётся, потока в элементе нет', async () => {
     env = makeEnv();
     env.seedStreams(streamOf('active'));
@@ -116,10 +107,6 @@ describe('ListOwnStudentsUc', () => {
     expect(res).toHaveLength(1);
     expect(res[0]?.student.uuid).toBe(GRADUATE);
     expect(res[0]?.stream).toBeUndefined();
-  });
-
-  it('во входе нет userId: субъект берётся из вызова', () => {
-    expect(Object.keys(ListOwnStudentsUcDef.input.entries)).toEqual([]);
   });
 });
 

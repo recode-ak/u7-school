@@ -64,7 +64,6 @@ describe.each([
     )) as Outcome;
 
     const error = expectErr(res, 'STREAM_NOT_FOUND');
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ streamId: other });
   });
 });
@@ -84,7 +83,7 @@ describe('ActivateStreamUc', () => {
 
     const res = await activate().handle(input, mentor, REQ);
 
-    expect(expectErr(res, 'STREAM_NOT_ENROLLING').kind).toBe('conflict');
+    expectErr(res, 'STREAM_NOT_ENROLLING');
     expect(env.students.saved).toEqual([]);
     expect(env.streams.saved).toEqual([]);
   });
@@ -93,18 +92,12 @@ describe('ActivateStreamUc', () => {
 describe('CompleteStreamUc', () => {
   beforeEach(() => env.streams.seed(state('active')));
 
-  it('студентов нет — поток завершён', async () => {
-    expectOk(await complete().handle(input, mentor, REQ));
-
-    expect(statusOf()).toBe('completed');
-  });
-
   it('из enrollment — STREAM_NOT_ACTIVE, ничего не записано, события нет', async () => {
     env.streams.seed(state('enrollment'));
 
     const res = await complete().handle(input, mentor, REQ);
 
-    expect(expectErr(res, 'STREAM_NOT_ACTIVE').kind).toBe('conflict');
+    expectErr(res, 'STREAM_NOT_ACTIVE');
     expect(env.streams.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
   });

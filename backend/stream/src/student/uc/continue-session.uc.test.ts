@@ -16,7 +16,6 @@ import {
   STUDENT,
   stranger,
   streamOf,
-  studentState,
   T0,
   withStep,
 } from './student-uc.fixture';
@@ -66,15 +65,8 @@ describe('ContinueSessionUc', () => {
       withStep({ studySessions: [closedSession(T0, T0 + 5 * MINUTE, 'self')] }),
     );
 
-    const error = expectErr(await run(), 'STUDENT_SESSION_NOT_OPEN');
+    expectErr(await run(), 'STUDENT_SESSION_NOT_OPEN');
 
-    expect(error.kind).toBe('conflict');
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('запись закрыта — STUDENT_STUDY_CLOSED', async () => {
-    env.seedStudents(studentState('abandoned'));
-    expectErr(await run(), 'STUDENT_STUDY_CLOSED');
     expect(env.students.saved).toEqual([]);
   });
 

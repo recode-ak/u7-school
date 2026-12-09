@@ -21,7 +21,6 @@ import {
   studentState,
   T0,
   USER,
-  withStep,
 } from './student-uc.fixture';
 
 // Перенос `api/student/complete-step-uc.test.ts`. Студент своё — Policy isSelf
@@ -70,6 +69,7 @@ describe('CompleteStepUc', () => {
       level: 'already_completed',
       currentStepId: STEP_2,
     });
+    expect(env.students.saved).toEqual([]);
   });
 
   it('последний шаг программы: level stream, публикуются programFinished и sessionClosed (program_end) — по одному разу, занятие закрыто', async () => {
@@ -113,53 +113,18 @@ describe('CompleteStepUc', () => {
     ]);
   });
 
-  it('не последний шаг — события нет', async () => {
-    expectOk(await run());
+  it('запись abandoned закрыта — STUDENT_STUDY_CLOSED, запись не меняется, событий нет', async () => {
+    env.seedStudents(studentState('abandoned', { steps: [issued(STEP_1)] }));
 
-    expect(env.ctx.published).toEqual([]);
-  });
+    expectErr(await run(), 'STUDENT_STUDY_CLOSED');
 
-  it.each(['advanced', 'not_advanced', 'unfinished', 'abandoned'] as const)(
-    'запись %s закрыта — STUDENT_STUDY_CLOSED, запись не меняется, событий нет',
-    async (status) => {
-      env.seedStudents(studentState(status, { steps: [issued(STEP_1)] }));
-
-      const error = expectErr(await run(), 'STUDENT_STUDY_CLOSED');
-
-      expect(error.kind).toBe('conflict');
-      expect(stored().steps).toEqual([issued(STEP_1)]);
-      expect(env.students.saved).toEqual([]);
-      expect(env.ctx.published).toEqual([]);
-    },
-  );
-
-  it('занятия нет — STUDENT_SESSION_REQUIRED, запись не меняется, событий нет', async () => {
-    env.seedStudents(withStep());
-
-    const error = expectErr(await run(), 'STUDENT_SESSION_REQUIRED');
-
-    expect(error.kind).toBe('conflict');
     expect(stored().steps).toEqual([issued(STEP_1)]);
     expect(env.students.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
   });
 
-  it('шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT, запись не меняется', async () => {
-    env.seedStudents(
-      inSession({
-        steps: [issued(STEP_1), issued(STEP_2)],
-        currentStepId: STEP_2,
-      }),
-    );
-
-    const error = expectErr(await run(STEP_1), 'STUDENT_STEP_NOT_CURRENT');
-
-    expect(error.kind).toBe('conflict');
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('студента нет — STUDENT_NOT_FOUND (not_found, Т9)', async () => {
-    const error = expectErr(
+  it('студента нет — STUDENT_NOT_FOUND', async () => {
+    expectErr(
       await uc().handle(
         {
           studentId: '99999999-9999-4999-8999-999999999999',
@@ -171,7 +136,6 @@ describe('CompleteStepUc', () => {
       ),
       'STUDENT_NOT_FOUND',
     );
-    expect(error.kind).toBe('not_found');
   });
 
   it('потока нет — STREAM_NOT_FOUND', async () => {

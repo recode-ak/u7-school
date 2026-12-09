@@ -13,13 +13,10 @@ import { GetStreamMembersUc } from './get-stream-members.uc';
 import { GetStreamPresenceUc } from './get-stream-presence.uc';
 import { ListStreamsUc } from './list-streams.uc';
 import {
-  admin,
   anonymous,
   MENTOR_ID,
   makeEnv,
   mentor,
-  organizer,
-  otherMentor,
   REQ,
   SCHOOL,
   STREAM,
@@ -74,18 +71,6 @@ describe('GetStreamUc', () => {
     expect(error.payload).toEqual({ streamId: other });
   });
 
-  it.each([
-    ['ментор потока', mentor, true],
-    ['админ', admin, true],
-    ['чужой ментор', otherMentor, false],
-    ['студент', student, false],
-    ['гость', anonymous, false],
-  ] as const)('canManage для: %s — %s', async (_, caller, expected) => {
-    const view = expectOk(await uc().handle({ streamId: STREAM }, caller, REQ));
-
-    expect(view.canManage).toBe(expected);
-  });
-
   it('кодовое слово не отдаётся: requiresEnrollmentKey вместо enrollmentKey (С1)', async () => {
     env.streams.seed(state('active', { enrollmentKey: 'секрет' }));
 
@@ -104,45 +89,18 @@ describe('GetStreamUc — слово не отдаётся и управляющ
     env.streams.seed(state('enrollment', { enrollmentKey: 'секрет' })),
   );
 
-  it.each([
-    ['ментор потока', mentor],
-    ['организатор школы', organizer],
-    ['админ', admin],
-  ] as const)(
-    '%s: ключа нет, есть признак requiresEnrollmentKey',
-    async (_, caller) => {
-      const view = expectOk(
-        await uc().handle({ streamId: STREAM }, caller, REQ),
-      );
+  it('ментор потока: ключа нет, есть признак requiresEnrollmentKey', async () => {
+    const view = expectOk(await uc().handle({ streamId: STREAM }, mentor, REQ));
 
-      expect('enrollmentKey' in view).toBe(false);
-      expect(view.requiresEnrollmentKey).toBe(true);
-      expect(JSON.stringify(view)).not.toContain('секрет');
-    },
-  );
+    expect('enrollmentKey' in view).toBe(false);
+    expect(view.requiresEnrollmentKey).toBe(true);
+    expect(JSON.stringify(view)).not.toContain('секрет');
+  });
 });
 
 describe('GetStreamUc — startDay: день старта по зоне школы', () => {
   const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
-  const dayOf = async (startDate: number) => {
-    env.streams.seed(state('enrollment', { startDate }));
-    return expectOk(await uc().handle({ streamId: STREAM }, student, REQ))
-      .startDay;
-  };
-
-  it('начало дня школы → этот день', async () => {
-    expect(await dayOf(Date.UTC(2026, 4, 31, 19))).toBe('2026-06-01');
-  });
-
-  it('старый поток со временем (12:00 UTC) → его день', async () => {
-    expect(await dayOf(Date.UTC(2026, 5, 1, 12))).toBe('2026-06-01');
-  });
-
-  it('границы суток зоны школы: 18:59:59 UTC — прежний день, 19:00 UTC — следующий', async () => {
-    expect(await dayOf(Date.UTC(2026, 5, 1, 18, 59, 59))).toBe('2026-06-01');
-    expect(await dayOf(Date.UTC(2026, 5, 1, 19))).toBe('2026-06-02');
-  });
-
+  // Границы суток зоны — `school-day.test.ts` (`SchoolDay.dayOf`).
   it('startTime — время старта по зоне школы с подписью зоны: 14:00 UTC → «19:00 (UTC+5)»', async () => {
     env.streams.seed(
       state('enrollment', { startDate: Date.UTC(2026, 5, 1, 14) }),
@@ -155,18 +113,6 @@ describe('GetStreamUc — startDay: день старта по зоне школ
     expect(view.startDay).toBe('2026-06-01');
     expect(view.startTime).toBe('19:00 (UTC+5)');
   });
-
-  it('startDate в ответе остаётся моментом', async () => {
-    env.streams.seed(
-      state('enrollment', { startDate: Date.UTC(2026, 4, 31, 19) }),
-    );
-
-    const view = expectOk(
-      await uc().handle({ streamId: STREAM }, student, REQ),
-    );
-
-    expect(view.startDate).toBe(Date.UTC(2026, 4, 31, 19));
-  });
 });
 
 // Тема потока в карточке: `topicRemovalDay` — день удаления темы по
@@ -177,7 +123,7 @@ describe('GetStreamUc — день удаления темы', () => {
   /** Начало 2026-06-08 по школе (Asia/Oral, UTC+5): 19:00 UTC накануне. */
   const REMOVE_AT = Date.UTC(2026, 5, 7, 19);
 
-  it('тема жива, срок записан — день школы, а не UTC; читает и система', async () => {
+  it('тема жива, срок записан — день школы, а не UTC', async () => {
     env.streams.seed(
       state('completed', {
         completedAt: T0,
@@ -187,9 +133,6 @@ describe('GetStreamUc — день удаления темы', () => {
 
     expect(
       expectOk(await uc().handle(input, mentor, REQ)).topicRemovalDay,
-    ).toBe('2026-06-08');
-    expect(
-      expectOk(await uc().handle(input, system, REQ)).topicRemovalDay,
     ).toBe('2026-06-08');
   });
 

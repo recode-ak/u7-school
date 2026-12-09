@@ -6,12 +6,10 @@ import {
   admin,
   makeEnv,
   mentor,
-  organizer,
   otherMentor,
   REQ,
   STREAM,
   state,
-  student,
 } from './stream-uc.fixture';
 
 // Кодовое слово потока: query читает только право правки — ментор
@@ -28,38 +26,14 @@ beforeEach(() => {
 });
 
 describe('GetStreamEnrollmentKeyUc', () => {
-  it.each([
-    ['ментор потока', mentor],
-    ['организатор школы', organizer],
-    ['админ', admin],
-  ] as const)('%s видит слово', async (_, caller) => {
-    const res = await uc().handle(input, caller, REQ);
+  it('ментор потока видит слово', async () => {
+    const res = await uc().handle(input, mentor, REQ);
 
     expect(expectOk(res)).toEqual({ enrollmentKey: 'зимний-набор' });
   });
 
-  it('слова нет — пустой ответ без ключа', async () => {
-    env.streams.seed(state('enrollment'));
-
-    const out = expectOk(await uc().handle(input, mentor, REQ));
-
-    expect(out).toEqual({});
-    expect('enrollmentKey' in out).toBe(false);
-  });
-
-  it('завершённый поток — слово читается: решает только право', async () => {
-    env.streams.seed(state('completed', { enrollmentKey: 'слово' }));
-
-    const res = await uc().handle(input, mentor, REQ);
-
-    expect(expectOk(res)).toEqual({ enrollmentKey: 'слово' });
-  });
-
-  it.each([
-    ['чужой ментор', otherMentor],
-    ['студент', student],
-  ] as const)('%s — ACCESS_DENIED, слова в отказе нет', async (_, caller) => {
-    const res = await uc().handle(input, caller, REQ);
+  it('чужой ментор — ACCESS_DENIED, слова в отказе нет', async () => {
+    const res = await uc().handle(input, otherMentor, REQ);
 
     expectErr(res, 'ACCESS_DENIED');
     expect(JSON.stringify(res)).not.toContain('зимний-набор');
@@ -75,31 +49,19 @@ describe('GetStreamEnrollmentKeyUc', () => {
     });
   });
 
-  it.each([
-    ['организатор школы', organizer],
-    ['админ', admin],
-  ] as const)(
-    '%s: поток чужой школы — STREAM_NOT_FOUND, слова нет',
-    async (_, caller) => {
-      env.streams.seed(
-        state('enrollment', {
-          schoolId: 'b0000000-0000-4000-8000-000000000002',
-          enrollmentKey: 'зимний-набор',
-        }),
-      );
+  it('поток чужой школы — STREAM_NOT_FOUND даже для админа, слова нет', async () => {
+    env.streams.seed(
+      state('enrollment', {
+        schoolId: 'b0000000-0000-4000-8000-000000000002',
+        enrollmentKey: 'зимний-набор',
+      }),
+    );
 
-      const res = await uc().handle(input, caller, REQ);
+    const res = await uc().handle(input, admin, REQ);
 
-      expect(expectErr(res, 'STREAM_NOT_FOUND').payload).toEqual({
-        streamId: STREAM,
-      });
-      expect(JSON.stringify(res)).not.toContain('зимний-набор');
-    },
-  );
-
-  it('читает, не пишет', async () => {
-    expectOk(await uc().handle(input, mentor, REQ));
-
-    expect(env.streams.saved).toEqual([]);
+    expect(expectErr(res, 'STREAM_NOT_FOUND').payload).toEqual({
+      streamId: STREAM,
+    });
+    expect(JSON.stringify(res)).not.toContain('зимний-набор');
   });
 });

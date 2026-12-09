@@ -838,6 +838,185 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Б-8, значения своего `picklist`, схема выхода (Р-4) | `stream/src/student/uc/complete-student.uc.test.ts` «исход abandoned не принимается», `…/mark-abandoned.uc.test.ts` «причина voluntary не принимается», `user/src/user/uc/join-community.uc.test.ts`, `…/leave-community.uc.test.ts` «ключ вне списка — INPUT_VALIDATION», `questionnaire/src/questionnaire/uc/get-respondent-view.uc.test.ts` «выход проходит схему выхода Def» | значения `picklist` входа (`F.picklist(['inactivity','by_mentor'])`, `MODULE_OUTCOMES`, `UserCommunityName`) и схема выхода — объявление Def в снимке; разбор — фреймворк |
 | Б-7, `callers` и состав | `user/src/user/uc/get-users-by-ids.uc.test.ts` «без пользователя-актора (%s) — отвечает» (система, гость); `dossier/src/dossier.module.test.ts` (файл: состав пустого модуля) | `callers` и состав модуля — снимок `docs/state`, `arch:check` |
 
+### Ф5 · `backend/stream/src/student` (Sonnet): 238 → 166
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-stream-student.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, буква мутации) / почему не нужно |
+|---|---|---|---|
+| `approve-enrollment-request`: `it.each` «сам подавший заявку» / «ментор чужого потока» (2 из 3 строк) | Б-1 | Policy: чужие и сам студент не решают по заявке | `student.policy.test.ts`: `canDecideRequest` «сам студент — denied», «админ, не ментор потока — denied» (A, B, C); в UC остаётся строка «админ» (проводка Policy в Def) |
+| `approve-enrollment-request`: «первый шаг выдан в момент одобрения: через 5 дней getStudentInactivity = 5…» | Б-1 / Б-5 (сквозь два UC) | `activeSince` ставится при одобрении и от него считаются дни | `Ar`: «requested → active … activeSince = at» (K), «idleSince > activeSince …», «activeSince без шагов — отсчёт от activeSince» (M, R) |
+| `decline-enrollment-request`: `it.each` «сам подавший заявку» / «ментор чужого потока» (2 из 3 строк) | Б-1 | то же | то же, `canDecideRequest` (A, B, C); в UC остаётся «админ» |
+| `decline-enrollment-request`: строка `it.each` `'   '` | Б-6 | `trim` + `nonEmpty` на причину | строки `''` и `'\n\t '` (V1, V2) |
+| `decline-enrollment-request`: «после отклонения enrollStudent создаёт новую запись requested…» | Б-1 / Б-5 | повторная заявка после отклонения идёт новой записью без `declineReason` | `student.rules.test.ts`: `noPendingRequest` «отклонённая заявка в этом потоке — ok» (X6); `Ar`: «StudentAr.request (заявка в идущий поток)» — запись создаётся заново |
+| `accept-group-leave`: «живая запись: событие leftGroup, статус не меняется» | Б-6 | событие на живой записи | «две живые записи в двух потоках школы…» — надмножество (события, статусы, версия) |
+| `accept-group-leave`: «выбывший: пустой успех» | Б-1 | `liveIn` не берёт выбывших | `school-student.dqs.test.ts`: «liveIn — живые записи потоков школы» (I) |
+| `accept-group-leave`: «записи у пользователя нет — пустой успех» | Б-12 | пустой список записей | мутации нет: цикл по пустому списку; «живая запись в потоке другой школы» держит пустой исход |
+| `complete-step`: `it.each` 4 статуса → `STUDY_CLOSED` (3 строки `advanced`/`not_advanced`/`unfinished`) | Б-1 | живость проверяет `isInProgress()` | `Ar`: «запись abandoned не живая — STUDENT_STUDY_CLOSED», «живость проверяется раньше повтора: …advanced…»; в UC остаётся `abandoned` |
+| `complete-step`: «занятия нет — STUDENT_SESSION_REQUIRED» | Б-1 (один отказ Ar на метод) | занятие обязательно | `Ar`: `completeStep — занятие` ×4 (J1) |
+| `complete-step`: «шаг выдан, но текущий другой — STEP_NOT_CURRENT» | Б-1 | текущий шаг | `Ar`: «шаг выдан, но текущий другой …» (J2) |
+| `complete-step`: «не последний шаг — события нет» | Б-1 | `step` не публикует | `Ar`: «завершает шаг и выдаёт следующий → completed, события нет» |
+| `complete-student`: `it.each` 3 исхода (2 строки) | Б-1 / Б-6 | исход → статус и событие `completed` | `Ar`: `StudentAr.complete` «из active с исходом %s …» (O); в UC остаётся одна строка `not_advanced` (не значение по умолчанию `run`, урок 4) |
+| `complete-student`: «смена исхода: второго completed нет — outcomeChanged» | Б-1 | | `Ar`: «смена исхода %s → %s» ×3 (O) |
+| `complete-student`: «смена исхода при выбранном «что дальше»: выбор сброшен» | Б-1 | | `Ar`: «смена исхода … выбор сброшен» ×2 (O, P) |
+| `continue-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | живость записи | `Ar`: «StudentAr — занятие в закрытой записи > continueSession» (H1); в UC остаётся «занятие закрыто — SESSION_NOT_OPEN» |
+| `end-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | то же | то же, `endSession` (H2) |
+| `dismiss-alumni`: `it.each` «организатор школы → ok» | Б-3 | успех организатора | остальные тесты файла (все идут от организатора); матрица права — `group-participant.policy.test.ts` (F); строка «ментор вне организаторов» осталась как проводка Policy в Def |
+| `keep-alumni`: `it.each` «организатор школы → ok» | Б-3 | то же | то же |
+| `drop-student`: `it.each` `enrolled` / `active` → `abandoned` (строка `enrolled`) | Б-1 / Б-6 | переход `drop` | `Ar`: «StudentAr.drop > из active …»; список `from` перехода — объявление (снимок состояния) |
+| `enroll-student`: «выход — исход enrolled с id студента» | Б-6 | форма ответа | «создаёт студента enrolled» (хелпер `enrolled()` читает запись по `studentId`) (X2) |
+| `enroll-student`: «ментор потока записывается в свой поток — MENTOR_CANNOT_ENROLL» | Б-1 / Б-6 | правило `notStreamMentor` в Def | «порядок: закрыт → ментор → …» (S1) |
+| `enroll-student`: «ментор потока с неверным словом — слово не тратится» | Б-6 | порядок «ментор раньше слова» | тот же «порядок…» (в конце: `attempts.saved == []`) (S1, S4) |
+| `enroll-student`: «ждущая заявка — REQUEST_PENDING (conflict)…» | Б-6 | правило `noPendingRequest` | «порядок…» (S3) |
+| `enroll-student`: «слово идущего потока от выпускника — FINISHED_THIS_STREAM» (весь describe «выпускник своего потока») | Б-6 | `notFinishedThisStream` до слова | «порядок…» (S2) |
+| `enroll-student`: «верное слово: запись пары обнулена и зарегистрирована раньше студента» (ветка requested) | Б-6 | то же, что у ветки enrolled | «после двух неудач — enrolled; серия обнулена; …» (X2b); код до ветвления `isEnrolling()` общий |
+| `enroll-student`: «поток без слова — заявка без слова, записи пары нет» | Б-6 | то же | «поток без слова: слово во входе не нужно…» |
+| `enroll-student`: «неверное слово — wrong_key» (ветка requested) | Б-6 | то же | «первое неверное слово — wrong_key, осталось 2…» |
+| `enroll-student`: «живая запись в потоке другого модуля — enrolled» | Б-6 | `notStudyingThisStream` не смотрит на другие потоки | «живая запись в другом потоке того же модуля — исход enrolled» (строже: ловит и «блокировать при том же модуле»); `student.rules.test.ts`: `notStudyingThisStream` «живая запись в другом потоке — ok (модуль потока правилу не важен)» |
+| `enroll-student`: «слово не введено у потока со словом — считается неверным» | Б-1 | `acceptsEnrollmentKey(undefined)` | `stream.ar.test.ts`: «слово задано, слово не введено — не принято» (S5) |
+| `enroll-student`: «блокировка раньше допуска, но после набора и ментора» | Б-6 | порядок правил | «порядок: закрыт → ментор → … → блокировка → допуск …» (S4) |
+| `enroll-student`: «записей нет — passedModuleIds пуст, отказ» | Б-6 | пустой `passedModuleIds` + отказ | «допуск спрашивают у курса по модулю потока» (`passedModuleIds: []`); отказ по вердикту — `it.each(verdicts)` |
+| `get-student-history`: `it.each` «гость» / «пользователь читают — публична» | Б-7 | `callers` | объявление Def + снимок/`arch:check` |
+| `get-student-inactivity`: «шаг есть — дни от последнего шага» | Б-1 | `inactiveDays` | `Ar`: «дни считаются от последней активности по шагам…», «последняя активность…» (R) |
+| `get-student-in-stream`: «самая новая запись потока — заявка…» | Б-1 | выбор записи `OwnStudentDqs` | `own-student.dqs.test.ts`: «несколько записей потока — самая новая по enrolledAt» (N) |
+| `get-student-progress`: «потока нет (ответ без progress): срок истёк» | Б-6 | `viewAt(now)` в ветке «без потока» | `view` считается одной строкой до ветвления — «срок истёк» с потоком (X4) |
+| `list-alumni-review`: `it.each` роли (организатор ok / ментор denied) | Б-3 | право | слит в «ментор вне организаторов — ACCESS_DENIED, выборка кандидатов не вызывается» (F); успех — все остальные тесты |
+| `list-alumni-review`: «пора никому — пустой список, срок школы в ответе» | Б-6 | пустой ответ | «срок берётся из зависимостей модуля, а не из константы: 12 месяцев…» (пустой список + `reviewMonths`); `alumni-review.dqs.test.ts`: «срок не вышел — нет» |
+| `list-enrollment-requests`: `it.each` «посторонний» / «админ, не ментор потока» (2 из 3 строк) | Б-1 | Policy `canDecideRequests` | `stream.policy.test.ts`: `canDecideRequests` «админ, не ментор потока — denied» (E); в UC остаётся «не ментор потока» |
+| `list-group-exclusions`: «ушёл, но выпускник другого потока (тема не удалена) — пусто» | Б-1 | основание `graduate` | `group-bases.dqs.test.ts`: «выпускник без выбора — graduate…», «удалена тема другого потока — graduate остаётся» (T); проводку `findByUser` держит «пользователь снова учится (другая живая запись)» |
+| `list-own-students`: «записей нет — пустой список» | Б-12 | пустой вход | мутации нет (`map` над пустым списком) |
+| `list-own-students`: «во входе нет userId» (`Object.keys(input.entries) == []`) | Б-7/Б-8 | форма входа | объявление Def; субъект из вызова держит «чужие записи не попадают» |
+| `reinstate-student`: `it.each` 4 роли (3 строки `сам студент`, `ментор чужого потока`, `посторонний`) | Б-1 | Policy `canReinstate` | `student.policy.test.ts`: `canReinstate` «сам студент — denied», «админ, не ментор потока — denied» (A, B, C); в UC остаётся «админ» |
+| `reinstate-student`: `it.each` статусы потока `enrollment`/`completed`/`archived` → RETURN_CLOSED (2 строки) | Б-1 | правило `streamRunning` | `student.rules.test.ts`: `streamRunning` «в наборе / завершён»; в UC остаётся `enrollment` — единственная строка, различающая `streamRunning` и `streamOpen` (X5) |
+| `reinstate-student`: «запись в статусе requested — NOT_ABANDONED» | Б-1 | отказ Ar | `Ar`: «из active — STUDENT_NOT_ABANDONED» (повтор UC тоже остался); таблица `rejects` — объявление (мутация W не падает нигде) |
+| `reinstate-student`: «согласование с контентом» (reinstate → startSession → completeStep) | Б-5 | текущий шаг удалён из снимка | `student-reinstatement.dcs.test.ts`: «текущий шаг вне снимка — …», «… ни один шаг не завершён» (Q); дальше сквозной цепочки UC нет — `STEP_NOT_IN_STREAM` проверяет `step-completion.dcs.test.ts` |
+| `reinstate-student`: «бездействие от возврата: getStudentInactivity = 3» | Б-1 / Б-5 | `activeSince` при возврате | `Ar`: «reinstate … activeSince = at» (U), «idleSince» (M, R) |
+| `reinstate-student`: «слово своего потока — STUDYING_THIS_STREAM» и «после нового ухода LEFT_THIS_STREAM; новый возврат разрешён» | Б-5 | цепочка enroll ↔ reinstate ↔ markAbandoned | `student.rules.test.ts`: `notStudyingThisStream`, `notLeftThisStream`; `Ar`: `reinstate` из `abandoned`; `activeSince` (U) |
+| `return-session`: «занятие закрыто не таймером — NOTHING_TO_RETURN» | Б-1 | | `Ar`: `returnSession` (I2) |
+| `return-session`: «начато новое занятие — SESSION_SUPERSEDED» | Б-1 | | `Ar`: `returnSession` (I3) |
+| `return-session`: «запись закрыта — STUDY_CLOSED» | Б-1 | | `Ar`: «занятие в закрытой записи > returnSession» (H4) |
+| `set-next-preference`: «смена выбора: «дальше» → «не решил» — changed: true» | Б-1 | | `Ar`: `choosePreference` `it.each` (три строки: «→ wants_next», «→ wants_repeat», «→ undecided») |
+| `set-next-preference`: «у вызывающего своя запись и есть чужая в том же потоке — пишется только своя» | Б-6 | выбор записи по субъекту | «чужая запись того же потока не находится…» — `findByUser` и без того фильтрует по субъекту |
+| `start-session`: «занятие уже идёт — reused true» | Б-1 | | `Ar`: «startSession > при открытом занятии → reused …» (L) |
+| `start-session`: «запись закрыта — STUDY_CLOSED» | Б-1 | | `Ar`: «занятие в закрытой записи > startSession» (H3) |
+| `inactivity-sweep.job`: строка `it.each` `declined` | Б-6 | `findStudying` не берёт неучащихся | строка `requested` (класс один — `isInProgress() == false`) |
+| `inactivity-sweep.job`: «запись с «активен с» позже последнего шага» | Б-1 | `idleSince` | `Ar`: «idleSince > activeSince позднее шага — activeSince» (M) |
+| `inactivity-sweep.job`: «два потока по три студента — не более двух чтений» | Б-6 | пакетное чтение потоков | «пять студентов одного потока — не более одного чтения» (X3b) + «ждёт итога — по снимку своего потока» (X3) |
+| `inactivity-sweep.job`: «возврат выбывшего: бездействие от возврата» | Б-5 | `activeSince` после `reinstate` | `Ar`: «reinstate … activeSince = at» (U), `idleSince` (M, R) |
+| Все файлы: строки `expect(error.kind).toBe(...)` (approve ×2, decline, complete-step ×4, complete-student, continue, drop(нет), end, enroll ×4, history, progress, reinstate ×2, start ×2) | урок 7 | `kind` — объявление Def | строка убрана, тест остался (код проверяет `expectErr`) |
+
+### Ф5 · `backend/stream/src/stream` (Sonnet): 274 → 146
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-stream-stream.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, мутация) / почему не нужно |
+|---|---|---|---|
+| `edit-stream`: `it.each` 3 роли правят (ментор / организатор / админ) | Б-1 | `canEdit` | `stream.policy.test.ts`: `canEdit` (ментор, организатор, админ — E1, E2); роль «ментор» остаётся в «ментор потока правит название» |
+| `edit-stream`: `it.each` чужой ментор / студент → `ACCESS_DENIED` | Б-1 (слито в 1) | `canEdit` denied | остался «чужой ментор — ACCESS_DENIED»; студент — не роль правила (строк в домене нет, мутация «разрешить любому» падает на «чужой ментор») |
+| `edit-stream`: `it.each` организатор / админ чужой школы | Б-6 (слито в 1) | ветка `load` | остался «поток чужой школы… даже для админа» (C) |
+| `edit-stream`: «правка не публикует событий» | Б-6 | UC не публикует | слито в «ментор потока правит название» (`published` пуст) |
+| `edit-stream`: «ничего не прислано — changed: false» | Б-6 | тот же `changed: false` | «те же значения — changed: false…» (Z); пустая правка — `stream.ar.test.ts`: `edit — набор` (`unchanged`) |
+| `edit-stream`: `it.each` 6 полей «null очищает %s» (6 строк) | Б-6 (слито в 2) | `null` очищает | «null очищает цель» (класс `v.nullish(VO)`), «null у слова» (класс `F.meaning`, момент смены) оставлены; поля `edit` — `stream.ar.test.ts` `it.each` null (7 строк) |
+| `edit-stream`: «ровно сейчас — допустим» | Б-1 | граница правила | `stream.rules.test.ts`: «старт ровно сейчас» (E7) |
+| `edit-stream`: «правка названия без старта не падает „в прошлом“» | Б-6 | старый старт | «форма шлёт прежний старт…» (B) |
+| `edit-stream`: «один прежний старт — changed: false» | Б-6 | то же | (B), (Z) |
+| `edit-stream`: «другой прошедший момент — STREAM_START_IN_PAST» | Б-6 | правило | «минуту назад — STREAM_START_IN_PAST» (E8) |
+| `edit-stream`: `describe.each(active, completed)` «тексты и место правятся», «форма шлёт всё», «новый старт — LOCKED» (6 строк) + «название вместе с новым стартом» (2) | Б-1 | инвариант «статус × поле» | `stream.ar.test.ts`: `edit — инвариант`, `статус active…` (E5); остался один «название вместе с новым стартом — LOCKED, не записано» |
+| `edit-stream`: «новое слово записано», «очистка слова», «смена слова ставит `enrollmentKeyChangedAt`», «слово вместе с новым стартом» | Б-1 | слово в `active` | `stream.ar.test.ts`: `статус active — смена слова`, `момент смены слова` (D, E5) |
+| `edit-stream`: `it.each` «новое слово» / «очистка» → `KEY_CLOSED` | Б-1 | матрица статусов | `stream.ar.test.ts`: `completed: слово — KEY_CLOSED` (E4) |
+| `edit-stream`: `it.each` 5 полей → `ARCHIVED_READONLY` | Б-1 | матрица статусов | `stream.ar.test.ts`: `статус archived` (4 `it`, E6) |
+| `edit-stream`: «expectedVersion совпадает — версия растёт» | Б-6 | успех версии | успех правки и `version` — «все десять полей сразу» (`version: 1`) |
+| `create-stream`: «необязательные поля копируются…», «без enrollmentKey ключа в записи нет» | Б-1 → слито | копирование полей | поля — в «необязательные поля и слово доходят до записи как есть» (F, новый вид проверки, переписан); отсутствие ключа — `toEqual` главного «ментор создаёт поток» (без `enrollmentKey`); `stream.ar.test.ts`: `create` «поля input…» |
+| `create-stream`: «пустое enrollmentKey — INPUT_VALIDATION» | Б-8 | `nonEmpty` слова | `stream.input.test.ts`: `createStream — вход > пустое кодовое слово` (H) — своя схема есть в домене |
+| `create-stream`: «ровно сейчас — допустим» | Б-1 | граница правила | `stream.rules.test.ts` (E7) |
+| `create-stream`: «конфликт версии нумератора: VERSION_CONFLICT, поток не записан» | Б-9 | `VersionConflict` → `Err` + порядок записи | порядок записи — «нумератор записан раньше потока» (G); отображение `VersionConflict` — `dmg-core` UoW |
+| `get-stream-enrollment-key`: `it.each` 3 роли видят слово | Б-1 (слито в 1) | `canEdit` | остался «ментор потока видит слово»; E1, E2 |
+| `get-stream-enrollment-key`: `it.each` чужой ментор / студент | Б-1 (слито) | denied | остался «чужой ментор — ACCESS_DENIED, слова в отказе нет» |
+| `get-stream-enrollment-key`: «слова нет — пустой ответ без ключа» | Б-1 | `enrollmentKeyView` | `stream.ar.test.ts`: `enrollmentKeyView > слова нет` (E9) |
+| `get-stream-enrollment-key`: «завершённый поток — слово читается» | Б-6 | право не зависит от статуса | у `canEdit` статуса нет (`stream.policy.ts`); мутация «добавить проверку статуса» в UC не вводится |
+| `get-stream-enrollment-key`: `it.each` организатор / админ чужой школы | Б-6 (слито в 1) | `load` | остался «поток чужой школы… даже для админа» |
+| `get-stream-enrollment-key`: «читает, не пишет» | Б-7 | `type: query` | объявлено в Def (`query` не регистрирует агрегаты) |
+| `get-stream.flags`: `it.each(ROWS)` статус → `acceptsEntry` / `isEnrolling` (4 строки) | Б-1 | вопросы Ar | домен: `streamOpen` (`active`, `completed`), `streamRunning` (J, J2, R) + «признак от Ar…» (I) |
+| `get-stream.flags`: `it.each` 4 роли «оба false в идущем потоке» | Б-1 (слито в 1) | `canDecideRequests` | остался «студент в идущем потоке: оба false» (V7); `canDecideRequests` — `stream.policy.test.ts` |
+| `get-stream.flags`: `it.each<Status>` 3 статуса (`canReinstate`) | Б-1 | `isRunning` | `student.rules.test.ts` (R); остался «в наборе — canReinstate false» (V6) |
+| `get-stream.flags`: `describe.each` 3 роли × 4 статуса (`canEditDescription`, `canEditEnrollment`) | Б-1 | `canEdit` × замки правки | роли — E1, E2; статусы — `stream.ar.test.ts` (E4–E6); оставлена проводка «поток завершён: текст правится, слово — нет» (V1) |
+| `get-stream.flags`: `it.each` 3 роли «не вправе» | Б-1 (слито в 1) | `canEdit` denied | остался «чужой ментор не вправе» (V2); «система…» оставлен отдельно |
+| `get-stream.flags`: «неуправляющий (чужой ментор)» (1 `it`, `active`) | **переписан**, см. ниже | `canManage &&` | — |
+| `lesson-steps`: «студент потока: все шаги урока, включая draft и archived, в порядке снимка» | Б-1 | сборка `StreamLessonStepsDqs` | `stream-lesson-steps.dqs.test.ts`: «шаги урока в порядке снимка: uuid, description, status — любой статус» |
+| `lesson-steps`: `it.each(abandoned, advanced, not_advanced)` | Б-1 (слито в 1) | `isMember` в `canReadContent` | оставлен «запись abandoned» (M2); `isMember` — `student.ar.test.ts` (K) |
+| `lesson-steps`: «урок вне снимка в ответе отсутствует» | Б-1 | `StreamAr.lessonSteps` | `stream.ar.test.ts`: `lessonSteps > урока нет в снимке` + `dqs`: «шага, которого курс не отдал, нет; урок без шагов в ответ не попадает» |
+| `lesson-steps`: `it.each` ментор / админ видят | Б-1 (слито в 1) | `canReadContent` | остался «ментор потока без записи» (L4); админ — L1 |
+| `lesson-steps`: «пользователь без записи — ACCESS_DENIED» | Б-6 | denied | «живая запись вызывающего только в другом потоке — ACCESS_DENIED» (кроме того покрывает отсутствие записи) |
+| `lesson-steps`: `it.each(requested, declined)` → `ACCESS_DENIED` | Б-1 | `isMember` | `stream.policy.test.ts`: `canReadContent > заявка в этот поток — denied`; `isMember` — K |
+| `lesson-steps`: «одобренный со старой отклонённой записью…» (2 порядка), «две живые записи… в любом порядке» | Б-1 | выбор записи | `own-student.dqs.test.ts`: `inStream` (OS1, OS2) |
+| `lesson-steps`: «Def: query только для пользователя» | Б-7 | `type`, `callers` | `callers` в снимке состояния, `type` — `tsc` |
+| `get-stream-progress`: `it.each` гость / студент / ментор видят («список публичен») | Б-7 | `allowAll` | объявлено в Def |
+| `get-stream-progress`: «отставание на момент запроса: часы сдвинулись» | Б-6 | `now()` | «строка: …на момент this.now()» (W1) |
+| `get-stream-progress`: «в потоке только заявки — пустой список» | Б-6 | тот же отбор | «заявка и отклонённая… не видны» (K, SM) + `stream-members.dqs.test.ts` |
+| `get-stream-progress`: `it.each([2,5,8])` N+1 | Б-6 (слито в 1) | один `findByStream` | «на трёх студентах…» (W2); при одном студенте N+1 не виден — взято три |
+| `get-stream-step`: `it.each` ментор / админ видят шаг | Б-1 | `canReadStep` | `stream.policy.test.ts`: `canReadStep` (L2, L3); оставлен «ментор потока без записи… не выданный шаг» |
+| `get-stream-step`: «одобренный со старой отклонённой…» | Б-1 | выбор записи | `own-student.dqs.test.ts` (OS1) |
+| `get-stream-step`: «замок — по записи этого потока… в обоих порядках» | Б-6 (слито в 1) | `inStream` | один порядок оставлен (первой идёт чужой поток, иначе `records[0]` не ловится) |
+| `get-stream-step`: «студент: шаг completed — виден», «шаг issued — виден» | Б-1 | `hasIssued` | `stream.policy.test.ts`: `canReadStep > шаг completed / issued — allowed`; первый `it` UC |
+| `get-stream-step`: `it.each(abandoned, advanced, not_advanced)` | Б-6 (слито в 1) | статус записи не влияет | оставлен `abandoned` (M, K) |
+| `get-stream-step`: «шаг вне снимка — STEP_NOT_FOUND, курс не спрашивается» | Б-6 | порядок в `load` | слито в «шаг вне снимка важнее замка…» (добавлена проверка «курс не спрашивается») |
+| `get-stream-step`: «Def: только для пользователя» | Б-7 | `callers`, `type` | снимок состояния, `tsc` |
+| `manage-stream`: «студентов нет — поток завершён» | Б-6 | успех завершения | «тема жива: completedAt…» и «срок берётся из настройки…» проверяют `completed` |
+| `preview-stream-content-sync`: «набор: план replace без студентов» | Б-1 | ветка DCS | `stream-content-sync.dcs.test.ts`: строка `6` (X5) |
+| `preview-stream-content-sync`: «удалён текущий шаг — блокер в плане» | Б-1 | ветка DCS | `stream-content-sync.dcs.test.ts`: строки `3`, `20` (Y4) |
+| `preview-stream-content-sync`: «админ видит предпросмотр» | Б-1 | `canManage` | `stream.policy.test.ts`: `canManage > админ` (E3) |
+| `read-stream`: `it.each` 5 ролей → `canManage` | Б-1 | `canManage` | `stream.policy.test.ts`: `canManage` (E3); `flags`: «управляющий», «чужой ментор», «организатор», «система» |
+| `read-stream`: `it.each` организатор / админ — «ключа нет» (2 из 3 строк) | Б-6 (слито) | `view()` без слова | оставлены «студент» и «ментор потока» (разные ветки по `canManage`); `view()` — `stream.ar.test.ts` (`view`) |
+| `read-stream`: «начало дня школы → этот день», «старый поток со временем (12:00 UTC)», «границы суток» | Б-1 | `SchoolDay.dayOf` | `school-day.test.ts`: `SchoolDay.dayOf` (SD); оставлен «startTime…» (проводка `formatTime`) |
+| `read-stream`: «startDate в ответе остаётся моментом» | Б-6 | тип поля | «startTime…» и первый `it` (`typeof startDate`) |
+| `read-stream`: «читает и система» (вторая проверка в «тема жива…») | Б-7 | `callers` | объявлено в Def |
+| `sync-stream-content`: «набор: режим replace…», «затронутых студентов нет» | Б-1 | `apply` | `stream-content-sync.dcs.test.ts` (N, N2, N3) — в Ф4 были «оставить»; мутации показали, что домен их ловит |
+| `sync-stream-content`: «лишний подтверждённый студент — не отказ» | Б-1 | DCS | `stream-content-sync.dcs.test.ts`: `apply — подтверждение > лишний id…` |
+| `sync-stream-content`: `it.each(completed, archived)` | Б-6 (слито в 1) | `canSyncContent` | оставлен `completed` (X6); строка `18` в DCS |
+| `sync-stream-content`: «удалён текущий шаг — { students }» | Б-1 | DCS | строки `3`, `20` (Y4) |
+| `sync-stream-content`: «подтверждён не каждый затронутый» | Б-1 | DCS | `apply — подтверждение > недостающий id` (Y3) |
+| `sync-stream-content`: «expectedVersion совпадает — применяется» | Б-6 | успех версии | успех — «идущий поток: шаг позади зачтён…» |
+| `sync-stream-content`: `it.each` 2 роли видят (ментор / админ) | Б-1 | `canManage` | E3 |
+| `sync-stream-content`: `it.each` 3 роли → `ACCESS_DENIED` (чужой ментор / студент / GUEST) | Б-1 (слито в 1) | denied | остался «чужой ментор» |
+| `stream-students`: `it.each(noFirstStep)` (2 строки) | Б-6 (слито в 1) | «первого шага нет» | оставлена строка «студент enrolled в стенде»; `stream-launch.dcs.test.ts` |
+| `stream-students`: «все студенты с исходом — поток завершён», «студентов нет — завершён» | Б-6 | успех завершения | `stream.rules.test.ts`: `studentsSettled > в списке — все незавершённые…`; «студент active блокирует» (P) |
+| `stream-students`: «заявка отклонена — поток завершается» | Б-1 | `settled` у `declined` | `stream-members.dqs.test.ts`: `facts — … отклонённая settled` (SM) |
+| `create-stream-topic.er`: `it.each(rejected, unavailable)` | Б-6 (слито в 1) | отказ порта | оставлен `rejected`; причина только пишется в лог |
+| `mark-stream-topic-finished.er`: `it.each(rejected, unavailable)` | Б-6 (слито в 1) | отказ порта | то же |
+| `remove-stream-topics.job`: `it.each(rejected, unavailable)` | Б-6 (слито в 1) | отказ порта | то же |
+| `remove-stream-topics.job`: «поток уже в архиве — тема тоже удаляется» | Б-6 | выборка без статуса | слито в первый `it` (`due(2, 'archived')`) |
+
+### Ф5 · `backend/stream/src/{group-*,enrollment-attempt,stream-numerator,topics}`, smoke модуля (Sonnet): 134 → 117 + 3
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-stream-groups.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `accept-outsider-leave.uc.test.ts`: `it.each` строка «исключён» (оставлена «в списке») | Б-6 | `noteLeft` снимает вход у исключённого | `group-participant.ar.test.ts`: `noteLeft > вышел из группы (исключён)` (A) |
+| `approve-join-request.uc.test.ts`: `it.each` строка «уже одобрена» (оставлена «отклонена») | Б-6/Б-21 | `REQUEST_NOT_PENDING` при одобренной | `ar.test`: `approve > заявка уже одобрена…` (B) |
+| `decline-join-request.uc.test.ts`: `it.each` строка «уже отклонена» (оставлена «одобрена») | Б-6/Б-21 | то же для `decline` | `ar.test`: `decline > заявка уже отклонена…` (строка того же `it.each`; мутация «decline принимает declined» ловит домен) |
+| `exclude-outsider.uc.test.ts`: `it.each` строка «входа в обход нет» (оставлена «уже исключён») | Б-6 | `NOT_OUTSIDER` при отсутствии входа | `ar.test`: `exclude > входа в обход не было…` (D) |
+| `approve/decline/exclude/get-group-join-request.uc.test.ts`: «ментор — ACCESS_DENIED, ничего не записано» (4 шт.) слито с «ментор и несуществующий участник — ACCESS_DENIED» в один `it` (две проверки) | Б-1 (одна проводка Policy) | проводка `canDecide` + «Policy раньше `NOT_FOUND`» | остаётся в том же файле: один `it` с обоими вызовами; матрица ролей — `group-participant.policy.test.ts` (`canDecide`: организатор/админ allowed, ментор denied) |
+| `get-group-join-request.uc.test.ts`: строка `it.each` «одобрена по основанию» | Б-6 | маппинг `status` | строка «одобрена организатором» → `approved`; UC читает `request.status`, не `by` |
+| `get-group-invite.uc.test.ts`: «читает и ничего не пишет» | Б-9 («событий нет» отдельным `it`) | отсутствие записей | UC без `uow.register` (query); остальные `it` проверяют ответ |
+| `get-group-join-request.uc.test.ts`: «читает, не пишет» | Б-9 | то же | то же |
+| `list-group-outsiders.uc.test.ts`: «читает, не пишет» | Б-9 | то же | то же |
+| `list-group-outsiders.uc.test.ts`: «участников со входом в обход нет — пустой список» | Б-12 | `[]` на пустом входе | ветка не своя: `GroupOutsidersDqs` (`group-outsiders.dqs.test.ts`) |
+| `list-school-organizers.uc.test.ts`: «организаторов нет — пустой список» | Б-12 | `map` по пустому | не нужно: однострочный `map` |
+| `get-next-stream-number.uc.test.ts`: «отвечает и тому, кто не ментор школы» (allowAll) | Б-7 | политика `allowAll` | снимок `docs/state/open-school/stream/getNextStreamNumber.md`: `policy: без ограничений`, `callers: user` |
+| `deterministic-id.test.ts`: «тот же seed — тот же id, другой — другой» | Б-6 | детерминизм/зависимость от seed | `алгоритм закреплён` — закреплённые значения для двух seed (F) |
+| `group-participant-id.test.ts`: «id не совпадает с id пользователя» | Б-6 | `of` не возвращает `userId` | «другая школа — другой id» (G) |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `backend/stream/src/stream.module.test.ts`: `dispatch: listStreams ментором читает потоки с диска` | Модуль | M1 (UC не в карте), M4 (репозиторий не настоящий) |
+| `…`: `subscribe: stream.created на шине — тема создана, ссылка записана в поток на диске` | Модуль | M2 (ER не подписан), M4 |
+| `…`: `runJob: тема, чей срок наступил, удалена — факт записан в поток на диске` | Модуль | M3 (Job не в карте), M4 |
+
+Репозитории — настоящие `*JsonRepo` во временном каталоге (`useTempDir`), чтение с диска — новым экземпляром; порт тем — `StreamTopicsFake` под `StreamTopicsSlot` (за портом бот). Старый `runners/u7-bot/tests/mentor/mentor.integration.test.ts` и пустой каталог `tests/mentor` удалены (в каталоге был только он); `grep -rn "tests/mentor"` — остались только упоминания в плане/спеке/стратегии/`roadmap/debt/tests.md` (T-DEBT-25 — закрыть оркестратору). Что держал старый тест (ментор видит потоки четырёх статусов) — по статусам не воспроизводится: фильтр `findAll` проверяется контрактом `RepoContract` (Ф3) и тестом UC `list-streams`; smoke проверяет проводку.
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -978,6 +1157,30 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: удалённая проверка `lastRequestedAt()` в `group-review.ar.test.ts` |
 | `platform/domain/src/course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: удалённый порядок «выбор курса (Т18)» |
 | `platform/domain/src/course/module-prerequisite.dqs.test.ts`: «предыдущий модуль пройден — допущен» (теперь без записей модулей) | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: `summary.md` 277–280 (имя не менялось) |
+| `platform/domain/src/stream/student/student.policy.test.ts`: `canDecideRequest` / `canReinstate` «админ…», «сам студент…» | Ф5 stream (student): approve, decline, reinstate |
+| `platform/domain/src/stream/stream/stream.policy.test.ts`: `canDecideRequests` «админ, не ментор потока — denied…» | Ф5 stream (student): list-enrollment-requests |
+| `platform/domain/src/stream/group-participant/group-participant.policy.test.ts`: `canDecide` «ментор школы — denied» | Ф5 stream (student): dismiss-alumni, keep-alumni, list-alumni-review |
+| `platform/domain/src/stream/student/student.ar.test.ts`: «StudentAr — занятие в закрытой записи» | Ф5 stream (student): continue, end, start, return-session |
+| `platform/domain/src/stream/student/student.ar.test.ts`: `returnSession`, `completeStep`, `completeStep — занятие`, `complete`, `choosePreference`, `reinstate (idleSince)` | Ф5 stream (student): return-session, complete-step, complete-student, set-next, inactivity |
+| `platform/domain/src/stream/student-reinstatement.dcs.test.ts`: «текущий шаг вне снимка — …» | Ф5 stream (student): reinstate |
+| `platform/domain/src/stream/school-student.dqs.test.ts`: «liveIn — живые записи потоков школы» | Ф5 stream (student): accept-group-leave |
+| `platform/domain/src/stream/group-bases.dqs.test.ts`: «выпускник без выбора — graduate…», «удалена тема другого потока…» | Ф5 stream (student): list-group-exclusions |
+| `platform/domain/src/stream/own-student.dqs.test.ts`: «несколько записей потока — самая новая…» | Ф5 stream (student): get-student-in-stream |
+| `platform/domain/src/stream/student/student.rules.test.ts`: `noPendingRequest`, `notStudyingThisStream`, `streamRunning` | Ф5 stream (student): enroll-student, reinstate, decline |
+| `platform/domain/src/stream/stream/stream.ar.test.ts`: `acceptsEnrollmentKey` «слово не введено» | Ф5 stream (student): enroll-student |
+| `platform/domain/src/stream/stream/stream.policy.test.ts`: `canEdit`, `canManage`, `canReadContent`, `canReadStep` (роли и ментор/админ) | Ф5 stream (stream): `edit-stream`, `get-stream-enrollment-key`, `get-stream.flags`, `lesson-steps`, `get-stream-step`, `read-stream`, `sync`, `preview` |
+| `platform/domain/src/stream/stream/stream.ar.test.ts`: `edit — инвариант…`, `enrollmentKeyView`, `lessonSteps`, `create` | Ф5 stream (stream): `edit-stream`, `get-stream-enrollment-key`, `lesson-steps`, `create-stream` |
+| `platform/domain/src/stream/stream-content-sync.dcs.test.ts`: строки `3`, `6`, `18`, `20`, `apply — подтверждение` | Ф5 stream (stream): `sync-stream-content`, `preview-stream-content-sync` |
+| `platform/domain/src/stream/own-student.dqs.test.ts`: `inStream` (4 `it`) | Ф5 stream (stream): `lesson-steps`, `get-stream-step` |
+| `platform/domain/src/stream/school-day.test.ts`: `SchoolDay.dayOf` | Ф5 stream (stream): `read-stream` |
+| `platform/domain/src/stream/stream-members.dqs.test.ts`: `facts — … отклонённая settled` | Ф5 stream (stream): `stream-students` |
+| `platform/domain/src/stream/stream/stream.input.test.ts`: `createStream — вход > пустое кодовое слово` | Ф5 stream (stream): `create-stream` |
+| `platform/domain/src/stream/student/student.rules.test.ts`: `streamOpen`, `streamRunning` (`active`, `completed`) | Ф5 stream (stream): `get-stream.flags` |
+| `platform/domain/src/stream/student/student.ar.test.ts`: `isMember: ушедший — участник потока` | Ф5 stream (stream): `lesson-steps`, `get-stream-step`, `get-stream-progress` |
+| `platform/domain/src/stream/group-participant/group-participant.ar.test.ts`: `noteLeft > вышел из группы (исключён)…` | Ф5 stream (groups): `backend/stream/src/group-participant/uc/accept-outsider-leave.uc.test.ts` (строка «исключён») |
+| `…group-participant.ar.test.ts`: `approve`/`decline`/`exclude` `it.each` статусов `…_NOT_PENDING` / `…_NOT_OUTSIDER` | Ф5 stream (groups): `approve/decline/exclude-outsider.uc.test.ts` |
+| `platform/domain/src/stream/group-participant/group-participant.policy.test.ts`: `canDecide` | Ф5 stream (groups): четыре слитых `ACCESS_DENIED` |
+| `backend/stream/src/deterministic-id.test.ts`: `алгоритм закреплён…` | Ф5 stream (groups): удалённый детерминизм-тест |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 

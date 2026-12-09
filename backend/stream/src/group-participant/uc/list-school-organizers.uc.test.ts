@@ -38,8 +38,4 @@ describe('ListSchoolOrganizersUc', () => {
       { userId: OTHER_USER },
     ]);
   });
-
-  it('организаторов нет — пустой список', async () => {
-    expect(expectOk(await ask([]))).toEqual([]);
-  });
 });

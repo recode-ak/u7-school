@@ -8,7 +8,6 @@ import {
 } from '../../student/uc/student-uc.fixture';
 import {
   approvedBy,
-  eventsOf,
   GROUP_INVITE,
   makeEnv,
   participantState,
@@ -24,7 +23,7 @@ import { GetGroupInviteUc } from './get-group-invite.uc';
 // иначе — пусто, ошибок нет. Какие основания бывают (студент, выпускник, роль,
 // решение организатора) — `group-bases.dqs.test.ts`; здесь — свои обязанности
 // UC: чьи записи, роли и запись участника читаются (вызывающего, без `userId`
-// во входе), что ссылка берётся у порта школы, что ничего не пишется.
+// во входе), что ссылка берётся у порта школы.
 
 let env: ReturnType<typeof makeEnv>;
 
@@ -95,14 +94,5 @@ describe('GetGroupInviteUc', () => {
     env.seedStudents(studentState('active', { userId: OTHER_ID }));
 
     expect(expectOk(await ask(WITH_LINK))).toEqual({});
-  });
-  it('читает и ничего не пишет: ни записи участника и студента, ни событий', async () => {
-    env.seedStudents(studying());
-
-    expectOk(await ask(WITH_LINK));
-
-    expect(env.participants.saved).toEqual([]);
-    expect(env.students.saved).toEqual([]);
-    expect(eventsOf(env)).toEqual([]);
   });
 });

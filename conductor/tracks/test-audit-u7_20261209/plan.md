@@ -162,6 +162,7 @@
 - [ ] Task: e2e (26) и integration (Opus; паузы `Bun.sleep` не заменяются — В-5, мера — их число и секунды e2e до → после): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec)
 - [ ] Task: остальные тесты раннера (Sonnet)
 - [ ] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
+    - сделано в Ф5 (шаг «группы и smoke»): smoke `backend/stream/src/stream.module.test.ts`, каталог `tests/mentor` удалён, T-DEBT-25 снят; в Ф8 — отметить
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
 - [ ] Task: Conductor - User Manual Verification 'Аудит u7-bot' (Protocol in workflow.md)
 

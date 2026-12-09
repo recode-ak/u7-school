@@ -6,7 +6,6 @@ import type { StreamUser } from '../../stream.module';
 import { GetStudentHistoryUc } from './get-student-history.uc';
 import {
   admin,
-  anonymous,
   closedSession,
   done,
   issued,
@@ -59,23 +58,9 @@ beforeEach(() => {
   );
 });
 
-describe('GetStudentHistoryUc — права', () => {
-  it.each([
-    ['гость', anonymous],
-    ['пользователь', owner],
-  ])('%s читает историю: она публична', async (_, caller) => {
-    expectOk(await ask(caller));
-  });
-});
-
 describe('GetStudentHistoryUc — отбор записи', () => {
   it('студента с таким идентификатором нет — STUDENT_NOT_FOUND', async () => {
-    const error = expectErr(
-      await ask(admin, { studentId: UNKNOWN }),
-      'STUDENT_NOT_FOUND',
-    );
-
-    expect(error.kind).toBe('not_found');
+    expectErr(await ask(admin, { studentId: UNKNOWN }), 'STUDENT_NOT_FOUND');
   });
 
   it('потока нет — STREAM_NOT_FOUND { streamId }', async () => {

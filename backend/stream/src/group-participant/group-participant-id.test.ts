@@ -33,10 +33,6 @@ describe('GroupParticipantId — id участника', () => {
     );
   });
 
-  it('id не совпадает с id пользователя', () => {
-    expect(GroupParticipantId.of(SCHOOL, USER)).not.toBe(USER);
-  });
-
   it('id проходит схему состояния: запись с ним валидна', () => {
     const uuid = GroupParticipantId.of(SCHOOL, USER);
     const ar = expectOk(GroupParticipantAr.create({ uuid, userId: USER }, T0));

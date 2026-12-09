@@ -54,30 +54,22 @@ beforeEach(() => {
 });
 
 describe('RemoveStreamTopicsJob', () => {
-  it('срок вышел: тема удалена, в потоке снята и отмечена удалённой, событие topicRemoved', async () => {
-    env.streams.seed(due(1));
+  it('срок вышел: тема удалена, в потоке снята и отмечена удалённой, событие topicRemoved; поток в архиве — тоже', async () => {
+    env.streams.seed(due(1), due(2, 'archived'));
 
-    expect(await sweep()).toEqual({ processed: 1, failed: 0 });
+    expect(await sweep()).toEqual({ processed: 2, failed: 0 });
 
-    expect(env.topics.calls).toEqual(removed(1));
+    expect(env.topics.calls).toEqual(removed(1, 2));
     expect(stored(1)).not.toHaveProperty('topic');
     expect(stored(1)).toMatchObject({
       status: 'completed',
       topicRemovedAt: NOW,
     });
-    expect(eventsOf()).toEqual([topicRemoved(1)]);
-  });
-
-  it('поток уже в архиве, срок вышел — тема тоже удаляется', async () => {
-    env.streams.seed(due(1, 'archived'));
-
-    await sweep();
-
-    expect(env.topics.calls).toEqual(removed(1));
-    expect(stored(1)).toMatchObject({
+    expect(stored(2)).toMatchObject({
       status: 'archived',
       topicRemovedAt: NOW,
     });
+    expect(eventsOf()).toEqual([topicRemoved(1), topicRemoved(2)]);
   });
 
   it('срок не вышел, тема без срока (поток идёт), темы нет, тема уже удалена — поток не затронут', async () => {
@@ -112,32 +104,30 @@ describe('RemoveStreamTopicsJob', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it.each(['rejected', 'unavailable'] as const)(
-    'порт отказал (%s) одному потоку — остальные обработаны, у него привязка цела, следующий прогон повторит',
-    async (reason) => {
-      env.streams.seed(due(1), due(2), due(3));
-      env.topics.removeOutcome = (topic) =>
-        topic === handleOf(2) ? refused(reason) : ok();
+  // Причина (`rejected` / `unavailable`) только пишется в лог — один обработчик.
+  it('порт отказал одному потоку — остальные обработаны, у него привязка цела, следующий прогон повторит', async () => {
+    env.streams.seed(due(1), due(2), due(3));
+    env.topics.removeOutcome = (topic) =>
+      topic === handleOf(2) ? refused('rejected') : ok();
 
-      expect(await sweep()).toMatchObject({ failed: 0 });
+    expect(await sweep()).toMatchObject({ failed: 0 });
 
-      expect(env.topics.calls).toEqual(removed(1, 2, 3));
-      expect(stored(1)).toHaveProperty('topicRemovedAt');
-      expect(stored(3)).toHaveProperty('topicRemovedAt');
-      expect(stored(2).topic?.handle).toBe(handleOf(2));
-      expect(stored(2)).not.toHaveProperty('topicRemovedAt');
-      expect(eventsOf()).toEqual([topicRemoved(1), topicRemoved(3)]);
-      expect(env.ctx.logs.filter((l) => l.level === 'warn')).toEqual([
-        expect.objectContaining({ source: 'removeStreamTopics' }),
-      ]);
-      expect(JSON.stringify(env.ctx.logs)).not.toContain(handleOf(2));
+    expect(env.topics.calls).toEqual(removed(1, 2, 3));
+    expect(stored(1)).toHaveProperty('topicRemovedAt');
+    expect(stored(3)).toHaveProperty('topicRemovedAt');
+    expect(stored(2).topic?.handle).toBe(handleOf(2));
+    expect(stored(2)).not.toHaveProperty('topicRemovedAt');
+    expect(eventsOf()).toEqual([topicRemoved(1), topicRemoved(3)]);
+    expect(env.ctx.logs.filter((l) => l.level === 'warn')).toEqual([
+      expect.objectContaining({ source: 'removeStreamTopics' }),
+    ]);
+    expect(JSON.stringify(env.ctx.logs)).not.toContain(handleOf(2));
 
-      env.topics.removeOutcome = () => ok();
-      await sweep();
-      expect(env.topics.calls.slice(3)).toEqual(removed(2));
-      expect(stored(2)).toHaveProperty('topicRemovedAt');
-    },
-  );
+    env.topics.removeOutcome = () => ok();
+    await sweep();
+    expect(env.topics.calls.slice(3)).toEqual(removed(2));
+    expect(stored(2)).toHaveProperty('topicRemovedAt');
+  });
 
   it('повторный прогон пуст: темы сняты, портов и событий больше нет', async () => {
     env.streams.seed(due(1), due(2));

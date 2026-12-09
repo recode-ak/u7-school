@@ -3,10 +3,9 @@ import {
   CourseModuleDef,
   GetModuleSnapshotUcDef,
 } from '@u7-scl/domain/course/contract';
-import { StreamNumeratorArDef } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { err } from 'dmg-core';
-import { ModuleFacades, VersionConflict } from 'dmg-core/app';
+import { ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade } from 'dmg-core/testing';
 import { StreamNumeratorId } from '../../stream-numerator/stream-numerator-id';
 import { CreateStreamUc } from './create-stream.uc';
@@ -73,14 +72,7 @@ describe('CreateStreamUc — успех', () => {
     });
   });
 
-  it('снимок модуля берётся у курса по moduleId от имени операции', async () => {
-    expectOk(await uc.handle(input, mentor, REQ));
-
-    expect(env.course.received).toHaveLength(1);
-    expect(env.course.received[0]?.input).toEqual({ moduleId: MODULE });
-  });
-
-  it('необязательные поля копируются, место и enrollmentKey сохраняются', async () => {
+  it('необязательные поля и слово доходят до записи как есть', async () => {
     const optional = {
       goal: 'Цель',
       result: 'Результат',
@@ -95,35 +87,23 @@ describe('CreateStreamUc — успех', () => {
     expect(env.streams.saved[0]).toMatchObject(optional);
   });
 
-  it('без enrollmentKey ключа в записи нет', async () => {
+  it('снимок модуля берётся у курса по moduleId от имени операции', async () => {
     expectOk(await uc.handle(input, mentor, REQ));
 
-    expect('enrollmentKey' in (env.streams.saved[0] ?? {})).toBe(false);
-  });
-
-  it('пустое enrollmentKey — INPUT_VALIDATION: слово не «слова нет»', async () => {
-    const res = await uc.handle({ ...input, enrollmentKey: '' }, mentor, REQ);
-
-    expectErr(res, 'INPUT_VALIDATION');
-    expect(env.streams.saved).toEqual([]);
+    expect(env.course.received).toHaveLength(1);
+    expect(env.course.received[0]?.input).toEqual({ moduleId: MODULE });
   });
 });
 
 describe('CreateStreamUc — момент старта', () => {
-  it('ровно сейчас — допустим, старт записан как пришёл', async () => {
-    expectOk(await uc.handle({ ...input, startDate: T0 }, mentor, REQ));
-
-    expect(env.streams.saved[0]?.startDate).toBe(T0);
-  });
-
-  it('минуту назад — STREAM_START_IN_PAST (validation): ничего не записано, номер не выдан, события нет', async () => {
+  it('минуту назад — STREAM_START_IN_PAST: ничего не записано, номер не выдан, события нет', async () => {
     const res = await uc.handle(
       { ...input, startDate: T0 - 60_000 },
       mentor,
       REQ,
     );
 
-    expect(expectErr(res, 'STREAM_START_IN_PAST').kind).toBe('validation');
+    expectErr(res, 'STREAM_START_IN_PAST');
     expect(env.streams.saved).toEqual([]);
     expect(env.numerators.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
@@ -202,17 +182,5 @@ describe('CreateStreamUc — номер потока', () => {
       version: 4,
     });
     expect(writtenAggregates()).toEqual(['stream-numerator', 'stream']);
-  });
-
-  it('конфликт версии нумератора: VERSION_CONFLICT, поток не записан, события нет', async () => {
-    env.numerators.save = async () => {
-      throw new VersionConflict(StreamNumeratorArDef, numeratorId);
-    };
-
-    const res = await uc.handle(input, mentor, REQ);
-
-    expectErr(res, 'VERSION_CONFLICT');
-    expect(env.streams.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
   });
 });

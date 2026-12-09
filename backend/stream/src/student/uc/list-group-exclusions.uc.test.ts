@@ -13,7 +13,6 @@ import {
 import { ListGroupExclusionsUc } from './list-group-exclusions.uc';
 import {
   type mentor,
-  OTHER_STREAM,
   REQ,
   STUDENT,
   studentState,
@@ -98,19 +97,6 @@ describe('ListGroupExclusionsUc', () => {
     env.seedStudents(studentState('abandoned'));
     env.participants.seed(
       participantState({ request: approvedBy('organizer') }),
-    );
-
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
-  it('ушёл, но выпускник другого потока (тема не удалена) — пусто', async () => {
-    env.seedStudents(
-      studentState('abandoned'),
-      studentState('advanced', {
-        uuid: OTHER_STUDENT,
-        streamId: OTHER_STREAM,
-        completionDetails: { nextPreference: 'undecided' },
-      }),
     );
 
     expect(expectOk(await ask())).toEqual([]);

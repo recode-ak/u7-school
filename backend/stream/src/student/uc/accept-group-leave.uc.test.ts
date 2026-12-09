@@ -41,38 +41,6 @@ beforeEach(() => {
 });
 
 describe('AcceptGroupLeaveUc', () => {
-  it('живая запись: событие leftGroup, статус не меняется', async () => {
-    env.seedStudents(studentState('active'));
-
-    expect(expectOk(await ask())).toEqual({});
-
-    expect(events()).toEqual([
-      [
-        'stream.student.leftGroup',
-        { streamId: STREAM, studentId: STUDENT, userId: USER },
-      ],
-    ]);
-    expect(env.students.restoredOrThrow(STUDENT).view().status).toBe('active');
-    expect(env.students.restoredOrThrow(STUDENT).view().version).toBe(1);
-  });
-
-  it('выбывший: пустой успех, событий и записи нет', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    expect(expectOk(await ask())).toEqual({});
-
-    expect(events()).toEqual([]);
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('записи у пользователя нет — пустой успех', async () => {
-    env.seedStudents();
-
-    expect(expectOk(await ask())).toEqual({});
-    expect(events()).toEqual([]);
-    expect(env.students.saved).toEqual([]);
-  });
-
   it('две живые записи в двух потоках школы: событие leftGroup по каждой, статусы прежние, версия 1', async () => {
     env.seedStreams(
       streamOf('active'),

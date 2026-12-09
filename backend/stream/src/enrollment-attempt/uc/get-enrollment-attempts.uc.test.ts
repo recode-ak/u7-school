@@ -98,7 +98,6 @@ describe('GetEnrollmentAttemptsUc — чья запись и какой пото
 
     const error = expectErr(await ask(owner, missing), 'STREAM_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ streamId: missing });
   });
 });

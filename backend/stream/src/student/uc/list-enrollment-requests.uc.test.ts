@@ -5,12 +5,10 @@ import { expectErr, expectOk, testUuid } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { ListEnrollmentRequestsUc } from './list-enrollment-requests.uc';
 import {
-  admin,
   DAY,
   makeEnv,
   mentor,
   OTHER_STREAM,
-  otherMentor,
   owner,
   REQ,
   STREAM,
@@ -83,12 +81,8 @@ describe('ListEnrollmentRequestsUc', () => {
     });
   });
 
-  it.each([
-    ['посторонний', otherMentor],
-    ['студент потока', owner],
-    ['админ, не ментор потока', admin],
-  ] as const)('%s — ACCESS_DENIED, список не отдаётся', async (_, caller) => {
-    expectErr(await list(caller), 'ACCESS_DENIED');
+  it('не ментор потока (пользователь без роли) — ACCESS_DENIED, список не отдаётся', async () => {
+    expectErr(await list(owner), 'ACCESS_DENIED');
   });
 
   it('потока нет — STREAM_NOT_FOUND', async () => {

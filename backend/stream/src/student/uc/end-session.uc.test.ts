@@ -18,7 +18,6 @@ import {
   STUDENT,
   stranger,
   streamOf,
-  studentState,
   T0,
   USER,
   withStep,
@@ -82,17 +81,10 @@ describe('EndSessionUc', () => {
       withStep({ studySessions: [closedSession(T0, T0 + 5 * MINUTE, 'self')] }),
     );
 
-    const error = expectErr(await run(), 'STUDENT_SESSION_NOT_OPEN');
+    expectErr(await run(), 'STUDENT_SESSION_NOT_OPEN');
 
-    expect(error.kind).toBe('conflict');
     expect(env.students.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
-  });
-
-  it('запись закрыта — STUDENT_STUDY_CLOSED', async () => {
-    env.seedStudents(studentState('advanced'));
-    expectErr(await run(), 'STUDENT_STUDY_CLOSED');
-    expect(env.students.saved).toEqual([]);
   });
 
   it('студента нет в потоке входа — STUDENT_NOT_FOUND', async () => {

@@ -55,20 +55,18 @@ describe('CreateStreamTopicEr', () => {
     expect(warnings()).toEqual([]);
   });
 
-  it.each(['rejected', 'unavailable'] as const)(
-    'порт отказал (%s) — ok, поток остаётся без темы, предупреждение в лог',
-    async (reason) => {
-      env.streams.seed(state('enrollment'));
-      env.topics.createOutcome = () => refused(reason);
+  // Причина (`rejected` / `unavailable`) только пишется в лог — один обработчик.
+  it('порт отказал — ok, поток остаётся без темы, предупреждение в лог', async () => {
+    env.streams.seed(state('enrollment'));
+    env.topics.createOutcome = () => refused('rejected');
 
-      expectOk(await er().handle(created()));
+    expectOk(await er().handle(created()));
 
-      expect(env.streams.saved).toEqual([]);
-      expect(warnings()).toEqual([
-        expect.objectContaining({ source: 'createStreamTopic' }),
-      ]);
-    },
-  );
+    expect(env.streams.saved).toEqual([]);
+    expect(warnings()).toEqual([
+      expect.objectContaining({ source: 'createStreamTopic' }),
+    ]);
+  });
 
   it('повторное stream.created с новым eventId: тема не создаётся второй раз, запись не меняется', async () => {
     env.streams.seed(state('enrollment'));

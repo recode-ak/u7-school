@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
-  EXCLUDED,
   eventsOf,
   LISTED,
   makeEnv,
@@ -36,27 +35,21 @@ beforeEach(() => {
 });
 
 describe('AcceptOutsiderLeaveUc', () => {
-  it.each([
-    ['в списке', LISTED],
-    ['исключён', EXCLUDED],
-  ])(
-    'вышел вошедший в обход (%s): вход убран и записан, событий нет',
-    async (_, outsider) => {
-      env.participants.seed(participantState({ outsider }));
+  it('вышел вошедший в обход: вход убран и записан, событий нет', async () => {
+    env.participants.seed(participantState({ outsider: LISTED }));
 
-      expect(expectOk(await ask())).toEqual({});
+    expect(expectOk(await ask())).toEqual({});
 
-      expect(env.participants.saved).toHaveLength(1);
-      expect(env.participants.saved[0]).toMatchObject({
-        uuid: PARTICIPANT,
-        userId: USER,
-        version: 1,
-        updatedAt: T0 + 60_000,
-      });
-      expect(env.participants.saved[0]).not.toHaveProperty('outsider');
-      expect(eventsOf(env)).toEqual([]);
-    },
-  );
+    expect(env.participants.saved).toHaveLength(1);
+    expect(env.participants.saved[0]).toMatchObject({
+      uuid: PARTICIPANT,
+      userId: USER,
+      version: 1,
+      updatedAt: T0 + 60_000,
+    });
+    expect(env.participants.saved[0]).not.toHaveProperty('outsider');
+    expect(eventsOf(env)).toEqual([]);
+  });
 
   it('участника нет — пустой успех, участник не создаётся', async () => {
     expect(expectOk(await ask())).toEqual({});

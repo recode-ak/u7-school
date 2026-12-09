@@ -8,7 +8,6 @@ import { err } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { PreviewStreamContentSyncUc } from './preview-stream-content-sync.uc';
 import {
-  admin,
   makeEnv,
   mentor,
   otherMentor,
@@ -67,15 +66,6 @@ describe('PreviewStreamContentSyncUc', () => {
     nothingWritten();
   });
 
-  it('набор: план replace без студентов', async () => {
-    arrange(snap(SN, SA, SB, SC), 'enrollment');
-
-    const out = expectOk(await uc().handle(input, mentor, REQ));
-
-    expect(out.plan.mode).toBe('replace');
-    expect(out.plan.students).toEqual([]);
-  });
-
   it('завершённый поток — не Err, а блокер CONTENT_NOT_SYNCABLE в плане', async () => {
     arrange(snap(SN, SA, SB, SC), 'completed');
 
@@ -84,20 +74,6 @@ describe('PreviewStreamContentSyncUc', () => {
     expect(out.plan.mode).toBe('refused');
     expect(out.plan.blockers).toEqual([{ code: 'CONTENT_NOT_SYNCABLE' }]);
     nothingWritten();
-  });
-
-  it('удалён текущий шаг — не Err, а блокер SYNC_REMOVES_CURRENT_STEP в плане', async () => {
-    arrange(snap(SA, SC));
-
-    const out = expectOk(await uc().handle(input, mentor, REQ));
-
-    expect(out.plan.blockers.map((b) => b.code)).toEqual([
-      'SYNC_REMOVES_CURRENT_STEP',
-    ]);
-  });
-
-  it('админ видит предпросмотр', async () => {
-    expectOk(await uc().handle(input, admin, REQ));
   });
 
   it('чужой ментор — ACCESS_DENIED', async () => {

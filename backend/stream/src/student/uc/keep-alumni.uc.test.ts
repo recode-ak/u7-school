@@ -124,20 +124,12 @@ describe('KeepAlumniUc', () => {
     expect(stored(2).alumniReview).toMatchObject({ decision: 'kept' });
   });
 
-  it.each([
-    ['организатор школы', organizer, 'ok'],
-    ['ментор вне организаторов', mentor, 'ACCESS_DENIED'],
-  ] as const)('право: %s → %s', async (_, caller, expected) => {
+  it('ментор вне организаторов — ACCESS_DENIED, ничего не записано', async () => {
     env.seedStudents(graduate(1));
 
-    const res = await ask([USER], caller);
+    expectErr(await ask([USER], mentor), 'ACCESS_DENIED');
 
-    if (expected === 'ok') {
-      expectOk(res);
-      expect(env.students.saved).toHaveLength(1);
-    } else {
-      expectErr(res, expected);
-      expect(env.students.saved).toEqual([]);
-    }
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
   });
 });

@@ -68,21 +68,18 @@ describe('MarkStreamTopicFinishedEr', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it.each(['rejected', 'unavailable'] as const)(
-    'порт отказал (%s) — ok, привязка цела, предупреждение без ссылки на тему',
-    async (reason) => {
-      env.streams.seed(LIVE);
-      env.topics.renameOutcome = () => refused(reason);
+  it('порт отказал — ok, привязка цела, предупреждение без ссылки на тему', async () => {
+    env.streams.seed(LIVE);
+    env.topics.renameOutcome = () => refused('rejected');
 
-      expectOk(await er().handle(completed()));
+    expectOk(await er().handle(completed()));
 
-      expect(env.streams.saved).toEqual([]);
-      expect(warnings()).toEqual([
-        expect.objectContaining({ source: 'markStreamTopicFinished' }),
-      ]);
-      expect(JSON.stringify(env.ctx.logs)).not.toContain(HANDLE);
-    },
-  );
+    expect(env.streams.saved).toEqual([]);
+    expect(warnings()).toEqual([
+      expect.objectContaining({ source: 'markStreamTopicFinished' }),
+    ]);
+    expect(JSON.stringify(env.ctx.logs)).not.toContain(HANDLE);
+  });
 
   it('повторное stream.completed с новым eventId: то же название, запись и события не меняются', async () => {
     env.streams.seed(LIVE);
