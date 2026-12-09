@@ -1,5 +1,7 @@
 # Решения Ф4 · stream/student
-Тестов до → после: 488 → 266 (`CI=true bun test platform/domain/src/stream/student/` по восьми файлам; в каталоге по префиксу есть чужие `student-*.dqs.test.ts`, их не считаю); объявлений `it`/`test`: 287 → 226; файлов: 8 → 7 (`student.errors.test.ts` удалён).
+Тестов до → после: 488 → 267 (`CI=true bun test platform/domain/src/stream/student/` по восьми файлам; в каталоге по префиксу есть чужие `student-*.dqs.test.ts`, их не считаю); объявлений `it`/`test`: 287 → 226; файлов: 8 → 7 (`student.errors.test.ts` удалён).
+
+> Оркестратор (после шага): `student.errors.test.ts` возвращён (требование Т10, урок 11 брифа) — итог 267; строки 102, 129, 187 ниже — решение шага, отменённое оркестратором.
 
 По файлам (прогонов / объявлений): `student.ar` 362 → 210 / 218 → 177; `student.state` 23 → 5 / 8 → 3; `student.policy` 38 → 12 / 15 → 7; `student.rules` 50 → 26 / 31 → 26; `duration-sample` 5 → 4; `student.errors` 1 → 0; `student.marks` 2 → 2; `single-record-reads` 7 → 7.
 

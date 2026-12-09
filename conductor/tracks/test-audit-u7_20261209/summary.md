@@ -28,8 +28,8 @@
 
 | Модуль | Фаза | Файлов | Тестов до | Время, с | Тестов после |
 |---|---|---|---|---|---|
-| `platform/domain` | 4 | 125 | 2078 | 0,43 | 1134 (94 файла) |
-| `platform/kernel` | 4 | 2 | 49 | 0,13 | 22 |
+| `platform/domain` | 4 | 125 | 2078 | 0,43 | 1136 (95 файлов) |
+| `platform/kernel` | 4 | 2 | 49 | 0,13 | 23 |
 | `backend/stream` | 5 | 78 | 754 | 0,50 | |
 | `backend/course` | 5 | 21 | 186 | 0,22 | |
 | `backend/user` | 5 | 11 | 69 | 0,16 | |
@@ -307,7 +307,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `user/user/user.state.test.ts`: «запись со STUDENT отклоняется», второе утверждение (`['GUEST','STUDENT']`) | Б-6 | тот же `picklist` | первое утверждение |
 | `user/user/user.state.test.ts`: «без timeZone запись принимается, поле не задано», «старая запись без timeZone через UserArDef.state — ключа timeZone нет» | Б-8, Б-15 | необязательное поле; «поля нет в результате» (T-DEBT-15: оба разбирали один `parse(record)`) | разбор — фреймворк |
 | `user/user/user.state.test.ts`: «с timeZone Europe/Berlin принимается» | Б-8 | приём поля | поле `timeZone` видно в `docs/state/open-school/user/getUser.md`; логика зоны — `kernel/src/time-zone.test.ts` |
-| `index.test.ts`: «вход пакета отдаёт AppDef школы» | Б-7 | `index.ts` реэкспортирует `OpenSchoolAppDef` | импорт `@u7-scl/domain` потребителями держит `tsc`; сам Def — `open-school.app.test.ts`, снимок |
+| `index.test.ts`: «вход пакета отдаёт AppDef школы» | Б-7 | `index.ts` реэкспортирует `OpenSchoolAppDef` | импорт `@u7-scl/domain` потребителями держит `tsc`; сам Def — `tsc` и снимок `docs/state` (`open-school.app.test.ts` снят массовым проходом) |
 
 **dossier**: удалены `dossier/categories.test.ts`: «валидная связь категория↔подкатегория проходит», `dossier/scores.test.ts`: «валидный балл проходит» — Б-8, приём полей (фреймворк); оставлены инвариант связи и пороги `score` (T-DEBT-13).
 
@@ -364,7 +364,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `complete`: «смена исхода %s при выборе %s → %s», строка `(not_advanced, wants_repeat, advanced)` | Б-6 | `chosen !== 'undecided'` | остались `wants_next` и `wants_repeat` |
 | `complete`: «повтор того же исхода %s», строки `advanced`, `unfinished` | Б-6 | ранний выход `outcome === status` | строка `not_advanced` |
 | `complete`: «из %s с исходом %s — STUDENT_NOT_COMPLETABLE», 5 строк из 6 (`enrolled`×3, `abandoned`×2) | Б-21 | `rejects` трёх переходов | «из abandoned — STUDENT_NOT_COMPLETABLE, событий нет, статус прежний» |
-| `moduleSign`: «исход %s — знак %s», строки `advanced`, `unfinished` | Б-1 | `OUTCOME_SIGNS` | вся карта знаков — «исход %s: завершён, терминален, выпускник с основанием, знак %s, passed %j» (3 строки); `moduleSign` — строка `not_advanced` |
+| `moduleSign`: «исход %s — знак %s», строки `advanced`, `unfinished` | Б-1 | `OUTCOME_SIGNS` | вся карта знаков — «исход %s: завершён, терминален, выпускник с основанием, знак %s, passed %j» (3 строки; проверяет `outcomeSigns`); `moduleSign` — строка `not_advanced` и `stream-progress.dqs.test.ts` «итог поставлен — passed, а не awaiting_outcome…», «счётчики: «ждёт итога»…» (мутация знака, ревью Ф4) |
 | `moduleSign`: «без исхода модуля (%s)», строки `enrolled`, `abandoned` | Б-6 | `find` не нашёл | строка `active` |
 | `completeStep`: «невыданный шаг неживой записи — STUDENT_STUDY_CLOSED…» | Б-1 | порядок «живость → занятие → шаг» | живость раньше занятия — «запись abandoned не живая…» (M); живость раньше повтора — «живость проверяется раньше повтора…» |
 | `completeStep`: «запись %s не живая — STUDENT_STUDY_CLOSED», строки `advanced`, `not_advanced`, `unfinished` | Б-21 / Б-1 | таблица статусов самописного стража | статусы — «вопросы» (`inProgress`); строка `abandoned` (M) |
@@ -398,7 +398,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `бездействие › ждёт итога`: `it.each([5, 7])` строка `5` | Б-6 | `!awaitsOutcome` общий для обоих порогов | строка `7` (при 7 без стража сработали бы оба уведомления) |
 | `creditStep`: «повторный зачёт помеченного шага — already_credited…» | Б-6 | `hasCompleted` | «запись completed — already_credited, version и updatedAt не растут» |
 | `creditStep`: «обновляет version и updatedAt при зачёте» | слит | `change` | слит в «записи нет — добавляет completed с пометкой content_sync» (`toMatchObject({ version: 1, updatedAt })`) |
-| `creditStep`: «hasCompleted видит зачтённый шаг» | Б-2 | вопрос `hasCompleted` | единственный потребитель — `creditStep`; инверсию ловит «запись completed — already_credited…» |
+| `creditStep`: «hasCompleted видит зачтённый шаг» | Б-2 | вопрос `hasCompleted` | инверсию ловит «запись completed — already_credited…»; «шаг, зачтённый синхронизацией, — завершён» — потребители DCS: `step-completion.dcs.test.ts` «B зачтён синхронизацией: отметка A — текущий C…», «все дальнейшие шаги зачтены — уровень stream»; `stream-content-sync.dcs.test.ts` «повтор после частичного зачёта…» (мутация «`&& completionSource === undefined`», ревью Ф4; у вопроса 5 вызовов в DCS, а не один потребитель) |
 | `помеченные записи`: «lastActivityAt: только помеченные записи — undefined» | Б-6 | `ownSteps()` | «lastActivityAt игнорирует запись с completionSource» — те же мутации (Z2) |
 | `помеченные записи`: «neverStarted: помеченный + настоящее завершение — false» | Б-1 | `some(completed)` | «neverStarted: только выбывший без завершённого шага» (строка с завершённым шагом → false); фильтр `ownSteps` — «neverStarted: выбывший с единственным помеченным завершением — true» (Z) |
 | `помеченные записи`: «view.steps сохраняет completionSource» | Б-11 | spread состояния | не может упасть: `view` копирует `state` целиком (`structuredClone` + rest) |
@@ -563,6 +563,8 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 Пути — от `platform/domain/src/stream/`; буква в скобках — мутация из отчёта шага `inventory/f4/decisions-stream-stream.md`.
 
+Слияние файлов (Б-5): `stream.ar.student.test.ts`, `stream.ar.topic.test.ts` (26 `it`) — в `stream.ar.test.ts` под теми же именами, файлы удалены; удалённые из них `it` — строками ниже (строка добавлена по ревью Ф4).
+
 
 **stream (`stream/`)**
 
@@ -604,7 +606,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream.ar.student.test.ts`: `stepPlace` «пустой снимок — undefined» | Б-12 | `index === -1` | «шага нет в снимке — undefined (не исключение)» |
 | `stream.ar.student.test.ts`: `stepsAfter` «последний шаг потока — пусто» | Б-12 | `slice` за концом | нет своей ветки; «шага нет в снимке — пусто» — ветка `-1` |
 | `stream.ar.student.test.ts`: `stepsAfter`, второе утверждение `stepsAfter(S3)` | Б-6 | тот же обход | первое утверждение в том же `it` |
-| `stream.ar.topic.test.ts`: «hasLiveTopic / topicHandle…» | Б-13 / Б-11 | `hasLiveTopic()` — **нет вызова вне тестов** (`grep` по репо); `topicHandle()` — `topic?.handle` | `hasLiveTopic` удалён из `stream.ar.ts` вместе с тестом (Б-13); `topicHandle` — через `topicPlace()` («topicPlace: место темы…») |
+| `stream.ar.topic.test.ts`: «hasLiveTopic / topicHandle…» | Б-13 / Б-11 | `hasLiveTopic()` — **нет вызова вне тестов** (`grep` по репо); `topicHandle()` — `topic?.handle` | `hasLiveTopic` удалён из `stream.ar.ts` вместе с тестом (Б-13), у `TOPIC_ANNOUNCE_LEAD_MS` снят `export` (вне файла не читается); `topicHandle` — через `topicPlace()` («topicPlace: место темы…») |
 | `stream.ar.topic.test.ts`: «удалённая тема: isTopicRemoved, живой темы и handle нет», «isTopicRemoved: живая тема и поток без темы — false» | Б-11 | однострочный геттер `topicRemovedAt !== undefined` | состояние — снимки «markTopicRemoved» (`topicRemovedAt = at`), «releaseTopic» (`'topicRemovedAt' in state` = false) |
 | `stream.ar.topic.test.ts`: `hasLiveTopic()` и `isTopicRemoved()` строками в «releaseTopic» и «markTopicRemoved» | Б-11 | дубль снимка | снимок состояния в тех же `it` |
 | `stream.ar.topic.test.ts`: «topicPlace», третье утверждение (`topicRemovedAt`) | Б-6 | `topic === undefined` | второе утверждение в «topicPlace…» после правки: `topicRemovedAt` без темы |
@@ -780,7 +782,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream-progress.dqs.test.ts`: «зачисленный без шагов — учится, не отстаёт» | Б-1 | 0 часов, 0%, `enrolled` | `stream-members.dqs.test.ts`: «студент без шагов — on_track, 0 часов»; `student-progress.dqs.test.ts`: «пустой снимок — 0/0, 0%» |
 | `stream-progress.dqs.test.ts`: «отставание не пересчитывается: lag строки равен записи `StreamMembersDqs.roster`» | Б-11 | ожидание из того же прод-кода | «строка на студента потока…» (литерал `lag`), порядок и «⏳ побеждает 🛑» (сырой `lag` остаётся) |
 | `stream-progress.dqs.test.ts`: «считаются только шаги снимка: пройденный шаг вне снимка не прибавляет прогресс» | Б-1 | `computeProgress` по снимку | `student-progress.dqs.test.ts`: «частичный снимок: шаги чужих проектов не считаются»; передачу снимка — «строка на студента потока…» (`total: 4`) |
-| `stream-progress.dqs.test.ts`: `it.each` standing — `critical`, `awaiting_outcome`, `lagging`, `on_track`, `passed`, `not_mastered`, `unfinished`, `left` | Б-6/Б-2 | `standingOf` | `lag.lagLevel`-метки держит «critical → awaiting_outcome → lagging → on_track → завершённые» (P4, P5, P12, P14, P15); `left` — «уход — left…»; `awaiting_outcome`, `passed` — «⏳ побеждает 🛑», «итог поставлен — passed…»; знаки исходов — `student.ar.test.ts` (`moduleSign`) |
+| `stream-progress.dqs.test.ts`: `it.each` standing — `critical`, `awaiting_outcome`, `lagging`, `on_track`, `passed`, `not_mastered`, `unfinished`, `left` | Б-6/Б-2 | `standingOf` | `lag.lagLevel`-метки держит «critical → awaiting_outcome → lagging → on_track → завершённые» (P4, P5, P12, P14, P15); `left` — «уход — left…»; `awaiting_outcome`, `passed` — «⏳ побеждает 🛑», «итог поставлен — passed…»; знаки исходов — `student.ar.test.ts` «исход not_advanced — знак not_mastered» и строки выше этой таблицы («итог поставлен — passed…», «счётчики…») |
 | `stream-progress.dqs.test.ts`: «⏳ побеждает ⚠️…» | Б-6 | `awaitsOutcome` раньше `lagLevel` | «⏳ побеждает 🛑…» |
 | `stream-progress.dqs.test.ts`: «пустой снимок: у учащегося нет «пройдено всё»…» | Б-1 | `total > 0` в `awaitsOutcome` | `student-progress.dqs.test.ts`: «пустой снимок — не ждёт, даже когда шаги студента пройдены» (S20); `progress` 0/0 — «пустой снимок — 0/0, 0%» (S1) |
 | `stream-progress.dqs.test.ts`: «инвариант: total = studying + left + passed + notMastered + unfinished» | Б-16 | сумма счётчиков | следует из литералов «счётчики…»; сам по себе не может упасть там, где они зелёные (P7, P8: до 2/0, после 1/1) |
@@ -801,6 +803,26 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `student-reinstatement.dcs.test.ts`: «записей шагов нет, первый шаг снимка — текущий: он выдан в at» | Б-1 | выдача шага при `reinstate` | `student.ar.test.ts` — `reinstate` (шаг выдаётся, если записи нет); ветка DCS «текущий в снимке» — «текущий шаг в снимке…» (V1) |
 | `student-reinstatement.dcs.test.ts`: «записей шагов нет, текущий вне снимка — выдан первый шаг снимка» | Б-6 | поиск первого открытого | «текущий вне снимка, ни один шаг не завершён — выдан первый шаг снимка» (V3) |
 | `stream.module.student.test.ts`: «контракт не экспортирует классы и DQS (D-45)» (27 имён вручную) | Б-16 | закрытый список имён | заменён общим инвариантом, см. «Переписанные» |
+
+### Ф4 · правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23
+
+Пути — от `platform/domain/src/`; буква в скобках — мутация из отчёта шага `inventory/f4/decisions-review-fixes.md`.
+
+По ревью Ф4 (`inventory/f4/review-merged.md`). Возвращено 16 строк таблицы «Возвращённые» (Policy: `isSelf`, `canComplete`, `canMarkAbandoned`, `canReinstate`, `canDecideRequest`, `canCreate`, `isRespondent`, «субъект окна» ×2; `streamOpen`/`streamRunning`, `isMember`, INVALID_ANSWER «неизвестный код», `local-zone` «пробел вместо T», «записей нет — ok» ×4, `isCreatedAfter` «одновременно», `topic.announcedAt`) — каждый роняет своя мутация, таблица «Возвращённые» отчёта шага. Б-13: удалены `UserAr.isMentor()` (вызовы в тестах `runners/assembly` и `user.school-roles` заменены на `hasRole('MENTOR')` — тестам сканер D-OS-12 это разрешает) и четыре геттера `ReviewAr`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|---|
+| `questionnaire/questionnaire/questionnaire.marks.test.ts`: «state: %s — service во всех ветвях» (`warnedAt`, `continueInvitedAt`) | В-1 (урок 15) | `F.service` верхнего уровня | снимок: `docs/state/open-school/questionnaire/questionnaire.md`, «Служебные поля» обоих вариантов `in_progress` |
+| `stream/student/student.marks.test.ts`: «state: notices» | В-1 (урок 15) | `F.service` у `notices` | снимок: `docs/state/open-school/stream/student.md`, «Служебные поля» → `notices`. Оставлен «studySessions[].remindersSent» (вложенное, в снимке нет — «Дыра снимка») |
+| `stream/stream/stream.input.test.ts`: «null у %s — «очистить», схема принимает», строки `goal`, `result`, `rules`, `targetAudience`, `additional`, `venue`, `enrollmentKey` | Б-8 | приём `null` необязательным полем | тип поля `editStream` виден в снимке (`docs/state/…/edit-stream`); разбор — фреймворк |
+| `stream/stream/stream.input.test.ts`: «%s: null — отказ», строки `title`, `description`, `startDate` | Б-8 | отказ `null` у обязательных | то же |
+| `stream/group-review/group-review.ar.test.ts`: «пустой круг» — проверки `v.safeParse(…state…)` и `lastRequestedAt()` (из `it`, не весь `it`) | Б-8, Б-11 | форма записи; геттер = поле | `GroupReviewArDef.state` — фреймворк; `lastRequestedAt` — `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» (мутация P); как в `group-setup`: «новая запись…» |
+| `peer-review/review-campaign/review-campaign.state.test.ts`: строки «контекст stream_fate», «пустой participants (адресат только ментор)» | Б-8 | приём валидной записи | разбор — фреймворк; отказы прежней формы (якорь «ReviewCampaignState — форма») остались: `stream_ended`, `exit`, списочные `participants` |
+| `user/user/user.ar.test.ts`: describe «вопросы о ролях» → «isMentor: MENTOR среди нескольких ролей…» | Б-13 | `UserAr.isMentor()` | метод удалён (вызовов вне тестов нет); `hasRole` — `user.ar.test.ts` по ролям `addRole`/`removeRole` |
+| `course/module-prerequisite.dqs.test.ts`: «входной модуль — допущен без пройденных модулей» | Б-5 | ветка «входной» (`prevModuleId === undefined`) | «входной модуль — запись модуля не нужна, допущен» — мутация b роняет только его; сильнее (без записей модулей) |
+| `course/module-prerequisite.dqs.test.ts`: «предыдущий пройден — запись модуля не нужна, допущен» | Б-5 | ветка «пройден решает до поиска записи» | слит с «предыдущий модуль пройден — допущен», который теперь с `modules = []` (мутации a, a2); имя сохранено — на него ссылается `summary.md` (якорь, строки 277–280) |
+| `course/module-prerequisite.dqs.test.ts`: «первый в порядке файла из курсов, включающих модуль» (describe «выбор курса (Т18)») | Б-1 | порядок `firstIncluding` | `course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» (мутация d); проводку (любой статус, `firstIncluding`, а не `firstPublishedIncluding`) держит оставленный «архивный первый в файле решает» (мутация c) |
+| `peer-review/review/review.ar.ts`: геттеры `campaignId`, `scopeId`, `direction`, `authorOutcome` | Б-13 | — | вызовов нет нигде (`tsc --noEmit` после удаления чист; тестов на них не было). Оставлены геттеры с вызовами: `authorId`, `recipientId` (`get-campaign-recipients`, `get-my-campaigns` через `ReviewFact`, `review.json-repo.test.ts`), `text` (`get-my-review.uc.ts`) |
 
 ## Пилот ролей
 
@@ -899,7 +921,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `platform/domain/src/questionnaire/questionnaire/questionnaire.ar.test.ts`: «из in_progress — QUESTIONNAIRE_NOT_INVITED, состояние и события не меняются» (start, decline) | Ф4 questionnaire (Sonnet): 241 → 139: строки `completed`, `abandoned` |
 | `platform/domain/src/questionnaire/questionnaire/questionnaire-engine.test.ts`: «индекс и total считаются по активной ветке…», «цепочка: ответы q2 и q3 при q1 = b сняты…», «условный вопрос — предыдущий на маршруте…» | Ф4 questionnaire (Sonnet): 241 → 139: view-тесты ветвления; «тот же ответ в ветке»; `getPrevious` по пулу |
 | `platform/domain/src/questionnaire/questionnaire/questionnaire.marks.test.ts`: «закрытая ветка: answerCode и answerText помечены sensitive» | Ф4 questionnaire (Sonnet): 241 → 139: `questionnaire.state.test.ts` «ответ с sensitive: true читается» |
-| `platform/domain/src/peer-review/review-campaign/student-fate.dqs.test.ts`: «forCompleted(%s) → вид completed» (advanced, not_advanced, unfinished), «forAbandoned (dropped и never_started) → вид left» | Ф4 peer-review (Sonnet): 86 → 54: `review-campaign.ar.test.ts` `it.each` «исход %s → вид %s» |
+| `platform/domain/src/peer-review/review-campaign/student-fate.dqs.test.ts`: «forCompleted(%s) → вид completed» (advanced, not_advanced; строку unfinished снял тот же шаг), «forAbandoned (dropped и never_started) → вид left» | Ф4 peer-review (Sonnet): 86 → 54: `review-campaign.ar.test.ts` `it.each` «исход %s → вид %s» |
 | `platform/domain/src/peer-review/review-campaign/review-campaign.ar.test.ts`: «isFor: пара и вид совпали…», «isFor: другой скоуп или субъект…» | Ф4 peer-review (Sonnet): 86 → 54: три строки `rules.unique` |
 | `platform/domain/src/peer-review/review-campaign/review-campaign.ar.test.ts`: «targetIdsFor ментора…», «authorRoleOf…» | Ф4 peer-review (Sonnet): 86 → 54: `campaign-facts.dqs.test.ts`; `review.rules.test.ts` строки recipientAllowed |
 | `platform/domain/src/stream/stream/stream.ar.test.ts`: «из active — STREAM_NOT_ENROLLING, state не меняется», «из enrollment — STREAM_NOT_ACTIVE, state и события не меняются», «из active — STREAM_NOT_COMPLETED» | Ф4 stream/stream и малые агрегаты (Sonnet): 401 → 201: Б-21: строки таблиц `rejects` Def `activate`/`complete`/`archive`; перенесены `can*` из `stream.ar.can.test.ts` |
@@ -925,6 +947,18 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `platform/domain/src/stream/student/student.ar.test.ts` (соседний шаг): «graduatedAt: у старой записи без completedAt — updatedAt» (якорь Ф3), `describe('idleSince')`, «lastActivityAt — максимум по шагам и lastActionAt занятий…», `describe('StudentAr.studyTimeOf (Р-6)')`, «holdsAlumniBasis…», «wantsToContinue … решение %s» | Ф4 корень stream, DQS/DCS (Sonnet): 370 → 236: `alumni-review.dqs`, `stream-members.dqs`, `student-progress.dqs`, `group-bases.dqs` |
 | `platform/domain/src/stream/group-participant/group-participant.ar.test.ts` (соседний шаг): «вышел и подал заявку снова при основании…» (мутация «без `by`»); `backend/stream/src/group-participant/group-facts.collector.test.ts`: «admittedByOrganizer: %s → %s» (строка «заявка одобрена по основанию, а не организатором») (перенос ссылки оркестратором: таблица вопроса снята соседним шагом как Б-2), «основание появилось у исключённого: вход снимается, события нет, заявка не тронута» (строка «в списке» слита соседним шагом, Б-6) | Ф4 корень stream, DQS/DCS (Sonnet): 370 → 236: `group-admission.dcs`, `group-outsiders.dqs` |
 | `platform/domain/src/stream/stream/stream.ar.test.ts` (соседний шаг): «из %s: пишет снимок, version растёт, событие contentSynced со счётчиками» | Ф4 корень stream, DQS/DCS (Sonnet): 370 → 236: `stream-content-sync.dcs`: «успех: поток публикует contentSynced…» |
+| `runners/u7-bot/tests/snapshot-*-compat` (чтение хранимых записей) | Ф4 wish: `wish.state.test.ts` «принимает %s…» (Б-8) — добавлено по ревью Ф4 |
+| `backend/peer-review/src/review-campaign/uc/get-review-occasions.uc.test.ts` (файл) | Ф4 peer-review: удалённый доменный `get-review-occasions.uc.test.ts` (Б-18) |
+| `backend/peer-review/src/review-campaign/uc/get-campaign-recipients.uc.test.ts`, `…/get-my-campaigns.uc.test.ts`, `backend/peer-review/src/review/uc/create-review.uc.test.ts` — читатели геттеров `ReviewCampaignAr` (мутации `mentorId`/`scopeId`) | Ф4 peer-review: `review-campaign.ar.test.ts` геттеры (Б-11) |
+| `frontend/peer-review/logic/src/write-reviews/review-input.scode.test.ts:265` (подсказка `text`) | Ф4 peer-review: `review.meaning.test.ts` (Б-20) |
+| `frontend/streams/logic/src/new-stream/stream-create.scode.test.ts` («Кодовое слово», подсказка), `frontend/streams/logic/src/view-stream/stream-edit.scode.test.ts` | Ф4 stream/stream: `stream.meaning.test.ts` (Б-11/Б-20) |
+| `backend/stream/src/stream/uc/stream-students.uc.test.ts:131` (`requested`) | Ф4 stream/stream: `stream.rules.test.ts` перенос `status` (Б-6) |
+| `backend/stream/src/enrollment-attempt/enrollment-attempt-id.test.ts` | Ф4 stream/stream: «uuid берётся из входа…» |
+| `platform/domain/src/stream/step-completion.dcs.test.ts`: «B зачтён синхронизацией: отметка A — текущий C…», «все дальнейшие шаги зачтены — уровень stream»; `platform/domain/src/stream/stream-content-sync.dcs.test.ts`: «повтор после частичного зачёта…» | Ф4 stream/student: `creditStep` «hasCompleted видит зачтённый шаг» (Б-2) — перенос ссылки по ревью Ф4 |
+| `platform/domain/src/stream/stream-progress.dqs.test.ts`: «итог поставлен — passed, а не awaiting_outcome…», «счётчики: «ждёт итога»…», «critical → awaiting_outcome → lagging → on_track → завершённые» | Ф4 stream/student `moduleSign`, корень stream standing — по ревью Ф4 |
+| `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: удалённая проверка `lastRequestedAt()` в `group-review.ar.test.ts` |
+| `platform/domain/src/course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: удалённый порядок «выбор курса (Т18)» |
+| `platform/domain/src/course/module-prerequisite.dqs.test.ts`: «предыдущий модуль пройден — допущен» (теперь без записей модулей) | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: `summary.md` 277–280 (имя не менялось) |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
@@ -944,3 +978,5 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | дубли вне границ в `backend/` (`course`: UC выбора курса; `stream`: `approve`/`decline-enrollment-request`, `stream-students`, `create`/`edit-stream`, `sync`/`preview-stream-content-sync`, `list-alumni-review`, `dismiss-alumni`, `list-group-exclusions`; `questionnaire`: `answer`, `go-back`, `skip-clarification`, `keep-answer` — `NOT_IN_PROGRESS`) | шаги Ф4, отчёты `inventory/f4/decisions-*.md` | Ф5 — аудит своего модуля |
 | сомнения шагов: `UserAr.isMentor()`, геттеры `ReviewAr` без читателей (Б-13), `WishAr.create`; инвариант D-69 состава `contract.ts` и «в `label` нет сырого статуса» — в `arch:check`; `StudySessionLog` без своего теста; `single-record-reads` — сканер в тесте | шаги Ф4 | Ф5 (Б-13 по модулю); `discussion.md` проекта — кандидаты в `arch:check` (DISC-OS-12) |
 | 5 предупреждений biome `noUnusedImports` в прод-файлах, которые трек не трогал (`platform/domain/src/{questionnaire,user}/**/uc/*.uc.ts`, `platform/ui/src/{peer-review,questionnaire}/shared/*.ts`) | `check` Ф4 | сообщить Нурболату; чужой код — без спроса не правится |
+| ревью Ф4 (три ревьюера, `inventory/f4/review-merged.md`): скрипты оркестратора до ревью — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации (черновики `tools/*.draft.txt`) | ревью Ф4 | параметризовать до ревью Ф5 |
+| `backend/stream/src/stream/job/announce-topic-removals.job.test.ts:13` — комментарий ссылается на удалённый `stream.ar.topic.test.ts` | ревью Ф4 (вне границ) | Ф5 — аудит `backend/stream` |

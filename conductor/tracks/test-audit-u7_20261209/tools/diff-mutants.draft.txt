@@ -1,0 +1,101 @@
+// Дифференциальные мутации: мутант, которого тесты HEAD не роняют, проверяется на дереве до аудита (9c56124).
+// bun diffmut.ts <файл результатов> <прод-файлы...>
+import { $ } from 'bun';
+const WT = '/tmp/claude-1000/s/633160692644/scratchpad/wt/fable';
+const OLD = '/tmp/claude-1000/s/633160692644/scratchpad/fable-work/old';
+const BK = '/tmp/claude-1000/s/633160692644/scratchpad/fable-work/mut-backup';
+const [, , outFile, ...files] = process.argv;
+type Op = { name: string; apply: (line: string) => string | undefined };
+const rep = (name: string, from: string | RegExp, to: string): Op => ({
+  name,
+  apply: (line) => {
+    const next = typeof from === 'string' ? (line.includes(from) ? line.replace(from, () => to) : line) : line.replace(from, to);
+    return next === line ? undefined : next;
+  },
+});
+const ops: Op[] = [
+  { name: 'без delete', apply: (line) => (/^\s*delete draft\.[\w.?\[\]]+;$/.test(line) ? '' : undefined) },
+  { name: 'без присваивания', apply: (line) => (/^\s*draft\.[\w.]+ = [^;]*;$/.test(line) ? '' : undefined) },
+  { name: 'без push', apply: (line) => (/^\s*[\w.]+\.push\([^;]*\);$/.test(line) ? '' : undefined) },
+  { name: '?? → правый', apply: (line) => { const m = /^(.*)\b([\w.?]+(?:\(\))?) \?\? ([^;,)]+)(.*)$/.exec(line); return m ? m[1] + m[3] + m[4] : undefined; } },
+  { name: 'тернар наоборот', apply: (line) => { const m = /^(.*) \? ([^:?]+) : ([^;,]+)([;,]?)$/.exec(line); return m ? m[1] + ' ? ' + m[3] + ' : ' + m[2] + m[4] : undefined; } },
+];
+const opsOld: Op[] = [
+  rep('===→!==', '===', '!=='),
+  rep('!==→===', '!==', '==='),
+  rep('&&→||', ' && ', ' || '),
+  rep('||→&&', ' || ', ' && '),
+  rep('<→<=', ' < ', ' <= '),
+  rep('<=→<', ' <= ', ' < '),
+  rep('>→>=', ' > ', ' >= '),
+  rep('>=→>', ' >= ', ' > '),
+  rep('!x→x', /!(?=[a-zA-Z_(])/, ''),
+  rep('+→-', ' + ', ' - '),
+  rep('-→+', ' - ', ' + '),
+  rep('some→every', '.some(', '.every('),
+  rep('every→some', '.every(', '.some('),
+  rep('max→min', 'Math.max', 'Math.min'),
+  rep('min→max', 'Math.min', 'Math.max'),
+  rep('true→false', /\btrue\b/, 'false'),
+  rep('false→true', /\bfalse\b/, 'true'),
+  { name: 'без стража', apply: (line) => (/^\s*if \(.*\) (return\b.*|continue);$/.test(line) ? '' : undefined) },
+  rep('??→пусто', /\?\? \[\]/, '?? [undefined as never]'),
+];
+const skip = (line: string) => {
+  const t = line.trim();
+  return t === '' || t.startsWith('*') || t.startsWith('//') || t.startsWith('/*') || t.startsWith('import ') || t.startsWith('export type') || t.startsWith('type ') || t.startsWith('} from') || /^(label|description|denyMessage|name):/.test(t);
+};
+const run = async (root: string) => {
+  const p = Bun.spawn(['timeout', '25', 'bun', 'test', 'platform/domain', 'platform/kernel'], { cwd: root, env: { ...process.env, CI: 'true' }, stdout: 'pipe', stderr: 'pipe' });
+  const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
+  const code = await p.exited;
+  const text = out + err;
+  const fails = text.split('\n').filter((l) => l.startsWith('(fail)')).map((l) => l.replace(/\s*\[[\d.]+ms\]$/, '').slice(7));
+  return { code, fails };
+};
+const sink = Bun.file(outFile!).writer();
+let total = 0, survived = 0, lost = 0;
+for (const rel of files) {
+  const file = `${WT}/${rel}`, oldFile = `${OLD}/${rel}`;
+  const src = await Bun.file(file).text();
+  const oldSrc = await Bun.file(oldFile).text();
+  await $`mkdir -p ${BK}/${rel.split('/').slice(0, -1).join('/')}`;
+  await Bun.write(`${BK}/${rel}`, src);
+  const lines = src.split('\n'), oldLines = oldSrc.split('\n');
+  try {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      if (skip(line)) continue;
+      for (const op of ops) {
+        const next = op.apply(line);
+        if (next === undefined) continue;
+        total++;
+        const mutated = [...lines]; mutated[i] = next;
+        await Bun.write(file, mutated.join('\n'));
+        const neu = await run(WT);
+        await Bun.write(file, src);
+        if (neu.code !== 0) continue;
+        survived++;
+        // та же строка в дереве до аудита
+        const cands = oldLines.map((l, k) => (l === line ? k : -1)).filter((k) => k >= 0);
+        const ctx = cands.filter((k) => oldLines[k - 1] === lines[i - 1] && oldLines[k + 1] === lines[i + 1]);
+        const pick = (ctx.length ? ctx : cands).sort((a, b) => Math.abs(a - i) - Math.abs(b - i))[0];
+        let old: { code: number; fails: string[] } | undefined;
+        if (pick !== undefined) {
+          const om = [...oldLines]; om[pick] = next;
+          await Bun.write(oldFile, om.join('\n'));
+          old = await run(OLD);
+          await Bun.write(oldFile, oldSrc);
+        }
+        const rec = { rel, line: i + 1, op: op.name, src: line.trim(), old: old ? { code: old.code, fails: old.fails.slice(0, 8), n: old.fails.length } : 'нет строки' };
+        if (old && old.code !== 0) lost++;
+        sink.write(JSON.stringify(rec) + '\n'); await sink.flush();
+      }
+    }
+  } finally {
+    await Bun.write(file, src);
+    await Bun.write(oldFile, oldSrc);
+  }
+  console.log(`${rel}: мутантов всего ${total}, выжило на HEAD ${survived}, из них убиты до аудита ${lost}`);
+}
+await sink.end();

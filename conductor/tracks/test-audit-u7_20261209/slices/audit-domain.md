@@ -45,6 +45,10 @@
 9. **Файл-двойник** (`<agg>.<тема>.test.ts` рядом с `*.ar.test.ts`, Б-5) — слить в `*.ar.test.ts` и тест DCS под теми же именами, файл удалить.
 10. **Мутации — таблицей в отчёте** (буква → мутация → какие `it` падают до и после); «где покрыто» ссылается на букву.
 11. **Инвариант над текстами или объявлениями — не Б-11** (оркестратор, волна 1): «в `label` нет сырого статуса (Т10)» проверяет требование, а не повторяет литерал — оставить; перенос в `arch:check` — сомнением.
+12. **Пара «вопрос ↔ потребитель» — один конец остаётся** (ревью Ф4: `isAdmittedByOrganizer`, `isInProgress`/`isRunning`, `isMember`). Предикат со своим перечнем статусов (не `from` Def) — таблица один раз, у вопроса или у правила. Удаляя тест у одного конца со ссылкой на другой, мутацией убедись, что другой конец роняет её **в домене**; ссылка на файл, удаляемый в той же фазе, — запрещена.
+13. **Policy: роль, которую пропускает соседнее правило той же Policy** (админ, сам студент, организатор), — отдельной строкой в каждом правиле, которое её не пропускает (мутация «`|| isAdmin()`» иначе живёт). Б-6 — только для ролей, которые не пропускает ни одно правило Policy.
+14. **Квантор `some`/`every`: «записей нет» — своя ветка** (не Б-12): только пустой вход отличает `some` от `every`. Оставь «пусто» или «несколько записей, подходит одна».
+15. **Метки: снимок показывает `F.service` верхнего уровня** («Служебные поля» на странице агрегата) — такой `it` удалить (В-1); не показывает вложенные (`topic.announcedAt`, «внутри: служебное») — оставить.
 
 ## Отчёт — файл `conductor/tracks/test-audit-u7_20261209/inventory/f4/decisions-<модуль>.md`
 
@@ -75,6 +79,36 @@
 ## Отчёты шагов
 
 (оркестратор переносит сюда итоги)
+
+### Ревью Ф4 (2026-12-09): три ревьюера — Opus xhigh, Opus high, Fable high
+
+Отчёты — `inventory/f4/review-opus-xhigh.md`, `review-opus-high.md`, `review-fable-high.md`; сводка и замер — `inventory/f4/review-merged.md`. Уроки 12–15 — по итогам. Правки тестов — шаг «Правки по ревью» ниже.
+
+### Шаг «Правки по ревью Ф4» — `dmg-test-designer`
+
+Отчёт — `inventory/f4/decisions-review-fixes.md` (формат отчёта выше; «Удалённые и слитые», «Переписанные», «Возвращённые»: тест → какую мутацию роняет). Пути — от `platform/domain/src/`. Каждый возвращённый тест — мутация роняет его и только его уровень домена (проверь до и после).
+
+Вернуть (одной строкой, не таблицей, если не сказано иное):
+1. `stream/student/student.policy.test.ts`: `isSelf` — «админ — denied»; `canComplete` и `canMarkAbandoned` — «сам студент — denied»; `canReinstate` и `canDecideRequest` — «сам студент — denied» (урок 13). Мутации: `isOwnedBy(…) || subject.isAdmin()` в `isSelf`; `|| isSelf` в `mentorOrAdmin`.
+2. `stream/stream/stream.policy.test.ts`: `canCreate` — «организатор школы без менторства — denied» (мутация `isSchoolMentor() || isSchoolOrganizer()`).
+3. `questionnaire/questionnaire/questionnaire.policy.test.ts`: `isRespondent` — «admin, не респондент — denied»; `peer-review/review/review.policy.test.ts`, `peer-review/review-campaign/review-campaign.policy.test.ts` — «субъект окна — allowed» (сейчас их ловят только UC `backend`, Ф5 снимет как Б-1).
+4. `isInProgress` (`active` — да) и `isRunning` (`completed` — нет) — по строке в `stream/student/student.rules.test.ts` (`streamOpen`, `streamRunning`) или в `stream/stream/stream.ar.test.ts` (урок 12). Мутации: `isInProgress` без `active`; `isRunning` → `!== 'enrollment'`.
+5. `isMember`: строка «выпускник (исход модуля) — участник» (мутация: `MEMBER_STATUSES` без исходов модуля) — там, где был тест `isMember`.
+6. `questionnaire/questionnaire/questionnaire.ar.answer.test.ts`: строка `it.each` INVALID_ANSWER «множественный: среди кодов есть неизвестный» (`['fe','alien']`; мутация `every→some` в `questionnaire-engine.ts`).
+7. `platform/kernel/src/local-zone.test.ts`: строка «невалидный ввод» `2026-09-01 14:00` (мутация `T` → `[T ]` в `LOCAL_RE`).
+8. «Записей нет — ok» (урок 14): `stream/student/student.rules.test.ts` — `notLeftThisStream`, `notFinishedThisStream`, `noPendingRequest`; `peer-review/review-campaign/review-campaign.rules.test.ts` — `unique` (мутация `some→every`).
+9. `wish/wish/wish.ar.test.ts`: граница `isCreatedAfter` «одновременно — нет» (мутация `>` → `>=`).
+10. `stream/stream/stream.marks.test.ts`: «служебное: topic.announcedAt» (урок 15).
+
+Удалить или переписать:
+11. Тесты меток `F.service` верхнего уровня, которые снимок показывает в «Служебные поля» (урок 15): `questionnaire/questionnaire/questionnaire.marks.test.ts` (`warnedAt`, `continueInvitedAt`, …), `stream/student/student.marks.test.ts` (`notices` и др.) — сверь со страницей `docs/state/open-school/<модуль>/<агрегат>.md`; вложенные — оставить; комментарий в файле — по факту.
+12. `stream/stream/stream.input.test.ts`: «null у %s — «очистить», схема принимает», «%s: null — отказ» — Б-8 (тип поля виден в снимке `editStream`); своя логика (`refine`, `transform`, `trim`) остаётся.
+13. `stream/group-review/group-review.ar.test.ts` «пустой круг»: `v.safeParse(…state…)` и `lastRequestedAt()` — как в `group-setup` (Б-8, Б-11); `peer-review/review-campaign/review-campaign.state.test.ts`: строки приёма валидной записи («контекст stream_fate», «пустой participants») — Б-8; отказ прежней формы (якорь) остаётся.
+14. Отказ Policy в `*.policy.test.ts` (`stream`, `student`, `questionnaire`, `course/module`): `….allowed).toBe(false)` → `toMatchObject({ allowed: false, rule: '<правило>' })`.
+15. Б-13: `UserAr.isMentor()` (вызовов вне тестов нет) — удалить с тестом; геттеры `ReviewAr` без вызовов вне тестов (`grep -rn` по репо без `node_modules`) — так же.
+16. `course/module-prerequisite.dqs.test.ts`: «предыдущий пройден — запись модуля не нужна, допущен» против «предыдущий модуль пройден — допущен», describe «выбор курса (Т18)» против `module-courses.dqs` `firstIncluding` — решить по мутации (Б-5 / Б-1).
+
+Не трогать: `backend/`, `frontend/`, `conductor/` (кроме своего отчёта). Последовательно, без параллельных соседей; мутации — с возвратом копии.
 
 ## Параллельные шаги (остальные модули)
 
