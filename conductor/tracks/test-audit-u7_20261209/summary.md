@@ -46,9 +46,9 @@
 | `frontend/peer-review` | 6 | 8 | 116 | 0,33 | 90 |
 | `frontend/questionnaire` | 6 | 8 | 129 | 0,34 | 95 |
 | `frontend/school` | 6 | 4 | 35 | 0,27 | 27 |
-| `runners/assembly` | 7 | 16 | 132 | 1,52 | |
-| `scripts/` | 7 | 27 | 318 | 2,94 | |
-| `authoring/w3school` | 7 | 6 | 16 | 0,33 | |
+| `runners/assembly` | 7 | 16 | 132 | 1,52 | 83 (14 файлов) |
+| `scripts/` | 7 | 27 | 318 | 2,94 | 273 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3) |
+| `authoring/w3school` | 7 | 6 | 16 | 0,33 | 14 |
 | `runners/u7-bot` | 8 | 80 | 1215 | 51,04 | |
 | **итого** | | **558** | **7118** | | |
 
@@ -1546,7 +1546,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it` / снимок, буква) / почему не нужно |
 |---|---|---|---|
-| `school-community.scode.test.ts`: «UC при открытии не вызываются» | Б-22 (С-14) | у экрана нет `reads`: `kit.ucs.calls` пуст | у экрана нет чтений — ошибка кода модуля не может уронить тест, кроме добавления чтения, а чтения объявлены в Def и держатся `bun run docs:gen --check` (состояние: читаемые UC; `scripts/open-school.graph.test.ts` с рёбрами `reads` снят в Ф7 как копия снимка); тест открытия остаётся |
+| `school-community.scode.test.ts`: «UC при открытии не вызываются» | Б-22 (С-14) | у экрана нет `reads`: `kit.ucs.calls` пуст | у экрана нет чтений — ошибка кода модуля не может уронить тест, кроме добавления чтения, а чтения объявлены в Def и держатся `bun run docs:gen --check` (состояние: читаемые UC; тест рёбер `reads` в `scripts/` снят в Ф7 как копия снимка); тест открытия остаётся |
 | `school-hub.scode.test.ts`: «Инфо» — moved на сведения о школе | Б-22 | дверь без параметров `at({})` | адрес и отсутствие параметров — тип (`tsc`); кто куда ведёт — Def `moves` и состояние (`docs:gen --check`); подмена цели на другой экран с `{}` тестом не ловится (S1) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
 | `school-hub.scode.test.ts`: «Сообщество» — moved на экран сообщества | Б-22 | то же | то же (аналог S1) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
 | `school-hub.scode.test.ts`: «Потоки» — moved на каталог без флагов | Б-22 | то же | то же (S2) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
@@ -1681,6 +1681,114 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф1 § 3.3, поведение пакета | `scripts/domain-arch.test.ts` «ARC-13: слой chat-kit убран из layers…», «ARC-14: реализация импортирует пакет, которого нет в её package.json», «ARC-15: подпуть домена мимо exports» | поведение `ArchChecker` `dmg-core` (`unit-checker.test.ts`, `layer-map` пакета); логика `OpenSchoolArch` (раннеры, единица без оси, ARC-08 `tests/`, ARC-16) осталась |
 | Б-12 | `scripts/agent-gate.test.ts` «пустой вывод — нет путей» | `parseStatus('')`: фильтр пустых токенов проходит `agent-gate.test.ts` «пути из git status -z, включая новые и удалённые» (вывод кончается `\0`) |
 
+### Ф7 · `runners/assembly` (Sonnet): 132 → 83 (16 → 14 файлов)
+
+Отчёт шага — `inventory/f7/decisions-assembly.md` (36 мутаций M1–M36, буквы ниже — оттуда). Сборка: одно ребро между модулями — один тест; UC одного модуля — вниз (smoke и UC `backend/<m>`); oplog — один прогон с маской `F.sensitive`; порты сборки — юниты своих классов.
+
+#### Удалённые и слитые
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, буква мутации) / почему не нужно |
+|---|---|---|---|
+| `src/now.test.ts`: «spyOn(Shared, now) замораживает время» (файл удалён) | Б-10 | `Bun.spyOn` и `mockReturnValue` | `clock-offset.test.ts`: «now() процесса учитывает общий сдвиг» (M2); сквозное — `u7-app.test.ts`: «часы U7App следуют now()…» |
+| `src/data-layout.test.ts`: «участники группы…», «круг пересмотра выпускников…», «нумератор потоков школы…» | Б-11 (литерал против литерала, охват 3 из 16) | подкаталог `streams/` входит в бэкап | заменены одним инвариантом «файлы данных лежат в подкаталогах, которые бэкап берёт целиком» (M1) — охватывает все 16 путей и `JOB_RUNS_FILE` |
+| `src/school/school.test.ts`: «createSchool собирает валидный объект School…» | Б-7/Б-11 | `id`, `name`, группы, менторы по умолчанию | `name` — E2E «школа» (M34), группы — BotWorld (M35), менторы по умолчанию — «без переопределений менторы и организаторы — из статики школы» (M4); `id` — статика, тот же литерал в прод-коде |
+| `src/school/school.test.ts`: «createSchool отдаёт организаторов, срок жизни темы 7 дней, срок пересмотра 6 месяцев, основание нумерации потоков 9» | Б-11 | четыре литерала статики | срок темы, пересмотр, основание — 7 E2E `runners/u7-bot` (M33); организаторы — «без переопределений…» (M4) |
+| `src/infra/data-dir-audit.test.ts`: «ISO-строка в дате — ошибка записи…» | Б-4/Б-6 | ветка «запись не прошла `v.safeParse`»; различие — какое значение отвергла схема | ветка — «битая запись…» (M6); ISO-строка вместо даты — `dmg-core/src/kernel/fields/fields.test.ts`: «отвергает ISO без зоны», «отвергает ISO с зоной» (`F.timestamp`, тот же код у схемы `createdAt`) |
+| `src/infra/file-replay-store.test.ts`: «ответ переживает рестарт: новое хранилище над тем же каталогом» | Б-6 | ответ читается из файла после открытия | «после рестарта тот же вход получает ответ, другой — конфликт входа (сверка по хэшу)» — тот же сценарий плюс конфликт (M7) |
+| `src/infra/file-replay-store.test.ts`: «битый файл не старого формата остаётся» (слит) | Б-6 | битый файл не удаляется | слит в «битый файл пропускается и не мешает открытию; файл остаётся» (M8) |
+| `src/infra/job-run-json-repo.test.ts`: «set пишет в файл число формата { version: 1, lastRuns }» | Б-6 | форма файла истории | форму `{ version: 1, lastRuns }` ожидают «set по существующему файлу сохраняет ключи других заданий» и «set заменяет файл целиком…» (M9) |
+| `src/u7-caller-resolver.school.test.ts` (файл): «uuid из списка менторов — isSchoolMentor() true, без роли MENTOR в записи» | Б-6 | роли школы — по списку, не по записи | «роли школы — из переданного списка, оба входа» (в него добавлено `hasRole('MENTOR') === false`) (M10); состав списка — `school-roster.test.ts` |
+| `src/u7-caller-resolver.school.test.ts`: «roles MENTOR вне списка — isSchoolMentor() false, пустая выжимка» | Б-6 → перенос | запись с ролью `MENTOR` вне списка не делает школьным ментором | перенесён: `u7-caller-resolver.test.ts`: «роль MENTOR в записи вне списка школы — школьных ролей нет» на заглушке `api`, без файлов (M11) |
+| `src/u7-caller-resolver.test.ts`: «приложение целиком: без uuid — GuestCaller» | Б-6 | гость без uuid | «без uuid api не вызывается» — строже: ещё и вызова нет (M12) |
+| `tests/u7-app.test.ts`: «query-UC модуля (DMG) отвечает через apiApp» (`getMyCampaigns`) | Б-4 | UC одного модуля (peer-review) через `dispatch` | `backend/peer-review/src/peer-review.module.test.ts`: «dispatch…» (smoke модуля); регистрацию модуля в сборке держит ребро «completeStudent → … createStudentCampaign» (M15) |
+| `tests/u7-app.test.ts`: «UC рецензий — в модуле DMG» (`listScopeFacts`) | Б-7 | состав модуля | снимок `docs/state/open-school/peer-review/index.md` (`docs:gen --check`); регистрация — M15 |
+| `tests/u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» | Б-9 | шина пакета | `dmg-core/src/app/uow/unit-of-work.test.ts`, `reaction-from-def.test.ts` (шина), проводка `U7App.eventBus` = шина контекста — 100+ тестов `runners/u7-bot` (M19) |
+| `tests/u7-app.test.ts`: «UC пользователей — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/user/index.md`; регистрация — M17 («приложение собирается…», резолвер) |
+| `tests/u7-app.test.ts`: «UC курса — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/course/index.md`; регистрация — M17 и «wish вызывает course через фасад…» |
+| `tests/u7-app.test.ts`: «UC wish исполняется через apiApp.dispatch» | Б-4 | UC одного модуля | `backend/wish/src/wish.module.test.ts`: «dispatch: createCourseWish пишет желание на диск»; регистрация — M16 |
+| `tests/u7-app.test.ts`: «реакция исполняется (в логе операций); кампания по потоку создана» (`completeStudent` → peer-review) | Б-6 | ребро stream → peer-review | то же ребро держит один тест: `u7-app.student.test.ts`: «completeStudent → stream.student.completed → ER createStudentCampaign (peer-review)» (M15, M18); ER — `create-student-campaign.er.test.ts` |
+| `tests/u7-app.student.test.ts`: «startSession → completeStep последнего шага → programFinished и sessionClosed…» | Б-4 | UC одного модуля (stream) | `backend/stream/src/student/uc/complete-step.uc.test.ts`: «последний шаг программы: level stream, публикуются programFinished и sessionClosed…» (M20) |
+| `tests/u7-app.student.test.ts`: «таймер занятия на подставных часах: за 44 минуты тихо, на 60-й Job sessionSweep закрывает…» | Б-4 | Job одного модуля | `session-sweep.job.test.ts`: «повтор прогона в ту же минуту…» (60-я минута), `student.ar.test.ts`: «таймер 60 минут: тишина на 39-й…» (M21) |
+| `tests/u7-app.student.test.ts`: «completeStudent(unfinished) → … createStudentCampaign» | Б-6 | ветка исхода `unfinished` того же ребра | `platform/domain/src/peer-review/review-campaign/student-fate.dqs.test.ts` (`unfinished` → `completed_not_passed`); ребро — M15/M18 |
+| `tests/u7-app.student.test.ts`: «dropStudent → stream.student.abandoned → … createStudentCampaign» | Б-6/Б-7 | второе событие той же пары в тот же ER | список событий — `on` в Def и снимок `docs/state/open-school/peer-review/`; ER на «ушёл» — `create-student-campaign.er.test.ts`: ««забросил»: пустой participants, исход dropped» (M28) |
+| `tests/u7-app.student.test.ts`: «неверное слово — wrong_key с остатком 2; в файле одна запись пары со счётом 1, слова нет» | Б-4 | UC одного модуля (stream) | `enroll-student.uc.test.ts`: «первое неверное слово — wrong_key, осталось 2; запись пары создана…», «ответ и запись пары не содержат введённого слова и слова потока» (M22, M23) |
+| `tests/u7-app.student.test.ts`: «ещё одно неверное слово — блокировка; … STUDENT_TOO_MANY_ATTEMPTS» | Б-4 | правило домена | `student.rules.test.ts`: «блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS…»; `enroll-student.uc.test.ts`: «неверное и верное слово — TOO_MANY_ATTEMPTS…» (M24) |
+| `tests/u7-app.student.test.ts`: «enrollStudent в идущий поток → заявка; approveEnrollmentRequest… → requestApproved → ER fulfillWish» | Б-4/Б-6 | UC `approveEnrollmentRequest` + второе событие в тот же ER `fulfillWish` (одинаковые поля `userId`, `moduleId`) | ребро stream → wish.`fulfillWish` — «enrollStudent → stream.student.enrolled → ER fulfillWish (wish)» (M16, M18); ER — `fulfill-wish.er.test.ts` (M29); UC — `approve-enrollment-request.uc.test.ts`; `on` — Def и снимок |
+| `tests/u7-app.student.test.ts`: «markAbandoned → reinstateStudent: запись active, основание studying…» | Б-4 | UC одного модуля (stream) | `reinstate-student.uc.test.ts`: «ментор потока: abandoned → active…», «событие reinstated…» (M25, M26); основание группы — `group-facts.wiring.test.ts`, `get-group-invite.uc.test.ts`; состав потока — тесты `getStreamMembers` |
+| `tests/u7-app.student.test.ts`: «markAbandoned → reinstateStudent → completeStudent: «ушёл» закрыта в момент возврата…» | Б-4 | сценарий ER peer-review | `close-left-campaign.er.test.ts`: «открытая «ушёл» — одна запись…», ««завершил» и «ушёл» одной пары…» (M27), `create-student-campaign.er.test.ts`: «вернувшийся: «ушёл» есть — completed создаёт вторую кампанию…» (M28) |
+| `tests/u7-app.school.test.ts`: «выход из группы: человек и ментор потока, и организатор — одно сообщение» | Б-4 | UC одного модуля (`ListStreamGroupRecipients`), дедупликация | `stream-group-recipients.dqs.test.ts`: «ментор потока — он же организатор: один получатель» (M13); `list-stream-group-recipients.uc.test.ts`; проводка списка организаторов в модуль — 43 теста `u7-bot` (M14) |
+| `tests/u7-app.school.test.ts`: «порт задан частично — второй список остаётся из статики школы» | Б-4 | ветка `createSchool` | `school.test.ts`: «переопределённые менторы не меняют организаторов», «переопределённые организаторы не меняют менторов» (M3, M4, M5) |
+| `tests/u7-app.school.test.ts`: «production без порта — статичные списки школы» | Б-4 | ветка `createSchool` «без переопределения» | `school.test.ts`: «без переопределений менторы и организаторы — из статики школы» (M4); «окружение списков не задаёт…» остаётся и сверяет менторов со статикой |
+| `tests/u7-app.school.test.ts`: «TestU7App без списков — тестовая школа», «TestU7App со списками мира — списки мира» | Б-10 | тест фикстуры сборки (`src/testing/test-u7-app.ts`) | организаторы фикстуры читают BotWorld-тесты `u7-bot` (M31); менторов не читает никто — см. «Дыры» (M32) |
+| `tests/u7-app.oplog.test.ts`: «лог не пуст: записаны все прогнанные операции» | Б-7/Б-9 | список из 10 операций — объявление; запись лога — пакет | `jsonl-operation-log.test.ts` (пакет); проводка — новый «прогон пишет лог…» (M30) |
+| `tests/u7-app.oplog.test.ts`: «отказ registerGuest (TELEGRAM_ID_TAKEN) в логе есть» | Б-9 | запись отказа в лог | `dmg-core/src/app/oplog/jsonl-operation-log.test.ts` (запись ответа с `ok: false`) |
+| `tests/u7-app.oplog.test.ts`: «операции прогона успешны (кроме повтора регистрации)» | Б-15 | некролог сценария | отказ операции ловит её UC-тест |
+| `tests/u7-app.oplog.test.ts`: `test.each` «в строках JSONL нет (кодовое слово)» — строки «новое слово в правке потока», «слово при создании потока» (ключ зачисления оставлен в «прогон пишет лог…») | Б-9/Б-6 | метка `F.sensitive` у `editStream.enrollmentKey`, `createStream.enrollmentKey` | метки — снимок `docs/state/open-school/stream/editStream.md`, `createStream.md` (колонка «Метка: чувствительное», `docs:gen --check`); маскирование — `dmg-core/src/app/oplog/record-mask.test.ts`: «вход: помеченное поле [redacted]…» |
+| `tests/u7-app.oplog.test.ts`: «вход enrollStudent: enrollmentKey — '[redacted]'» (слит) | Б-6 | то же, что строка «ключ зачисления» | слит в «прогон пишет лог; кодовое слово в нём скрыто меткой F.sensitive» (M30) |
+| `tests/u7-app.oplog.test.ts`: `test.each` «в записях $op открыто: $what» (5 строк: имя гостя, ник, telegramId, текст отзыва, ownerInfo) | Б-9 | открытые данные не маскируются (D-124) | умолчание пакета: `record-mask.test.ts`: «остальные поля записи — как есть…», `sensitive-mask.test.ts`: «схема без пометок — значение как есть» |
+| `tests/u7-app.oplog.test.ts`: «пять записей answer: q1 выбор и уточнение, q2, q3 выбор и уточнение» и `test.each` «в changes записей answer нет» (3 строки) | Б-4/Б-9 | UC одного модуля (счёт моих же вызовов); маска `changes` | `backend/questionnaire/src/questionnaire.module.test.ts`, `answer.uc.test.ts`; маска `changes` по `variant` — `dmg-core/src/app/oplog/field-diff.test.ts`: «изменение помеченного поля ветки — redacted, значений нет»; метка ветки ответа — `questionnaire.marks.test.ts`: «закрытая ветка: answerCode и answerText помечены sensitive» |
+| `tests/u7-app.oplog.test.ts`: «помеченный ответ в changes…», «вход answer помеченного вопроса открыт…», «код ответа и текст уточнения непомеченного q1 открыты…» | Б-9 | маска `changes` и открытость остальных полей | `field-diff.test.ts` (там же), `record-mask.test.ts`; «открыто» — умолчание пакета |
+
+#### Переписанные и перенесённые
+
+| Тест | Было → стало | Почему |
+|---|---|---|
+| `src/data-layout.test.ts` | три литерала путей → один инвариант «файлы данных лежат в подкаталогах, которые бэкап берёт целиком» | требование — «в бэкапе», а не три конкретных пути из 16 (Б-11); список исключённых каталогов — `EXCLUDE` из `scripts/backup.sh` |
+| `src/school/school.test.ts` | 6 тестов (3 `createSchool`, 3 организаторы/сроки) → 5: «без переопределений…», «переопределённые менторы не меняют организаторов», «переопределённые организаторы не меняют менторов», «переносит timeZone», «организатор — тот же uuid, что единственный ментор» | таблица веток `createSchool` теперь целиком у юнита (в сборке остались проводка порта и страж); `timeZone` и «организатор = ментор» оставлены: читателя с тестом у констант нет (M36) |
+| `src/u7-caller-resolver.test.ts`: «роли школы — из переданного списка, оба входа» | + `hasRole('MENTOR') === false` | пришло из удалённого `resolver.school` 53 (M10) |
+| `src/u7-caller-resolver.test.ts` | + «роль MENTOR в записи вне списка школы — школьных ролей нет» | перенос `resolver.school` 60 на заглушку `api`, без `U7App` и файлов (M11) |
+| `src/infra/file-replay-store.test.ts`: «битый файл пропускается…» | + `readdir(dir)` содержит `broken.json` | слит с «битый файл не старого формата остаётся» (M8) |
+| `tests/u7-app.test.ts`: «enrollStudent, createStream, startQuestionnaire, answer/abandon → fulfillWish, inviteWishers, confirmWish, abandonWish» | четыре ребра → три: «createStream, answer/abandon анкеты → inviteWishers, confirmWish, abandonWish» | ребро `enrollStudent → fulfillWish` — одно, в `u7-app.student.test.ts` (Б-16/Б-4); у `inviteWishers` в `backend/wish` теста сборки нет, у `confirmWish`/`abandonWish` — проводка анкет → wish (M16, M18) |
+| `tests/u7-app.student.test.ts`: «повтор запроса с тем же requestId — сохранённый ответ, счёт не удваивается» | зависел от состояния соседних `it` (ожидал `attemptsLeft: 1`, `failures: 2`) → самостоятельный (`attemptsLeft: 2`, `failures: 1`) | после удаления «неверное слово — wrong_key…» (417) (M22) |
+| `tests/u7-app.oplog.test.ts` | 12 `it` (20 исполненных) и прогон из 10 операций → «прогон пишет лог; кодовое слово в нём скрыто меткой F.sensitive» (один `enrollStudent`) + «retainDays: 90» | один прогон, одна проводка маски (M30); лишние операции прогона убраны вместе с тестами |
+| `tests/u7-app.test.ts`, `u7-app.school.test.ts`, `u7-app.student.test.ts` | убраны мёртвые константы, помощники (`enroll`, сид студентов) и импорты | следствие удалений |
+
+### Ф7 · `scripts/` (Sonnet): 281 → 273 (новый `import-targets.test.ts` +13), `authoring/w3school`: 16 → 14
+
+Отчёт шага — `inventory/f7/decisions-scripts.md` (мутации — буквы оттуда). Формы разбора импорта — один набор в `scripts/import-targets.test.ts` (вердикт Ф1, Б-3); у сканеров — цель, зона, признак. Повторы CLI `dmg-core` (`agents-sync`, `oplog`) — ссылкой на тест пакета (код тот же). `authoring/…/ai-service.test.ts` «should call DeepSeek API and return summary» сначала удалён как Б-10 и возвращён оркестратором: мок — граница, проверяется своё извлечение `choices[0].message.content`.
+
+#### Удалённые и слитые
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, буква мутации) / почему не нужно |
+|---|---|---|---|
+| `legacy-ui-import-scanner.test.ts`: `it.each` строка «динамический import()» | Б-3 | форма импорта | `import-targets.test.ts`: «динамический…» (I2) |
+| `legacy-ui-import-scanner.test.ts`: `it.each` строка «побочный import» | Б-3 | форма импорта | `import-targets.test.ts`: «побочный…» (I4) |
+| `legacy-ui-import-scanner.test.ts`: `it.each` строки «export * from», «export { } from» | Б-3 | формы реэкспорта | `import-targets.test.ts`: «export * from», «export { } from» (I3) |
+| `legacy-ui-import-scanner.test.ts`: `it.each` строка «пакет раннера из tests» | Б-6 | пакетный путь раннера | оставлена строка «пакет раннера из scripts» (тот же `byName`); резолвинг — `import-targets.test.ts`: «пакет раннера — каталог раннера…» |
+| `legacy-ui-import-scanner.test.ts`: `it.each` строка «токен bridge через дефис» (`x-bridge-controller`) | Б-6 | токен `bridge` в имени | остались «bridge-world» (дефис) и «bridge.codes» (обрезка до точки) — ветки `nameCore` и `split('-')` те же |
+| `legacy-ui-import-scanner.test.ts`: «многострочный import — номер строки у from» | Б-3 | номер строки у спецификатора | `import-targets.test.ts`: «многострочный import — …» (I1) |
+| `legacy-ui-import-scanner.test.ts`: «путь в строке и комментарии без импорта — чисто» | Б-3 (перенос) | текст без импорта — не импорт | `import-targets.test.ts`: «путь в строке и комментарии без импорта — не импорт» (свойство разбора, не сканера) |
+| `ui-code-scanner.test.ts`: «многострочный import и export from разбираются…» | Б-3 | номер строки у спецификатора, `export * from` | `import-targets.test.ts`: «многострочный import…», «export * from» (I1, I3) |
+| `agent-gate.test.ts`: «файл вне пакетов (scripts/) — полный check» | Б-6 | `!owner` → full | «корневой конфиг — полный check» (G4) |
+| `agent-gate.test.ts`: «по умолчанию — DEFAULT_JOBS» | Б-6 | не задано → `DEFAULT_JOBS` | слит в «не задано или неверное значение — DEFAULT_JOBS» (`{}` добавлен к `'0'`, `'много'`) (G1) |
+| `agent-gate.test.ts`: `test.each` подсказка — строка `backend/wish/src/wish.json-repo.ts` | Б-6 | `-repo.ts` / `.repo.ts` | остались `wish.repo.ts`, `user-json-repo.ts` — те же ветки регулярки |
+| `agent-gate.test.ts`: `test.each` без подсказки — строки `wish.json-repo.test.ts`, `docs/architecture/state.md`, `get… create-stream.uc.ts`; строка `stream.state.test.ts` заменена на `content-snapshot.test.ts` | Б-6 | «не совпало с регуляркой» / `.test.ts` | остались `get-module-snapshot.uc.ts` (близкий промах `snapshot`) и `content-snapshot.test.ts` — единственный путь, где исключение `.test.ts` вообще работает (G3: старые строки его не держали) |
+| `agent-gate.test.ts`: «.md ролей агентов» — путь `.agents-core/common.md` | Б-6 | префикс `.agents-core/` | остался `.agents-core/roles/dmg-reviewer.md` (G5) |
+| `agents-sync.test.ts`: «pi: инструменты как есть, модель pi» | Б-9 | `Role.render('pi')` | `node_modules/dmg-core/src/cli/role.test.ts`: «pi — инструменты как есть, модель pi» (`buildCopies` зовёт `renderEnv`, оно равно `render` — там же «копия среды со своей меткой…»); мутировать пакет нельзя |
+| `agents-sync.test.ts`: «ошибка разбора — с путём источника» (`buildCopies`) | Б-9 | `Role.parse` бросает с путём | `role.test.ts` пакета: «нарушение формата — ошибка с путём»; перехват и сообщение — `agents-sync.test.ts`: «ошибка разбора источника — не ok, сообщение с файлом» (оставлен) |
+| `call-classifier.test.ts`: строки `grep listCourses`, `grep prev` в «обход id» (и два лишних id в словаре) | Б-3 | деление словаря: повторяющийся и короткий хвост | `graph-id-set.test.ts`: «слова словаря…» (C1); у классификатора остаётся отрицание «обычное слово» (`TODO`) |
+| `doc-links.test.ts`: «блок кода ``` не проверяется» | Б-6 | открытие/закрытие ограды | «ограда задаёт символ и длину…» (D3) |
+| `doc-links.test.ts`: `isChecked` строка `docs/index.md` | Б-6 | `.md$` | «.claude/skills/x/SKILL.md» (D4) |
+| `oplog.test.ts`: «--json: исходные записи построчно» | Б-9 | формат вывода CLI пакета | `node_modules/dmg-core/src/cli/main-oplog.test.ts`: «--json: исходные записи построчно» (флаг передаётся как есть, `oplog.ts` — те же `spawnSync` по `dmg-core oplog`) |
+| `oplog.test.ts`: «нет каталога лога — код 2 и сообщение» | Б-9 | код и текст при отсутствии каталога | `main-oplog.test.ts`: «каталога нет — код 2, каталог назван»; подстановку `DB_DIR` держит «--request <id>: лента цепочки из DB_DIR/oplog» (оставлен) |
+| `pi-role.test.ts`: «без потомков — пусто» | Б-12 | пустой обход | «потомки на любой глубине…» — у листьев `descendants` возвращает `[]` (P1) |
+| `subagent-gate.test.ts`: «пропуск — ответ и причина пропуска, не ошибка» | Б-6 | `code === 0` → не ошибка | «зелёный — ответ субагента…» (S1) |
+| `subagent-gate.test.ts`: `needsGate` — строки `dmg-domain-author`, `dmg-ui-author`; `dmg-tech-lead`, `dmg-data-keeper`; `[]` | Б-11/Б-12 | литералы `GATED_AGENTS`; пустой список | `needsGate(['migrator'])`, смешанный список, сверка с `settings.json` (S2); остались `dmg-reviewer`, `scout`, близкие по имени `domain-author`/`api-author` |
+| `bot-only-commands.test.ts`: «completeStream — 🏁, сообщение в тему…» | Б-6 | `stream.stream.completed` достижим | «createStream…» (тот же `botEventOf`), «completeStudent…» (цепочка); B1, B3 одиночно этот тест не роняют — событие достижимо двумя источниками из трёх, не роняет и B2 |
+| `authoring/…/args.test.ts`: «identify 'status'», «identify 'enrich'» | Б-6 | `VALID_COMMANDS.includes` | один тест «known command and pass the rest as args» (`parse html` → `args: ['html']`) |
+
+#### Переписанные и перенесённые
+
+| Тест | Было → стало | Почему |
+|---|---|---|
+| `scripts/import-targets.test.ts` (новый, 13) | формы импорта, номер строки, резолвинг (относительный, пакет раннера, npm, общее начало имени), текст без импорта — `it.each` на 8 форм + 4 теста | свойство `ImportTargets` — один набор (Б-3, вердикт Ф1) |
+| `legacy-ui-import-scanner.test.ts`: «нарушения» | 16 строк форм+целей → 10 строк целей (legacy-ui, bridge, core, controllers, пакет раннера, bridge-world, bridge.codes, bot-transport, test-bot-transport, bot-transport/index) | у сканера остаётся цель (зона, признак); формы — в `import-targets` |
+| `legacy-ui-import-scanner.test.ts`: «без нарушений» | 7 строк, без изменений | «живой shared», `platform/core`, `abridged` — своя граница `runners/` и токена; `markdown-validator`, `update-dispatcher`, `dmg-ui`, `some-bridge` — оставлены целыми (разметка предлагала сократить до 4; `some-bridge`/`dmg-ui` те же npm-цели, что в `import-targets`, но строки дешёвые и это граница сканера) |
+| `agents-sync.test.ts`: «Claude Code: инструменты…, общий блок» | полный снимок файла → метка проекта и общий блок в конце копии; `tools:` в «sync пишет копии» заменено на метку | инструменты и модель — `Role.renderEnv` пакета; своё у `buildCopies` — метка и общий блок |
+| `agent-gate.test.ts`: `dataKeeperHint` без подсказки | `stream.state.test.ts` → `content-snapshot.test.ts` | прежняя строка исключение `.test.ts` не держала (G3) |
+| `doc-links.test.ts`: `isChecked` «не проверяется» | +3 строки: `node_modules/…`, `data/…`, `authoring/w3school/…` | дыра охвата из разметки § 3 (D1); строки существующей таблицы, не новый тест |
+| `agent-gate.test.ts`: `gateJobs` | 3 теста → 2; `{}` перенесён в «неверное значение» | G1 |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1734,6 +1842,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф6 · mentoring+school+home, courses+peer-review, questionnaire+app ×3 параллельно (`dmg-test-designer`) | Sonnet | mentoring 162 → 94, school 32 → 23, home 16 → 8 (≈257k, 17 мин, ≈80 мутаций); courses 78 → 63, peer-review 110 → 88 (≈204k, 11 мин, 25 мутаций); questionnaire 129 → 92, app 123 → 121 (≈183k, 14 мин, 32 мутации); эскалаций нет; сверка `links.ts` — 13 неточных имён поправлены оркестратором |
 | Ф7 · разметка `runners/assembly`, `scripts/`, `authoring/` (`dmg-test-designer`, pi) | flash | 49 файлов, 466 тестов; массовый список впервые почти точен (41 → 40: один «пусто → пусто» держит отсутствие ложного расхождения); одна ссылка-фикстура в тексте разметки уронила `docs:links` — поправлено оркестратором — $0.26, 132 хода |
 | Ф7 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (опустевшие `describe` и фикстуры убраны уборкой), 318 → 278 — $0.02, 22 хода |
+| Ф7 · `runners/assembly`, `scripts/`+`authoring/` ×2 параллельно (`dmg-test-designer`) | Sonnet | assembly 132 → 83 (≈279k, 36 мин, 36 мутаций); scripts 281 → 273, authoring 16 → 14 (≈190k, 16 мин, ≈25 мутаций; один Б-10 ошибочен — тест `getSummary` держал своё извлечение ответа, возвращён по замечанию оркестратора); эскалаций нет; сверка `links.ts` — 0 ошибок |
 
 ## Якоря
 
@@ -1918,6 +2027,19 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts`: «обрезка %s: эмодзи на границе не оставляет одинокого суррогата» (смещения 78 и 198) | Ф6 questionnaire: граница усечения (вид) |
 | `frontend/app/src/study-status-lines.test.ts`: строки «строка положения учёбы» | Ф6 app: удалённый «слова мягкие» (A2) |
 | `frontend/app/src/progress-bar.test.ts`: «процент пройденного: 2 из 3 — 67%» | Ф6 app: — |
+| `runners/assembly/src/data-layout.test.ts`: «файлы данных лежат в подкаталогах, которые бэкап берёт целиком» | Ф7 `runners/assembly`: три удалённых пути `streams/…` |
+| `runners/assembly/src/u7-caller-resolver.test.ts`: «роль MENTOR в записи вне списка школы — школьных ролей нет» | Ф7 `runners/assembly`: удалённый `u7-caller-resolver.school.test.ts` |
+| `runners/assembly/tests/u7-app.oplog.test.ts`: «прогон пишет лог; кодовое слово в нём скрыто меткой F.sensitive» | Ф7 `runners/assembly`: десять удалённых тестов лога (маска, список операций) |
+| `runners/assembly/tests/u7-app.student.test.ts`: «completeStudent → stream.student.completed → ER createStudentCampaign (peer-review)» | Ф7 `runners/assembly`: ребро stream → peer-review; три удалённых теста того же ребра (632, 316, 345) |
+| `runners/assembly/tests/u7-app.student.test.ts`: «enrollStudent → stream.student.enrolled → ER fulfillWish (wish)» | Ф7 `runners/assembly`: ребро stream → wish; удалённый «approveEnrollmentRequest…» |
+| `runners/assembly/src/school/school.test.ts`: «переопределённые менторы не меняют организаторов», «без переопределений менторы и организаторы — из статики школы» | Ф7 `runners/assembly`: удалённые «порт задан частично», «production без порта» |
+| `scripts/import-targets.test.ts`: «многострочный import — номер строки у спецификатора…», «динамический…», «побочный…», «export * from», «export { } from», «путь в строке и комментарии без импорта — не импорт», «пакет раннера — каталог раннера…», «npm-пакет и пакет с общим началом имени…» | Ф7 `scripts/`: удалённые строки форм обоих сканеров |
+| `scripts/graph-id-set.test.ts`: «слова словаря…» | Ф7 `scripts/`: строки словаря в `call-classifier.test.ts` |
+| `scripts/agent-gate.test.ts`: «корневой конфиг — полный check»; «не задано или неверное значение — DEFAULT_JOBS» | Ф7 `scripts/`: `scripts/` в планировщике; значение по умолчанию |
+| `scripts/doc-links.test.ts`: «ограда задаёт символ и длину…» | Ф7 `scripts/`: «блок кода ``` не проверяется» |
+| `scripts/pi-role.test.ts`: «потомки на любой глубине…» | Ф7 `scripts/`: «без потомков — пусто» |
+| `scripts/subagent-gate.test.ts`: «зелёный — ответ субагента…» | Ф7 `scripts/`: «пропуск…» |
+| `node_modules/dmg-core/src/cli/role.test.ts`: «pi — инструменты как есть, модель pi», «нарушение формата — ошибка с путём»; `main-oplog.test.ts`: «--json…», «каталога нет — код 2, каталог назван» | Ф7 `scripts/`: удалённые тесты `agents-sync`, `oplog` (пакетный код тот же: `dmg-core/cli`, `node_modules/.bin/dmg-core`) |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
