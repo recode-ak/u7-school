@@ -174,7 +174,9 @@
 
 ## Фаза 8: аудит `runners/u7-bot` (сквозные тесты), ФР-5
 
-- [ ] Task: Разметка `runners/u7-bot/tests/**` (flash): e2e ↔ сторис, `scode`, юнит-тесты оболочки (`stale-buttons`, `update-dispatcher`, `telegram-guests`) — совпадения имён, фикстур, строк
+- [x] Task: Разметка `runners/u7-bot/tests/**` (flash): e2e ↔ сторис, `scode`, юнит-тесты оболочки (`stale-buttons`, `update-dispatcher`, `telegram-guests`) — совпадения имён, фикстур, строк `10bf5f74f`
+    - база: u7-bot 79 файлов, 1214 тестов, 50,05 с; e2e 26 файлов, 272 теста, 46,4 с; `Bun.sleep` 112 (e2e 107); разметка `inventory/f8/markup.md` (flash, $0.30, 114 ходов): 749 `it`, массовых 2 → в суждение (массового коммита нет); бриф `slices/audit-u7-bot.md`
+    - хвосты Ф7 до ревью: операторы `diff-mutants.ts` (пустой аргумент, соседний ключ константы, `includes` → первый), фикстуры в копиях, сверка чистого прогона; на HEAD Ф7 — 8 потерь проводки сборки (`DATA_FILES`, `inviteUrl`), держат только тесты бота → якоря брифа, `inventory/f8/assembly-wiring.sh`
 - [ ] Task: e2e (26) и integration (Opus; паузы `Bun.sleep` не заменяются — В-5, мера — их число и секунды e2e до → после): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec)
 - [ ] Task: остальные тесты раннера (Sonnet)
 - [ ] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
