@@ -105,7 +105,7 @@
 - `grep -rn "VersionConflict\|VERSION_CONFLICT" backend/*/src/infra/*.json-repo.test.ts` — только вызов набора и своё поведение (по строкам `summary.md`);
 - 16 json-repo-тестов используют набор (15 + первый у `group-setup`, рост числа тестов — этим); число тестов — против базы; `bun run check` зелёный.
 
-## Фаза 4: аудит `platform/` (127 файлов)
+## Фаза 4: аудит `platform/` (127 файлов) [checkpoint: 984d4ee]
 
 - [x] Task: Разметка `platform/kernel`, `platform/domain` (flash) — таблица тестов с вероятным признаком `9c56124`
     - разметка — `inventory/f4/markup.md` (flash, $0.19); массовый проход по § 6.3 — flash ($0.03), список сверен оркестратором: 2078 → 2036; `*.marks.test.ts` — к суждению (снимок не показывает `F.service`, ветки `variant`, payload событий)
