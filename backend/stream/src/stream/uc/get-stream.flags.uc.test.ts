@@ -106,6 +106,26 @@ describe('GetStreamUc — acceptsEntry: вход по записи или зая
   });
 });
 
+describe('GetStreamUc — isEnrolling и acceptsEntry по статусам', () => {
+  it.each([
+    ['enrollment', true, true],
+    ['active', false, true],
+    ['completed', false, false],
+    ['archived', false, false],
+  ] as const)(
+    'статус %s: isEnrolling=%s, acceptsEntry=%s',
+    async (status, isEnrolling, acceptsEntry) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, student, REQ),
+      );
+
+      expect(view).toMatchObject({ isEnrolling, acceptsEntry });
+    },
+  );
+});
+
 describe('GetStreamUc — canDecideRequests и canReinstate: только ментор потока', () => {
   it('ментор потока в идущем потоке: оба true', async () => {
     env.streams.seed(state('active'));
@@ -184,6 +204,42 @@ describe('GetStreamUc — признаки правки', () => {
       canEditEnrollment: false,
     });
   });
+
+  // Право есть у ментора потока, админа и организатора: статус закрывает
+  // признак — по строке на различие вопросов Ar (`isDescriptionEditable`,
+  // `isEnrollmentKeyEditable`) и на подмену роли через `||`.
+  it.each(
+    (
+      [
+        ['ментор потока', mentor],
+        ['админ', admin],
+        ['организатор школы', organizer],
+      ] as const
+    ).flatMap(([who, caller]) =>
+      (
+        [
+          ['enrollment', true, true],
+          ['active', true, true],
+          ['completed', true, false],
+          ['archived', false, false],
+        ] as const
+      ).map(([status, text, key]) => [who, caller, status, text, key] as const),
+    ),
+  )(
+    '%s вправе править, статус %s: canEditDescription=%s, canEditEnrollment=%s',
+    async (_who, caller, status, text, key) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, caller, REQ),
+      );
+
+      expect(view).toMatchObject({
+        canEditDescription: text,
+        canEditEnrollment: key,
+      });
+    },
+  );
 
   it('чужой ментор не вправе: оба признака false даже в наборе', async () => {
     env.streams.seed(state('enrollment'));

@@ -1401,7 +1401,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | то же: «действия — «Продолжаю» и «Завершить занятие», в этом порядке» | Б-7 | то же | то же |
 | то же: «continue: «▶️ Продолжаю»…», «end: «⏹ Завершить занятие»…» | Б-7 | подписи, `uc`, `input`, `reply`, `catches` манифеста | то же; `reply` ≤ 200 знаков держит страж `LimitedMessenger` пакета |
 | то же: «ответы на нажатие — тост до 200 знаков, без «60»» | Б-7/Б-15 | то же | то же |
-| то же: `it.each` `[20, 10]` «данные — minutesLeft…» + `stub.calls == []` | Б-6/Б-22 | сквозной `minutesLeft` | переписан в одну проверку со значением 10 (без «чтений нет») |
+| то же: `it.each` `[20, 10]` «данные — minutesLeft…» + `stub.calls == []` | Б-6/Б-22 | сквозной `minutesLeft` | переписан в одну проверку со значением 10 (проверка отсутствия чтений снята) |
 | `logic/my-study/session-timed-out.ncode.test.ts`: «пример один — default; получатель…» | Б-7 | состав манифеста | не нужно (TST-09) |
 | то же: «одно действие return: «↩️ Я занимался — вернуть»…» | Б-7 | манифест | не нужно |
 | то же: «другой таймер занятия: returnMinutes не зависит от idleMinutes» | Б-6 | подмена полей | первый `it` (idle 60, window 180 — разные значения, подмена видна) |
@@ -1421,7 +1421,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | то же: «studentId — запись студента… у записи любого состояния» | Б-6 | `studentId` | примеры sessionNone, advanced, left (`toStrictEqual` с `studentId`) |
 | то же: «живая запись со шагом, занятия нет: блок есть и пуст» | Б-6 | `session: {}` | пример sessionNone (M22) |
 | то же: `it.each` «блок %s переносится… как есть» ×4 | Б-6 | перенос блока | примеры sessionOpen, sessionTimedOut, sessionLast, sessionReconstructed (M22) |
-| то же: `it.each` «%s: блока занятия нет, даже если ответ его прислал» — строки «программа пройдена», «итог пройден», «пройден, но не освоен», «не пройден», «учится, прогресс не прочитан» | Б-6 | `current === undefined` | оставлены строки «ушёл» (ветка `state`) и «текущего шага нет»; «прогресс не прочитан» — «ответ getStudentProgress без progress…» (нет кнопок занятия) |
+| то же: `it.each` «%s: блока занятия нет, даже если ответ его прислал» — строки «программа пройдена», «итог пройден», «пройден, но не освоен», «не пройден», «учится, прогресс не прочитан» | Б-6 | `current === undefined` | оставлены строки «ушёл» (ветка `state`) и «текущего шага нет»; случай без прочитанного прогресса — «ответ getStudentProgress без progress (потока нет)…» (нет кнопок занятия) |
 | то же: «режим списка: у строк блока занятия нет» | Б-6 | строки списка | примеры all, twoLive (`toStrictEqual`) |
 | то же: `it.each` «занятие %s: «Начать занятие» без «Вернуть»» (self, reconstructed) | Б-6 | `returnableUntil` | «закрыто таймером, а срока возврата в ответе нет…» (тот же класс: блок без `returnableUntil`) |
 | то же: «учится без текущего шага: «Программа модуля» остаётся» | Б-6 | `toProgram` при записи | «ответ getStudentProgress без progress…», «закрытая запись…» |
@@ -1868,7 +1868,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `learning/logic/src/shared/study-progress.scode.test.ts`: примеры noCurrent, guestProgramDone, mentorProgramDone, guestLeft, mentorLeft, mentorOutcome | Ф6 learning: удалённые «ждёт итога», статус, признаки исхода (M18, M19, M20) |
 | `frontend/app/src/study-record-states.test.ts`, `study-status.test.ts`, `study-status-lines.test.ts` | Ф6 learning: состояния записи и слова статуса (хаб, прогресс) |
 | `platform/domain/src/stream/stream-progress.dqs.test.ts` | Ф6 learning: `awaitsOutcome` (вниз остаётся) |
-| `frontend/app/src/page-window.test.ts`: «строк ровно на страницу — страница одна», «предыдущая/следующая есть…» | Ф6 mentoring: границы страниц «Мои потоки» и «История шагов» (Б-3) |
+| `frontend/app/src/page-window.test.ts`: «строк ровно на страницу — страница одна», «предыдущая есть у всех, кроме первой страницы», «следующая есть у всех, кроме последней…» | Ф6 mentoring: границы страниц «Мои потоки» и «История шагов» (Б-3) |
 | `platform/domain/src/stream/stream/stream.policy.test.ts`: `StreamPolicy.canCreate` (админ, организатор — denied) | Ф6 mentoring: строки права создания |
 | `backend/stream/src/student/uc/get-student-history.uc.test.ts`: «запись другого потока», «потока нет», «студента нет» | Ф6 mentoring: отказы чтения истории |
 | `node_modules/dmg-ui/packages/core/src/runtime/screen-instance.test.ts` | Ф6 mentoring: «скрытое/отключённое не исполняется» |
@@ -1878,14 +1878,14 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `frontend/courses/logic/src/wish-course/course-wish.scode.test.ts`: «expressed — можно отменить; «Хочу» скрыто» | Ф6 courses: module-wish «expressed» |
 | `frontend/courses/logic/src/wish-module/module-wish.scode.test.ts`: «с подтверждением — cancelWish только с целью-модулем, stayed, затем «желания нет»» | Ф6 courses: module-wish «expressed» (проводка отмены) |
 | снимки превью `streamInvite course / module / noMentor / running / closed` | Ф6 courses: три удалённых `it` view |
-| `backend/peer-review/src/review/uc/create-review.uc.test.ts`: «длина MIN − 1 / MAX + 1 — INPUT_VALIDATION …» (`it.each`), «длина MIN / MAX — запись и событие» | Ф6 peer-review: review-input: границы принятия и MAX + 1 |
+| `backend/peer-review/src/review/uc/create-review.uc.test.ts`: «длина %s (%d) — INPUT_VALIDATION, без записи и события» (`it.each` MIN − 1, MAX + 1), «длина %s (%d) — запись и событие» (MIN, MAX) | Ф6 peer-review: review-input: границы принятия и MAX + 1 |
 | `frontend/peer-review/logic/src/write-reviews/review-input.scode.test.ts`: «действие write: поле «Отзыв» …» (якорь, не менялся) | Ф6 peer-review: пределы длины в поле — падает от мутации J1/J2 |
 | `frontend/peer-review/logic/src/write-reviews/review-hub.scode.test.ts`: «getStream — по одному разу на различный scopeId показанной страницы» | Ф6 peer-review: review-hub «на другой странице» |
 | `frontend/peer-review/logic/src/write-reviews/review-campaign.scode.test.ts`: «автор — ментор: адресат — студент …» | Ф6 peer-review: review-campaign «один адресат» |
 | `runners/u7-bot/tests/e2e/wish-questionnaire.e2e.test.ts`: «прерванная анкета…», «Я передумал» > закрывает анкету… | Ф6 questionnaire: `confirm` у abandon/reconsider |
 | `runners/u7-bot/src/ui/open-school-bot-questionnaire.test.ts`: «Лайкерт: «Пропустить» с подтверждением…» и сценарии доставки уведомлений | Ф6 questionnaire: `confirm` у decline; `recipients` напоминаний |
 | снимки превью `questionnaire single/multiple/multipleMarked/other/otherMultiple/clarify/returned/returnedMultiple/text/scale/longQuestion` | Ф6 questionnaire: тексты и метки вопросов |
-| `questionnaire.view.test.ts`: «обрезка … эмодзи со смещения 78 / 198» | Ф6 questionnaire: граница усечения (вид) |
+| `frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts`: «обрезка %s: эмодзи на границе не оставляет одинокого суррогата» (смещения 78 и 198) | Ф6 questionnaire: граница усечения (вид) |
 | `frontend/app/src/study-status-lines.test.ts`: строки «строка положения учёбы» | Ф6 app: удалённый «слова мягкие» (A2) |
 | `frontend/app/src/progress-bar.test.ts`: «процент пройденного: 2 из 3 — 67%» | Ф6 app: — |
 
@@ -1911,3 +1911,4 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `platform/ui/src/streams/shared/stream-data.ts:137` — снятие `F.sensitive` не ловит ни снимок, ни тест (`tools/marks.ts`, Ф5) | скрипт меток Ф5 | Ф6 — аудит `frontend/` и `platform/ui` |
 | скрипты `tools/` живут в папке трека: при архиве (spec + summary) пропадут | задача 4 Ф5 | конец трека: перенести в `scripts/` проекта (и polis по `kinship.md`) или удалить |
 | `diff-mutants.ts`: операторы «подмена правила той же Policy» (`rules.X` → `rules.Y`), «`\|\| <роль соседнего правила>`» (в правилах и признаках UC мимо Policy), «добавить литерал союза в `=== 'x'`» — все blocker ревью Ф5 такого рода | ревью Ф5 | до ревью Ф6: дописать операторы, прогнать на базе Ф5 |
+| правило D-UI-120 (не копировать текст и кирпич между фронт-модулями) не доходило до автора представления: скил `dmg-ui` и `channel-package-view.md` о копии молчали | вопрос Нурболата Ф6 (после T-DEBT-28) | `dmg-ui` `4d1a93c` (скил, лист представления, оглавление) — без тега; выпуск тегом и подъём в u7 — с подтверждения Нурболата (конец трека) |
