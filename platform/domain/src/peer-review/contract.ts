@@ -22,8 +22,6 @@ export type {
   UserReviewStats,
 } from './review/review.types';
 export { UserReviewStatsSchema } from './review/review.types';
-/** Кто: прикладной слой UC отзывов. Зачем: снимки и счётчики отзывов о человеке. */
-export { ReviewsAboutDqs } from './review/reviews-about.dqs';
 /** Кто: stories бота. Зачем: написать или перезаписать отзыв. */
 export { CreateReviewUcDef } from './review/uc/create-review.uc';
 /** Кто: stories бота. Зачем: мой отзыв адресату. */

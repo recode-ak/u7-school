@@ -68,7 +68,7 @@
 - [x] Task: Бриф `slices/reviews-about.md` — `dmg-tech-lead`: `getUserReviewStats { userId }` (получено, потоков), `listReviewsAbout { userId }` (`allowAll`, по всем потокам, новые сверху), `listMyReviews` — `visible: true` вместе с экраном в Ф9
 - [x] Task: Red — `dmg-test-designer`: счётчик, список о человеке, пусто, отзыв о другом не попадает
 - [x] Task: Green — `dmg-domain-author` (`ReviewsAboutDqs`, два Def, тест состава домена удалить — Q-6), `dmg-api-author` (два UC через готовый `findByRecipient`, `listMyReviews` — через DQS, вертикаль `backend` — два dispatch); `bun run check`
-- [ ] Task: Аудит — `dmg-security-auditor` (тексты всем — решение 6 spec; что отдаётся об авторе) и ревью — `dmg-reviewer`
+- [x] Task: Аудит — `dmg-security-auditor` (тексты всем — решение 6 spec; что отдаётся об авторе) и ревью — `dmg-reviewer`
 - [ ] Task: Conductor - User Manual Verification 'peer-review: отзывы о человеке' (Protocol in workflow.md)
 
 **Приёмка Ф3:** критерий 7 на уровне UC; тест состава домена `peer-review.module.test.ts` удалён, вертикаль `backend` дополнена; репозиторий не менялся; `bun run check` зелёный.

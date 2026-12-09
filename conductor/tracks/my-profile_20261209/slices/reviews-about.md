@@ -367,3 +367,134 @@
 - `bunx tsc --noEmit -p backend/peer-review`: без ошибок.
 - `bun test backend/peer-review`: 94 pass, 0 fail.
 - `bunx biome check --write backend/peer-review/src/review/uc`: чисто, правок не потребовалось.
+
+## Отчёт dmg-security-auditor
+
+Статус: готово
+
+Находок уровня error и warn нет. Ниже — проверка по каждому пункту вызова.
+
+Сделано:
+
+| Файл:строка | Пункт | Кто / какой вход | Что получает | Должен ли | Severity | Что сделать |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | находок error/warn нет |
+
+Виды вызывающего (на каждую операцию по строке):
+- `listReviewsAbout` / `getUserReviewStats` (`platform/domain/src/peer-review/review/uc/list-reviews-about.uc.ts:19-21`, `get-user-review-stats.uc.ts:18-20`):
+  - `guest` — `UNAUTHORIZED`: `callers: ['user']`, отсекается до запуска UC.
+  - `user` — читает, `allowAll` (решение 6 spec).
+  - заместитель, в том числе `readOnly`, — проходит как `user`: это query, видит то же, что любой user, лишнего не получает.
+  - `system` без человека и с человеком — отказ по `callers`: `'system'` в Def нет.
+  - В снимке `docs/state` (`getUserReviewStats.md`, `listReviewsAbout.md`) `callers: user`, `policy: без ограничений`. У существующих UC допуск не менялся.
+
+1. **Не больше, чем `listScopeReviews`.** Оба UC собирают выход через общий `ReviewsAboutDqs.snapshotOf` (`reviews-about.dqs.ts:15-26`). Полей в нём ровно восемь — те же, что в `ReviewSnapshotSchema`, а `ScopeReviewsDqs` теперь берёт ту же сборку. `listScopeReviews` уже отдаёт этот снимок любому user, и даже с `filter.recipientId`. Выход `getUserReviewStats` — только `{ received, streams }`, это производное от того же списка. Номера потоков человека раскрывает и `getUserStudy` из Ф2 (`allowAll`, `user`). Новое только одно: весь срез отдаётся одним вызовом и без знания `scopeId`. Так задумано (решение 6 spec, Q-1 = А).
+2. **Метки и поля вне снимка.** В `platform/domain/src/peer-review` нет `F.sensitive`, `F.service` и `F.secret`; это закреплено тестом `review.marks.test.ts`. `recipientId`, `updatedAt` и `version` из `view()` в `snapshotOf` не копируются. В выходной схеме `listReviewsAbout` их тоже нет. Утечки `recipientId` и состояния нет.
+3. **Оракул существования.** Его нет. UC не обращаются к модулю `user`, а `findByRecipient(userId)` по несуществующему uuid возвращает пустой набор. Ответ одинаковый для неизвестного человека и для человека без отзывов: `{ reviews: [] }` / `{ received: 0, streams: 0 }`. Ошибок у Def нет (`errors: []`), значит, и текстов ошибок, которые могли бы что-то выдать, тоже нет.
+4. **Доверие входу.** `userId` в новых UC — только выбор, чьи отзывы читать. Субъект и Policy от него не зависят: `allowAll`, `load` пустой. `ListMyReviewsUc` по-прежнему берёт адресата из `this.subject(caller).uuid` (`backend/peer-review/src/review/uc/list-my-reviews.uc.ts:36-39`). `filter.recipientId` в репозитории сочетается с адресатом по И (`review.json-repo.ts:83-90`), так что подменить адресата через фильтр нельзя. Тесты закрепляют, что адрес берётся из входа, а не из вызывающего (`list-reviews-about.uc.test.ts`, `get-user-review-stats.uc.test.ts` — вызов от ментора с `userId = bob`). Что «Отзывы мне» берут адресата из вызывающего, проверяют `list-my-reviews.uc.test.ts` и тест передачи фильтра.
+5. **Рефакторинг.** Сборка снимка и сортировка (`createdAt` ↓, `uuid` ↓) перенесены в `ReviewsAboutDqs` без изменений. Условный `authorOutcome` сохранён. `ScopeReviewsDqs` сменил только сборку снимка: порядок групп и порядок внутри них не тронуты. Что отдаётся и кому, в `listMyReviews` и `listScopeReviews` не изменилось. Тесты сортировки и снимка теперь в `reviews-about.dqs.test.ts`.
+
+info (не требует действия):
+- Через `authorId` в выходе можно обойти граф людей: «отзывы о Б» → авторы → «отзывы о них» → … и так выгрузить почти все отзывы. Это следствие открытой модели данных (Q-1 = А). Тот же обход уже есть через `listScopeReviews` + `getUserStudy`. Если модель когда-нибудь закроют, закрывать придётся все три пути вместе (это Q-3 брифа).
+
+Отклонения: нет.
+Проверки: `bun test backend/peer-review platform/domain/src/peer-review` — 189 pass, 0 fail. Полный `bun run check` не запускал: для роли аудитора он не нужен.
+Эскалации: нет.
+Сомнение: нет.
+Навигация: что означает `visible` для допуска → `node_modules/dmg-core/docs/reference/manifests.md:26` (признак только записывается, логики на нём нет; допуск держат `callers` и Policy).
+
+## Отчёт dmg-reviewer
+
+Статус: готово. Ревью среза `peer-review/reviews-about`, diff `886d1d1..7571b25`. Ошибок (`error`) нет. Поведение и границы брифа соблюдены, но в затронутом модуле остались лишние тесты (TST-08/TST-09), и есть один спорный экспорт в `contract.ts`.
+
+Как переводил severity: blocker → `error`, major → `warning`, minor и question → `info`. Строки, где автор лишь выполнил указание брифа, помечены «по брифу»: по ним решаешь ты, автору их не возвращать.
+
+## Замечания
+
+| Severity | Файл:строка | ID | Суть | Рекомендация |
+|---|---|---|---|---|
+| warning | `backend/peer-review/src/review/uc/list-my-reviews.uc.test.ts:51-68` | TST-08 | Новый `it` «адресат — вызывающий; ответ — снимки» повторяет тест фильтра (`:82-92`). Тот уже проверяет `toHaveBeenCalledWith(ME, filter)` и что вывод DQS доходит до ответа (`toHaveLength(3)`). Остаток `toMatchObject` по полям снимка принадлежит DQS. Бриф велел оставить только существующий тест. | Удалить `it` или слить с тестом фильтра, в отчёте строка «что защищал → где покрыто». |
+| warning | `platform/domain/src/peer-review/review/scope-reviews.dqs.test.ts:66-71` | TST-08 | Тест «снимок студента несёт authorOutcome» теперь проверяет правило вызываемого: сборку снимка ведёт `ReviewsAboutDqs.snapshotOf`, а у владельца есть тест «снимок: поля; исход студента есть…». Как страховка рефакторинга он сделал своё; по TST-08 у вызывающего удаляется в том же шаге. Бриф (по брифу) велел файл оставить. | Удалить `it`. `toEqual` полного снимка в `:55-63` можно сузить до `reviewId`/`direction`: проводки группировки хватит. |
+| warning | `platform/domain/src/peer-review/review/reviews-about.dqs.test.ts:95-104` | TST-08 | `received — число отзывов` целиком покрыт следующим тестом `streams…`: тот проверяет `toEqual({ received: 3, streams: 2 })`. | Удалить. |
+| warning (по брифу) | `reviews-about.dqs.test.ts:89-91`, `:119-124` | TST-09 (§5.1, тавтология «пустой вход на filter/map») | `snapshots()` и `stats()` на пустом наборе не упадут ни от какой ошибки, кроме разрушения `map`/`Set`. Бриф требовал строку «Пусто \| DQS». | Удалить оба. Если хочется сохранить требование «нет отзывов → нули», то только `stats()` и только как требование, без пары для `snapshots()`. |
+| warning | `backend/peer-review/src/review/uc/get-user-review-stats.uc.test.ts:65-68` | TST-08 / TST-09 | «нет отзывов — нули» повторяет DQS-тест пустого набора. Новой проводки нет. Неизвестный человек без ошибки обеспечен `errors: []` в Def (ERR-02, type). Брифом не требовался. | Удалить. |
+| info (по брифу) | `backend/peer-review/src/review/uc/list-reviews-about.uc.test.ts:68-71` | TST-08 | Пустой ответ даёт `{ reviews: [] }`, это тот же дубль, но бриф его требовал. | Решить вместе с предыдущей строкой: для единообразия убрать оба пустых UC-теста. |
+| info | `get-user-review-stats.uc.test.ts:52-61` | TST-08 | Проводку проверяют на наборе с двумя скоупами (`{3, 2}`), то есть в UC повторено правило «различные `scopeId`». | Для проводки хватит одного отзыва и ответа `{1, 1}`; правило остаётся у DQS. |
+| warning (вне diff, в затронутом модуле) | `platform/domain/src/peer-review/review-campaign/uc/get-review-occasions.uc.test.ts:5-11` | TST-09 | Тест свойств Def (`normalize(...)` → `name`, `type`). Бриф прямо запрещает тесты свойств Def. В таблице «Судьба» брифа он пропущен («другие — оставить»), а grep тестов состава его не нашёл. | Удалить: свойство держат `docs/state` и `arch:check`. |
+| warning (по брифу) | `platform/domain/src/peer-review/contract.ts:25-26` | D-45/D-69 (состав `contract.ts` проверяется ревью) | `ReviewsAboutDqs` добавлен в контракт с подписью «Кто: прикладной слой UC отзывов». Контракт же предназначен для других модулей: DQS в нём только по нужде зависимых. Свой backend читает `@u7-scl/domain/peer-review` через `index.ts`, а тот уже экспортирует `review/reviews-about.dqs`. Прецедент Ф2: `UserStudyDqs` в контракт `stream` не выносили, `ScopeReviewsDqs` тоже не в контракте. Экспорт Def, типов выхода и `UserReviewStatsSchema` (схема выхода Def) правильный. | Убрать `ReviewsAboutDqs` из `contract.ts`; импорт backend не изменится. |
+| info | `domain/.../review/uc/*.uc.ts` (оба Def) | бриф, «Шаги» | Доменный автор написал Def руками, без `dmg-core gen`, а в отчёте указал «Отклонения: нет». Dry-run генератора даёт ту же раскладку (плюс заготовку доменного теста Def, который всё равно удаляется), так что по результату расхождения нет. | Учесть в процессе: отклонение от брифа надо указывать в строке «Отклонения». |
+| info | `platform/domain/src/peer-review/review/reviews-about.dqs.ts:15-26` | DOM-09 / вопрос | Общая сборка снимка живёт статиком `ReviewsAboutDqs.snapshotOf`, и `ScopeReviewsDqs` зависит от DQS с узким по смыслу именем («о человеке»). Бриф это допускал. | Оставить или вынести в нейтральное место (класс снимка рядом с `review.types.ts`), когда появится третий потребитель. |
+| info | `reviews-about.dqs.ts:5` | правило проекта (типы в `*.types.ts`) | Локальный алиас `type ReviewView = ReturnType<…['view']>`. | Допустимо как внутренний. При выносе `snapshotOf` перенести вместе с ним. |
+| info | `list-my-reviews.uc.test.ts:84` | testing.md §4 | В соседнем тесте того же файла мок `mock(async () => ars)` не типизирован по порту, а новые — `mock<ReviewRepo['findByRecipient']>`. Глушения нет, `tsc` проходит. | По желанию выровнять. Уйдёт само, если тесты слить (первая строка таблицы). |
+| info | `backend/peer-review/src/peer-review.module.ts:42-43` | — | В бриф-шаге было «после `listMyReviews`», а записи добавлены в конец карты перед маркером `gen:defs:useCases`. На поведение не влияет. | Можно не трогать. |
+
+## Проверено, замечаний нет
+
+- **Def (Р-1, Р-6, UI-11).** У обоих Def: `query`, `ReviewArDef`, `callers: ['user']`, `allowAll`, `errors: []`, без `visible`. У `listMyReviews` `visible` не менялся. Вход `userId: F.uuid(...)` оформлен как у `GetUserStudyUcDef`.
+- **MAN-10.** Пары путей Def и реализации совпадают: `review/uc/*.uc.ts` в домене и в `backend`. API-05 соблюдён: шаги `load`/`execute` — методы.
+- **Р-3, критерий 8.** В `ListMyReviewsUc` нет локальных сортировки и маппинга, grep `sort\|reviewId:` пуст. Порядок (`createdAt` ↓, `uuid` ↓) и снимок перенесены в DQS без изменений. `ScopeReviewsDqs` сохранил сортировку по возрастанию, его тест зелёный без правок.
+- **Р-4, критерий 3.** Новые UC вызывают `findByRecipient(userId)` без фильтра. Репозиторий, json-repo и фейк в diff не попали.
+- **Критерий 4.** Новые Def и типы выхода экспортируются из `contract.ts`, backend импортирует их из `@u7-scl/domain/peer-review`.
+- **Критерий 6.** Доменный тест состава удалён, причина в брифе указана. Других тестов состава `peer-review` нет: `open-school.app.test.ts` проверяет только список модулей. Вертикаль дополнена ровно двумя dispatch, новых `it` нет.
+- **Судьба перенесённых тестов (TST-08).** Все три теста сортировки и снимка из `list-my-reviews.uc.test.ts` покрыты в `reviews-about.dqs.test.ts`: «новые наверху», «равные createdAt — по uuid», «снимок: поля; исход…». Каждую строку «где покрыто» сверил.
+- **CODE-04, критерий 9.** Ссылок «Р-N», «Q-N», «бриф» в коде и тестах нет, решение spec названо по смыслу. JSDoc Def по объёму как у `get-user-study.uc.ts`.
+- **Моки.** `mock<ReviewRepo['findByRecipient']>` без `_`, `as any` и игноров.
+- **DOC-11 и снимок `docs/state`.** Изменилось только ожидаемое: UC 8 → 10, у модуля 118 → 120, две новые страницы UC, связи `review.md`. Необъяснённых изменений объявленного нет.
+- **Документы.** Комментарий модуля исправлен 5 → 7 UC. Остальные документы, по брифу, не затронуты.
+- **`bun run check`** запускал сам: EXIT 0, 7283 pass, 0 fail. В нём `docs:gen --check`, lint, tslint, `arch:check`, `gen:e2e`, тесты.
+
+Дубль вне границ: не найден. Отдельно искал сортировку и сборку снимка в `frontend`, `platform/ui`, `runners` — совпадений нет.
+
+Кандидат в машинную проверку: TST-09 «тест читает свойства Def через `normalize(<X>Def)` в `*.uc.test.ts` домена» — уровень `test` (сканер в `arch:check`, по образцу `UiAppTestScanner` проекта). Такое повторяется от фазы к фазе (уроки Ф1–Ф2 и `get-review-occasions.uc.test.ts` здесь).
+
+Сомнения:
+- `platform/domain/src/peer-review/review/review.meaning.test.ts`. Тест проверяет метаданные JSON Schema входа `createReview` (непустые `title`/`hint`, нет `sensitive`); он вне diff. Это охранный тест D-119, похожий на `review.marks.test.ts`, который бриф оставил явно. По букве TST-09 («не схем полей») это кандидат на удаление, но тест держит решение, поэтому как нарушение не ставлю. Если охранные тесты решений и дальше нужны, их стоит перечислить в таблице «Судьба» следующих брифов явно. Тогда ревью не будет спотыкаться о них каждый раз; цена — одна строка в брифе.
+- Строка брифа «Пусто | DQS» противоречит testing.md §5.1 (пустой вход на `filter`/`map` — тавтология). Шаблон брифа tech-lead стоит сверять с §5.1 до Red.
+
+Навигация: нет. `docs/architecture/frontend.md` не читал: в diff нет UI.
+
+## Правки по ревью
+
+- Решение orchestrator-а: warn ревью приняты все; `review.meaning.test.ts` оставлен (охраняет D-119); `get-review-occasions.uc.test.ts` удалён отдельным коммитом.
+
+### dmg-domain-author
+
+Статус: готово. Правка по ревью внесена.
+
+Сделано: в `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/peer-review/contract.ts` убран экспорт `ReviewsAboutDqs` вместе со строкой «Кто: прикладной слой UC отзывов». `review/index.ts` его по-прежнему экспортирует. Оба Def, типы выхода, `UserReviewStats` и `UserReviewStatsSchema` в контракте остались.
+
+Проверки:
+- `bunx tsc --noEmit -p platform/domain`: чисто.
+- `bunx tsc --noEmit -p backend/peer-review`: чисто. Отдельно проверил, что в backend нет ошибок тоже в тестах, которые импортируют ещё не созданные UC.
+- `bunx biome check platform/domain/src/peer-review/contract.ts`: чисто.
+
+Отклонения от брифа: заготовки `GetUserReviewStatsUcDef` и `ListReviewsAboutUcDef` написаны руками, без `bunx dmg-core gen`. Бриф требовал генератор.
+Эскалации: нет.
+
+### dmg-test-designer
+
+Статус: готово. Все пять правок по ревью внесены, прод-код не трогал, не коммитил. `get-review-occasions.uc.test.ts` не трогал.
+
+**Что изменено**
+1. `list-my-reviews.uc.test.ts`: удалён describe «ListMyReviewsUc (S08)» с тестом «адресат — вызывающий; ответ — снимки». Остался тест фильтра, где `toHaveBeenCalledWith(ME, filter)` уже проверяет адресата. Мок в нём типизирован как `mock<ReviewRepo['findByRecipient']>`.
+2. `scope-reviews.dqs.test.ts`: удалён тест «снимок студента несёт authorOutcome». Полный `toEqual` снимка в тесте группировки заменён на `toMatchObject({ reviewId, direction })`.
+3. `reviews-about.dqs.test.ts`: удалены «received — число отзывов» и оба теста пустого набора.
+4. `get-user-review-stats.uc.test.ts`: удалён тест «нет отзывов — нули». Проводка проверяется на одном отзыве, ожидается `{ received: 1, streams: 1 }`. Неиспользуемую константу `OTHER_SCOPE` убрал.
+5. `list-reviews-about.uc.test.ts`: удалён тест пустого ответа.
+
+**Удалённые тесты**
+
+| Удалённый тест | Что защищал | Где покрыто |
+|---|---|---|
+| `list-my-reviews`: «адресат — вызывающий; ответ — снимки» | передача адресата `findByRecipient` и вывод снимков | адресат: тест фильтра `toHaveBeenCalledWith(ME, filter)`. Снимки: `reviews-about.dqs.test.ts` и вертикаль `listMyReviews`/`listReviewsAbout` в `peer-review.module.test.ts` |
+| `scope-reviews.dqs`: «снимок студента несёт authorOutcome» | `authorOutcome` в снимке студента | `reviews-about.dqs.test.ts`, тест «снимок: поля; исход студента есть, у ментора не подмешивается» |
+| `reviews-about.dqs`: «received — число отзывов» | `received` = числу отзывов | тест `streams`: `{ received: 3, streams: 2 }` |
+| `reviews-about.dqs`: «пустой набор — пустой список» | `snapshots()` для пустого набора | не нужен: тавтология (testing.md §5.1), других веток нет |
+| `reviews-about.dqs`: «пустой набор — нули» | `stats()` для пустого набора | не нужен, то же основание |
+| `get-user-review-stats.uc`: «нет отзывов — нули» | пустой ответ репозитория | не нужен: правило считает DQS, UC только передаёт |
+| `list-reviews-about.uc`: «пустой ответ репозитория — пустой список» | то же | не нужен, то же основание |
+
+**Проверки**
+- `bun test platform/domain/src/peer-review backend/peer-review`: 182 pass, 0 fail.
+- `bunx tsc --noEmit -p backend/peer-review` и `-p platform/domain`: без ошибок.
+- `bunx biome check` по `backend/peer-review/src` и `platform/domain/src/peer-review`: чисто, правок не потребовалось.

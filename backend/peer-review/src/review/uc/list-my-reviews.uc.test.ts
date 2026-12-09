@@ -47,27 +47,6 @@ const toMe = (uuid: string, over: Parameters<typeof review>[0] = {}) =>
     ...over,
   });
 
-describe('ListMyReviewsUc (S08)', () => {
-  it('адресат — вызывающий; ответ — снимки отзывов', async () => {
-    const findByRecipient = mock<ReviewRepo['findByRecipient']>(async () => [
-      ReviewAr.restore(
-        toMe(U(1), { text: 'Мне написал Боб, достаточно длинно.' }),
-      ),
-    ]);
-    reviews.findByRecipient = findByRecipient;
-
-    const res = expectOk(await list());
-
-    expect(findByRecipient.mock.calls[0]?.[0]).toBe(ME);
-    expect(res.reviews).toHaveLength(1);
-    expect(res.reviews[0]).toMatchObject({
-      reviewId: U(1),
-      authorId: IDS.bob,
-      text: 'Мне написал Боб, достаточно длинно.',
-    });
-  });
-});
-
 describe('ListMyReviewsUc — ReviewFilter', () => {
   const rows = () => [
     toMe(U(1), { direction: 'student_student' }),
@@ -81,7 +60,9 @@ describe('ListMyReviewsUc — ReviewFilter', () => {
 
   it('UC передаёт фильтр репозиторию и сам в памяти не фильтрует', async () => {
     const ars = rows().map((r) => ReviewAr.restore(r));
-    const findByRecipient = mock(async () => ars);
+    const findByRecipient = mock<ReviewRepo['findByRecipient']>(
+      async () => ars,
+    );
     reviews.findByRecipient = findByRecipient;
     const filter = { direction: 'mentor_student' as const };
 

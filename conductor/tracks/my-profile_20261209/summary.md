@@ -36,6 +36,12 @@
 | Ф2 | `dmg-api-author` | green прикладного слоя + замер | Sonnet | да: замер — 75% времени чтения у valibot-разбора всего файла, `getUserMentoring` читает файл на каждый поток | принято; эскалация (экспорт в домене) — верно не правил чужой слой | нет | 104k токенов |
 | Ф2 | `dmg-security-auditor` | аудит чтений по `userId` | Opus, high | да: запись студента целиком открыта через `getStudentProgress` (вопрос Нурболату → Б, данные открыты), нагрузка без ограничителя → условия приёмки Ф8/Ф9 | `error` нет; 2 warn приняты | нет | полезна; 105k токенов |
 | Ф2 | `dmg-reviewer` | ревью среза | Opus, high | да: 3 error + ~15 warn по тестам (дубли уровней, судьба тестов состава), `CAUSE_ORDER` неисчерпывающий, ссылки «Р-N» брифа в коде, дубли словаря причин ухода | всё принято; правки — test-designer и domain-author | нет | полезна; 181k токенов; лишние тесты снова пришли из брифа (бриф велел и «по отдельности», и «не повторять») |
+| Ф3 | `dmg-tech-lead` | бриф `slices/reviews-about.md` | Sonnet | да: `findByRecipient` уже есть — репозиторий не меняется; сборка снимка и сортировка задвоены (`ListMyReviewsUc`, `ScopeReviewsDqs`) → общий `ReviewsAboutDqs`; «потоков» = различные `scopeId`; таблица «что отдаётся» для аудита | всё принято; Q-1 (автор виден всем) решён orchestrator → А (данные открыты, `listScopeReviews` уже отдаёт то же) | нет | полезна; 68k токенов, 2 мин; строка «Пусто \| DQS» противоречила testing.md §5.1 — ушла в ревью |
+| Ф3 | `dmg-test-designer` | red `reviews-about` + типы моков + чистка по ревью | Sonnet | — (исполнение) | всё принято; моки без параметров дали TS2493 в `check` — вернул orchestrator | нет | ~72k токенов на три вызова |
+| Ф3 | `dmg-domain-author` | green домена `peer-review` | Sonnet | — | принято; Def руками без `dmg-core gen` при «Отклонения: нет» — поправлено во втором отчёте; `ReviewsAboutDqs` лишний в `contract.ts` — убран по ревью | нет | ~60k токенов |
+| Ф3 | `dmg-api-author` | green прикладного слоя | Sonnet | нет | эскалация (tsc в чужих тестах) — верно не правил | нет | 39k токенов |
+| Ф3 | `dmg-security-auditor` | аудит чтений отзывов по `userId` | Opus | нет: `error`/`warn` нет; info — обход графа людей через `authorId` (следствие открытой модели, как и `listScopeReviews`) | — | нет | 67k токенов, 1 мин |
+| Ф3 | `dmg-reviewer` | ревью среза | Opus, high | да: 7 warn по тестам (дубли уровней, тавтологии пустого набора, тест свойств Def вне diff), лишний DQS в контракте | `error` нет; warn приняты все; `review.meaning.test.ts` оставлен (охраняет D-119) | нет | полезна; 122k токенов; лишние тесты снова частью из брифа |
 
 **Итог постановки:** все пять отчётов изменили spec; переписывали не отчёты, а решения Нурболата поверх них (принцип «факты, оценивает человек», видимость отзывов, достижения вместо ролей). Дублей между `dmg-user` ×2 почти нет — у ментора свой взгляд. Итог пилота `dmg-user` и `dmg-product` — в Ф12 и в § 4.2 `agent-roles.md`.
 
@@ -87,6 +93,13 @@
 | Ф2 | `school-day.test.ts`: `weekNumber` — понедельник, граница года, UTC, зона | линейна от `dayNumber` | тесты `dayNumber`; остались «пн–вс одна неделя», «вс → пн соседние» |
 | Ф2 | `get-student-progress.uc.test.ts`: `awaitsOutcome` «не ждёт»; «у заявки нет `days`» | ветки DQS | `student-progress.dqs.test.ts` (`awaitsOutcome`, `daysInStudy`) |
 | Ф2 | `student.json-repo.test.ts`: `findByStreams` с пустым списком | пустой вход `filter` (TST-09) | «несколько потоков, чужой не попадает» |
+| Ф3 | `peer-review.module.test.ts` (домен, файл): состав модуля | состав, `dependsOn` | `docs/state` (DOC-11) и `arch:check` (Q-6 брифа `user-study`) |
+| Ф3 | `list-my-reviews.uc.test.ts`: «новые наверху», «равные `createdAt` — по `uuid`», «исход автора-ментора не подмешивается» | порядок и снимок | перенесены в `reviews-about.dqs.test.ts` (владелец — DQS) |
+| Ф3 | `list-my-reviews.uc.test.ts`: «адресат — вызывающий; ответ — снимки» | адресат и вывод снимков | тест фильтра (`toHaveBeenCalledWith(ME, filter)`), `reviews-about.dqs.test.ts`, вертикаль |
+| Ф3 | `scope-reviews.dqs.test.ts`: «снимок студента несёт `authorOutcome`» | сборка снимка | `reviews-about.dqs.test.ts` «снимок: поля…» |
+| Ф3 | `reviews-about.dqs.test.ts`: «`received` — число отзывов», два теста пустого набора | счётчик; пустой вход `map`/`Set` | тест `streams` (`{ received: 3, streams: 2 }`); тавтология (testing.md §5.1) |
+| Ф3 | `get-user-review-stats.uc.test.ts` «нет отзывов — нули», `list-reviews-about.uc.test.ts` «пустой ответ» | пустой ответ на UC | считает DQS, UC только передаёт |
+| Ф3 | `get-review-occasions.uc.test.ts` (файл): `name`, `type` Def | свойства Def | `docs/state` (DOC-11), `arch:check` (TST-09) |
 
 ## Для хвостов приёмки
 

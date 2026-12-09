@@ -52,22 +52,10 @@ describe('ScopeReviewsDqs.groupByRecipient', () => {
     expect(groups.map((g) => g.recipientId)).toEqual([BOB, MENTOR]);
     const bob = groups[0]!;
     expect(bob.reviews.map((r) => r.createdAt)).toEqual([H(10), H(12)]);
-    expect(bob.reviews[0]).toEqual({
+    expect(bob.reviews[0]).toMatchObject({
       reviewId: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000003',
-      scopeId: SCOPE,
-      campaignId: '11111111-1111-4111-8111-111111111111',
-      authorId: MENTOR,
       direction: 'mentor_student',
-      text: 'Текст отзыва достаточной длины.',
-      createdAt: H(10),
     });
-  });
-
-  test('снимок студента несёт authorOutcome', () => {
-    const [group] = new ScopeReviewsDqs([
-      review('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', {}),
-    ]).groupByRecipient();
-    expect(group?.reviews[0]?.authorOutcome).toBe('completed_passed');
   });
 
   test('равный createdAt — порядок по uuid', () => {

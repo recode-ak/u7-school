@@ -85,23 +85,9 @@ describe('ReviewsAboutDqs.snapshots', () => {
     });
     expect(second).not.toHaveProperty('authorOutcome');
   });
-
-  test('пустой набор — пустой список', () => {
-    expect(new ReviewsAboutDqs([]).snapshots()).toEqual([]);
-  });
 });
 
 describe('ReviewsAboutDqs.stats', () => {
-  test('received — число отзывов', () => {
-    const stats = new ReviewsAboutDqs([
-      review(U(1)),
-      review(U(2)),
-      review(U(3)),
-      review(U(4)),
-    ]).stats();
-    expect(stats.received).toBe(4);
-  });
-
   test('streams — различные потоки: два отзыва одного потока считаются за один', () => {
     const stats = new ReviewsAboutDqs([
       review(U(1), { scopeId: SCOPE_A }),
@@ -114,12 +100,5 @@ describe('ReviewsAboutDqs.stats', () => {
       review(U(3), { scopeId: SCOPE_B }),
     ]).stats();
     expect(stats).toEqual({ received: 3, streams: 2 });
-  });
-
-  test('пустой набор — нули', () => {
-    expect(new ReviewsAboutDqs([]).stats()).toEqual({
-      received: 0,
-      streams: 0,
-    });
   });
 });

@@ -63,9 +63,4 @@ describe('ListReviewsAboutUc', () => {
       text: row.text,
     });
   });
-
-  it('пустой ответ репозитория — пустой список', async () => {
-    const { run } = about(IDS.bob, []);
-    expect(expectOk(await run())).toEqual({ reviews: [] });
-  });
 });

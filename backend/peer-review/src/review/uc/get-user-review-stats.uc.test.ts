@@ -16,7 +16,6 @@ import { GetUserReviewStatsUc } from './get-user-review-stats.uc';
 // Проводка: адресат берётся из входа, ответ — счётчики DQS.
 
 const as = (uuid: string) => new UserCaller<Identified>({ uuid });
-const OTHER_SCOPE = '3bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 let reviews: ReviewRepoFake;
 beforeEach(() => {
@@ -52,17 +51,10 @@ describe('GetUserReviewStatsUc', () => {
   it('читает отзывы адресата из входа, а не вызывающего; отдаёт счётчики', async () => {
     const { findByRecipient, run } = stats(IDS.bob, [
       review({ recipientId: IDS.bob }),
-      review({ recipientId: IDS.bob }),
-      review({ recipientId: IDS.bob, scopeId: OTHER_SCOPE }),
     ]);
 
-    expect(expectOk(await run())).toEqual({ received: 3, streams: 2 });
+    expect(expectOk(await run())).toEqual({ received: 1, streams: 1 });
     expect(findByRecipient).toHaveBeenCalledTimes(1);
     expect(findByRecipient.mock.calls[0]?.[0]).toBe(IDS.bob);
-  });
-
-  it('нет отзывов — нули', async () => {
-    const { run } = stats(IDS.bob, []);
-    expect(expectOk(await run())).toEqual({ received: 0, streams: 0 });
   });
 });
