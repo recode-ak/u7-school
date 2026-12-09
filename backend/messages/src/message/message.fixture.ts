@@ -10,7 +10,7 @@ export const IDS = {
 export const T0 = Date.UTC(2026, 11, 9, 10);
 export const TEXT = 'Привет! Хочу спросить про твой модуль.';
 
-/** Запись нового формата: Алиса → Бобу, без ответа. */
+/** Запись: Алиса → Бобу, без ответа. */
 export function message(over: Partial<MessageState> = {}): MessageState {
   const createdAt = over.createdAt ?? T0;
   return {

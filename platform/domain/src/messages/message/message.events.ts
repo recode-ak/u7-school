@@ -2,8 +2,8 @@ import { EventDef, F } from 'dmg-core';
 import * as v from 'valibot';
 
 /**
- * События агрегата `message`. Payload — только идентификаторы (D-63):
- * подписчик читает содержимое через `getMessage` от имени адресата.
+ * События агрегата `message` с payload только из идентификаторов (D-63).
+ * Подписчик читает содержимое через `getMessage` от имени адресата.
  */
 export const MessageEvents = EventDef.define('messages.message', {
   sent: {

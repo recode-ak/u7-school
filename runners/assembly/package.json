@@ -18,6 +18,7 @@
   "dependencies": {
     "@u7-scl/be-course": "workspace:*",
     "@u7-scl/be-dossier": "workspace:*",
+    "@u7-scl/be-messages": "workspace:*",
     "@u7-scl/be-peer-review": "workspace:*",
     "@u7-scl/be-questionnaire": "workspace:*",
     "@u7-scl/be-stream": "workspace:*",
@@ -26,7 +27,6 @@
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.18.0",
-    "valibot": "^1.0.0",
-    "@u7-scl/be-messages": "workspace:*"
+    "valibot": "^1.0.0"
   }
 }

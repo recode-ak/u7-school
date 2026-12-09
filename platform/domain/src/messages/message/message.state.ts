@@ -3,9 +3,9 @@ import * as v from 'valibot';
 import { MESSAGE_TEXT_MAX_LENGTH } from './message.constants';
 
 /**
- * Текст личного сообщения: его читают обратно участники, поэтому
- * `F.sensitive`, а не `F.secret` (D-117); пример запрещён (D-119). Без
- * `transform`: JSON Schema не обрывается, текст хранится как введён.
+ * Текст личного сообщения: `F.sensitive`, а не `F.secret` (D-117), пример
+ * запрещён (D-119). Участники читают текст обратно; без `transform`: JSON
+ * Schema не обрывается, текст хранится как введён.
  */
 export const MessageTextSchema = F.sensitive(
   v.pipe(

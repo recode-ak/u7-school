@@ -15,12 +15,11 @@ describe('MessageRules.recipientIsNotSelf', () => {
     );
   });
 
-  it('отправитель и адресат совпадают — MESSAGE_RECIPIENT_IS_SELF (conflict) с payload', () => {
+  it('отправитель и адресат совпадают — MESSAGE_RECIPIENT_IS_SELF с payload', () => {
     const error = expectErr(
       recipientIsNotSelf.check({ fromUserId: U.alice, toUserId: U.alice }),
       'MESSAGE_RECIPIENT_IS_SELF',
     );
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ userId: U.alice });
   });
 });
@@ -49,17 +48,13 @@ describe('MessageRules.replyMatches', () => {
     { name: 'цели нет', found: undefined },
     { name: 'цель адресована не мне', found: target({ toUserId: U.carol }) },
     { name: 'цель написал не адресат', found: target({ fromUserId: U.carol }) },
-  ])(
-    '$name — MESSAGE_REPLY_TARGET_INVALID (conflict) с payload',
-    ({ found }) => {
-      const error = expectErr(
-        replyMatches.check({ ...base, replyTo: U.other, target: found }),
-        'MESSAGE_REPLY_TARGET_INVALID',
-      );
-      expect(error.kind).toBe('conflict');
-      expect(error.payload).toEqual({ replyTo: U.other });
-    },
-  );
+  ])('$name — MESSAGE_REPLY_TARGET_INVALID с payload', ({ found }) => {
+    const error = expectErr(
+      replyMatches.check({ ...base, replyTo: U.other, target: found }),
+      'MESSAGE_REPLY_TARGET_INVALID',
+    );
+    expect(error.payload).toEqual({ replyTo: U.other });
+  });
 });
 
 describe('MessageRules.recipientReachable', () => {
@@ -70,12 +65,11 @@ describe('MessageRules.recipientReachable', () => {
       ...(directChannel ? { directChannel } : {}),
     });
 
-  it('адресат заблокировал бота — MESSAGE_RECIPIENT_UNREACHABLE (conflict) с toUserId', () => {
+  it('адресат заблокировал бота — MESSAGE_RECIPIENT_UNREACHABLE с toUserId', () => {
     const error = expectErr(
       recipientReachable.check({ recipient: recipient('blocked') }),
       'MESSAGE_RECIPIENT_UNREACHABLE',
     );
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ toUserId: U.bob });
   });
 

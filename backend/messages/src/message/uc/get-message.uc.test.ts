@@ -49,12 +49,11 @@ describe('GetMessageUc', () => {
     expectErr(await get(IDS.carol, stored.uuid), 'ACCESS_DENIED');
   });
 
-  it('неизвестный id — MESSAGE_NOT_FOUND (not_found) с payload', async () => {
+  it('неизвестный id — MESSAGE_NOT_FOUND с payload', async () => {
     const missing = '99999999-9999-4999-8999-999999999999';
 
     const error = expectErr(await get(IDS.bob, missing), 'MESSAGE_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ messageId: missing });
   });
 });

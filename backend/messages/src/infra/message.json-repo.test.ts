@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import { MessageAr } from '@u7-scl/domain/messages';
 import { expectOk, TempDir } from 'dmg-core/testing';
-import { IDS, message } from '../message/message.fixture';
+import { IDS, T0, TEXT } from '../message/message.fixture';
 import { MessageJsonRepo } from './message.json-repo';
 
 // Только временный каталог: данные `data/` не читаются и не пишутся.
@@ -14,17 +14,16 @@ const M2 = '22222222-2222-4222-8222-222222222222';
 
 /** Новый агрегат через `create` (ещё не записан). */
 function make(uuid: string) {
-  const s = message({ uuid, replyTo: M2 });
   return expectOk(
     MessageAr.create(
       {
-        uuid: s.uuid,
-        fromUserId: s.fromUserId,
-        toUserId: s.toUserId,
-        text: s.text,
-        ...(s.replyTo ? { replyTo: s.replyTo } : {}),
+        uuid,
+        fromUserId: IDS.alice,
+        toUserId: IDS.bob,
+        text: TEXT,
+        replyTo: M2,
       },
-      s.createdAt,
+      T0,
     ),
   );
 }

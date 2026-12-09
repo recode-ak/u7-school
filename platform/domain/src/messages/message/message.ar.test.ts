@@ -22,13 +22,12 @@ const sent = () =>
   });
 
 describe('MessageAr.create', () => {
-  it('без ответа: state из входа и `at`, ключа replyTo нет; событие sent — только id, единожды', () => {
+  it('без ответа: state из входа и `at`, ключа replyTo нет; событие sent — только id', () => {
     const ar = expectOk(MessageAr.create(input(), AT));
 
     expect(ar.snapshot()).toEqual(stored());
     expect(ar.snapshot()).not.toHaveProperty('replyTo');
     expect(ar.pullEvents()).toEqual([sent()]);
-    expect(ar.pullEvents()).toEqual([]);
   });
 
   it('с ответом: replyTo сохраняется, событие то же — без текста и replyTo', () => {

@@ -90,7 +90,7 @@ export class SendMessageUc extends UseCaseFromDef<
         fromUserId,
         toUserId,
         text,
-        ...(replyTo !== undefined ? { replyTo } : {}),
+        replyTo,
       },
       this.now(),
     );

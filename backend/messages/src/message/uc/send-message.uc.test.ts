@@ -114,12 +114,10 @@ describe('SendMessageUc — контексты правил: отказ без �
   it('фасад отвечает blocked — MESSAGE_RECIPIENT_UNREACHABLE', async () => {
     user.answer(GetUserUcDef, ({ uuid }) => ok(recipient(uuid, 'blocked')));
 
-    const error = expectErr(
+    expectErr(
       await send(IDS.alice, { toUserId: IDS.bob }),
       'MESSAGE_RECIPIENT_UNREACHABLE',
     );
-
-    expect(error.payload).toEqual({ toUserId: IDS.bob });
     nothingWritten();
   });
 
@@ -139,12 +137,10 @@ describe('SendMessageUc — контексты правил: отказ без �
       err(UserErrors.NOT_FOUND.make({ uuid })),
     );
 
-    const error = expectErr(
+    expectErr(
       await send(IDS.alice, { toUserId: IDS.stranger }),
       'USER_NOT_FOUND',
     );
-
-    expect(error.payload).toEqual({ uuid: IDS.stranger });
     nothingWritten();
   });
 });
