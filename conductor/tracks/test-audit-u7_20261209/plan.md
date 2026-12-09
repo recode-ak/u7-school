@@ -76,7 +76,7 @@
 
 ## Фаза 2: пакеты — контрактный набор `VersionedRepository`, T-DEBT-24, релизы
 
-- [ ] Task: Бриф — `dmg-tech-lead` (`slices/versioned-repo-contract.md`): API фабрики набора в `dmg-core/testing` (что даёт наследник: конструктор, запись-образец, `stored()`/`write()`), состав (устаревшая версия, занятый uuid, записи нет, `VERSION_CONFLICT` по `expectedVersion`; фолбэки `BaseEntityFields` — нет, Б-9; «битая запись» — да, В-5; «фейк ≡ настоящий» — как наследник задаёт сценарии выборок `find*` один раз и прогоняет их на фейке и на json-repo, В-5), номер `D-NN` пакета по `process/numbering.md`, гайд testing-kit; T-DEBT-24 — какие тесты остаются владельцами свойств в `dmg-ui`
+- [x] Task: Бриф — `dmg-tech-lead` (`slices/versioned-repo-contract.md`): API фабрики набора в `dmg-core/testing` (что даёт наследник: конструктор, запись-образец, `stored()`/`write()`), состав (устаревшая версия, занятый uuid, записи нет, `VERSION_CONFLICT` по `expectedVersion`; фолбэки `BaseEntityFields` — нет, Б-9; «битая запись» — да, В-5; «фейк ≡ настоящий» — как наследник задаёт сценарии выборок `find*` один раз и прогоняет их на фейке и на json-repo, В-5), номер `D-NN` пакета по `process/numbering.md`, гайд testing-kit; T-DEBT-24 — какие тесты остаются владельцами свойств в `dmg-ui`
 - [ ] Task: Red — `dmg-test-designer`: набор ловит сломанный наследник (мутации: не проверяет версию, перезаписывает занятый uuid); проходит на `MemoryRepo`/эталоне. Запустить и убедиться, что падают
 - [ ] Task: Green — автор пакета (Opus): фабрика в `dmg-core/src/testing`, экспорт, гайд, решение, `debt.md`/документы по `docs:impact`. `bun run check`, `bun run e2e`
 - [ ] Task: Образец пакета (В-6): тесты учебного модуля `dmg-core` (`src/testing/example/**`) и шаблоны `gen` (`src/gen/kinds/*.ts`) — к пирамиде Ф1 (`test-strategy.md` § 5.2 П5, П7, П8, П13); заготовка — один настоящий red-сценарий или ничего; описания образца в гайдах `dmg-core` (`guides/aggregate.md` «Образец», `policy.md`, `module.md`, `job.md`, `reference/gen.md`) — по новым тестам образца; известное: `task.ar.test.ts` — два отказа по статусу у `complete` и round trip `snapshot`, `todo.module.test.ts` — своя `awaitingBus()` и `mkdtempSync` вместо `AwaitingBus`/`useTempDir`, `task.policy.test.ts` — свой помощник субъекта (ревью Ф1); гайд testing-kit — ссылка из `testing.md` § 3–4 и `guides/repo.md` на набор (Opus, high); `bun run check`, `bun run e2e`
@@ -96,13 +96,13 @@
 Объём расширен по Ф1: вместе с переводом на набор — «битая запись», фолбэки, «невалидный JSON», «корень не массив», повтор инвариантов state удаляются (`test-strategy.md` § 6.2 п. 4); выборки `find*` — сценарии один раз, прогон на фейке и на json-repo («фейк ≡ настоящий», В-5).
 
 - [ ] Task: Образец — `backend/wish/src/infra/wish.json-repo.test.ts` на набор (Sonnet, проверка Opus): копии проверок версий удалены, своё поведение репозитория осталось; строки «что защищал → где покрыто»
-- [ ] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и `backend/stream/src/stream/uc/sync-stream-content.uc.test.ts` по образцу (flash); `bun run check`
+- [ ] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и новый `group-setup.json-repo.test.ts` по образцу (flash); `bun run check` (`sync-stream-content.uc.test.ts` — в Ф5 как UC: `expectedVersion` вне набора, бриф Ф2, Р-1)
 - [ ] Task: Ревью — `dmg-reviewer` (Sonnet)
 - [ ] Task: Conductor - User Manual Verification 'json-репозитории на набор' (Protocol in workflow.md)
 
 **Приёмка Ф3:**
 - `grep -rn "VersionConflict\|VERSION_CONFLICT" backend/*/src/infra/*.json-repo.test.ts` — только вызов набора и своё поведение (по строкам `summary.md`);
-- 16 файлов используют набор; число тестов — против базы; `bun run check` зелёный.
+- 16 json-repo-тестов используют набор (15 + первый у `group-setup`, рост числа тестов — этим); число тестов — против базы; `bun run check` зелёный.
 
 ## Фаза 4: аудит `platform/` (127 файлов)
 
