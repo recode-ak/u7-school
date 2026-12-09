@@ -131,7 +131,8 @@
     - wish 92 → 68 (Б-13 `WishAr.create` удалён), peer-review 99 → 90, questionnaire 95 → 68; smoke трёх модулей на настоящих json-репозиториях; dossier — тестов нет, схемы-заготовки за `T-DEBT-13`; Sonnet ×3 параллельно; дыры UC и Job — `T-DEBT-27`; урок — свой подкаталог scratchpad
 - [x] Task: Скрипты оркестратора до ревью (по замеру Ф4): черновики `tools/*.draft.txt` → параметризованные скрипты трека (база фазы, каталоги) — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации прод-кода модулей фазы, снятие меток с `docs:gen --check`; прогон на Ф5, находки — авторам до ревью `9f3460f` `8ad9d92`
     - `tools/{links,diff-mutants,marks}.ts` (запуск — шапка файла); ссылки: 1840, устаревших имён 11 — поправлены, итог 0 ошибок; мутации: 2135, выжили 268, потерянная защита 5 → возвращена (`8ad9d92`, повтор — 0), дыры 263 — T-DEBT-27; метки: в `backend/` нет, `platform/ui` `stream-data.ts:137` — ничем (хвост к Ф6)
-- [ ] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f4/prompt-review.md`
+- [x] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f4/prompt-review.md` `7f098d6`
+    - постановка `inventory/f5/prompt-review.md`, отчёт `inventory/f5/review-opus-high.md`: 3 blocker, 3 major, 8 minor — все blocker «добавить ветку» / подмена правила (вне операторов скрипта); правки Sonnet: 9 `it` возвращены + 1 новая строка (stream 512 → 520, course 162 → 164), урок 16 в брифе; повторное ревью — без error, minor доправлены; операторы `diff-mutants.ts` — хвост до ревью Ф6
 - [ ] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md)
 
 **Приёмка Ф5:** как Ф4; Б-1 по `course`, `stream`, `peer-review`, `questionnaire`, `wish` разобран поимённо.

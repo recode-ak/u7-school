@@ -42,6 +42,7 @@
 - **Урок 13 — роль, которую пропускает соседнее правило** (админ, сам студент, организатор): если в домене её строки нет — в UC она последний страж; не удаляй.
 - **Урок 4 — оставляемая строка `it.each`** с переносимым значением — не значение по умолчанию фикстуры.
 - **Урок 7 — литерал Def в тесте поведения** (`error.kind`, `denyMessage`) — убрать строку, не тест.
+- **Урок 16 (ревью Ф5) — деление без владельца ниже остаётся целиком.** Если UC, ER или Job сам делит значения (признак UC считается мимо Policy — `isMentor`, `stream.isRunning()`; причина порта `=== 'foreign'` против прочих; выбор правила Policy для чтения), таблица значений остаётся у него полностью: «строка на класс» оставляет жить мутацию «добавить элемент в соседнюю ветку» (`|| isSchoolOrganizer()`, `|| reason === 'unavailable'`, `rules.X` → `rules.Y`). Ссылка «покрыто в домене» верна, только если код вызывает именно названное правило — проверь вызов в прод-коде.
 
 ## Smoke модуля (отступление от «новых тестов нет», записать в `summary.md`)
 
@@ -121,3 +122,21 @@ Red нового smoke — сразу зелёный (код уже есть): �
 | 5 | `backend/wish/src/wish/er/invite-wishers.er.ts:131` — снят `if (!addresses.ok) return addresses;` | `invite-wishers.er.test.ts` «отказ пользователей → ошибка, ничего не опубликовано» (удалён в задаче 3 как Б-6) | вернуть этот `it` (или `it.each` по двум фасадам с «отказ курсов…»): у каждого вызова чужого UC своя проводка `Err` — мутация различает их |
 
 Проверка: каждая мутация (по одной, мутация+прогон+откат одной командой, копией файла) роняет новый `it`; `CI=true bun test ./backend/questionnaire ./platform/domain/src/questionnaire ./backend/wish ./platform/domain/src/wish`; biome и `tsc --noEmit` пакетов. Строки `summary.md` и отчёты правит оркестратор — в отчёте верни: файл, имя `it`, какая мутация роняет.
+
+### Ревью (2026-12-09): `dmg-reviewer` Opus high — правки автору
+
+Отчёт — `inventory/f5/review-opus-high.md` (3 blocker, 3 major, 8 minor). Шаг автора (`dmg-test-designer`, Sonnet): вернуть защиту по находкам 1–6 и поправить тесты по 11–13; прод-код не трогать; строки `summary.md`, отчёты и долг правит оркестратор.
+
+| # | Файл теста | Что вернуть или поправить | Мутация, которая должна уронить |
+|---|---|---|---|
+| 1 | `backend/stream/src/stream/uc/get-stream.flags.uc.test.ts` | `canDecideRequests`/`canReinstate` считаются в UC по `isMentor` (урок 16): роли «организатор школы», «чужой ментор», «гость» — обратно (рядом с оставленным «студент», одним `it.each`) | `get-stream.uc.ts` `canDecideRequests: isMentor \|\| subject?.isSchoolOrganizer() === true`; `canReinstate: (isMentor \|\| subject?.isSchoolMentor() === true) && …` |
+| 2 | там же | `canReinstate` по статусам: строки `completed`, `archived` (ментор — false) | `stream.isRunning()` → `!stream.isEnrolling()` |
+| 3 | `backend/course/src/step/uc/get-steps-by-lessons.uc.test.ts` | «автор модуля получает draft и archived шаги…, ментор — только published» (из базы `984d4ee`) | `get-steps-by-lessons.uc.ts:75` `canSeeUnpublished` → `canReadStepBody` |
+| 4 | `backend/course/src/module/uc/get-module.uc.test.ts` | «опубликованный модуль: проекты-черновики видит автор, студент — нет» | `get-module.uc.ts:48` `viewFor(decision.allowed \|\| module.isPublished())` |
+| 5 | `backend/stream/src/stream/uc/get-stream-enrollment-key.uc.test.ts` | «завершённый поток — слово читается» | в `execute` `if (!stream.isEnrollmentKeyEditable()) return ok({})` |
+| 6 | `remove-stream-topics.job.test.ts`, `mark-stream-topic-finished.er.test.ts`; проверь и `create-stream-topic.er.test.ts` (то же слияние) | строку `unavailable` обратно в `it.each` (урок 16), если код делит `foreign` и прочие | `\|\| reason === 'unavailable'` в условии `=== 'foreign'` |
+| 11 | `skip-clarification.uc.test.ts:98`, `go-back.uc.test.ts:63`, `keep-answer.uc.test.ts:80` (`backend/questionnaire`) | убрать строку `expect(error.kind).toBe('conflict')` (урок 7), код ошибки оставить | — |
+| 12 | `backend/questionnaire/src/questionnaire.module.test.ts:50` | убрать вторую команду `dispatch` (`getQuestionnairesByUser`) — сценарий UC (Б-5); smoke остаётся зелёным, мутация сборки (Job не в карте) роняет его | — |
+| 13 | `backend/user/src/user/uc/get-telegram-addresses.uc.test.ts:15` | убрать комментарий-историю (CODE-04) | — |
+
+Возвращаемый тест — из `git show 984d4ee:<файл>`, по возможности дословно (имя то же, если в `summary.md` на него нет иной ссылки). Проверка: каждая мутация 1–6 (по одной, копия → мутация → прогон → возврат одной командой) роняет возвращённый `it`; `CI=true bun test ./backend/stream ./backend/course ./backend/questionnaire ./backend/user`; biome и `tsc --noEmit` пакетов. Отчёт: файл, имя `it`, какая мутация роняет, число тестов модуля после.

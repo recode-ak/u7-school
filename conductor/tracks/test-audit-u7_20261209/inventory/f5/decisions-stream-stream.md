@@ -2,6 +2,8 @@
 
 Тестов до → после: **274 → 146** (`CI=true bun test ./backend/stream/src/stream/`, 23 файла, 0 fail; «до» — прогон `HEAD` после массового прохода `324cd7e`, считаются строки `it.each`).
 
+После ревью Ф5 (`review-opus-high.md`, находки 1, 2, 5, 6): 146 → 154 — возвращены роли «гость», «организатор школы» и новая «ментор школы, не потока», статусы `completed`, `archived` у `get-stream.flags` (признаки UC считаются мимо Policy, урок 16), «завершённый поток — слово читается» `get-stream-enrollment-key`, строка `unavailable` в `mark-stream-topic-finished.er` и `remove-stream-topics.job`; их строки ниже устарели — действуют `summary.md` и тесты.
+
 Проверки: `bunx biome check backend/stream/src/stream` — чисто; `bunx tsc --noEmit -p backend/stream` — чисто; `git diff --stat` — только `*.test.ts` каталога и этот отчёт (прод-код не менялся, мутации откачены).
 
 Пути — от репо. Домен — `platform/domain/src/stream/` (`stream/` = `stream/stream/`). Буквы мутаций — таблица ниже; «после» — какие `it` падают сейчас.

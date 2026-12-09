@@ -1,6 +1,8 @@
 # Решения Ф5 · questionnaire
 Тестов до → после: 95 → 68 (`CI=true bun test ./backend/questionnaire`; без Ф3-файла `infra/questionnaire.json-repo.test.ts` (26 `it`, не тронут): 69 → 42). `bun test ./backend/questionnaire ./platform/domain/src/questionnaire` — 207 pass, 0 fail. biome и `tsc -p backend/questionnaire` чисты. Прод-код и домен не менялись.
 
+После `8ad9d92` и ревью Ф5: 68 → 70 (`decline-invite` — отказ Ar наружу; `get-respondent-view` — литералы вида вопроса в схеме выхода); из smoke убрана вторая команда `dispatch`, из трёх UC — литерал `error.kind`.
+
 ## Мутации
 Домен мутирован под `flock`, прогон `./platform/domain/src/questionnaire ./backend/questionnaire`, откат копией; `git status` после — только тесты.
 

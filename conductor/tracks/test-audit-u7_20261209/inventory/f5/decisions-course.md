@@ -1,6 +1,8 @@
 # Решения Ф5 · course (суждение по UC + smoke модуля)
 
 Тестов до → после: 180 → 162 (`CI=true bun test ./backend/course`): UC-тесты 90 → 71 (−19), `infra/*.json-repo.test.ts` 90 → 90 (Ф3, не тронуты), smoke +1.
+
+После ревью Ф5 (`review-opus-high.md`, находки 3, 4): 162 → 164 — возвращены `get-steps-by-lessons` «автор модуля получает draft и archived…, ментор — только published» (выбор правила `canSeeUnpublished` — у UC) и `get-module` «опубликованный модуль: проекты-черновики видит автор, студент — нет»; их строки ниже устарели.
 `CI=true bun test ./backend/course ./platform/domain/src/course` — 280 pass, 0 fail. `tsc --noEmit -p backend/course`, `biome check backend/course/src` — чисто.
 Якорей `summary.md` § «Якоря» с путями в `backend/course/` нет. Прод-код и домен не менялись.
 
