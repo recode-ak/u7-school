@@ -110,7 +110,8 @@
     - разметка — `inventory/f4/markup.md` (flash, $0.19); массовый проход по § 6.3 — flash ($0.03), список сверен оркестратором: 2078 → 2036; `*.marks.test.ts` — к суждению (снимок не показывает `F.service`, ветки `variant`, payload событий)
 - [x] Task: Эталонный модуль домена (Opus) — решения и строки «где покрыто» как образец для Ф5–Ф8; уточнение чек-листа ревью `36598bf6d`
     - `wish` 154 → 82; бриф `slices/audit-domain.md` (уроки эталона), чек-лист § 7 п. 3, 13
-- [ ] Task: Остальные модули домена (Sonnet), в том числе Б-6 `step.state`, `user.state`, `snapshot-diff.dqs`; `platform/kernel/src/local-zone.test.ts`; Б-18 (тест Def в домене ↔ тест UC модуля)
+- [x] Task: Остальные модули домена (Sonnet), в том числе Б-6 `step.state`, `user.state`, `snapshot-diff.dqs`; `platform/kernel/src/local-zone.test.ts`; Б-18 (тест Def в домене ↔ тест UC модуля) `9fb7826` `2eb05cb` `06c02bc` `3624b75` `160332a` `dc1a44314`
+    - Sonnet ×5 в две волны; `platform/domain` 2078 → 1134, `platform/kernel` 49 → 22; T-DEBT-15 случаи `platform/` разобраны; Б-18 — `get-review-occasions.uc` (домен) удалён; дыры — T-DEBT-27
 - [ ] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1
 - [ ] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу
 - [ ] Task: Conductor - User Manual Verification 'Аудит platform' (Protocol in workflow.md)
