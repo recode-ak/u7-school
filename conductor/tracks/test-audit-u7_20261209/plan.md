@@ -121,7 +121,7 @@
 
 **Приёмка Ф4:** каждый тестовый файл `platform/` в таблице «оставить / переписать / удалить»; известные случаи T-DEBT-15 этого раздела разобраны поимённо; строки удалений; ревью без открытых `error`; `bun run check` зелёный.
 
-## Фаза 5: аудит `backend/` (151 файл)
+## Фаза 5: аудит `backend/` (151 файл) [checkpoint: e7634ff]
 
 - [x] Task: Разметка `backend/*` (flash) `58939e1`
     - разметка — `inventory/f5/markup.md` (flash, $0.21, 77 ходов): 152 файла, 865 `it`; из 72 «массовых» сверкой оркестратора оставлено 50 (`inventory/f5/prompt-mass.md`), 22 — к суждению (`fetch`, `Err` чужого UC, ветка Job, своя схема); бриф суждения — `slices/audit-backend.md`
@@ -133,7 +133,7 @@
     - `tools/{links,diff-mutants,marks}.ts` (запуск — шапка файла); ссылки: 1840, устаревших имён 11 — поправлены, итог 0 ошибок; мутации: 2135, выжили 268, потерянная защита 5 → возвращена (`8ad9d92`, повтор — 0), дыры 263 — T-DEBT-27; метки: в `backend/` нет, `platform/ui` `stream-data.ts:137` — ничем (хвост к Ф6)
 - [x] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f4/prompt-review.md` `7f098d6`
     - постановка `inventory/f5/prompt-review.md`, отчёт `inventory/f5/review-opus-high.md`: 3 blocker, 3 major, 8 minor — все blocker «добавить ветку» / подмена правила (вне операторов скрипта); правки Sonnet: 9 `it` возвращены + 1 новая строка (stream 512 → 520, course 162 → 164), урок 16 в брифе; повторное ревью — без error, minor доправлены; операторы `diff-mutants.ts` — хвост до ревью Ф6
-- [ ] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md) `e7634ff` (Автопилот — пройдена, отчёт в git note)
 
 **Приёмка Ф5:** как Ф4; Б-1 по `course`, `stream`, `peer-review`, `questionnaire`, `wish` разобран поимённо.
 
