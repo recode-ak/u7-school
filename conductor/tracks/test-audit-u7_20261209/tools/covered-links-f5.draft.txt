@@ -1,0 +1,32 @@
+// Черновик Ф5 (оркестратор, волны 1–2): сверка путей и имён «где покрыто» в inventory/f5/decisions-*.md с деревом.
+// Запуск: bun <копия .ts> conductor/tracks/test-audit-u7_20261209/inventory/f5/decisions-*.md
+// Ложные «не найдено»: шаблоны it.each (%s), «describe > it», ссылка на тест того же UC-файла, таблица якорей (обратное направление).
+// Сверка: пути *.test.ts и имена «…» в отчётах decisions-*.md существуют в дереве.
+import { existsSync, readFileSync } from 'node:fs';
+import { Glob } from 'bun';
+const all = [...new Glob('{platform,backend,frontend,runners}/**/*.test.ts').scanSync('.')].filter(f => !f.includes('node_modules'));
+const byBase = (p: string) => { const c = all.filter(f => f.endsWith('/' + p)); return c.length === 1 ? c[0] : undefined; };
+const files = process.argv.slice(2);
+let miss = 0, total = 0;
+for (const rep of files) {
+  for (const [i, line] of readFileSync(rep, 'utf8').split('\n').entries()) {
+    if (!line.startsWith('|')) continue;
+    const cells = line.split('|');
+    // ссылка «где покрыто» — последняя содержательная колонка
+    const cell = cells[cells.length - 2] ?? '';
+    const paths = [...cell.matchAll(/`([\w./{}-]+\.test\.ts)(?::\d+)?`/g)].map(m => m[1]!);
+    for (const p of paths) {
+      if (p.includes('{')) continue;
+      const full = existsSync(p) ? p : [`backend/${p}`, `platform/domain/src/${p}`, `backend/stream/src/${p}`].find(existsSync) ?? byBase(p);
+      total++;
+      if (!full) { miss++; console.log(`${rep}:${i + 1}: нет файла ${p}`); continue; }
+      const text = readFileSync(full, 'utf8');
+      const after = cell.slice(cell.indexOf(p));
+      const name = /«([^«»]{8,})»/.exec(after)?.[1];
+      if (!name) continue;
+      const frags = name.split('…').map(s => s.trim()).filter(s => s.length >= 6 && !/%[sdp]/.test(s));
+      for (const f of frags) if (!text.includes(f.replace(/%[sdp].*$/, ''))) { miss++; console.log(`${rep}:${i + 1}: в ${full} нет «${f}»`); }
+    }
+  }
+}
+console.log(`ссылок: ${total}, не найдено: ${miss}`);
