@@ -36,7 +36,7 @@
 ## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник
 
 - [x] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator) `1d05eba`
-- [ ] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: VO `UserName` (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `NAME_INVALID` с причиной (`too_short`, `too_long`)
+- [~] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: VO `UserNameVo` (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `USER_NAME_INVALID` с причиной (`too_short`, `too_long`)
 - [ ] Task: Red — `dmg-test-designer`
     - [ ] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
     - [ ] `registerGuest` с непригодным и пригодным `first_name`; `renameUser` (`given`, ошибка у непригодного); `setTimeZone` (задать, сбросить); `syncNick` (запись только при расхождении, снятие ника)
@@ -48,7 +48,7 @@
 
 **Приёмка Ф1:**
 - критерии spec 1, 2 (домен), 3 (UC) закрыты тестами VO и UC;
-- второй копии правила имени нет: `grep -rn "U+3164\|\\\\u3164" platform backend runners frontend` — только VO;
+- второй копии правила имени нет — критерий 8 брифа [user-name.md](./slices/user-name.md) (grep по всем заполнителям и `\p{…}`, включая `scripts/`, — только VO и его тест);
 - запись без `nameSource` читается; `bun run check` зелёный.
 
 ## Фаза 2: `stream` — сводки учёбы и менторства, дни в обучении
@@ -117,7 +117,7 @@
 
 ## Фаза 8: UI-модуль `profile` — карточка, имя, настройки, меню
 
-- [ ] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (`catches: NAME_INVALID → name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
+- [ ] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (`catches: UserErrors.NAME_INVALID → name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
 - [ ] Task: Red — `dmg-test-designer`: строки для владельца и чужого одинаковы, кнопки различаются; пометка временного имени и код без ника; форма имени — ошибка у поля, введённое цело; настройки; ник-ссылка и «Написать», без ника — строка; меню и приветствие
 - [ ] Task: Green — `dmg-ui-author` (Opus): Def, коды, виды `chat`, сторис, набор UI-модулей; `bun run check`, `arch:check`
 - [ ] Task: Ревью — `dmg-reviewer`
