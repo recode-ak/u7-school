@@ -1,4 +1,4 @@
-import { allowAll, F, UseCaseDef } from 'dmg-core';
+import { allowAll, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { UserArDef, UserView } from '../user.ar';
 import { UserRoleName, UserState } from '../user.state';
