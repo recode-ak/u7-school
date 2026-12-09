@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { err, ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { StreamTopicFinishedNotificationCode } from './stream-topic-finished.ncode';
 
@@ -34,29 +34,11 @@ describe('streamTopicFinished — данные', () => {
     ]);
   });
 
-  test('отказ getStream — отказ загрузки, сообщения в тему нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = new ReadStub().answer(GetStreamUcDef, err(refused));
-
-    expect(await code.load({ payload, read: stub.read })).toEqual(err(refused));
-  });
-
   test('дня удаления нет (тему сняли) — STREAM_NOT_FOUND, сообщения в тему нет', async () => {
     const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
 
     expect(await code.load({ payload, read: stub.read })).toEqual(
       err(StreamErrors.NOT_FOUND.make({ streamId: STREAM })),
     );
-  });
-});
-
-describe('streamTopicFinished — ссылки', () => {
-  test('ссылок нет: сообщение в тему видят все, кнопки ведут в личный диалог (UI-41)', () => {
-    const data = { streamTitle: 'Поток 1', topicRemovalDay: '2026-12-09' };
-
-    expect(code.links?.(data, payload) ?? []).toEqual([]);
   });
 });

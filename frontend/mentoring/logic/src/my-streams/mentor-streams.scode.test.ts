@@ -381,14 +381,6 @@ describe('мои потоки — состояния и переходы', () =>
       movedTo('streamModulePick', {}),
     );
   });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(mixed().kit());
-
-    const outcome = await act(screen, 'mainMenu');
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });
 
 describe('мои потоки — «➕ Создать поток» по праву создания', () => {

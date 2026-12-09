@@ -8,20 +8,6 @@ import { PeerReviewTestSet } from '../peer-review-test-set.test-kit';
 // (вход по ссылке) — действие hub на хаб.
 
 describe('справка по отзыву', () => {
-  test('открывается без чтений: данные пусты, единственное действие — hub', async () => {
-    const kit = new RuntimeKit(PeerReviewTestSet.codes());
-
-    const guide = await kit.runtime.open(
-      ReviewGuideScreenDef.at({}),
-      RuntimeKit.options(),
-    );
-
-    expect(guide.view().status).toBe('ready');
-    expect(guide.view().data).toEqual({});
-    expect(guide.view().actions.map((action) => action.name)).toEqual(['hub']);
-    expect(kit.ucs.calls).toEqual([]);
-  });
-
   test('hub — хаб с первой страницы', async () => {
     const kit = new RuntimeKit(PeerReviewTestSet.codes());
     const guide = await kit.runtime.open(

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { START_DAY, streamId, streamOf } from '../streams-world.test-kit';
 import { StreamTopicWelcomeNotificationCode } from './stream-topic-welcome.ncode';
 
@@ -43,19 +43,5 @@ describe('streamTopicWelcome — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect(result.ok && 'venue' in result.value).toBe(false);
-  });
-
-  test('отказ getStream — отказ загрузки, приветствия нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = new ReadStub().answer(GetStreamUcDef, err(refused));
-
-    expect(await code.load({ payload, read: stub.read })).toEqual(err(refused));
-  });
-
-  test('ссылок нет: приветствие видят все (UI-41)', () => {
-    expect(code.links?.({}, payload) ?? []).toEqual([]);
   });
 });

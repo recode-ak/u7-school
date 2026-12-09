@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetStreamUcDef,
   GetStudentProgressUcDef,
-  StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
@@ -105,17 +104,6 @@ describe('studentReinstated — данные', () => {
       expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
     },
   );
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const stub = stubOf().answer(
-      GetStreamUcDef,
-      err(StreamErrors.NOT_FOUND.make({ streamId: STREAM })),
-    );
-
-    const result = await code.load({ payload, read: stub.read });
-
-    expect(result.ok).toBe(false);
-  });
 });
 
 describe('studentReinstated — ссылка', () => {

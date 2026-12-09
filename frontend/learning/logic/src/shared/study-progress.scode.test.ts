@@ -585,12 +585,4 @@ describe('прогресс студента — действия', () => {
       );
     },
   );
-
-  test('«Главное меню» — исход mainMenu', async () => {
-    const screen = await open(worldOf('student').kit());
-
-    expect(
-      await screen.act({ action: 'mainMenu', revision: 1, trace }),
-    ).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });

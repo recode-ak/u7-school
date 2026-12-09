@@ -142,17 +142,6 @@ describe('программа модуля — три аудитории', () => 
 });
 
 describe('программа модуля — края', () => {
-  test('пустой снимок — проектов нет', async () => {
-    const kit = new LearningWorld()
-      .withStream(streamOf(1, { contentSnapshot: [] }))
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toStrictEqual({ projects: [] });
-  });
-
   test('поток не найден — экран закрыт отказом с кодом потока', async () => {
     const screen = await open(programWorld('guest').kit(), VIEWER, streamId(9));
 

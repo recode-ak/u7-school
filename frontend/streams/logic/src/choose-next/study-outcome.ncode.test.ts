@@ -3,7 +3,7 @@ import {
   GetModulePlaceUcDef,
   ModuleErrors,
 } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamNextScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
@@ -144,18 +144,6 @@ describe('studyOutcome — данные по исходам', () => {
       expect(callsOf(stub, 'getModulePlace')).toEqual([]);
     },
   );
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
-    const stub = stubOf().answer(GetStreamUcDef, err(refused));
-
-    const result = await code.load({
-      payload: payloadOf('advanced'),
-      read: stub.read,
-    });
-
-    expect(result).toEqual(err(refused));
-  });
 });
 
 describe('studyOutcome — ссылка', () => {

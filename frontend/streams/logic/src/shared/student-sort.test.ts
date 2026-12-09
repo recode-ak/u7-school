@@ -113,8 +113,4 @@ describe('сортировка студентов потока', () => {
 
     expect(keysOf(rows)).toEqual(['a', 'b']);
   });
-
-  test('пустой список — пустой', () => {
-    expect(StudentSort.of([], 'activity')).toEqual([]);
-  });
 });

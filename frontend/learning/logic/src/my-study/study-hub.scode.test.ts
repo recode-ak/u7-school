@@ -358,14 +358,6 @@ describe('хаб учёбы — примеры и загрузка', () => {
       }
     });
   }
-
-  describe('полнота примеров', () => {
-    test('каждому примеру экрана соответствует тест загрузки и наоборот', () => {
-      expect(Object.keys(examples).sort()).toEqual(
-        LOADS.map((load) => load.name).sort(),
-      );
-    });
-  });
 });
 
 describe('хаб учёбы — правило выбора записи', () => {
@@ -1371,29 +1363,6 @@ describe('хаб учёбы — «📚 Потоки» и «↩️ Главное
     expect(actionNames(record)).not.toContain('toStreams');
     expect(actionNames(list)).not.toContain('toStreams');
   });
-
-  test.each([
-    ['запись', () => worldOf({ n: 1, tree: treeAtStep(2) })],
-    [
-      'список',
-      () =>
-        worldOf(
-          { n: 1, status: 'advanced', tree: FINISHED_TREE },
-          { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-        ),
-    ],
-    ['записей нет', () => new LearningWorld()],
-  ] as const)(
-    'режим «%s»: «Главное меню» есть и закрывает сторис выходом mainMenu',
-    async (_name, world) => {
-      const screen = await open(world().kit());
-
-      expect(actionNames(screen)).toContain('mainMenu');
-      expect(
-        await screen.act({ action: 'mainMenu', revision: 1, trace }),
-      ).toEqual({ kind: 'exited', exit: 'mainMenu' });
-    },
-  );
 });
 
 describe('хаб учёбы — «📊 Мой прогресс»', () => {

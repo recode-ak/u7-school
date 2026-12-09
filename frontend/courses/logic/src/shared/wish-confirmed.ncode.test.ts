@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { userOf } from '../courses-invites.test-kit';
 import { COURSE_ID, COURSE_TITLE, USER } from '../courses-wishes.test-kit';
 import { WishConfirmedNotificationCode } from './wish-confirmed.ncode';
@@ -34,24 +34,6 @@ describe('wishConfirmed — данные', () => {
       { uc: 'getUsersByIds', input: { userIds: [USER] } },
       { uc: 'getCourse', input: { courseId: COURSE_ID } },
     ]);
-  });
-
-  test('отказ чтения автора — отказ загрузки, уведомления нет', async () => {
-    const refused = CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID });
-    const stub = stubOf().answer(GetUsersByIdsUcDef, err(refused));
-
-    const result = await code.load({ payload: PAYLOAD, read: stub.read });
-
-    expect(result).toEqual(err(refused));
-  });
-
-  test('отказ чтения курса — отказ загрузки, уведомления нет (название id не подменяет)', async () => {
-    const refused = CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID });
-    const stub = stubOf().answer(GetCourseUcDef, err(refused));
-
-    const result = await code.load({ payload: PAYLOAD, read: stub.read });
-
-    expect(result).toEqual(err(refused));
   });
 
   test('профиля автора нет (пустой ответ) — данные без имени, уведомление уходит', async () => {

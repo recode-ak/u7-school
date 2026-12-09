@@ -1,13 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  CourseErrors,
-  GetCourseUcDef,
-  GetModuleUcDef,
-} from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamInviteScreenDef } from '@u7-scl/ui';
-import { err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { STREAM_ID, STREAM_TITLE, streamOf } from '../courses-invites.test-kit';
 import {
   COURSE_ID,
@@ -85,30 +81,6 @@ describe('wishInvited — данные', () => {
       { uc: 'getStream', input: { streamId: STREAM_ID } },
       { uc: 'getModule', input: { moduleId: MODULE_ID } },
     ]);
-  });
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM_ID });
-    const stub = stubOf().answer(GetStreamUcDef, err(refused));
-
-    const result = await code.load({
-      payload: COURSE_PAYLOAD,
-      read: stub.read,
-    });
-
-    expect(result).toEqual(err(refused));
-  });
-
-  test('отказ чтения цели — отказ загрузки, уведомления нет (название id не подменяет)', async () => {
-    const refused = CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID });
-    const stub = stubOf().answer(GetCourseUcDef, err(refused));
-
-    const result = await code.load({
-      payload: COURSE_PAYLOAD,
-      read: stub.read,
-    });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

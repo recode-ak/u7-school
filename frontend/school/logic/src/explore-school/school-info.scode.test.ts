@@ -49,12 +49,4 @@ describe('сведения о школе — открытие', () => {
       phone: SCHOOL_FACTS.contacts.phone,
     });
   });
-
-  test('UC при открытии не вызываются', async () => {
-    const { kit, open } = openInfo();
-
-    await open();
-
-    expect(kit.ucs.calls).toEqual([]);
-  });
 });

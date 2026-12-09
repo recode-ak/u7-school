@@ -162,16 +162,4 @@ describe('выбор модуля — переходы', () => {
       kind: 'available',
     });
   });
-
-  test('«Мои потоки» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(kitWith(summary(MODULE, 'Основы JavaScript')));
-
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
-  });
 });

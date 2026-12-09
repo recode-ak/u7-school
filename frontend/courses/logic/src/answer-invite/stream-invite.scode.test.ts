@@ -331,17 +331,3 @@ describe('приглашение — «Отменить желание»', () =>
     expect(screen.view().data).toMatchObject({ canCancel: false });
   });
 });
-
-describe('приглашение — «Главное меню»', () => {
-  test('выход mainMenu', async () => {
-    const screen = await open(kitOf());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
-});

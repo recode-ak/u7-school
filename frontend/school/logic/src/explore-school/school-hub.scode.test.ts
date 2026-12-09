@@ -80,16 +80,6 @@ describe('хаб школы — открытие', () => {
     });
   });
 
-  test('getUsersByIds вернул пустой список — список менторов пуст, хаб открыт', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(GetUsersByIdsUcDef, ok([]));
-
-    const view = (await openHub(kit)).view();
-
-    expect(view.status).toBe('ready');
-    expect((view.data as { mentors: string[] }).mentors).toEqual([]);
-  });
-
   test('отказ getUsersByIds — хаб открыт без менторов, статус ready', async () => {
     const kit = kitOf();
     const denied = CoreErrors.ACCESS_DENIED.make({
@@ -154,13 +144,5 @@ describe('хаб школы — действия', () => {
       kind: 'moved',
       address: { screen: STREAMS_ID, params: {} },
     });
-  });
-
-  test('«Главное меню» — exited с выходом mainMenu', async () => {
-    const hub = await readyHub();
-
-    const outcome = await hub.act({ action: 'mainMenu', revision: 1, trace });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

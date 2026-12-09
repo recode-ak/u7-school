@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { RemoveCandidateScreenDef } from '@u7-scl/ui';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
   CANDIDATE_RECORD,
@@ -80,27 +80,6 @@ describe('candidateNotice — данные', () => {
     expect(result).toStrictEqual(
       ok({ streamTitle: 'Поток 1', days: 7, wasWarned: false }),
     );
-  });
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
-    const stub = stubOf().answer(GetStreamUcDef, err(refused));
-
-    const result = await code.load({ payload: payloadOf(), read: stub.read });
-
-    expect(result).toEqual(err(refused));
-  });
-
-  test('отказ getUsersByIds — отказ загрузки, уведомления нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = stubOf().answer(GetUsersByIdsUcDef, err(refused));
-
-    const result = await code.load({ payload: payloadOf(), read: stub.read });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

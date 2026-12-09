@@ -265,16 +265,4 @@ describe('«Вы записаны» — действия', () => {
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
   });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(world().withRecord(STREAM, 'enrolled').kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });

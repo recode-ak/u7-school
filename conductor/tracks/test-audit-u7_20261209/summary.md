@@ -1169,6 +1169,20 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 Б-13 проверен: `SkillMappingSchema`, `SkillScoreSchema` (`platform/domain/src/dossier/`) без потребителей вне своих тестов — решение «потребитель или удалить» остаётся за треком модуля (`T-DEBT-13`); тесты инварианта связи и порогов `score` оставлены Ф4.
 
+### Ф6 · массовый проход `frontend/` (по признакам § 6.3): 2017 → 1958
+
+Разметка — `inventory/f6/markup.md` (flash); из 129 кандидатов разметки взяты 54 после сверки оркестратором (список — `inventory/f6/prompt-mass.md`), остальные 75 — суждением по модулям: литералы снимков в тестах видов (Б-20), «в тексте нет …» и «пустого состояния нет» на условных строках вида (ветки, а не некрологи), двери с вычисленным адресом (сброс фильтра и страницы по умолчанию), своя `availability` («➕ Создать поток»), ветки `load` рядом с выходом, `links` с ветвлением (`questionnaire-closed`). Пути — от `frontend/`.
+
+| Признак | Тесты | Что защищал → почему не нужно |
+|---|---|---|
+| Б-9, транзит отказа чтения в `ncode` | 24 `test` «отказ getX — отказ загрузки…»: `courses` — `wish-invited` (×2), `wish-confirmed` (×2); `peer-review` — `review-received`, `mentor-invited` (×2), `subject-invited`; `streams` — `study-outcome-changed`, `study-outcome`, `enrollment-approved`, `enrollment-declined`, `candidate-notice` (×2), `program-finished` (×2), `stream-completed`, `stream-topic-finished`, `stream-topic-welcome`, `student-removed`, `study-stalled`, `student-reinstated`, `group-join-request`, `student-group-outsider` | код уведомления только возвращает `err` чтения (`if (!x.ok) return x`); отказ загрузки → «уведомления нет» — рантайм `dmg-ui` |
+| Б-9, «ссылок нет» в `ncode` | `streams` — `stream-completed`, `stream-topic-finished`, `stream-topic-welcome`, `student-group-setup` | `links` не задан (умолчание `[]`) или `return []` без ветки; `questionnaire-closed` (ветка по `ownerInfo`) оставлен |
+| Б-22, дверь без параметров | `streams` — `stream-create` «Другой модуль», «Мои потоки»; `stream-module-pick` «Мои потоки»; `stream-card` «К моим потокам»; `home` — `home-menu.scode` `test.each` «дверь «%s»» (4 двери) | цель и пустые параметры держит `tsc` (`ScreenCode<D>`, `done` ограничен `to`, схема адреса) |
+| Б-22, Б-9, выход «Главное меню» | 12 `test`: `school-hub`, `stream-catalog`, `alumni-review`, `stream-left`, `stream-card`, `stream-enrolled`, `review-hub`, `mentor-streams`, `module-wish`, `stream-invite`, `study-progress`, `study-hub` (`test.each` по 3 режимам) | `done: () => Def.exits.mainMenu.with()` — выход без параметров держит `tsc`; доступность без `availability` — умолчание рантайма |
+| Б-22, экран без чтений | `school-info` «UC при открытии не вызываются», `stream-left` «открывается без чтений…», `review-guide` «открывается без чтений…» | `reads: []` в манифесте (`platform/ui/src/**/<экран>.screen.ts`) — снимок `docs/state/openSchoolUi`, `arch:check` |
+| Б-12, пусто → пусто | `streams/shared` — `student-sort` «пустой список», `standing-marks` «легенда пуста»; `learning/shared` — `program-tree` «пустое дерево», `stream-program.scode` «пустой снимок»; `school-hub.scode` «getUsersByIds вернул пустой список» | `map`/`filter`/поиск по пустому входу без своей ветки |
+| Б-7, примеры экрана | `learning/logic/src/my-study/study-hub.scode.test.ts` «каждому примеру экрана соответствует тест загрузки и наоборот» | наличие примеров — объявление (CH-01, снимки превью); загрузки по данным примеров остались |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1217,6 +1231,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф5 · ревью (`dmg-reviewer`) | Opus high, скрипты до ревью | 3 blocker, 3 major, 8 minor (`inventory/f5/review-opus-high.md`); все blocker — «добавить ветку» или подмена правила, которых нет у операторов `diff-mutants.ts`; выборка ≈ 24 %, мутаций 45 — 17 мин, 242k |
 | Ф5 · правки по ревью (`dmg-test-designer`) | Sonnet | 9 `it` возвращены и 1 новая строка «ментор школы, не потока» (stream +8, course +2), литерал `error.kind` ×3, smoke questionnaire — одна команда; урок 16 — 1,5 мин, 63k |
 | Ф6 · разметка `frontend/` (`dmg-test-designer`, pi) | flash | 151 файл, 2017 тестов; массовый список шире § 6.3 в третий раз (Б-20 литералы снимков, Б-15 и Б-11 на условных строках вида, двери с вычисленным адресом) — сужен оркестратором 129 → 54 (`inventory/f6/prompt-mass.md`) — $0.19, 70 ходов |
+| Ф6 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2017 → 1958 — $0.05, 49 ходов |
 
 ## Якоря
 

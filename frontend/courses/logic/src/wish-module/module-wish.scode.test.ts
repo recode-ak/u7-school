@@ -208,17 +208,3 @@ describe('желание модуля — «Отменить желание»', 
     expect(screen.view().data).toMatchObject({ wish: 'none' });
   });
 });
-
-describe('желание модуля — выходы', () => {
-  test('«Главное меню» — exited с выходом mainMenu', async () => {
-    const screen = await openWish(kitOf());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
-});

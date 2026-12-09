@@ -332,14 +332,6 @@ describe('хаб отзывов — действия', () => {
       },
     });
   });
-
-  test('«Главное меню» — exited с выходом mainMenu', async () => {
-    const hub = await openHub(kitOf(new ReviewWorld()));
-
-    const outcome = await hub.act({ action: 'mainMenu', revision: 1, trace });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });
 
 describe('хаб отзывов — отказ чтения', () => {

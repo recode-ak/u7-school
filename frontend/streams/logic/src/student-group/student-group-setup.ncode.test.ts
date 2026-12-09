@@ -16,8 +16,4 @@ describe('studentGroupSetup', () => {
       await code.load({ payload, read: () => Promise.reject() } as never),
     ).toEqual(ok({ problems: ['notForum', 'hiddenHistory'] }));
   });
-
-  test('ссылок нет', () => {
-    expect(code.links?.({}, {}) ?? []).toEqual([]);
-  });
 });

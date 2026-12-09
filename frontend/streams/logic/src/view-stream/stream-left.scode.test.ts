@@ -22,16 +22,6 @@ const open = (kit: RuntimeKit) =>
   );
 
 describe('«Вы покинули учёбу»', () => {
-  test('открывается без чтений: данных нет, вызовов UC нет', async () => {
-    const kit = new StreamsWorld().kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toStrictEqual({});
-    expect(kit.ucs.calls).toEqual([]);
-  });
-
   test('«К потоку» и «Главное меню» — оба доступны', async () => {
     const screen = await open(new StreamsWorld().kit());
 
@@ -51,17 +41,5 @@ describe('«Вы покинули учёбу»', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(new StreamsWorld().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

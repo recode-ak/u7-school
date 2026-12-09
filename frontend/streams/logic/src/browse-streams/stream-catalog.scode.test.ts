@@ -257,16 +257,4 @@ describe('каталог потоков — действия', () => {
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: streamId(2) }));
   });
-
-  test('«Главное меню» — выход mainMenu', async () => {
-    const screen = await open(fullWorld().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });

@@ -336,29 +336,3 @@ describe('форма потока — отказы', () => {
     expect(outcome).not.toHaveProperty('refusal.field');
   });
 });
-
-describe('форма потока — переходы', () => {
-  test('«Другой модуль» — назад на выбор модуля', async () => {
-    const screen = await open(kitWith());
-
-    const outcome = await screen.act({
-      action: 'otherModule',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('streamModulePick', {}));
-  });
-
-  test('«Мои потоки» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(kitWith());
-
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
-  });
-});

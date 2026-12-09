@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { StreamCompletedNotificationCode } from './stream-completed.ncode';
 
@@ -41,23 +41,5 @@ describe('streamCompleted — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect<unknown>(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
-  });
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = stubOf().answer(GetStreamUcDef, err(refused));
-
-    expect(await code.load({ payload, read: stub.read })).toEqual(err(refused));
-  });
-});
-
-describe('streamCompleted — ссылка', () => {
-  test('ссылок нет: «Что дальше?» ушла с этого сообщения', () => {
-    const data = { streamTitle: 'Поток 1', topicRemovalDay: '2026-12-09' };
-
-    expect(code.links?.(data, payload) ?? []).toEqual([]);
   });
 });

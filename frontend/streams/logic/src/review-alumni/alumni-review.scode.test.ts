@@ -454,16 +454,3 @@ describe('«Пересмотр выпускников» — «Оставить �
     ]);
   });
 });
-
-describe('«Пересмотр выпускников» — выход', () => {
-  test('«Главное меню» — выход mainMenu: доступно и со строками, и с пустым списком', async () => {
-    for (const group of [world(), new AlumniWorld()]) {
-      const screen = await open(group.kit());
-
-      expect(answerOf(screen, 'mainMenu')).toEqual({ kind: 'available' });
-      expect(
-        await screen.act({ action: 'mainMenu', revision: 1, trace }),
-      ).toEqual({ kind: 'exited', exit: 'mainMenu' });
-    }
-  });
-});

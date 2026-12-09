@@ -5,7 +5,6 @@ import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   HomeWorld,
-  movedTo,
   type PersonSeed,
   personOf,
   refuse,
@@ -147,22 +146,6 @@ describe('главное меню — отказ чтения записей', (
 });
 
 describe('главное меню — шаги', () => {
-  test.each([
-    ['school', 'schoolHub', {}],
-    ['courses', 'courseCard', {}],
-    ['study', 'studyHub', {}],
-    ['mentoring', 'mentorStreams', { mentor: true }],
-  ] as const)(
-    'дверь «%s» — переход на экран %s',
-    async (door, screenName, person) => {
-      const screen = await open(new HomeWorld().withStudy().kit(), person);
-
-      const outcome = await act(screen, door);
-
-      expect(outcome).toEqual(movedTo(screenName, {}));
-    },
-  );
-
   test('«Помощь» переключает показ справки туда и обратно; сначала справка закрыта', async () => {
     const screen = await open(new HomeWorld().kit(), {});
     expect(stateOf(screen)).toEqual({ help: false });

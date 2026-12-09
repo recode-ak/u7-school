@@ -454,30 +454,6 @@ describe('карточка потока — переходы и выходы', (
     expect(outcome).toEqual(movedTo('streamEnroll', { streamId: STREAM }));
   });
 
-  test('«К моим потокам» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(managed().kit(), MENTOR);
-
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
-  });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(world().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
-
   test('«Детали» — переход на детали этого потока', async () => {
     const screen = await open(world().kit());
 
