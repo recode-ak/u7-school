@@ -11,7 +11,7 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// Перенос `api/user/list-users-uc.test.ts` (1). Логика фильтра — в тесте
+// Логика фильтра — в тесте
 // репозитория (TST-08): здесь только проброс входа и вид ответа.
 
 let env: ReturnType<typeof makeEnv>;

@@ -11,9 +11,6 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// Перенос `api/user/register-guest-uc.test.ts` (4). Вместо «возвращает
-// существующего» — USER_TELEGRAM_ID_TAKEN.
-
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new RegisterGuestUc(env.deps, UserModuleDef);
 
@@ -45,19 +42,6 @@ describe('RegisterGuestUc', () => {
     });
   });
 
-  it('пустой ник не записывается', async () => {
-    const view = expectOk(
-      await uc().handle(
-        { telegramId: 778, name: 'Без ника', nick: '' },
-        asAdmin,
-        REQ,
-      ),
-    );
-
-    expect('nick' in view).toBe(false);
-    expect('nick' in env.stored(view.uuid)).toBe(false);
-  });
-
   it('не-админ — ACCESS_DENIED (canRegisterGuest), ничего не записано', async () => {
     const res = await uc().handle(
       { telegramId: 779, name: 'Гость' },
@@ -78,7 +62,6 @@ describe('RegisterGuestUc', () => {
       'USER_TELEGRAM_ID_TAKEN',
     );
 
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ telegramId: 555 });
     expect(env.users.saved).toEqual([]);
   });

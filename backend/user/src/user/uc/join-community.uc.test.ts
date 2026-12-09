@@ -41,22 +41,6 @@ describe('JoinCommunityUc', () => {
     });
   });
 
-  it('прочие роли сохраняются', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
-
-    expectOk(await uc().handle(input, system, REQ));
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['MENTOR', 'SUBSCRIBER']);
-  });
-
-  it('повтор — ok, версия не растёт', async () => {
-    env.seed(userState({ roles: ['SUBSCRIBER'] }));
-
-    expectOk(await uc().handle(input, system, REQ));
-
-    expect(env.stored(MEMBER_ID).version).toBe(0);
-  });
-
   it('пользователя нет — USER_NOT_FOUND с uuid', async () => {
     const error = expectErr(
       await uc().handle({ ...input, userId: MISSING_ID }, system, REQ),

@@ -40,10 +40,9 @@ describe('GetCourseUc — успех', () => {
 });
 
 describe('GetCourseUc — отказы', () => {
-  it('курса нет — COURSE_NOT_FOUND { courseId }, kind not_found', async () => {
+  it('курса нет — COURSE_NOT_FOUND { courseId }', async () => {
     const error = expectErr(await get(student, MISSING), 'COURSE_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ courseId: MISSING });
   });
 });

@@ -13,8 +13,6 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// У legacy `remove-role-to-user` теста не было (пробел п. 14 брифа).
-
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new RemoveRoleFromUserUc(env.deps, UserModuleDef);
 
@@ -39,30 +37,7 @@ describe('RemoveRoleFromUserUc', () => {
     });
   });
 
-  it('снятие последней роли оставляет GUEST', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
-
-    const res = await uc().handle(
-      { userId: MEMBER_ID, role: 'MENTOR' },
-      asAdmin,
-      REQ,
-    );
-
-    expect(expectOk(res).roles).toEqual(['GUEST']);
-  });
-
-  it('роли нет — ответ тот же, версия не растёт', async () => {
-    const res = await uc().handle(
-      { userId: MEMBER_ID, role: 'ADMIN' },
-      asAdmin,
-      REQ,
-    );
-
-    expect(expectOk(res).roles).toEqual(['GUEST', 'MENTOR']);
-    expect(env.stored(MEMBER_ID).version).toBe(0);
-  });
-
-  it('пользователя нет — USER_NOT_FOUND раньше Policy (вызывает не-админ)', async () => {
+  it('пользователя нет — USER_NOT_FOUND с uuid', async () => {
     const error = expectErr(
       await uc().handle({ userId: MISSING_ID, role: 'MENTOR' }, asMember, REQ),
       'USER_NOT_FOUND',

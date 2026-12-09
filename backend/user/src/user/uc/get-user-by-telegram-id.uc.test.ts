@@ -4,8 +4,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUserByTelegramIdUc } from './get-user-by-telegram-id.uc';
 import { asMember, makeEnv, REQ, userState } from './user-uc.fixture';
 
-// Перенос `api/user/get-user-by-telegram-id-uc.test.ts` (2 теста).
-
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetUserByTelegramIdUc(env.deps, UserModuleDef);
 
@@ -30,7 +28,6 @@ describe('GetUserByTelegramIdUc', () => {
       'USER_NOT_FOUND',
     );
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ telegramId: 556 });
   });
 });

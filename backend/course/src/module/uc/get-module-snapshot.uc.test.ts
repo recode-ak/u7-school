@@ -11,13 +11,11 @@ import {
   MODULE,
   makeContentEnv,
   moduleState,
-  otherMentor,
   PROJECT_PUBLISHED,
   projectState,
   REQ,
   STEP_1,
   STEP_2,
-  STEP_3,
   student,
   textStep,
 } from '../../content-uc.fixture';
@@ -86,12 +84,6 @@ describe('GetModuleSnapshotUc — успех', () => {
     ]);
   });
 
-  it('гость получает снимок опубликованного модуля', async () => {
-    seedPublished();
-
-    expect(expectOk(await snapshot(anonymous))).toHaveLength(1);
-  });
-
   it('system от имени автора модуля получает снимок черновика (Т1: субъект — person)', async () => {
     env.modules.seed(
       moduleState('draft', { projects: [projectState('published')] }),
@@ -102,15 +94,6 @@ describe('GetModuleSnapshotUc — успех', () => {
     );
 
     expect(expectOk(await snapshot(asSystemFor(mentor)))).toHaveLength(1);
-  });
-
-  it('system от имени ментора (роль), не автора, снимок черновика не получает — ACCESS_DENIED (пересмотр Ф4а)', async () => {
-    env.modules.seed(
-      moduleState('draft', { projects: [projectState('published')] }),
-    );
-    env.lessons.seed(lessonState(LESSON_1, 'published'));
-
-    expectErr(await snapshot(asSystemFor(otherMentor)), 'ACCESS_DENIED');
   });
 
   it('уроки запрашиваются одним запросом без повторов', async () => {
@@ -159,16 +142,6 @@ describe('GetModuleSnapshotUc — пропуск неопубликованно�
     expect(warns()[0]?.message).toContain(STEP_2);
   });
 
-  it('archived-шаг пропускается так же, как draft', async () => {
-    seedPublished();
-    env.steps.seed(textStep(STEP_1, 'archived'));
-
-    const result = expectOk(await snapshot(anonymous));
-
-    expect(result[0]?.lessons[0]?.stepIds).toEqual([STEP_2]);
-    expect(warns()[0]?.message).toContain(STEP_1);
-  });
-
   it('draft-урок опубликованного проекта пропущен, warn назван moduleId и lessonId', async () => {
     seedPublished();
     env.lessons.seed(lessonState(LESSON_1, 'draft', { stepIds: [STEP_1] }));
@@ -197,37 +170,15 @@ describe('GetModuleSnapshotUc — пропуск неопубликованно�
 
     expect(warns()).toEqual([]);
   });
-
-  it('снимок для ментора (роль), не автора, тот же и warn тот же — права не влияют на состав', async () => {
-    seedPublished();
-    env.steps.seed(textStep(STEP_2, 'draft'));
-
-    const forGuest = expectOk(await snapshot(anonymous));
-    const forMentor = expectOk(await snapshot(otherMentor));
-
-    expect(forMentor).toEqual(forGuest);
-  });
-
-  it('шаг, которого нет в репозитории, в снимок не попадает', async () => {
-    seedPublished();
-    env.lessons.seed(
-      lessonState(LESSON_1, 'published', { stepIds: [STEP_1, STEP_3] }),
-    );
-
-    const result = expectOk(await snapshot(anonymous));
-
-    expect(result[0]?.lessons[0]?.stepIds).toEqual([STEP_1]);
-  });
 });
 
 describe('GetModuleSnapshotUc — отказы', () => {
-  it('модуля нет — MODULE_NOT_FOUND (ModuleErrors.NOT_FOUND, Т8), kind not_found', async () => {
+  it('модуля нет — MODULE_NOT_FOUND', async () => {
     const error = expectErr(
       await snapshot(anonymous, MISSING),
       'MODULE_NOT_FOUND',
     );
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId: MISSING });
   });
 
@@ -239,7 +190,6 @@ describe('GetModuleSnapshotUc — отказы', () => {
 
     const error = expectErr(await snapshot(anonymous), 'ACCESS_DENIED');
 
-    expect(error.kind).toBe('access');
     expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
   });
 

@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import {
-  admin,
   anonymous,
   author,
   MODULE,
@@ -11,7 +10,6 @@ import {
   OTHER_MODULE,
   otherMentor,
   REQ,
-  roleAuthor,
   STEP_1,
   STEP_2,
   student,
@@ -38,15 +36,6 @@ const get = (caller: Parameters<GetStepUc['handle']>[1], id = STEP_1) =>
   uc().handle({ stepId: id }, caller, REQ);
 
 describe('GetStepUc — успех', () => {
-  it('автор модуля видит DRAFT и archived шаг (canSeeUnpublished)', async () => {
-    env.steps.seed(
-      textStep(STEP_1, 'draft', { description: 'Шаг' }),
-      textStep(STEP_2, 'archived', { description: 'Архив' }),
-    );
-    expect(expectOk(await get(author)).description).toBe('Шаг');
-    expect(expectOk(await get(author, STEP_2)).description).toBe('Архив');
-  });
-
   it('опубликованный шаг: ментор видит тело (canReadStepBody)', async () => {
     env.steps.seed(
       textStep(STEP_1, 'published', { description: 'Шаг', content: 'Тело' }),
@@ -65,17 +54,14 @@ describe('GetStepUc — опубликованный шаг в неопубли�
     env.steps.seed(textStep(STEP_1, 'published', { content: 'Тело' }));
   });
 
-  it('ментор и роль AUTHOR — ACCESS_DENIED, canSeeUnpublished', async () => {
-    for (const caller of [otherMentor, roleAuthor]) {
-      const error = expectErr(await get(caller), 'ACCESS_DENIED');
-      expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
-    }
+  it('ментор школы — ACCESS_DENIED, canSeeUnpublished', async () => {
+    const error = expectErr(await get(otherMentor), 'ACCESS_DENIED');
+
+    expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
   });
 
-  it('автор модуля и админ — видят тело', async () => {
-    for (const caller of [author, admin]) {
-      expect(expectOk(await get(caller))).toMatchObject({ content: 'Тело' });
-    }
+  it('автор модуля — видит тело', async () => {
+    expect(expectOk(await get(author))).toMatchObject({ content: 'Тело' });
   });
 });
 
@@ -85,11 +71,10 @@ describe('GetStepUc — отказы по тексту шага', () => {
 
     const error = expectErr(await get(student), 'ACCESS_DENIED');
 
-    expect(error.kind).toBe('access');
     expect(error.payload).toMatchObject({ rule: 'canReadStepBody' });
   });
 
-  it('DRAFT и archived шаг: ментор (роль) — ACCESS_DENIED, canSeeUnpublished', async () => {
+  it('DRAFT и archived шаг: ментор школы — ACCESS_DENIED, canSeeUnpublished', async () => {
     env.steps.seed(textStep(STEP_1, 'draft'), textStep(STEP_2, 'archived'));
 
     for (const id of [STEP_1, STEP_2]) {
@@ -100,10 +85,9 @@ describe('GetStepUc — отказы по тексту шага', () => {
 });
 
 describe('GetStepUc — отказы', () => {
-  it('шага нет — STEP_NOT_FOUND, kind not_found', async () => {
+  it('шага нет — STEP_NOT_FOUND', async () => {
     const error = expectErr(await get(author), 'STEP_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ stepId: STEP_1 });
   });
 
@@ -112,7 +96,6 @@ describe('GetStepUc — отказы', () => {
 
     const error = expectErr(await get(author), 'MODULE_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId: OTHER_MODULE });
   });
 
@@ -121,7 +104,6 @@ describe('GetStepUc — отказы', () => {
 
     const error = expectErr(await get(anonymous), 'ACCESS_DENIED');
 
-    expect(error.kind).toBe('access');
     expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
   });
 });

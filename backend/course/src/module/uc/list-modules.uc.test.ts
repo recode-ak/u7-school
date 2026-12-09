@@ -34,15 +34,6 @@ const list = (
 ) => uc().handle(input, caller, REQ);
 
 describe('ListModulesUc — успех', () => {
-  it('возвращает список опубликованных модулей', async () => {
-    env.answerWith(
-      state('published', { uuid: U1 }),
-      state('published', { uuid: U2 }),
-    );
-
-    expect(expectOk(await list({}))).toHaveLength(2);
-  });
-
   it('гость: черновики и archived молча отбрасываются', async () => {
     env.answerWith(
       state('published', { uuid: U1 }),

@@ -13,7 +13,7 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// Перенос `api/user/add-role-to-user-uc.test.ts` (3). Порядок «не найден» →
+// Порядок «не найден» →
 // «нет прав» сохранён (UC `load` раньше Policy).
 
 let env: ReturnType<typeof makeEnv>;
@@ -40,31 +40,13 @@ describe('AddRoleToUserUc', () => {
     });
   });
 
-  it('роль уже есть — ответ тот же, версия не растёт', async () => {
-    const res = await uc().handle(
-      { userId: MEMBER_ID, role: 'GUEST' },
-      asAdmin,
-      REQ,
-    );
-
-    expect(expectOk(res).roles).toEqual(['GUEST']);
-    expect(env.stored(MEMBER_ID).version).toBe(0);
-  });
-
-  it('пользователя нет — USER_NOT_FOUND с uuid', async () => {
+  it('пользователя нет и вызывает не-админ — USER_NOT_FOUND с uuid раньше Policy', async () => {
     const error = expectErr(
-      await uc().handle({ userId: MISSING_ID, role: 'MENTOR' }, asAdmin, REQ),
+      await uc().handle({ userId: MISSING_ID, role: 'MENTOR' }, asMember, REQ),
       'USER_NOT_FOUND',
     );
 
     expect(error.payload).toEqual({ uuid: MISSING_ID });
-  });
-
-  it('пользователя нет и вызывает не-админ — USER_NOT_FOUND раньше Policy', async () => {
-    expectErr(
-      await uc().handle({ userId: MISSING_ID, role: 'MENTOR' }, asMember, REQ),
-      'USER_NOT_FOUND',
-    );
   });
 
   it('не-админ — ACCESS_DENIED (canManageRoles), роли не изменены', async () => {

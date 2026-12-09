@@ -30,9 +30,9 @@
 |---|---|---|---|---|---|
 | `platform/domain` | 4 | 125 | 2078 | 0,43 | 1134 (93 файла) |
 | `platform/kernel` | 4 | 2 | 49 | 0,13 | 23 |
-| `backend/stream` | 5 | 78 | 754 | 0,50 | |
-| `backend/course` | 5 | 21 | 186 | 0,22 | |
-| `backend/user` | 5 | 11 | 69 | 0,16 | |
+| `backend/stream` | 5 | 78 | 754 | 0,50 | 512 (80 файлов; smoke +3) |
+| `backend/course` | 5 | 21 | 186 | 0,22 | 162 (22 файла; smoke +1) |
+| `backend/user` | 5 | 11 | 69 | 0,16 | 52 (12 файлов) |
 | `backend/peer-review` | 5 | 13 | 92 | 0,19 | |
 | `backend/questionnaire` | 5 | 16 | 91 | 0,21 | |
 | `backend/wish` | 5 | 11 | 100 | 0,21 | |
@@ -1017,6 +1017,64 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 Репозитории — настоящие `*JsonRepo` во временном каталоге (`useTempDir`), чтение с диска — новым экземпляром; порт тем — `StreamTopicsFake` под `StreamTopicsSlot` (за портом бот). Старый `runners/u7-bot/tests/mentor/mentor.integration.test.ts` и пустой каталог `tests/mentor` удалены (в каталоге был только он); `grep -rn "tests/mentor"` — остались только упоминания в плане/спеке/стратегии/`roadmap/debt/tests.md` (T-DEBT-25 — закрыть оркестратору). Что держал старый тест (ментор видит потоки четырёх статусов) — по статусам не воспроизводится: фильтр `findAll` проверяется контрактом `RepoContract` (Ф3) и тестом UC `list-streams`; smoke проверяет проводку.
 
+### Ф5 · `backend/course` + smoke модуля (Sonnet): 180 → 162 (UC 90 → 71, json-repo Ф3 90, smoke +1)
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-course.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `get-courses-starting-with-module.uc.test.ts`: «модуль первый в опубликованном курсе — кандидаты, включающие его, как есть» | Б-6 | отбор по `includesModule`, порядок | «кандидаты без модуля отбрасываются» (A: падает и до, и после; «как есть» мутацию не роняла), «порядок результата — порядок courseIds» |
+| `get-same-modules.uc.test.ts`: «возвращает кандидатов, равных модулю» — слит с «повторы сохраняются» | Б-6 | `filter` по равенству | слитый `it` «…; повторы сохраняются» (B) |
+| `get-same-modules.uc.test.ts`: «репозитории не читаются» | Б-9 | отсутствие чтений | ответ — свойство входа: проверяют все остальные `it`; чтение не меняет ответ, его наличие — не поведение |
+| `get-module-place.uc.test.ts`: «система … получает то же место, что человек» | Б-8 | `system` в `callers` | `callers: ['user','guest','system']` в Def; `callers` — в снимке `docs/state/` |
+| `get-module.uc.test.ts`: «опубликованный модуль: проекты-черновики видит автор, студент — нет» | Б-1 | `viewFor(allowed)` для проектов | домен `module.ar.test.ts`: `ModuleAr.viewFor — без/с правом…` (проекты); проводку `allowed` держат «автор видит свой черновик» и «гость… ACCESS_DENIED» (D1, D2) |
+| `get-lesson.uc.test.ts`: «админ, не автор, видит DRAFT урок» | Б-1 | роль админа | `module.policy.test.ts`: `canSeeUnpublished > админ, не автор — allowed` (H) |
+| `get-lesson.uc.test.ts`: «ментор (роль), не автор, DRAFT урок не видит» | Б-1 | ментор не видит черновик | `get-step.uc.test.ts`: «ментор школы — ACCESS_DENIED, canSeeUnpublished» + «DRAFT и archived шаг: ментор школы…» (J; домен J не роняет — «Дыра домена» 1); роль AUTHOR — домен (I) |
+| `get-lesson.uc.test.ts`: «модуль спрашивается по moduleId урока» | Б-6 | `findById(lesson.moduleId)` | «опубликованный урок виден гостю», «автор… видит DRAFT», «модуля-владельца нет — MODULE_NOT_FOUND» (E) |
+| `get-step.uc.test.ts`: «автор модуля видит DRAFT и archived шаг» | Б-6 | автор видит неопубликованное | выбор правила по статусу шага — G (ментор draft/archived); автор — домен `автор без роли AUTHOR — allowed`, UC «автор модуля — видит тело» (в неопубликованном модуле) |
+| `get-step.uc.test.ts`: «ментор и роль AUTHOR» → один ментор; «автор и админ — видят тело» → один автор | Б-1 (строки `roleAuthor`, `admin`) | роли в `canSeeUnpublished` | домен: `AUTHOR… чужой — denied` (I), `админ, не автор — allowed` (H); оставлены `otherMentor` (J) и `author` |
+| `get-module-snapshot.uc.test.ts`: «гость получает снимок опубликованного модуля» | Б-6 | гость + published | «снимок: проекты → уроки → stepIds (как есть)» (`anonymous`, ожидание точное) |
+| `get-module-snapshot.uc.test.ts`: «system от имени ментора (роль), не автора, … ACCESS_DENIED» | Б-1 | ментор не видит черновик | `get-step` (J), домен `ментор (роль)… denied`; `SystemCaller` — рамка dmg-core |
+| `get-module-snapshot.uc.test.ts`: «archived-шаг пропускается так же, как draft» | Б-1 | пропуск archived-шага | домен `module-snapshot.dqs.test.ts`: «draft и archived шаги не попадают…», «skipped: draft-шаг и archived-шаг…» (K); warn не зависит от вида пропуска (`warnSkipped` один путь) |
+| `get-module-snapshot.uc.test.ts`: «снимок для ментора (роль), не автора, тот же … — права не влияют на состав» | не может упасть | независимость от прав | `ModuleSnapshotDqs(module, lessons, steps)` не принимает субъекта: ошибка выразима только сменой сигнатуры (тип) |
+| `get-module-snapshot.uc.test.ts`: «шаг, которого нет в репозитории, в снимок не попадает» | Б-1 | `stepId` без шага | домен `module-snapshot.dqs.test.ts`: «stepId без шага среди переданных пропускается…» (L) |
+| `list-modules.uc.test.ts`: «возвращает список опубликованных модулей» | Б-6 | `length 2` | «порядок ответа репозитория сохраняется» (3 опубликованных, точный список) |
+| `get-steps-by-lessons.uc.test.ts`: «шаги урока: uuid, description и status — и только они» | Б-1 | форма элемента | домен `lesson-steps.dqs.test.ts`: «отдаёт только uuid, description и status шага» |
+| `get-steps-by-lessons.uc.test.ts`: «автор модуля получает draft и archived шаги…, ментор — только published» | Б-1 | роль и статусы | `право считается по модулю каждого шага…` (N, M — проводка `allowed`), домен `lesson-steps.dqs.test.ts` (M), `module.policy.test.ts` (H, I), `get-step` (J) |
+| `get-steps-by-lessons.uc.test.ts`: «заголовки опубликованных шагов — гостю» | Б-6 | гость читает опубликованное | `canSee.get(...)`-проводка — «модуль шага не найден — шаг пропускается» (`student`), «право считается по модулю…» |
+| `get-steps-by-lessons.uc.test.ts`: «уроков нет — ни один модуль не запрашивается» | Б-12 | пустой вход | «модуль спрашивается один раз на различный moduleId» (точный список запросов) |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `backend/course/src/course.module.test.ts`: `dispatch: getCourse гостем читает курс с диска` | Модуль (smoke на настоящих `CourseJsonRepo`/`ModuleJsonRepo`/`LessonJsonRepo`/`StepJsonRepo` во временном каталоге) | S1 (UC не зарегистрирован), S2 (репозиторий курсов — фейк). ER и Job у модуля нет → `subscribe` и `runJob` не проверяются |
+
+### Ф5 · `backend/user`, smoke модуля (Sonnet): 61 → 52
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-user.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `add-role-to-user.uc.test.ts`: «роль уже есть — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `addRole` | `user.ar.test.ts`: «роль уже есть — ok без изменений» (A) |
+| `add-role-to-user.uc.test.ts`: «пользователя нет — USER_NOT_FOUND с uuid» (админ) | Б-6 | `load`: нет сущности | слит с «…не-админ — USER_NOT_FOUND раньше Policy»: тот же отказ, добавлена проверка payload `uuid` |
+| `remove-role-from-user.uc.test.ts`: «снятие последней роли оставляет GUEST» | Б-1 | fallback `GUEST` | `user.ar.test.ts`: «последняя роль снята — остаётся GUEST» (B) |
+| `remove-role-from-user.uc.test.ts`: «роли нет — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `removeRole` | `user.ar.test.ts`: «роли нет — ok без изменений» (мутацию «снимать всегда» ловит он же) |
+| `register-guest.uc.test.ts`: «пустой ник не записывается» | Б-1 | `create` не пишет пустой `nick` | `user.ar.test.ts`: `it.each` «nick %j — не записывается» (C) |
+| `join-community.uc.test.ts`: «прочие роли сохраняются» | Б-1/Б-6 | порядок и сохранность ролей при `addRole` | `user.ar.test.ts`: «добавляет роль…»; `user.community.ar.test.ts`: «school: гость получает SUBSCRIBER» |
+| `join-community.uc.test.ts`: «повтор — ok, версия не растёт» | Б-1 | идемпотентность | `user.ar.test.ts`: «роль уже есть — ok без изменений» (A) |
+| `leave-community.uc.test.ts`: «единственная роль SUBSCRIBER снята — остаётся GUEST» | Б-1 | fallback `GUEST` | `user.ar.test.ts`: «последняя роль снята — остаётся GUEST» (B) |
+| `leave-community.uc.test.ts`: «SUBSCRIBER нет — ok, версия не растёт» | Б-1 | идемпотентность | `user.ar.test.ts`: «роли нет — ok без изменений» |
+| `user.module.test.ts`: «getTelegramAddresses: UC над findByIds» ×2 | Б-5 | сценарии UC в тесте модуля на отдельном фейке | перенесены (не удалены) в новый `get-telegram-addresses.uc.test.ts` (там их не было — UC без теста) |
+| `user.module.test.ts`: smoke «registerGuest → getUser → addRoleToUser → listUsers» | Б-5 | цепочка сценариев UC | сценарии — `*.uc.test.ts`, роли — Ar/Policy домена; остался один smoke одной команды |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `user.module.test.ts`: «smoke: registerGuest доходит до json-репозитория» | Модуль | S (регистрация UC в карте); правка `UserJsonRepo`/сборки |
+| `get-telegram-addresses.uc.test.ts`: «адреса как есть, в порядке входа, одним запросом», «нет профиля — пользователя нет в ответе, без ошибки» | UC | порядок/дедуп адресов, один запрос `findByIds`, пропуск отсутствующих (перенос из module-теста на фикстуру UC) |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1049,6 +1107,8 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф4 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2078 → 2036 — $0.03, 25 ходов |
 | Ф5 · разметка `backend/` (`dmg-test-designer`, pi) | flash | 152 файла, 865 `it`; массовый список снова шире § 6.3 (`fetch`, `Err` чужого UC, ветка Job как Б-9) — сужен оркестратором 72 → 50 — $0.21, 77 ходов |
 | Ф5 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (один лишний реэкспорт `anonymous` убран уборкой), 1310 → 1253 — $0.08, 73 хода |
+| Ф5 · `backend/stream` ×3 параллельно (`dmg-test-designer`) | Sonnet | student 238 → 166 (≈266k), stream 274 → 146 (≈255k), группы 134 → 117 + smoke (≈176k); эскалаций нет; гонка мутаций на общем `stream.ar.ts` → правило `flock` в брифе |
+| Ф5 · `backend/course` + smoke, `backend/user` параллельно (`dmg-test-designer`) | Sonnet | course 180 → 162 (≈147k), user 61 → 52 (≈78k); эскалаций нет; `flock` без столкновений |
 | Ф4 · эталон `wish` (`dmg-test-designer`) | Opus, xhigh | 154 → 82, 21 мутация прод-кода подтверждает «где покрыто», 3 слабых теста переписаны (Б-16), 8 уроков → бриф и чек-лист § 7 — 18 мин, 311k |
 | Ф4 · `course`, `user`, `dossier`, `kernel` (`dmg-test-designer`) | Sonnet | 345 → 177, ≈45 мутаций, 3 дыры; удалил `index.test.ts` (§ 6.3, держит `tsc`) — 11 мин, 249k |
 | Ф4 · `stream/student` | Sonnet | 488 → 266, ≈45 мутаций; удалил `student.errors.test.ts` (требование Т10, не литерал Def) — возвращён оркестратором, урок 11 брифа — 13 мин, 295k |
@@ -1181,6 +1241,11 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `…group-participant.ar.test.ts`: `approve`/`decline`/`exclude` `it.each` статусов `…_NOT_PENDING` / `…_NOT_OUTSIDER` | Ф5 stream (groups): `approve/decline/exclude-outsider.uc.test.ts` |
 | `platform/domain/src/stream/group-participant/group-participant.policy.test.ts`: `canDecide` | Ф5 stream (groups): четыре слитых `ACCESS_DENIED` |
 | `backend/stream/src/deterministic-id.test.ts`: `алгоритм закреплён…` | Ф5 stream (groups): удалённый детерминизм-тест |
+| `backend/course/src/step/uc/get-step.uc.test.ts`: «ментор школы — ACCESS_DENIED, canSeeUnpublished» и «DRAFT и archived шаг: ментор школы — ACCESS_DENIED…» | Ф5 course: удалённые «ментор» в `get-lesson`, `get-module-snapshot`, `get-steps-by-lessons` (J) |
+| `platform/domain/src/course/module/module.policy.test.ts`: «админ, не автор — allowed», «ментор с ролью AUTHOR, но чужой модуль — denied» | Ф5 course: удалённые строки `admin`/`roleAuthor` (H, I) |
+| `platform/domain/src/course/module-snapshot.dqs.test.ts`: «draft и archived шаги не попадают…», «stepId без шага…» | Ф5 course: удалённые «archived-шаг…», «шаг, которого нет…» (K, L) |
+| `platform/domain/src/course/lesson-steps.dqs.test.ts`: «отдаёт только uuid, description и status шага» | Ф5 course: удалённая форма элемента |
+| нет | Ф5 user: `backend/user` в «Якорях» `summary.md` не упомянут; ссылки «где покрыто» ведут в домен (`platform/domain/src/user/user/user.ar.test.ts`, `platform/domain/src/user/user/user.policy.test.ts`, `platform/domain/src/user/user/user.rules.test.ts`), чужие шаги их не удаляют |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
