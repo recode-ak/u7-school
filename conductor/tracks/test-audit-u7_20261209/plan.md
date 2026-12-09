@@ -13,7 +13,11 @@
 - ревью фазы — `dmg-reviewer` (Opus): сверка с чек-листом правил Ф1 (критерий 4а), повторная проверка «где покрыто» не меньше чем у 20 % удалений;
 - переписывание (Б-16) или перенос теста на другой уровень — red нового места пишет `dmg-test-designer`, старый удаляется в том же коммите;
 - прод-код не меняется, кроме мёртвого экспорта (Б-13) и задач ФР-2, ФР-7, ФР-8; найденная дыра покрытия — запись в долг, не новый тест;
-- коммит — на модуль (или группу мелких), `bun run check` зелёный; число тестов модуля до → после — в таблицу `summary.md`.
+- коммит — на модуль (или группу мелких), `bun run check` зелёный; число тестов модуля до → после — в таблицу `summary.md`;
+- **порядок внутри фазы** (`test-strategy.md` § 6.2–6.3): сначала массовый проход по признакам (flash, отдельный коммит, одна строка на признак со списком `файл: it`), затем суждение по файлам;
+- **направление:** тест нижнего уровня не удаляется со ссылкой «покрыто выше» (кроме Б-2, Б-18);
+- **якоря:** тест, названный в «где покрыто», — в раздел «Якоря» `summary.md`; последующие фазы его не удаляют без переноса ссылки;
+- чек-лист ревью — `test-strategy.md` § 7.
 
 ## Параллельный трек
 
@@ -106,7 +110,7 @@
 - [ ] Task: Эталонный модуль домена (Opus) — решения и строки «где покрыто» как образец для Ф5–Ф8; уточнение чек-листа ревью
 - [ ] Task: Остальные модули домена (Sonnet), в том числе Б-6 `step.state`, `user.state`, `snapshot-diff.dqs`; `platform/kernel/src/local-zone.test.ts`; Б-18 (тест Def в домене ↔ тест UC модуля)
 - [ ] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1
-- [ ] Task: Замер усилия и модели — то же ревью того же diff на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу
+- [ ] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу
 - [ ] Task: Conductor - User Manual Verification 'Аудит platform' (Protocol in workflow.md)
 
 **Приёмка Ф4:** каждый тестовый файл `platform/` в таблице «оставить / переписать / удалить»; известные случаи T-DEBT-15 этого раздела разобраны поимённо; строки удалений; ревью без открытых `error`; `bun run check` зелёный.
@@ -114,7 +118,7 @@
 ## Фаза 5: аудит `backend/` (151 файл)
 
 - [ ] Task: Разметка `backend/*` (flash)
-- [ ] Task: `backend/stream`, `backend/course`, `backend/user` (Sonnet): Б-1 — матрица Policy и решения Ar в UC; у UC остаётся своя ответственность (загрузка, Policy, ошибки, `callers`, вход, запись в UoW)
+- [ ] Task: `backend/stream`, `backend/course`, `backend/user` (Sonnet); smoke модуля по строке «Модуль» (D-127): `stream` — переездом теста T-DEBT-25 (ФР-5), `course` — новый, `wish` и `peer-review` — на настоящий репозиторий; отступление от «новых тестов нет» — в `summary.md`: Б-1 — матрица Policy и решения Ar в UC; у UC остаётся своя ответственность (загрузка, Policy, ошибки, `callers`, вход, запись в UoW)
 - [ ] Task: `backend/peer-review`, `backend/questionnaire`, `backend/wish` (в том числе `cancel-wish.uc.test.ts`), `backend/dossier` (Sonnet)
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
 - [ ] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md)
@@ -136,6 +140,7 @@
 ## Фаза 7: аудит `runners/assembly`, `scripts/`, `authoring/`
 
 - [ ] Task: Разметка (flash)
+- [ ] Task: Первой задачей — `UiAppTestScanner` на `*.scode.test.ts`/`*.ncode.test.ts` (TST-09) и `arch:check` в режим пакета `scripts/agent-gate.ts` (`test-strategy.md` § 3.3)
 - [ ] Task: `runners/assembly` — все файлы (`u7-app*.test.ts`, `u7-caller-resolver*.test.ts` и прочие): дубль соседнего или дымового (Sonnet)
 - [ ] Task: `scripts/*.test.ts` (27) — по вердиктам инвентаризации C Ф1: проверки архитектуры и тесты скриптов; `authoring/w3school` (6) (Sonnet)
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
@@ -146,7 +151,7 @@
 ## Фаза 8: аудит `runners/u7-bot` (сквозные тесты), ФР-5
 
 - [ ] Task: Разметка `runners/u7-bot/tests/**` (flash): e2e ↔ сторис, `scode`, юнит-тесты оболочки (`stale-buttons`, `update-dispatcher`, `telegram-guests`) — совпадения имён, фикстур, строк
-- [ ] Task: e2e (26) и integration (Opus): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec)
+- [ ] Task: e2e (26) и integration (Opus; паузы `Bun.sleep` не заменяются — В-5, мера — их число и секунды e2e до → после): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec)
 - [ ] Task: остальные тесты раннера (Sonnet)
 - [ ] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
