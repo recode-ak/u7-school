@@ -96,7 +96,7 @@
 Объём расширен по Ф1: вместе с переводом на набор — «битая запись», фолбэки, «невалидный JSON», «корень не массив», повтор инвариантов state удаляются (`test-strategy.md` § 6.2 п. 4); выборки `find*` — сценарии один раз, прогон на фейке и на json-repo («фейк ≡ настоящий», В-5).
 
 - [x] Task: Образец — `backend/wish/src/infra/wish.json-repo.test.ts` на набор (Sonnet, проверка Opus) `2ed17d8`: копии проверок версий удалены, своё поведение репозитория осталось; строки «что защищал → где покрыто»
-- [ ] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и новый `group-setup.json-repo.test.ts` по образцу (flash); `bun run check` (`sync-stream-content.uc.test.ts` — в Ф5 как UC: `expectedVersion` вне набора, бриф Ф2, Р-1)
+- [x] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и новый `group-setup.json-repo.test.ts` по образцу (flash) `774a719` `5e5eb91` `00d172e`; `bun run check` (`sync-stream-content.uc.test.ts` — в Ф5 как UC: `expectedVersion` вне набора, бриф Ф2, Р-1)
 - [ ] Task: Ревью — `dmg-reviewer` (Sonnet)
 - [ ] Task: Conductor - User Manual Verification 'json-репозитории на набор' (Protocol in workflow.md)
 
