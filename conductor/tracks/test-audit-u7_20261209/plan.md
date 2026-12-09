@@ -129,7 +129,8 @@
     - массовый проход backend 1310 → 1253; stream 754 → 512 (smoke +3, T-DEBT-25 закрыт), course 186 → 162 (smoke +1), user 69 → 52; Sonnet ×5 в две волны; дыры — T-DEBT-27; урок волны 1 — `flock` для мутаций общего файла
 - [x] Task: `backend/peer-review`, `backend/questionnaire`, `backend/wish` (в том числе `cancel-wish.uc.test.ts`), `backend/dossier` (Sonnet) `52ef95f` `f0840ee` `eafe2a6`
     - wish 92 → 68 (Б-13 `WishAr.create` удалён), peer-review 99 → 90, questionnaire 95 → 68; smoke трёх модулей на настоящих json-репозиториях; dossier — тестов нет, схемы-заготовки за `T-DEBT-13`; Sonnet ×3 параллельно; дыры UC и Job — `T-DEBT-27`; урок — свой подкаталог scratchpad
-- [ ] Task: Скрипты оркестратора до ревью (по замеру Ф4): черновики `tools/*.draft.txt` → параметризованные скрипты трека (база фазы, каталоги) — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации прод-кода модулей фазы, снятие меток с `docs:gen --check`; прогон на Ф5, находки — авторам до ревью
+- [x] Task: Скрипты оркестратора до ревью (по замеру Ф4): черновики `tools/*.draft.txt` → параметризованные скрипты трека (база фазы, каталоги) — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации прод-кода модулей фазы, снятие меток с `docs:gen --check`; прогон на Ф5, находки — авторам до ревью `9f3460f` `8ad9d92`
+    - `tools/{links,diff-mutants,marks}.ts` (запуск — шапка файла); ссылки: 1840, устаревших имён 11 — поправлены, итог 0 ошибок; мутации: 2135, выжили 268, потерянная защита 5 → возвращена (`8ad9d92`, повтор — 0), дыры 263 — T-DEBT-27; метки: в `backend/` нет, `platform/ui` `stream-data.ts:137` — ничем (хвост к Ф6)
 - [ ] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f4/prompt-review.md`
 - [ ] Task: Conductor - User Manual Verification 'Аудит backend' (Protocol in workflow.md)
 
