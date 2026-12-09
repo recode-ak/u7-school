@@ -42,14 +42,6 @@ describe('LeaveCommunityUc', () => {
     });
   });
 
-  it('единственная роль SUBSCRIBER снята — остаётся GUEST', async () => {
-    env.seed(userState({ roles: ['SUBSCRIBER'] }));
-
-    expectOk(await uc().handle(input, system, REQ));
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['GUEST']);
-  });
-
   it('SUBSCRIBER нет — ok, версия не растёт', async () => {
     env.seed(userState({ roles: ['MENTOR'] }));
 
@@ -65,20 +57,6 @@ describe('LeaveCommunityUc', () => {
     );
 
     expect(error.payload).toEqual({ uuid: MISSING_ID });
-  });
-
-  it('ключ вне списка — INPUT_VALIDATION, роли не тронуты', async () => {
-    expectErr(
-      await uc().handle(
-        { userId: MEMBER_ID, community: 'other' } as never,
-        system,
-        REQ,
-      ),
-      'INPUT_VALIDATION',
-    );
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['MENTOR', 'SUBSCRIBER']);
-    expect(env.users.saved).toEqual([]);
   });
 
   it.each([

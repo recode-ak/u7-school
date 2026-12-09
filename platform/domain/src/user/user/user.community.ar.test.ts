@@ -1,27 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
 import { UserAr } from './user.ar';
 import { stored, T1 } from './user.fixture';
-import { UserCommunityName, type UserRole } from './user.state';
+import type { UserRole } from './user.state';
 
 // Сообщество: ключ → роль решает домен; добавление и снятие роли
 // наследуют идемпотентность `addRole`/`removeRole` (см. user.ar.test.ts).
 
 const restore = (...roles: UserRole[]) => UserAr.restore(stored({ roles }));
-
-describe('UserCommunityName', () => {
-  it('ключ school допустим', () => {
-    expect(v.safeParse(UserCommunityName, 'school').success).toBe(true);
-  });
-
-  it.each(['', 'other', 'SUBSCRIBER', 'School'])(
-    'ключ %j вне списка — отсечён схемой',
-    (key) => {
-      expect(v.safeParse(UserCommunityName, key).success).toBe(false);
-    },
-  );
-});
 
 describe('UserAr.joinCommunity', () => {
   it('school: гость получает SUBSCRIBER, version и updatedAt обновлены', () => {

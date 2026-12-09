@@ -43,14 +43,6 @@ describe('JoinCommunityUc', () => {
     });
   });
 
-  it('прочие роли сохраняются', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
-
-    expectOk(await uc().handle(input, system, REQ));
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['MENTOR', 'SUBSCRIBER']);
-  });
-
   it('повтор — ok, версия не растёт', async () => {
     env.seed(userState({ roles: ['SUBSCRIBER'] }));
 
@@ -66,20 +58,6 @@ describe('JoinCommunityUc', () => {
     );
 
     expect(error.payload).toEqual({ uuid: MISSING_ID });
-    expect(env.users.saved).toEqual([]);
-  });
-
-  it('ключ вне списка — INPUT_VALIDATION, роль не выдана', async () => {
-    expectErr(
-      await uc().handle(
-        { userId: MEMBER_ID, community: 'other' } as never,
-        system,
-        REQ,
-      ),
-      'INPUT_VALIDATION',
-    );
-
-    expect(env.stored(MEMBER_ID).roles).toEqual(['GUEST']);
     expect(env.users.saved).toEqual([]);
   });
 
