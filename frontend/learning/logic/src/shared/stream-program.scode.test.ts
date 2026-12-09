@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamProgramScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   LearningWorld,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   type ProgramAudience,
   programWorld,

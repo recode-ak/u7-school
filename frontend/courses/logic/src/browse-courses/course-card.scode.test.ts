@@ -3,6 +3,7 @@ import {
   CreateCourseWishUcDef,
   WishErrors,
 } from '@u7-scl/domain/wish/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { CourseCardScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -11,7 +12,6 @@ import {
   courseId,
   courseOf,
   moduleId,
-  movedTo,
   snapshotOf,
 } from '../courses-catalog.test-kit';
 import {

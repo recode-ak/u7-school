@@ -5,6 +5,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { STREAM_ENROLL_TEXTS, StreamEnrollScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -14,7 +15,6 @@ import {
   LOCKED_UNTIL,
   MENTOR,
   MENTOR_NAME,
-  movedTo,
   refuse,
   streamId,
   streamOf,

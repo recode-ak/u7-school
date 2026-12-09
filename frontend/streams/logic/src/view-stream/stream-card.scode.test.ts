@@ -11,6 +11,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -19,7 +20,6 @@ import {
   MENTOR_NAME,
   MODULE,
   MODULE_TITLE,
-  movedTo,
   refuse,
   START,
   STUDENT_RECORD,

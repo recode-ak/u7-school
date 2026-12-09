@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
+import { campaignOf, movedTo } from '@u7-scl/fe-app/testing';
 import { MentorStreamsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   ADMIN,
-  campaignOf,
   MENTOR,
   MentoringWorld,
-  movedTo,
   OTHER_MENTOR,
   refuse,
   type SubjectRoles,

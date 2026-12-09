@@ -13,7 +13,7 @@ import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   addressOf,
   EXPERIENCE,
-  movedTo,
+  movedWithin,
   QUESTIONNAIRE_ID,
   QuestionnaireWorld,
   REFUSALS,
@@ -374,7 +374,7 @@ describe('анкета — множественный выбор', () => {
 
     const outcome = await screen.act({ action: 'next', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
       {
         questionnaireId: QUESTIONNAIRE_ID,
@@ -391,7 +391,7 @@ describe('анкета — множественный выбор', () => {
 
     const outcome = await screen.act({ action: 'next', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(callsOf(kit, 'answer')).toHaveLength(1);
   });
 });
@@ -577,7 +577,7 @@ describe('анкета — приглашение стандартной анк�
 
     const outcome = await screen.act({ action: 'begin', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(kit.ucs.names()).toEqual(['getRespondentView']);
   });
 });

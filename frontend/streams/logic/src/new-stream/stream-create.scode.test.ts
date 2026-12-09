@@ -8,6 +8,7 @@ import {
   GetNextStreamNumberUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCreateScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -15,7 +16,6 @@ import {
   MENTOR,
   MODULE,
   MODULE_TITLE,
-  movedTo,
   refuse,
   StreamsWorld,
   streamId,

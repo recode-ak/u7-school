@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { ProjectCardScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
@@ -7,7 +8,6 @@ import {
   courseOf,
   lessonId,
   moduleId,
-  movedTo,
   projectId,
   snapshotOf,
 } from '../courses-catalog.test-kit';

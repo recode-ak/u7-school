@@ -3,13 +3,13 @@ import {
   ListModulesUcDef,
   type ModuleSummary,
 } from '@u7-scl/domain/course/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamModulePickScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
   MODULE,
-  movedTo,
   StreamsWorld,
   subjectContext,
 } from '../streams-world.test-kit';

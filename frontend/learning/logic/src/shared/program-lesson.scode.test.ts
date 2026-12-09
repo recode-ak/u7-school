@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import type { NavigationTree } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { ProgramLessonScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   PROGRAM_TREE,
   type ProgramAudience,

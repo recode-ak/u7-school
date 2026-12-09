@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamNextChosenScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MODULE_TITLE,
-  movedTo,
   type NextPreference,
   type RecordStatus,
   StreamsWorld,

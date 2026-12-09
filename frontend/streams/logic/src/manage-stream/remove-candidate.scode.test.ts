@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { RemoveCandidateScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -8,7 +9,6 @@ import {
   CANDIDATE_NAME,
   CANDIDATE_RECORD,
   MENTOR,
-  movedTo,
   refuse,
   StreamsWorld,
   streamId,

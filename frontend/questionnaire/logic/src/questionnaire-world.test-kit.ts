@@ -1,11 +1,10 @@
-import { expect } from 'bun:test';
 import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import type { RespondentView } from '@u7-scl/domain/questionnaire/contract';
 import {
   GetRespondentViewUcDef,
   QuestionnaireErrors,
 } from '@u7-scl/domain/questionnaire/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
+import { movedTo, ReadStub } from '@u7-scl/fe-app/testing';
 import { QuestionnaireScreenDef } from '@u7-scl/ui';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
@@ -270,13 +269,8 @@ export const addressOf = (
   QuestionnaireScreenDef.at({ questionnaireId: QUESTIONNAIRE_ID, ...params });
 
 /** Ожидаемый исход «перешёл на экран анкеты с этими параметрами». */
-export const movedTo = (params: Record<string, unknown>) => ({
-  kind: 'moved' as const,
-  address: {
-    screen: expect.stringMatching(/\/questionnaire$/),
-    params: { questionnaireId: QUESTIONNAIRE_ID, ...params },
-  },
-});
+export const movedWithin = (params: Record<string, unknown>) =>
+  movedTo('questionnaire', { questionnaireId: QUESTIONNAIRE_ID, ...params });
 
 /** Payload событий анкеты (`continueInvite`, `abandonWarning`, `invited`): респондент и курс владельца. */
 export const payloadOf = (

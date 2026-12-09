@@ -3,13 +3,13 @@ import type {
   NavigationTree,
   StudentView,
 } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StudyProgressScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   LearningWorld,
   MENTOR,
-  movedTo,
   NO_PACE,
   type RecordState,
   STUDENT,

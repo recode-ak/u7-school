@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StudyStepScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   type LearningWorld,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   type ProgramAudience,
   programWorld,

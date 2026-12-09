@@ -5,6 +5,7 @@ import {
   type StudentStatus,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StudentOutcomeScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -13,7 +14,6 @@ import {
   MENTOR,
   MentoringWorld,
   managedStream,
-  movedTo,
   refuse,
   STUDENT_NAME,
   STUDENT_RECORD,

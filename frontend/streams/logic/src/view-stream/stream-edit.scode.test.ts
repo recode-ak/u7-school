@@ -4,12 +4,12 @@ import {
   GetStreamEnrollmentKeyUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamEditScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
-  movedTo,
   refuse,
   START,
   StreamsWorld,

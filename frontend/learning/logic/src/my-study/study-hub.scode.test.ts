@@ -4,15 +4,14 @@ import {
   ListOwnStudentsUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
+import { campaignOf, movedTo } from '@u7-scl/fe-app/testing';
 import { StudyHubScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
-  campaignOf,
   FINISHED_TREE,
   LearningWorld,
   lessonId,
-  movedTo,
   type OwnSeed,
   ownRecordId,
   projectId,
