@@ -48,7 +48,3 @@
 - [ ] **Track: Стратегия тестов и аудит «польза на тест» u7-school (T-DEBT-15, с ним T-DEBT-12, T-DEBT-24–26, C-DEBT-60, C-DEBT-62) — п. 21 очереди**
 *Link: [./tracks/test-audit-u7_20261209/](./tracks/test-audit-u7_20261209/)*
 
----
-
-- [x] **Track: «Мой профиль» — имя, настройки, достижения, отзывы, сообщения через бота (с ним D-DEBT-13) — п. 24 очереди; worktree `~/dev/kalki/u7-school-my-profile`, параллельно с п. 21**
-*Link: [./tracks/my-profile_20261209/](./tracks/my-profile_20261209/)*
