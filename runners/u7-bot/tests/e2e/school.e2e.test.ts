@@ -1,61 +1,15 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { BotWorld } from '../helpers/bot-world';
-import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Сквозной путь школы на боевой сборке бота: меню беседы → хаб →
-// отзывы → листание → каталог потоков беседы → хаб → главное меню беседы. Экраны и ветки
-// школы покрывают `runners/u7-bot/src/ui/open-school-bot-screens.test.ts` и снимки; здесь —
-// проводка домена и фикстур мира до экрана.
+// Сквозной путь школы на боевой сборке бота (П): меню беседы → хаб → отзывы
+// → листание → каталог потоков → хаб → «↩️ Главное меню» → меню беседы —
+// проводка домена, фикстур мира и `name` школы до экрана. Единственный
+// сценарий выхода «↩️ Главное меню» в меню беседы среди e2e: двери выхода
+// каждого экрана — тесты кода экранов. Граница: тексты — снимки, ветки
+// (сообщество, пустые отзывы, имена «неизвестно») — код экранов школы
+// (`frontend/school`) и `src/ui/open-school-bot-screens.test.ts`.
 
 const GUEST_TG = 1001;
-
-/** Мир без отзывов: потоки школы есть, кампаний и отзывов нет. */
-const WORLD_WITHOUT_REVIEWS: WorldDefinition = {
-  ...CORE_EDUCATION_WORLD,
-  name: 'school-without-reviews',
-  campaigns: [],
-  reviews: [],
-};
-
-/**
- * Мир, где у отзыва нет имён: кампания ссылается на несуществующего
- * студента (поток завершён — инвариант мира это допускает), автор отзыва
- * тоже не из `persons`. Живых student_mentor отзывов не осталось, поэтому
- * в срезе школы ровно одна карточка — с заглушками имён.
- */
-const WORLD_WITH_UNKNOWN_NAMES: WorldDefinition = {
-  ...CORE_EDUCATION_WORLD,
-  name: 'school-unknown-names',
-  campaigns: [
-    ...(CORE_EDUCATION_WORLD.campaigns ?? []),
-    {
-      key: 'camp-ghost-subject',
-      context: 'stream_fate',
-      streamKey: 'stream-1-completed',
-      subjectPersonKey: 'ghost-student',
-      mentorPersonKey: 'dev',
-      subjectOutcome: 'dropped',
-      createdAt: 'T-2d',
-      expiresAt: 'T+5d',
-      participants: [],
-    },
-  ],
-  reviews: [
-    ...(CORE_EDUCATION_WORLD.reviews ?? []).filter(
-      (r) => r.direction !== 'student_mentor',
-    ),
-    {
-      key: 'rev-ghost-names',
-      campaignKey: 'camp-ghost-subject',
-      authorPersonKey: 'ghost-author',
-      recipientPersonKey: 'ghost-student',
-      direction: 'student_mentor',
-      authorOutcome: 'dropped',
-      text: 'Отзыв без имён',
-      createdAt: 'T-1d',
-    },
-  ],
-};
 
 describe('E2E: школа', () => {
   let world: BotWorld;
@@ -106,69 +60,5 @@ describe('E2E: школа', () => {
     expect(guest.last().text).toContain(
       'Здесь — школа, курсы и учёба. Выбери раздел.',
     );
-  });
-
-  test('хаб → Сообщество → Назад — возврат в хаб', async () => {
-    world = await BotWorld.create('school-community-e2e');
-    const guest = world.person(GUEST_TG);
-    await guest.say('/start');
-    await guest.press('🏫 Школа');
-    expect(guest.last().text).toContain('U7 School');
-
-    await guest.press('👥 Сообщество');
-
-    expect(guest.last().text).toContain('👥 Сообщество школы');
-    const back = guest
-      .last()
-      .keyboard.flat()
-      .some((b) => b.text === 'Назад');
-    expect(back).toBe(true);
-
-    await guest.press('Назад');
-
-    expect(guest.last().text).toContain('U7 School');
-    expect(
-      guest
-        .last()
-        .keyboard.flat()
-        .some((b) => b.text === '👥 Сообщество'),
-    ).toBe(true);
-  });
-
-  test('у школы нет отзывов — заглушка с кнопкой «Назад»', async () => {
-    world = await BotWorld.create('school-empty-e2e', {
-      world: WORLD_WITHOUT_REVIEWS,
-    });
-    const guest = world.person(GUEST_TG);
-    await guest.say('/start');
-    await guest.press('🏫 Школа');
-    expect(guest.last().text).toContain('U7 School');
-
-    await guest.press('💬 Отзывы');
-
-    expect(guest.last().text).toContain('💬 Пока нет отзывов о школе.');
-    expect(
-      guest
-        .last()
-        .keyboard.flat()
-        .some((b) => b.text === 'Назад'),
-    ).toBe(true);
-  });
-
-  test('имя ментора и автора не нашлось — подставляется «неизвестно»', async () => {
-    world = await BotWorld.create('school-unknown-names-e2e', {
-      world: WORLD_WITH_UNKNOWN_NAMES,
-    });
-    const guest = world.person(GUEST_TG);
-    await guest.say('/start');
-    await guest.press('🏫 Школа');
-
-    await guest.press('💬 Отзывы');
-
-    const text = guest.last().text;
-    expect(text).toContain('✍️ От: неизвестно (студент');
-    expect(text).toContain('👤 Кому: неизвестно (ментор)');
-    expect(text).toContain('📚 Поток: «JS Core');
-    expect(text).toContain('Отзыв без имён');
   });
 });

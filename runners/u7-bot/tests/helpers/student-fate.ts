@@ -1,7 +1,6 @@
 import {
   CompleteStudentUcDef,
   DropStudentUcDef,
-  MarkAbandonedUcDef,
   type ModuleOutcome,
   StartSessionUcDef,
   StreamModuleDef,
@@ -74,30 +73,6 @@ export async function dropStudent(
       DropStudentUcDef.command({
         streamId: args.streamId,
         studentId: args.studentId,
-      }),
-      caller,
-      testTrace(),
-    ),
-  );
-}
-
-export async function markAbandoned(
-  app: TestApp,
-  args: {
-    callerTelegramId: number;
-    streamId: string;
-    studentId: string;
-    cause: 'inactivity' | 'by_mentor';
-  },
-): Promise<void> {
-  const caller = await app.userByTelegramId(args.callerTelegramId);
-  expectOk(
-    await app.apiApp.dispatch(
-      StreamModuleDef,
-      MarkAbandonedUcDef.command({
-        streamId: args.streamId,
-        studentId: args.studentId,
-        cause: args.cause,
       }),
       caller,
       testTrace(),

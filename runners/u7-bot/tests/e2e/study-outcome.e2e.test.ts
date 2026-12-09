@@ -6,7 +6,6 @@ import {
   EnrollStudentUcDef,
   GetStudentInStreamUcDef,
   StreamModuleDef,
-  StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import {
   ListUserWishesUcDef,
@@ -15,7 +14,6 @@ import {
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { BotWorld } from '../helpers/bot-world';
-import { envelopeOf } from '../helpers/envelope-of';
 import {
   completeStudent,
   makeStudentActive,
@@ -23,33 +21,32 @@ import {
 } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
-// Итог модуля и конец программы на `dmg-ui`:
-// 1) студент отметил последний шаг → ментору потока ровно одно сообщение
-//    «пора поставить итог» со ссылкой на «📊 Прогресс студента» (`programFinished`);
-// 2) ментор поставил итог → студенту ровно одно сообщение «🎓 итог» с кнопкой
-//    «🤔 Что дальше?» по каждому из трёх исходов (`studyOutcome`); на последнем
-//    модуле курса — «Курс пройден»;
-// 3) первая постановка — только «🎓 итог»; смена исхода — студенту ещё одно
-//    сообщение «итог изменён» с новым исходом (`studyOutcomeChanged`), повтор
-//    того же исхода — ничего (домен публикует `completed` при первой
-//    постановке, `outcomeChanged` — при смене); экран по ссылке читает
-//    актуальный исход, выбор «дальше» при смене сбрасывается;
-// 4) получатель без собеседника — тишина и `warn` в логе; поток без ментора —
-//    тишина. «Ничего не придёт» — по тишине `QUIET_MS`. Тексты видов закреплены
-//    снимками и тестами видов; здесь — доставка, исходы, ссылки и порядок.
+// Итог модуля и конец программы на боевой сборке бота:
+// - Д (`programFinished`): студент отметил последний шаг → ментору сообщение
+//   со ссылкой → «📊 Прогресс студента» от имени ментора;
+// - Д (`studyOutcome`): ментор поставил итог advanced → студенту одно
+//   сообщение → «🤔 Что дальше?» — три выбора и «К потоку»;
+// - С (проводка нумератора и уроков): поток на последнем модуле курса —
+//   «Курс пройден»;
+// - Д (`studyOutcomeChanged`): смена исхода → «итог изменён» → экран читает
+//   актуальный исход;
+// - Н (ребро stream → wish): смена исхода сбрасывает выбор «дальше» —
+//   желание отменено.
+// «Ничего лишнего не придёт» — по тишине `QUIET_MS`. Граница: тексты —
+// снимки; исходы not_advanced/unfinished и доступность выбора — код
+// уведомления и экрана `frontend/streams`; одно событие на последний шаг и
+// на смену исхода — агрегат студента; получатели — `ListStreamMentorsUc`;
+// нет собеседника — пакет `dmg-ui`.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор потоков мира
 const ANDREY_TG = 1003; // «Андрей» — учится в потоке 2 (запись `f0f0…`)
 const MARINA_TG = 1007; // «Марина» — запись потока 2 (`f1f1…`), прошла модуль
-const OLEG_TG = 1008; // «Олег» — запись потока 2 (`f2f2…`), не освоил модуль
 
 const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 const STREAM_TITLE = 'JS Core — Поток 2';
 const ANDREY_STUDENT = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 const MARINA_STUDENT = 'f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1';
-const OLEG_STUDENT = 'f2f2f2f2-f2f2-f2f2-f2f2-f2f2f2f2f2f2';
 
-const FIRST_MODULE = 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0'; // JavaScript Основы: за ним в курсе есть модуль
 const LAST_MODULE = 'a1a1a1a1-b1b1-4b1b-8b1b-b1b1b1b1b1b1'; // последний модуль курса
 /** Шаги модуля `FIRST_MODULE` в порядке выдачи: на последнем — программа пройдена. */
 const PROGRAM_STEPS = [
@@ -59,10 +56,6 @@ const PROGRAM_STEPS = [
   'd6d6d6d6-d6d6-d6d6-d6d6-d6d6d6d6d6d6',
   'd7d7d7d7-d7d7-d7d7-d7d7-d7d7d7d7d7d7',
 ] as const;
-
-/** Поток и человек, которых нет в мире: состава потока нет, у человека нет собеседника. */
-const LOST_STREAM_ID = 'dead0001-0000-4000-8000-000000000001';
-const LOST_USER_ID = 'dead0002-0000-4000-8000-000000000002';
 
 const QUIET_MS = 200;
 
@@ -124,22 +117,6 @@ describe('программа пройдена — ментору (BotWorld)', ()
     }
   };
 
-  test('последний шаг: ментору ровно одно сообщение «пора поставить итог» со ссылкой на прогресс студента; студенту этого сообщения нет', async () => {
-    const mentor = world.person(MENTOR_TG);
-    const andrey = world.person(ANDREY_TG);
-
-    await finishProgram();
-    await waitUntil(() => withText(mentor.lines(), FINISHED).length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    const notices = withText(mentor.lines(), FINISHED);
-    expect(notices).toHaveLength(1);
-    expect(notices[0]?.text).toContain('Андрей');
-    expect(notices[0]?.text).toContain(STREAM_TITLE);
-    expect(labelsOf(notices[0] as BotChatLine)).toEqual([PROGRESS_LINK]);
-    expect(withText(andrey.lines(), FINISHED)).toEqual([]);
-  });
-
   test('ссылка сообщения открывает прогресс студента, прошедшего программу', async () => {
     const mentor = world.person(MENTOR_TG);
     await finishProgram();
@@ -149,26 +126,6 @@ describe('программа пройдена — ментору (BotWorld)', ()
 
     expect(mentor.last().text).toContain('Андрей');
     expect(mentor.last().text).toContain(STREAM_TITLE);
-  });
-
-  test('шаги до последнего: сообщения нет; повтор последнего шага — второго сообщения нет', async () => {
-    const mentor = world.person(MENTOR_TG);
-
-    for (const stepId of PROGRAM_STEPS.slice(0, -1)) {
-      expectOk(await completeStep(stepId));
-    }
-    await Bun.sleep(QUIET_MS);
-
-    expect(withText(mentor.lines(), FINISHED)).toEqual([]);
-
-    const last = PROGRAM_STEPS.at(-1) as string;
-    expectOk(await completeStep(last));
-    await waitUntil(() => withText(mentor.lines(), FINISHED).length > 0);
-    // Повтор того же шага: домен может отказать или промолчать — важно, что сообщения нет.
-    await completeStep(last);
-    await Bun.sleep(QUIET_MS);
-
-    expect(withText(mentor.lines(), FINISHED)).toHaveLength(1);
   });
 });
 
@@ -247,40 +204,6 @@ describe('итог по модулю — студенту (BotWorld)', () => {
     );
     expect(labelsOf(marina.last())).not.toContain(WANTS_NEXT_DISABLED);
   });
-
-  test.each([
-    ['not_advanced', OLEG_TG, OLEG_STUDENT, 'пройден, но не освоен'],
-    ['unfinished', ANDREY_TG, ANDREY_STUDENT, 'не пройден'],
-  ] as const)(
-    '%s: ровно одно сообщение с итогом; экран «Что дальше?» — «повторить», «не решил», «К потоку», а «дальше» отключено',
-    async (outcome, tg, studentId, phrase) => {
-      const person = world.person(tg);
-      if (outcome === 'not_advanced') await reopen(studentId);
-
-      await setOutcome(studentId, outcome);
-      await waitUntil(() => withButton(person.lines(), WHAT_NEXT).length > 0);
-      await Bun.sleep(QUIET_MS);
-
-      const notices = withButton(person.lines(), WHAT_NEXT);
-      expect(notices).toHaveLength(1);
-      expect(notices[0]?.text).toContain(STREAM_TITLE);
-      expect(notices[0]?.text).toContain(phrase);
-      expect(notices[0]?.text).toContain('Хочу повторить');
-
-      await person.press(WHAT_NEXT);
-
-      expect(person.last().text).toContain('Что дальше?');
-      expect(labelsOf(person.last())).toEqual(
-        expect.arrayContaining([
-          WANTS_REPEAT,
-          UNDECIDED,
-          TO_STREAM,
-          WANTS_NEXT_DISABLED,
-        ]),
-      );
-      expect(labelsOf(person.last())).not.toContain(WANTS_NEXT);
-    },
-  );
 
   test('advanced на последнем модуле курса: «🎉 Курс пройден» с кнопкой «Что дальше?»', async () => {
     const marina = world.person(MARINA_TG);
@@ -364,23 +287,6 @@ describe('итог по модулю — студенту (BotWorld)', () => {
     expect(labelsOf(marina.last())).not.toContain(WANTS_NEXT);
   });
 
-  test('повтор того же исхода — нового сообщения нет: «итог изменён» остаётся одно', async () => {
-    const marina = world.person(MARINA_TG);
-    await reopen(MARINA_STUDENT);
-    await setOutcome(MARINA_STUDENT, 'advanced');
-    await waitUntil(() => withButton(marina.lines(), WHAT_NEXT).length > 0);
-    await setOutcome(MARINA_STUDENT, 'not_advanced');
-    await waitUntil(() => withText(marina.lines(), CHANGED).length > 0);
-    await Bun.sleep(QUIET_MS);
-    const before = marina.lines().length;
-
-    await setOutcome(MARINA_STUDENT, 'not_advanced');
-    await Bun.sleep(QUIET_MS);
-
-    expect(withText(marina.lines(), CHANGED)).toHaveLength(1);
-    expect(marina.lines()).toHaveLength(before);
-  });
-
   test('смена исхода сбрасывает выбор «дальше»: желание отменено, выбор — «не решил»', async () => {
     const marina = world.person(MARINA_TG);
     await reopen(MARINA_STUDENT);
@@ -397,79 +303,5 @@ describe('итог по модулю — студенту (BotWorld)', () => {
 
     expect(await wishesOfMarina()).toEqual([]);
     expect(await nextOfMarina()).toBe('undecided');
-  });
-});
-
-describe('получатель без собеседника и поток без ментора (BotWorld)', () => {
-  let world: BotWorld;
-
-  beforeEach(async () => {
-    world = await BotWorld.create('study-outcome-quiet-e2e');
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  const warnedNoChat = () =>
-    world.logger.records.some(
-      (record) =>
-        record.level === 'warn' && record.message.includes('нет собеседника'),
-    );
-
-  const completed = (userId: string) =>
-    world.app.eventBus.publish(
-      envelopeOf(
-        StudentEvents.completed,
-        {
-          studentId: ANDREY_STUDENT,
-          userId,
-          streamId: STREAM_ID,
-          moduleId: FIRST_MODULE,
-          outcome: 'advanced',
-        },
-        { aggregateId: ANDREY_STUDENT },
-      ),
-    );
-
-  test('итог для человека без собеседника: сообщения нет, в логе warn «нет собеседника»; то же событие для живого человека доходит', async () => {
-    const andrey = world.person(ANDREY_TG);
-
-    completed(LOST_USER_ID);
-    await waitUntil(warnedNoChat);
-    await Bun.sleep(QUIET_MS);
-
-    expect(warnedNoChat()).toBe(true);
-    for (const tg of [ANDREY_TG, MARINA_TG, OLEG_TG]) {
-      expect(withButton(world.person(tg).lines(), WHAT_NEXT)).toEqual([]);
-    }
-    // Тишина — не сбой доставки: то же событие для живого человека доходит.
-    completed((await world.app.userByTelegramId(ANDREY_TG)).user.uuid);
-    await waitUntil(() => withButton(andrey.lines(), WHAT_NEXT).length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(withButton(andrey.lines(), WHAT_NEXT)).toHaveLength(1);
-  });
-
-  test('программа пройдена для потока без ментора (потока нет в мире): тишина', async () => {
-    const andrey = await world.app.userByTelegramId(ANDREY_TG);
-
-    world.app.eventBus.publish(
-      envelopeOf(
-        StudentEvents.programFinished,
-        {
-          studentId: ANDREY_STUDENT,
-          userId: andrey.user.uuid,
-          streamId: LOST_STREAM_ID,
-        },
-        { aggregateId: ANDREY_STUDENT },
-      ),
-    );
-    await Bun.sleep(QUIET_MS);
-
-    expect(
-      world.api.journal.filter((call) => call.method === 'sendMessage'),
-    ).toEqual([]);
-    expect(withText(world.person(MENTOR_TG).lines(), FINISHED)).toEqual([]);
   });
 });

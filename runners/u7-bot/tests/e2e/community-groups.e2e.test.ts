@@ -3,17 +3,17 @@ import { readFile } from 'node:fs/promises';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { BotWorld } from '../helpers/bot-world';
 
-// Группы школы на боевой сборке бота (grammy, подставной Telegram): события
-// группы сообщества и группы студентов приходят беседе `dmg-ui` — роли меняет
-// сигнал сообщества, гость регистрируется до приёма. Сквозные сценарии;
-// выход, чужие группы и группы потоков — `src/ui/open-school-bot-community.test.ts`
-// и `telegram-guests.*.test.ts`. Сообщения организаторам — `streams-group.e2e`.
+// Группа сообщества школы на боевой сборке бота (С: сообщество): апдейт
+// `chat_member` через grammy и диспетчер доходит до беседы `dmg-ui`, сигнал
+// сообщества меняет роль в файле пользователей, бот молчит. Граница: тексты —
+// снимки, ветки — код беседы: прочие сигналы (выход, бот добавлен и убран, заявка, чужая группа, повтор) —
+// `src/ui/open-school-bot-community.test.ts`; регистрация гостя по апдейтам
+// групп — `telegram-guests.*.test.ts`; сообщения организаторам —
+// `streams-group.e2e`.
 
 const COMMUNITY = TEST_SCHOOL.communityGroup.id;
-const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
 const GUEST = 1001;
 const MENTOR = 1004;
-const NEWCOMER = 424_242;
 
 describe('группы школы: события группы приходят беседе', () => {
   let world: BotWorld;
@@ -43,19 +43,5 @@ describe('группы школы: события группы приходят 
     expect(await rolesOf(GUEST)).toEqual(['GUEST', 'SUBSCRIBER']);
     expect(world.person(MENTOR).lines()).toEqual([]);
     expect(sentMessages()).toEqual([]);
-  });
-
-  test('бота добавили в группу сообщества (my_chat_member): роль добавившему', async () => {
-    await world.receive(world.updates.botAdded(COMMUNITY, GUEST));
-
-    expect(await rolesOf(GUEST)).toEqual(['GUEST', 'SUBSCRIBER']);
-  });
-
-  test('вступление незнакомого в группу студентов: зарегистрирован гостем, роль подписчика не выдана', async () => {
-    await world.receive(
-      world.updates.joined(STUDENT_GROUP, NEWCOMER, NEWCOMER),
-    );
-
-    expect(await rolesOf(NEWCOMER)).toEqual(['GUEST']);
   });
 });
