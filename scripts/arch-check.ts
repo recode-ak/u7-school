@@ -96,7 +96,9 @@ export async function runProjectChecks(root = '.'): Promise<string[]> {
 }
 
 if (import.meta.main) {
-  const code = reportArchCheck(ARCH_APPS, console.log);
+  const code = reportArchCheck(ARCH_APPS, console.log, {
+    strict: process.argv.includes('--strict'),
+  });
   const project = await runProjectChecks();
   console.log(`arch:check project: нарушений — ${project.length}`);
   for (const line of project) console.log(line);

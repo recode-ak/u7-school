@@ -17,8 +17,10 @@ bun run lint                # biome, только проверка
 bun run format              # biome с автофиксом
 bun run tslint              # tsc --noEmit
 bun run arch:check          # правила раскладки и зависимостей
+bun run gen:e2e             # шаблоны генератора пакета на конфиге проекта: срез во временной копии проходит biome, tsc, тесты, arch:check (≈ 3 с)
 bun test                    # тесты; CI=true — однократно
 bun test --coverage         # покрытие — сигнал, порога нет
+bun run arch:check --strict  # перед релизом (release-check.md): заглушки `TODO` в label/description Def (MAN-01) — нарушения
 
 bun run graph               # граф приложения (dmg-core graph)
 bunx dmg-core impact <id>   # что затронет изменение узла; who-calls <id>, show <id> — тоже
