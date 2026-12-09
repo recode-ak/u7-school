@@ -27,22 +27,6 @@ export function review(over: Partial<ReviewState> = {}): ReviewState {
   };
 }
 
-/** Запись без updatedAt и version (даты числом). */
-export function legacyReview(over: Record<string, unknown> = {}) {
-  return {
-    uuid: crypto.randomUUID(),
-    scopeId: IDS.scope,
-    campaignId: CAMPAIGN_ID,
-    authorId: IDS.alice,
-    direction: 'student_mentor',
-    authorOutcome: 'completed_passed',
-    recipientId: IDS.mentor,
-    text: 'Текст отзыва достаточной длины.',
-    createdAt: Date.parse('2026-09-20T11:00:00.000Z'),
-    ...over,
-  };
-}
-
 /** Факт отзыва для тестов соседних срезов: только автор и адресат. */
 export type ReviewFactStub = { authorId: string; recipientId: string };
 

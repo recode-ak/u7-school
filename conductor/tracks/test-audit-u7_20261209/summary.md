@@ -123,6 +123,11 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream/…/stream-numerator.json-repo.test.ts` | 11 → 6 | — | «гонка двух первых выдач» → С-2; «ничего лишнего» → `stream-numerator.ar.test.ts` «пустой нумератор…»; «без lastNumber» → там же «записи без lastNumber: следующий номер — основание + 1» |
 | `stream/…/student.json-repo.test.ts` | 19 → 20 | `findByStream`, `findByUser` на `where`; `findStudying`, `findGraduates`, `findWithOpenSession` — вопросы Ar (были `unanswered`) | «занятие переживает save» → `student.state.test.ts` «открытое и закрытое занятия читаются и сохраняются при разборе»; «completedAt и решение организатора» → там же «решение %s и completedAt…»; «старая завершённая без новых полей» → `student.ar.test.ts` «graduatedAt: у старой записи без completedAt — updatedAt»; «sentAt и completionDetails читаются» → формат — схема `StudentState`, не код репозитория: `completionDetails` в снимке — `student.ar.test.ts` «StudentAr.complete», `sentAt` — поле без своей логики (Б-8) |
 
+| `peer-review/…/review-campaign.json-repo.test.ts` | 17 → 20 | `findActiveBySubject`, `findActiveByMentor` на `where` + `isExpired(at)` (были `unanswered`) | оставлен `describe` «ключ (скоуп, субъект, вид) на записи» (2) — `write` сверяет ключ, не только uuid; `sample` выводит `subjectId` из uuid (иначе С-4 бьётся о ключ); legacy-формат → Б-9 + `review-campaign.state.test.ts` «ReviewCampaignState — форма» |
+| `peer-review/…/review.json-repo.test.ts` | 20 → 24 | `findByScopes`, `findByRecipient` — `on: 'real'` (фильтр — приватная `matches`) | оставлен `describe` «пара (кампания, автор, адресат) на записи» (1); legacy → `review.state.test.ts` «ReviewState — форма»; `legacyReview()` в `review.fixture.ts` удалён (осиротел) |
+| `questionnaire/…/questionnaire.json-repo.test.ts` | 15 → 26 | `findByRespondent` на `where`; `findIdle` — `where` + `isOpen()`, `idleFor(at)` (были `unanswered`) | «старая запись обоих видов… ключей нет» → `questionnaire.state.test.ts` «QuestionnaireState — старая запись с черновиком и предупреждением»; likert → там же «числовая запись и ветки kind»; рост — выборки на двух репозиториях |
+| `user/…/user.json-repo.test.ts` | 26 → 26 | `findByTelegramId`, `findByIds` на `where`; `findAll` — `on: 'real'` (сортировка, `limit`) | `findAll: limit` закрепляет uuid первых записей файла (было — только длина): `RepoQuery` не умеет «любые N» |
+
 У контентных Ar `course` нет `create`: `sample` — подклассом `Aggregate` через `newState` (бриф Ф3, «Агрегат без `create`»).
 
 ## Пилот ролей
@@ -151,6 +156,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф3 · образец `wish` (`dmg-api-author`) | Sonnet, по умолчанию | 16 → 14, фейк по `isFor`, отклонений нет; проверка оркестратором (Opus) — 2 мутации пойманы |
 | Ф3 · `course` (`dmg-api-author`, pi) | flash | эскалация «нет `create`» (верная; оркестратор — `newState` вместо правки пакета), второй заход — 4 файла, 91 → 90, мутация `limit` — $0.13, 49 ходов |
 | Ф3 · `stream` (`dmg-api-author`, pi) | flash | 7 файлов с первого захода, 78 → 74 + 6 `group-setup`, эскалаций нет; одна неточная строка «где покрыто» (`sentAt`) поправлена оркестратором — $0.09, 32 ходов |
+| Ф3 · `peer-review`, `questionnaire`, `user` (`dmg-api-author`, pi) | flash | 4 файла с первого захода, 78 → 96, эскалаций нет; своё поведение (ключ записи) оставлено верно — $0.12, 48 ходов |
 
 ## Якоря
 

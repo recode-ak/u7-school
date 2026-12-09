@@ -9,8 +9,9 @@ import type { ReviewCampaignRepo } from './review-campaign.repo';
 
 /**
  * Фейк порта `ReviewCampaignRepo` для тестов UC/ER: запись — память базы,
- * `findBySubject` и `findByFate` — по снимкам из памяти, выборки с окном
- * времени — ответ задаёт тест присваиванием поля.
+ * выборки — `where` по ключам снимка и вопросы Ar (`isFor`, `isExpired`), как
+ * у `ReviewCampaignJsonRepo` (сверяет `RepoContract`, D-128). Тест вправе
+ * присвоить ответ полем — присваивание заменяет реализованную выборку.
  */
 export class ReviewCampaignRepoFake
   extends MemoryRepo<ReviewCampaignAr, ReviewCampaignState>
@@ -27,12 +28,10 @@ export class ReviewCampaignRepoFake
     this.where((s) => s.scopeId === scopeId && s.subjectId === subjectId)[0];
   findByFate = async (scopeId: string, subjectId: string, fateKind: FateKind) =>
     this.where(() => true).find((ar) => ar.isFor(scopeId, subjectId, fateKind));
-  findActiveBySubject = this.unanswered<
-    [userId: string, at: number],
-    ReviewCampaignAr[]
-  >('findActiveBySubject');
-  findActiveByMentor = this.unanswered<
-    [userId: string, at: number],
-    ReviewCampaignAr[]
-  >('findActiveByMentor');
+  findActiveBySubject = async (userId: string, at: number) =>
+    this.where((s) => s.subjectId === userId).filter((ar) => !ar.isExpired(at));
+  findActiveByMentor = async (userId: string, at: number) =>
+    this.where((s) => s.payload.mentorId === userId).filter(
+      (ar) => !ar.isExpired(at),
+    );
 }
