@@ -50,6 +50,20 @@
 
 **Тесты:** у правила имени один владелец — `user-name.test.ts`; миграции и регистрации новых тестов не нужно, если они берут `UserName` (проверить). Исход — уровень вида или снимка превью (пример формы после отправки), не e2e: e2e `profile.e2e.test.ts` уже проходит отправку — дополнить ожидание имени в существующем шаге, если это дешевле нового теста.
 
+## 5. Правки по ручной проверке (herald `q_fm8rhamosm`, `q_6quszgwqgu`, 2026-12-10)
+
+**П-3. Временное имя — просто имя.** `PersonLabel` (`frontend/app/src/person-label.ts`) у временного имени (`nameSource: 'default'`) больше не добавляет «(временное)», ник и код из uuid: везде — карточка профиля, заявки, «Студенты» потока, карточка потока, история студента, уведомления, подтверждение отправки — просто имя («Без имени»). Ник показывается только строкой «💬 Ник» там, где она есть. Владельцу остаётся приветствие в меню с просьбой указать имя (`frontend/home`, `isNameDefault()`) и «✏️ Имя» в профиле. Нурболат: «я убрал только лишь где имя». Если `PersonLabel` после правки ничего не добавляет к имени — решить, нужен ли класс (не плодить обёртку над `name`), без смены поведения.
+
+**П-4. Без ника на заявках и карточке потока — ничего.** На экранах `enrollmentRequest`, `groupRequest` и `streamCard` при отсутствии ника у человека нет ни подсказки «Ника в Telegram нет…», ни кнопки «👥 Группа сообщества» — есть «👤 Профиль» (на карточке — «👤 Ментор», П-5), через него пишут. На записи в поток (`streamEnroll`) и приглашении (`streamInvite`) — студент смотрит на ментора без кнопки профиля — подсказка остаётся; в профиле и формах сообщения — без изменений. Решение оркестратора по «делай как считаешь нужным».
+
+**П-5. Подпись входа с карточки потока — «👤 Ментор».** На `streamCard` действие на профиль ментора подписано «👤 Ментор»; на заявках, «Студентах» потока и в истории студента — «👤 Профиль», как было.
+
+**П-6. Окна достижений переключаются между собой.** В карточке профиля — кнопки окон достижений, как сейчас. В окне достижения (`profileStudy`, `profileMentoring`, `profileAuthoring`) внизу — кнопки остальных достижений человека (только тех, что у него есть), кнопки текущего нет; нажатие открывает то окно (и в нём — кнопки остальных). Нет других достижений — кнопок окон нет. «Назад» — штатный.
+
+**Тесты:** тексты держит снимок превью — пересобрать по затронутым примерам и просмотреть разницу; тест вида — только то, чего снимок не различает; переходы окон — уровень кода экранов (`at(...)`, доступность по достижениям); e2e `profile.e2e.test.ts` — поправить ожидания, где они держали «(временное)» или подсказку. Существующие тесты пометки «временное» (`person-label.test.ts` и др.) — переписать или удалить, строки в `summary.md`.
+
+**Документы:** spec — критерий 1 и решение о пометке (Нурболат переопределил ФР-2), `docs/ux.md` § 9 (пометка временного имени, исключение «Ника нет»), `platform/ui/docs/profile.md`, D-OS-18 — правит оркестратор.
+
 ## Отчёты
 
 ## Отчёт documentarian (Ф12)
@@ -655,3 +669,278 @@
 - Граф после правок: узлов 691, рёбер 1218.
 - `docs gen`: перегенерировано, изменений нет.
 - Правок red-тестов и мира нет.
+
+## Отчёт dmg-test-designer (Ф12, red П-3…П-6)
+
+Красные тесты есть на П-3 и П-6. П-4 держит снимок, а на П-5 теста нет. Гейт `bun run scripts/agent-gate.ts` показывает 18 красных (2 + 15 + 1 по трём шагам). Все 18 — мои, прочих красных нет. Все красные падают по делу, а не из-за импорта. `biome check` и `tsc --noEmit` чистые.
+
+### RED
+
+| Сценарий | Тест | Почему падает |
+|---|---|---|
+| П-3: у временного имени `PersonLabel` не добавляет пометку, ник и код (3 источника имени) | `frontend/app/src/person-label.test.ts`, «временное — имя как есть…» | сейчас «Без имени (имя ещё не указано) · @ник» |
+| П-3: временное имя без ника — просто имя | там же, «временное имя без ника — тоже просто имя» | сейчас добавляются пометка и «№…» |
+| П-3 e2e: первая карточка новичка — «👤 Без имени» без «имя ещё не указано» | `runners/u7-bot/tests/e2e/profile.e2e.test.ts`, первый тест | карточка с пометкой |
+| П-6: окна `study`, `mentoring`, `authoring` показывают кнопки остальных достижений, текущего нет | новый файл `frontend/profile/logic/src/view-profile/profile-windows-switch.scode.test.ts`, «есть все достижения…» ×3 | в окнах нет таких действий |
+| П-6: нажатие ведёт на `movedTo('<окно>', { userId })` | там же, `test.each` по остальным окнам, ×6 | действия нет |
+| П-6: из двух остальных достижений есть только одно — одна кнопка | там же, «есть только «%s» кроме своего — одна кнопка», ×6 | действия нет |
+| П-6: других достижений нет — кнопок нет | там же, ×3 | зелёный, защита от лишних кнопок |
+
+Имена действий в окнах — **`study`, `mentoring`, `authoring`**, как в карточке профиля. В тестах окон они скрыты (`Visible`), если достижения нет. Достижения считаются как в карточке:
+- студент — есть участия;
+- ментор — есть потоки (`listStreams`);
+- автор — есть курсы или модули.
+
+Мир сборки: `withStudy`, `withMentoredStreams` + `withMentoring`, `withCourses` + `withModules`. Окна читают дополнительные UC, поэтому автору нужны эти чтения. Нормы, как именно читать, тест не задаёт.
+
+### П-4 и П-5: тест не писал
+
+- **П-4** (без ника на `enrollmentRequest`, `groupRequest`, `streamCard` нет подсказки «Ника в Telegram нет…» и кнопки «👥 Группа сообщества»). Снимок показывает и текст подсказки, и кнопку (она печатается строкой «👥 Группа сообщества (url)»). Поэтому тест вида дублировал бы снимок (по заданию). `ContactLinks` и его тест не менял: подсказка и группа остаются на `streamEnroll`, `streamInvite`, профиле и формах. Если автор совсем уберёт `appendHint/links` из `ContactLinks`, тест `contact-links.test.ts` придётся править.
+- **П-5** («👤 Ментор» на `streamCard`). Подпись лежит только в Def (`label` в `stream-card.screen.ts`). Вид действия `ActionView` не отдаёт `label`, а e2e на кнопку профиля с карточки потока нет. Тест на подпись был бы переписанной декларацией (TST-09). Проверка — `docs/state` (`docs:gen --check`, страница `streamCard`) и ревью. Если нужна проверка кнопкой, нужен новый e2e на карточку потока с ментором: скажи.
+
+### Что изменится в снимке превью (пересобирает автор)
+
+Номера строк — по текущему снимку.
+- П-3, исчезнет «(имя ещё не указано) · @…»: `streamInvite module` (377), `streamCard noNick`/ещё пример с ментором (596), `streamEnroll withMentorNoNick` (733), `groupRequest noNick` (3006), `enrollmentRequest noNick` (3136), `profile` у временного (3451), `profileMessageSent temporary` (3615), `profileMessageReceived` с временным именем (3921), строка студента `stream students` (4589), `studentHistory` (5019).
+- П-4, пропадёт подсказка и «👥 Группа сообщества»: `streamCard noNick` (581), `groupRequest noNick` (2994), `enrollmentRequest noNick` (3124).
+- Не меняются: `streamInvite module` (325), `streamEnroll withMentorNoNick` (723), `profile otherNoNick` (3489), `profile otherBlockedNoNick` (3555), `profileMessage blockedNoNick` (3582).
+
+### Судьба существующих тестов
+
+| Файл → тест | Действие | Что защищал → где покрыто |
+|---|---|---|
+| `person-label.test.ts` → «временное имя с ником — пометка и «· @ник»» | удалён | пометку временного имени; отменена, новое поведение — «просто имя» (тест выше) |
+| `person-label.test.ts` → «временное имя без ника — пометка и «· №»» | переписан | то же, теперь проверяет просто имя |
+| `person-label.test.ts` → «имя пригодное — как есть, ник не добавляется» | объединён в `test.each` с третьим случаем «временное» | покрытие то же |
+| `profile.e2e.test.ts` → `MARKED_LABEL` с пометкой | переписан в `TEMPORARY_LABEL` плюс `not.toContain('имя ещё не указано')` | пометка в карточке |
+| `profile.e2e.test.ts` → `not.toContain('имя ещё не указано')` после переименования | удалён | тавтология: после переименования пометки быть не может; остаётся проверка «👤 новое имя» |
+| `profile-study.scode.test.ts`, `profile-mentoring.scode.test.ts`, `profile-authoring.scode.test.ts` → «…других чтений нет» | переписаны: фильтр по своим UC, `names()`-проверка убрана | «других чтений нет» несовместимо с чтением достижений другими окнами; свои чтения проверены |
+
+Файлы `conductor/` не менял.
+
+## Отчёт dmg-ui-author (Ф12, П-3…П-6)
+
+Статус: готово, кроме одной эскалации. Гейт красный по единственному чужому тесту, который теперь противоречит П-5.
+
+### Эскалация для тестировщика
+- `runners/u7-bot/src/ui/open-school-bot.preview.test.ts:1517`, тест «карточка потока у ментора: сведения, управление, выходы — рядами».
+  - Ожидает кнопку «👤 Профиль» в ряду, а после П-5 там «👤 Ментор». Достаточно заменить подпись в ожидании.
+  - Я его не правил. Остальные тесты зелёные.
+
+### Сделано
+**П-3. Временное имя — просто имя.**
+- `PersonLabel.of` теперь возвращает `person.name`. Пометка, ник и код убраны.
+- Решение по классу: оставил как тонкую обёртку. Она ничего не добавляет к `name`, поэтому рекомендую удалить её вместе с `frontend/app/src/person-label.test.ts` и заменить вызовы на `person.name`. Это 12 мест в видах плюс тест. Для этого нужно удалить чужой тест, поэтому поведение не менял и решение оставил оркестратору. Если согласен, это отдельный мелкий шаг.
+- В `profile-message-received.view.ts` убрана проверка «ник уже в подписи». Теперь у уведомления с временным именем появилась строка «💬 Можно ответить и в личку: @ник». Этого в списке тестировщика не было, это следствие П-3.
+
+**П-4.**
+- В `enrollment-request.view.ts`, `group-request.view.ts` и `stream-card.view.ts` убраны подсказка «Ника в Telegram нет…» и кнопка «👥 Группа сообщества».
+- `ContactLinks` не менял: подсказка и кнопка остаются на `streamEnroll`, `streamInvite`, в профиле и в формах. Строка «💬 Ник» осталась.
+- На `streamCard` кнопка «Войти в группу» осталась, это другая кнопка.
+
+**П-5.** В `platform/ui/src/streams/view-stream/stream-card.screen.ts` подпись действия `profile` стала «👤 Ментор».
+
+**П-6. Переключатели окон.**
+- Описание, `platform/ui/src/profile/view-profile/profile-{study,mentoring,authoring}.screen.ts`:
+  - каждое окно получило два действия на остальные окна (`to`);
+  - в данные добавлено необязательное поле `otherAchievements` (схема `OtherAchievementsVo` в новом `shared/window-switch-data.ts`);
+  - в `reads` добавлены источники достижений.
+- Код, `frontend/profile/logic/src/view-profile/`:
+  - в `profile-windows.ts` добавлен метод `ProfileWindows.switches(self)`: кнопка видна, если достижение названо в `otherAchievements`, а своего окна среди кнопок нет;
+  - в scode окон добавлены действия-переходы, доступность и сбор достижений.
+- Поле `otherAchievements` не отдаётся, если других достижений нет. Иначе красные тесты со `toStrictEqual({ rows: [], more: 0 })` и подобные упали бы.
+- Окно не читает своё основное чтение дважды. `ProfileAchievements.load(read, userId, skip)` пропускает источники своего вида. Усложнения нет.
+
+**C-DEBT-87 закрыт.**
+- `ProfileAchievements.load` — единственное место сбора достижений. Его используют `profile.scode.ts`, `profile-message-received.ncode.ts` и три окна.
+- `ProfileAchievements.of` вызывается только внутри класса, и `arch:check` это подтвердил.
+- Запись C-DEBT-87 удалена из `roadmap/debt/code.md`. Строка «Последний выданный ID: C-DEBT-87» осталась, это счётчик.
+- Типы вынесены в `profile-achievements.types.ts`: `AchievementRead` и `AchievementsLoaded`.
+
+### Снимок превью
+`bun test -u` запускал только по `open-school-bot.preview.test.ts`. Разница совпадает со списком тестировщика, плюс два следствия:
+- Подпись «👤 Ментор» стала на всех примерах `streamCard`: это П-5, у него нет теста.
+- Строка «💬 Можно ответить и в личку: @newbie_42» появилась в `profileMessageReceived temporary` (см. П-3).
+- Остальное: пометка и ник исчезли из имён, подсказка и кнопка группы пропали на `streamCard noNick`, `groupRequest noNick`, `enrollmentRequest noNick`.
+- `streamInvite`, `profileMessage` и `profile otherNoNick` не менялись.
+
+### Проверки
+- `bunx tsc --noEmit`: чисто.
+- `biome`: чисто, 2 предупреждения не мои.
+- `bun test frontend runners/u7-bot/src`: 3094 pass, 1 fail (эскалация выше).
+- `profile.e2e.test.ts`: 8 pass.
+- `bun run arch:check`: нарушений 0.
+- `bun run graph`: узлов 697, рёбер 1233. Прирост даёт 6 действий окон и новые чтения.
+- `docs gen` выполнен.
+- `bun run scripts/agent-gate.ts`: красный только из-за одного теста из эскалации, остальной `check` зелёный (1267 pass).
+- Правок чужих тестов нет. Файлы `conductor/` и документы, кроме реестра долга `roadmap/debt/code.md`, не трогал.
+
+## Отчёт dmg-test-designer (Ф12, эскалация П-3…П-6)
+
+1. **Подпись «👤 Ментор» в ожидании рядов.** В `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`, тест «карточка потока у ментора: сведения, управление, выходы — рядами», ожидание теперь `['👤 Ментор']` вместо `['👤 Профиль']`. Выходит, подпись из П-5 уже держит этот тест раскладки, и отдельного теста на подпись не нужно. Прогон `CI=true bun test` по превью-тесту и `frontend/profile/logic/src/write-message`: 512 pass, 0 fail.
+
+2. **Класс `PersonLabel` убираем.** Файл `frontend/app/src/person-label.test.ts` удалён.
+   - Что защищал: «имя пригодное или временное — просто имя, без пометки, ника и кода».
+   - Где покрыто: после замены вызовов на `person.name` показ имени держат снимки превью. Отдельного поведения у класса нет, оно сводится к чтению поля, и тест на него стал бы проверкой самого языка.
+   - В тест-китах `PersonLabel` не упоминается. В `profile-message-sent.scode.test.ts` убрал из комментария ссылку на `PersonLabel`; тест не менял.
+   - Остались упоминания в проде (`frontend/app/src/index.ts`, виды и scode-коды), заменит автор. До этого `tsc` может краснеть на импортах из удалённого `person-label`.
+
+3. **Строка «💬 Можно ответить и в личку: @ник» при временном имени.** У неё есть владелец — снимок `profileMessageReceived temporary` (в нём «✉️ Без имени пишет: … 💬 Можно ответить и в личку: @newbie_42»). Теста вида, который её фильтровал бы, нет: для `profile-message-received.view.ts` теста вида нет вообще, а в других тестах `directLine` не встречается. Править нечего.
+
+Проверки: `bunx biome check` по `frontend/profile` и `runners/u7-bot/src/ui` — чисто. `bun run tslint` (`tsc --noEmit`) — без ошибок на момент прогона. `bun run scripts/agent-gate.ts` после этих правок отдельно не гонял, ожидаемо красный до удаления класса автором. Файлы `conductor/` не менял.
+
+## Отчёт dmg-ui-author (Ф12, без PersonLabel)
+
+Статус: готово. `PersonLabel` убран, снимок превью не менялся, гейт зелёный.
+
+**Сделано**
+- Удалён `frontend/app/src/person-label.ts` и его экспорт из `frontend/app/src/index.ts`. Тест `person-label.test.ts` уже удалил тестировщик.
+- Все 12 вызовов заменены на `person.name` без смены поведения. Правки в видах `frontend/streams/chat`, `frontend/courses/chat`, `frontend/mentoring/chat`, `frontend/profile/chat` и в `direct-channel-gate.ts`. Вместе с вызовами убраны импорты.
+- JSDoc и документы поправлены фразами без класса:
+  - `platform/ui/src/profile/shared/person-data.ts`;
+  - `platform/ui/docs/profile.md`;
+  - `docs/architecture/ui-module.md` и `docs/architecture/frontend.md` (убран из перечней `fe-app` и из исключения «слова чата»);
+  - `roadmap/my-profile.md`;
+  - `roadmap/debt/code.md`, запись C-DEBT-84: «рядом с именем человека», критерий «`person.name` и `ContactLinks`».
+- Упоминаний `PersonLabel` вне `node_modules`, `conductor/` и `.git` не осталось. Исключение — сгенерированный `docs/state`, но он не менялся (`docs gen`: записано 0).
+
+**Проверки**
+- `bun run graph`: узлов 697, рёбер 1233.
+- `bunx dmg-core docs gen` выполнен.
+- `bun run scripts/agent-gate.ts`: зелёный.
+- Снимок `open-school-bot.preview.test.ts.snap` после этой правки не трогал.
+
+## Отчёт dmg-reviewer (Ф12, П-3…П-6)
+
+Проверен незакоммиченный diff от HEAD `4bff730e5`: 58 изменённых файлов и 2 новых. Все файлы кода и описаний (Def) прочитаны целиком, тесты модуля `frontend/profile/logic/src/view-profile` и `write-message` тоже. Снимок превью и `docs/state` сверены построчно. Документы сверены по diff. Сам прогнал только `CI=true bun test frontend/profile`: 199 pass, 0 fail. `check` и `arch:check` не запускал.
+
+Шкала из вызова соотнесена с ролью так: error = blocker, warn = major, info = minor или question. Ошибок уровня error нет.
+
+### Замечания
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| — | `platform/ui/src/profile/view-profile/profile-mentoring.screen.ts:50` | В `reads` окна «Менторство» объявлен `ListStreamsUcDef`, но код его не вызывает: `ProfileAchievements.load(..., 'mentor')` пропускает этот источник. Объявить его заставляет только тип `AchievementRead`, который требует все 4 UC. Поэтому граф и `docs/state/open-school/stream/listStreams.md` показывают ложное ребро «Менторство → listStreams», и `who-calls`/`impact` по `listStreams` врут. Объявленное должно совпадать с тем, что окно читает на деле. | warn |
+| — (D-126, объявленное) | `platform/ui/src/profile/view-profile/profile.screen.ts:82`; `platform/ui/src/profile/write-message/profile-message-sent.screen.ts:17` | Описания Def после П-3 не обновлены: «имя (временное — с пометкой и опознавателем)» и «временное имя — с пометкой и ником». Они уходят в `docs/state/openSchoolUi/profile/index.md`, `profile.md`, `profileMessageSent.md` и в граф, то есть объявленное противоречит поведению. | warn |
+| — (D-126) | Описания примеров: `stream-card.screen.ts:342,360`; `enrollment-request.screen.ts:100,116`; `group-request.screen.ts:97,112`; `stream-enroll.screen.ts:163`; `stream-students.screen.ts:535`; `student-history.screen.ts:361`; `stream-invite.screen.ts:148`; `profile.screen.ts:206`; `profile-message-sent.screen.ts:41`; `profile-message-received.notification.ts:87` | Примеры `temporary` по-прежнему описаны как «подпись с пометкой и ником», а `noNick` на трёх экранах П-4 — как «подсказка и кнопка группы сообщества». Снимок показывает уже другое. | warn |
+| TST-08 | `frontend/profile/logic/src/view-profile/profile.scode.test.ts:292-372`; `frontend/profile/logic/src/write-message/profile-message-received.ncode.test.ts:74-153` | После сведения источников в `ProfileAchievements.load` тесты карточки и уведомления повторяют правила вызываемого: входы `listStreams`/`listCourses`/`listModules` (`mentorId`, `authorId`, `status: 'published'`), «отказ источника → вида нет» (4 строки `test.each` в каждом) и «getUserStudy один раз». У самого `load` нет ни одного теста, а `skip` проверен только для `student`, косвенно через фильтр в `profile-study.scode.test.ts`. Тесты затронутого модуля не пересмотрены целиком: у правил `load` должен быть один владелец. | warn |
+| TST-08 / CODE-04 | `frontend/profile/logic/src/view-profile/profile-achievements.test.ts:6-8`; `frontend/profile/logic/src/view-profile/profile-achievements.ts:23` | Шапка теста говорит, что за чтение источников и отказы отвечает код экрана (`profile.scode.test.ts`), — это устарело, теперь их держит `load`. `@see` в JSDoc `load` ведёт на тест, где проверяется только `of`. | info |
+| TST-08 | `frontend/profile/logic/src/view-profile/profile-authoring.scode.test.ts:35-47` | После удаления проверки `names()` тест берёт только `[0]` вызова `listCourses`/`listModules`. Если `skip` для автора сломается, двойное чтение основного источника тест не уронит. Для «Учёбы» и «Менторства» число вызовов основного чтения проверено. | info |
+| — (question) | `frontend/streams/logic/src/view-stream/stream-card.scode.ts:61,67`; `decide-enrollment-request/enrollment-request.scode.ts:41,52`; `decide-group-join/group-request.scode.ts:44,52`; данные `PersonContactVo` трёх экранов | После П-4 виды `streamCard`, `enrollmentRequest` и `groupRequest` не используют `communityUrl`. Поле всё ещё в данных, в описании схемы («связь без ника») и в `toStrictEqual` тестов кода. JSDoc кода говорит «по ним вид строит связь», на `streamCard` ещё и упоминает «Профиль» вместо «Ментор». Вопрос: сузить данные трёх экранов до `PersonVo` или оставить общую пару осознанно и поправить JSDoc? | info |
+| CODE-04 | `frontend/profile/chat/src/view-profile/profile.view.ts:13` | JSDoc: «имя с пометкой» — устарело после П-3. | info |
+| CODE-04 | `frontend/profile/logic/src/view-profile/profile-windows.ts:15` | `@see ./profile.scode.test.ts` не покрывает новый `switches`: его тест — `profile-windows-switch.scode.test.ts`. | info |
+| CODE-04 | `frontend/profile/logic/src/view-profile/profile-study.scode.ts:30`; `frontend/streams/chat/src/decide-group-join/group-request.view.ts:11` | Строки JSDoc вставлены без переноса и выходят за ширину соседних строк. | info |
+| TST-08 | `runners/u7-bot/tests/e2e/profile.e2e.test.ts:100` | Новое `not.toContain('имя ещё не указано')` проверяет текст, который уже держит снимок `profile ownTemporary`: e2e отвечает за проводку, а не за тексты (бриф § 2). | info |
+| CODE-04 | `runners/u7-bot/tests/e2e/profile.e2e.test.ts:16` | «правило имени, строки карточки … проверены в … `frontend/app`»: после удаления `person-label.test.ts` в `frontend/app` про имя ничего нет. | info |
+| — (question) | `platform/ui/src/profile/view-profile/profile-{study,mentoring,authoring}.screen.ts` (`examples`, например `profile-study.screen.ts:93`) | Ни в одном примере окна нет `otherAchievements`, поэтому превью и каталог примеров не показывают кнопки переключения (П-6). Снимок окон не изменился. Нужен ли пример «есть другие достижения»? Поведение и так держит scode-тест. | info |
+| — | `roadmap/my-profile.md:18` | «Общий показ имени с пометкой на всех экранах приложения — кандидат в общий модуль» — пометки больше нет. | вне границ (info) |
+| — | `roadmap/debt/code.md:176` (C-DEBT-84, «Место») | «…без пометки временного имени и ссылки ника»: после П-3 отличие `GroupPerson` только в «(@ник)» и отсутствии ссылки. | вне границ (info) |
+| — | `conductor/tracks/my-profile_20261209/summary.md:160` | Якорь «где покрыто: … `PersonLabel` — свой тест» указывает на удалённый `person-label.test.ts`. Покрытие есть (снимок `profileMessageSent temporary`), но ссылку не перенесли — правило проекта о якорях summary. | вне границ (info) |
+
+Дублей вне границ не нашёл.
+
+### Что проверено и держится
+
+- **Снимок превью** изменился ровно по списку тестировщика: 10 мест П-3 (streamInvite, streamCard temporary, streamEnroll temporary, groupRequest temporary, enrollmentRequest temporary, profile ownTemporary, profileMessageSent temporary, profileMessageReceived temporary, streamStudents, studentHistory) и 3 места П-4 (`noNick` у streamCard, groupRequest, enrollmentRequest). Сверх списка — только два следствия, которые назвал автор: «👤 Ментор» во всех примерах streamCard и строка «💬 Можно ответить и в личку» в `profileMessageReceived temporary`. Лишних хунков нет. Имена примеров в списке тестировщика местами неточны (`withMentorNoNick`/`noNick` вместо `temporary`), но номера строк совпадают.
+- **Окно не читает основное чтение дважды.** Это верно для всех трёх окон: `load` с `skip` пропускает источники своего вида, а `getUserMentoring` источником достижений не является. Для «Учёбы» это защищено фильтром в тесте, для «Авторства» — только кодом (см. info выше).
+- **UI-правила.** Шесть новых действий имеют `label`, `description`, `hint` и `to`. `done` ведёт на `.at({ userId })` экрана из `to`. Если достижения нет, кнопка скрыта через `Visible`, а не отключена (чеклист `frontend-tasks-status.md` § 5). Окна в одной сторис `viewProfile`. Новые `reads` — query UC, которые уже открыты карточке, так что новой утечки данных нет. Виды окон отдают `kit.options`.
+- **DOM-18.** Переключатели решают по `otherAchievements` — полю, которое код собрал из готовых ответов UC. Новых ветвлений по полям человека в видах нет: снятие `PersonLabel` убрало ветку по `nameSource`.
+- **Закрытие C-DEBT-87 корректно.** В проде `ProfileAchievements.of(` вызывается только внутри `load`, критерий снятия («один класс источников; `of` в одном месте») выполнен. Запись удалена, счётчик «Последний выданный ID» оставлен. Ссылок на C-DEBT-87 вне `conductor/` нет.
+- **`PersonLabel` удалён полностью.** Все 12 вызовов заменены на `person.name`, экспорт `fe-app` убран, списки в `frontend.md` и `ui-module.md` согласованы. Удаление `person-label.test.ts` обосновано: поведение отменено, показ держит снимок.
+- **Документы сходятся с кодом:** spec (ФР-2, критерии 1–2), D-OS-18, `docs/ux.md` § 9 (имя, П-4 «на заявках и карточке потока ничего»), `platform/ui/docs/profile.md` (§ 3 переключение окон, § 5 «👤 Ментор» и `person.name`). Расходятся только описания Def и мелочи, перечисленные выше.
+- **`docs/state`** соответствует текущим Def, кроме ложного ребра `profileMentoring → listStreams` и устаревших описаний, которые пришли из Def.
+
+Проверенные ID: DOM-18, TST-05, TST-08, TST-09, CODE-04, MAN-07, MAN-09 и UI-правила глазами (`to`, `reads`, доступность, тексты) по `frontend.md` § 6.
+
+Кандидат в машинную проверку: нет (ложное `reads` встретилось впервые).
+
+## Отчёт dmg-test-designer (Ф12, ревью П-3…П-6)
+
+Прогон `CI=true bun test frontend/profile frontend/streams runners/u7-bot/src/ui/open-school-bot.preview.test.ts`: 1512 pass, 5 fail. `biome check` по `frontend` и `runners` чистый, `tsc --noEmit` без ошибок. Полный гейт `scripts/agent-gate.ts` после этих правок не гонял.
+
+### 1. Владелец правил достижений (TST-08)
+
+`frontend/profile/logic/src/view-profile/profile-achievements.test.ts`: шапка переписана, добавлены тесты на `load`, все зелёные (18 pass):
+- входы источников: `userId`, `mentorId`, `authorId`, `status: 'published'`; `getUserStudy` один раз; всего четыре чтения;
+- полный набор в порядке набора и отдача участий;
+- отказ каждого источника: вида нет, узел не отказывает; отказал один из двух источников автора, второй дал — автор остаётся;
+- `skip` для каждого из трёх видов: источники не читаются, вида в ответе нет, `study` отдаётся ровно когда студент не пропущен.
+
+Удалено у других владельцев:
+
+| Файл → тест | Действие | Что защищал → где покрыто |
+|---|---|---|
+| `profile.scode.test.ts` → «шесть чтений по цели…» | переименован («карточка читает человека, отзывы и достижения; getUserMentoring не зовётся»); убраны проверки входов `getUserStudy`, `listStreams`, `listCourses`, `listModules` | входы источников достижений → `profile-achievements.test.ts`; в тесте карточки остались набор имён чтений, вход `getUserReviewStats`, отсутствие `getUserMentoring` |
+| `profile.scode.test.ts` → строки таблицы отказов `listStreams`, `listCourses`, `listModules` | удалены | отказ источника → вида нет → тест `load`; осталась строка `getUserReviewStats` |
+| `profile.scode.test.ts` → строка `getUserStudy` | убрана только проверка `achievements` (осталась `studies: { rows: [], more: 0 }`, это поведение карточки) | вид «студент» при отказе → тест `load` |
+| `profile.scode.test.ts` → «достижения — по источникам в порядке набора» | оставлен | единственная проверка, что карточка берёт достижения из `load` |
+| `profile-message-received.ncode.test.ts` → таблица отказов (5 строк) | заменена одним тестом «отказ чтения имени (`getUsersByIds`) — уведомление готово без человека…» | четыре отказа источников → тест `load`; отказ имени — поведение уведомления, поэтому остался |
+| `profile-message-received.ncode.test.ts` → «чтения» | убраны входы `getUserStudy`, `listStreams`, `listCourses`, `listModules` и `toHaveLength(6)`; остались `getMessage` по `messageId` и `getUsersByIds` по `fromUserId` | входы источников → тест `load` |
+| `profile-message-received.ncode.test.ts` → полный набор | оставлен | единственная проверка, что уведомление берёт достижения из `load` |
+
+`profile-authoring.scode.test.ts` оставлен без правок: он проверяет свои чтения окна (курсы без статуса, модули `published`), а не `skip`. Неиспользуемые импорты в `profile.scode.test.ts` убраны.
+
+### 2. Сужение данных до `PersonVo` (red, 3 теста)
+
+Ожидания `toStrictEqual` теперь `applicant: ProfilePerson.of(...)` и `mentor: ProfilePerson.of(...)`, без `{ person, communityUrl }`. Убраны импорты `COMMUNITY_URL`.
+- `enrollment-request.scode.test.ts`: хелпер `applicant()` и два теста с названием потока.
+- `group-request.scode.test.ts`: «заявка ждёт решения…».
+- `stream-card.scode.test.ts`: «зритель: название, описание, ментор…».
+
+Красные потому, что код отдаёт старую форму.
+
+### 3. Пример окна «Учёба» с переключателями
+
+В `SCREEN_CASES` в `runners/u7-bot/src/ui/open-school-bot.preview.test.ts` добавлено `[ProfileStudyScreenDef, 'switches']` (после `empty`). Красные: `снимки примеров экранов набора > profileStudy switches` и тест полноты. Снимок создаст автор вместе с примером в Def.
+
+### 4. e2e
+
+В `profile.e2e.test.ts` убрана проверка `not.toContain('имя ещё не указано')` на первой карточке новичка. Остаётся `toContain('👤 Без имени')`, а саму пометку держит снимок превью. Эта проверка стала слабее: она проходит и при пометке. Комментарий в шапке без ссылки на `frontend/app`.
+
+### Красные сейчас
+
+Всего 5: пример `profileStudy switches`, полнота таблицы снимков и три теста данных `PersonVo`. Файлы `conductor/` не менял.
+
+## Отчёт dmg-ui-author (Ф12, ревью П-3…П-6)
+
+Статус: готово. Все пять пунктов выполнены, гейт зелёный.
+
+**1. `reads` окон = то, что читается.**
+- `ProfileAchievements.load` перегружен по `skip`. Порт требует только источники, которые не пропущены (типы `AchievementReadSkipStudent`, `AchievementReadSkipMentor` и `AchievementReadSkipAuthor` в `profile-achievements.types.ts`). Без `skip` или с `skip` общего вида (`AchievementKind`) нужен полный порт.
+- Из `reads` окна «Менторство» убран `ListStreamsUcDef`. Остальные два окна и так объявляли ровно читаемое.
+- В теле `load` один сужающий `as AchievementRead` с комментарием: пропущенные источники там не вызываются, а необъявленный UC `DeclaredReads` всё равно отклонил бы.
+
+**2. Описания Def и примеров.**
+- Убраны «пометка и ник» и «подсказка и кнопка группы» в Def и примерах:
+  - `profile.screen.ts` (описание экрана и пример `ownTemporary`);
+  - `profile-message-sent.screen.ts`;
+  - `profile-message-received.notification.ts`;
+  - `streamCard`, `enrollmentRequest`, `groupRequest`, `streamEnroll`, `streamStudents`, `studentHistory`, `streamInvite`.
+- На `noNick` трёх экранов теперь «строки со ссылкой нет, связаться — через «Профиль»» (на карточке потока — «через «Ментор»»).
+- Описания самих экранов `streamCard`, `enrollmentRequest`, `groupRequest` тоже обновлены («ник-ссылка, без ника — только имя»).
+
+**3. Данные трёх экранов сужены до `PersonVo`.**
+- Схемы: `stream-data.ts` (`mentor`), `enrollment-request-data.ts` и `student-group-data.ts` (`applicant`). Примеры переведены с `PersonContactExample.of(...)` на простого человека.
+- Коды `StreamCardScreenCode`, `GroupRequestScreenCode` и `EnrollmentRequestScreenCode` больше не принимают `communityUrl`. Конструкторы и вызовы в `streams-codes.ts` обновлены, JSDoc поправлен.
+- Виды берут `data.applicant.name` и `data.mentor.name`.
+- `ContactLinks.of` принимает необязательный `communityUrl`: виды этих трёх экранов используют только ник и `hasNick`. Без адреса кнопка группы не строится.
+- `communityUrl` в фактах `streams` и `courses` оставлен. Он нужен `streamEnroll` и `streamInvite`, у которых данные остались `PersonContactVo`. В фактах сужать нечего.
+- В `profile.screen.ts` я нашёл отдельные формулировки «подсказка и кнопка группы сообщества» для профиля и форм. Они верны и остались.
+
+**4. Пример `switches` у `ProfileStudyScreenDef`.**
+- Данные: `otherAchievements: ['mentor', 'author']`.
+- Снимок: `bun test -u` только по превью-тесту. Добавился один хунк `profileStudy switches` с кнопками `[🧑‍🏫 Менторство] [✍️ Авторство]`, остальные снимки не менялись.
+
+**5. Info.**
+- JSDoc `profile.view.ts` («имя (временное — как есть)»).
+- `@see` в `profile-windows.ts` теперь ведёт и на `profile-windows-switch.scode.test.ts`.
+- Перенос строк JSDoc в `profile-study.scode.ts` и `group-request.view.ts`.
+- `@see` у `profile-achievements.ts` оставлен как есть: тест теперь покрывает и `load`.
+
+**Проверки**
+- `bunx tsc --noEmit` и `biome` чистые, 2 предупреждения не мои.
+- `bun run arch:check`: нарушений 0.
+- `bun run graph`: узлов 697, рёбер 1232 (на ребро меньше: убрано `profileMentoring → listStreams`).
+- `bunx dmg-core docs gen` выполнен.
+- `bun run scripts/agent-gate.ts`: полный check зелёный, в списке есть `runners/u7-bot`.
+- Чужие тесты не правил.
