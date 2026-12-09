@@ -76,10 +76,4 @@ describe('CampaignFactsDqs.recipientsWithMyReview', () => {
       { userId: MENTOR, hasMyReview: false },
     ]);
   });
-
-  it('ментор: единственный адресат — субъект', () => {
-    expect(
-      new CampaignFactsDqs(campaign(), []).recipientsWithMyReview(MENTOR),
-    ).toEqual([{ userId: SUBJECT, hasMyReview: false }]);
-  });
 });

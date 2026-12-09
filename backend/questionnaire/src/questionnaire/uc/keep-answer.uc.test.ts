@@ -19,7 +19,7 @@ import {
 } from './questionnaire-uc.fixture';
 
 // UC `keepAnswer`: «оставить» прежний ответ текущего вопроса. Policy —
-// `isRespondent`. Правила — в агрегате (`questionnaire.ar.keep.test.ts`); здесь —
+// `isRespondent`. Правила — в агрегате (`questionnaire.ar.test.ts`); здесь —
 // проводка: запись, событие завершения, вход, доступ (TST-03).
 
 let env: ReturnType<typeof makeEnv>;

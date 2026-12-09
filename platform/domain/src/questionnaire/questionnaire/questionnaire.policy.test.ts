@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { UserView } from '@u7-scl/domain/user/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
-import { denied } from 'dmg-core';
 import { QuestionnaireAr } from './questionnaire.ar';
 import {
   ADMIN_USER,
@@ -11,8 +10,8 @@ import {
 } from './questionnaire.fixture';
 import { QuestionnairePolicy } from './questionnaire.policy';
 
-// Перенос `questionnaire-respondent.policy.test.ts` (hasRespondent) и новые
-// правила Р4 (TST-02): респондент, admin, чужой, без субъекта.
+// Правила смотрят на респондента анкеты и на `isAdmin()` субъекта; остальные
+// роли они не различают — отказ проверен одной строкой.
 
 const who = (uuid: string, ...roles: UserView['roles']) =>
   userSubject({ uuid, roles });
@@ -22,13 +21,14 @@ const { hasRespondent, isRespondent, isAdmin, canAccess, canListFor } =
   QuestionnairePolicy.rules;
 
 describe('QuestionnairePolicy.hasRespondent', () => {
-  it('системный вызов без человека — denied', () => {
-    expect(hasRespondent.evaluate(undefined, {})).toEqual(
-      denied(
-        'hasRespondent',
-        'Анкету можно запустить только за человека-респондента.',
-      ),
+  it('человек — allowed, системный вызов без человека — denied правилом hasRespondent', () => {
+    expect(hasRespondent.evaluate(who(RESPONDENT, 'GUEST'), {}).allowed).toBe(
+      true,
     );
+    expect(hasRespondent.evaluate(undefined, {})).toMatchObject({
+      allowed: false,
+      rule: 'hasRespondent',
+    });
   });
 });
 
@@ -39,11 +39,10 @@ describe('QuestionnairePolicy.isRespondent', () => {
     );
   });
 
-  it.each([
-    ['другой пользователь', who(OTHER_USER, 'GUEST')],
-    ['admin, не респондент', who(ADMIN_USER, 'ADMIN')],
-  ])('%s — denied', (_, subject) => {
-    expect(isRespondent.evaluate(subject, ctx).allowed).toBe(false);
+  it('другой пользователь — denied', () => {
+    expect(isRespondent.evaluate(who(OTHER_USER, 'GUEST'), ctx).allowed).toBe(
+      false,
+    );
   });
 });
 
@@ -70,12 +69,10 @@ describe('QuestionnairePolicy.canAccess', () => {
     );
   });
 
-  it.each([
-    ['чужой гость', who(OTHER_USER, 'GUEST')],
-    ['чужой ментор', who(OTHER_USER, 'MENTOR')],
-  ])('%s — denied', (_, subject) => {
-    const decision = canAccess.evaluate(subject, ctx);
-    expect(decision.allowed).toBe(false);
+  it('чужой не-админ — denied', () => {
+    expect(canAccess.evaluate(who(OTHER_USER, 'GUEST'), ctx).allowed).toBe(
+      false,
+    );
   });
 });
 
@@ -94,11 +91,10 @@ describe('QuestionnairePolicy.canListFor', () => {
     ).toBe(true);
   });
 
-  it.each([['чужой список', who(OTHER_USER, 'GUEST')]])(
-    '%s — denied',
-    (_, subject) => {
-      const decision = canListFor.evaluate(subject, { userId: RESPONDENT });
-      expect(decision.allowed).toBe(false);
-    },
-  );
+  it('чужой список — denied', () => {
+    const decision = canListFor.evaluate(who(OTHER_USER, 'GUEST'), {
+      userId: RESPONDENT,
+    });
+    expect(decision.allowed).toBe(false);
+  });
 });

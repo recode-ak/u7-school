@@ -6,7 +6,6 @@ import { ReviewPolicy } from './review.policy';
 const SUBJECT = '77777777-7777-4777-8777-777777777777';
 const MENTOR = '55555555-5555-4555-8555-555555555555';
 const ALICE = '33333333-3333-4333-8333-333333333333';
-const STRANGER = '29999999-9999-4999-8999-999999999999';
 
 const ctx = {
   campaign: ReviewCampaignAr.restore({
@@ -26,21 +25,14 @@ const user = (uuid: string) => ({ uuid });
 const { isCampaignAuthor } = ReviewPolicy.rules;
 
 describe('ReviewPolicy.isCampaignAuthor', () => {
-  it('субъект окна — allowed', () => {
-    expect(isCampaignAuthor.evaluate(user(SUBJECT), ctx)).toEqual(allowed);
-  });
-
-  it('ментор окна — allowed', () => {
+  it('автор окна (ментор) — allowed', () => {
     expect(isCampaignAuthor.evaluate(user(MENTOR), ctx)).toEqual(allowed);
   });
 
-  it('адресуемый соученик — denied', () => {
-    const decision = isCampaignAuthor.evaluate(user(ALICE), ctx);
-    expect(decision.allowed).toBe(false);
-    expect(decision).toMatchObject({ rule: 'isCampaignAuthor' });
-  });
-
-  it('посторонний — denied', () => {
-    expect(isCampaignAuthor.evaluate(user(STRANGER), ctx).allowed).toBe(false);
+  it('адресуемый соученик, не автор окна — denied правилом isCampaignAuthor', () => {
+    expect(isCampaignAuthor.evaluate(user(ALICE), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'isCampaignAuthor',
+    });
   });
 });

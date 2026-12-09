@@ -17,7 +17,7 @@ import {
 } from './questionnaire-uc.fixture';
 
 // UC `goBack`: возврат к предыдущему вопросу маршрута. Policy — `isRespondent`.
-// Решения по маршруту — в агрегате (`questionnaire.ar.back.test.ts`); здесь —
+// Решения по маршруту — в агрегате (`questionnaire.ar.test.ts`); здесь —
 // проводка: загрузка, запись, вход, доступ (TST-03).
 
 let env: ReturnType<typeof makeEnv>;

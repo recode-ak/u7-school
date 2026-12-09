@@ -20,7 +20,7 @@ import {
 import { SkipClarificationUc } from './skip-clarification.uc';
 
 // UC `skipClarification`: «Пропустить» шаг уточнения. Policy — `isRespondent`.
-// Правила шага — в агрегате (`questionnaire.ar.clarification.test.ts`); здесь —
+// Правила шага — в агрегате (`questionnaire.ar.test.ts`); здесь —
 // проводка: запись, событие завершения, вход, доступ (TST-03).
 
 let env: ReturnType<typeof makeEnv>;
