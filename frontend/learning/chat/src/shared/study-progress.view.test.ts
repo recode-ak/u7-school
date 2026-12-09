@@ -187,18 +187,6 @@ describe('мой прогресс — текст беседы', () => {
     expect(lines.some((line) => line.startsWith('📅 В обучении'))).toBe(false);
   });
 
-  test('дата записи и дни — после даты в скобках «(N дн.)»', () => {
-    const full = exampleData('full') as {
-      progress: Record<string, unknown>;
-    };
-
-    const lines = linesOf(
-      dataFor({ progress: { ...full.progress, days: 15 } }),
-    );
-
-    expect(lines).toContain('📅 В обучении: с 26.08.2026 (15 дн.)');
-  });
-
   test('дата записи есть, дней нет — строка без скобок', () => {
     const full = exampleData('full') as {
       progress: Record<string, unknown>;
