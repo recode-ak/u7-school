@@ -43,15 +43,15 @@ const run = (stream: StreamAr, student: StudentAr) =>
   new StudentReinstatementDcs(stream, student).reinstate(AT);
 
 describe('StudentReinstatementDcs.reinstate', () => {
-  it('текущий шаг в снимке — шаги и текущий прежние, студент active', () => {
-    const steps = [completed(A, T0, T0 + DAY), issued(B, T0 + DAY)];
-    const student = abandoned(B, steps);
+  it('текущий шаг в снимке — шаги и текущий прежние, даже если раньше есть незавершённый; студент active', () => {
+    const steps = [completed(A, T0, T0 + DAY), issued(C, T0 + DAY)];
+    const student = abandoned(C, steps);
 
     expectOk(run(streamOf(A, B, C), student));
 
     const snapshot = student.snapshot();
     expect(snapshot.status).toBe('active');
-    expect(snapshot.currentStepId).toBe(B);
+    expect(snapshot.currentStepId).toBe(C);
     expect(snapshot.steps).toEqual(steps);
     expect(snapshot.activeSince).toBe(AT);
   });
@@ -90,24 +90,6 @@ describe('StudentReinstatementDcs.reinstate', () => {
     expect(snapshot.status).toBe('active');
     expect(snapshot.currentStepId).toBe(GONE);
     expect(snapshot.steps).toEqual(steps);
-  });
-
-  it('записей шагов нет, первый шаг снимка — текущий: он выдан в at', () => {
-    const student = abandoned(A);
-
-    expectOk(run(streamOf(A, B), student));
-
-    expect(student.snapshot().currentStepId).toBe(A);
-    expect(student.snapshot().steps).toEqual([issued(A, AT)]);
-  });
-
-  it('записей шагов нет, текущий вне снимка — выдан первый шаг снимка', () => {
-    const student = abandoned(GONE);
-
-    expectOk(run(streamOf(A, B), student));
-
-    expect(student.snapshot().currentStepId).toBe(A);
-    expect(student.snapshot().steps).toEqual([issued(A, AT)]);
   });
 
   it('пустой снимок — без падения: студент active, текущий прежний', () => {

@@ -4,7 +4,7 @@ import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StreamMembersDqs } from './stream-members.dqs';
 import { StudentAr } from './student/student.ar';
-import { openSession, stored } from './student/student.fixture';
+import { stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 
 // `facts` — вход правила `studentsSettled` (бывш. порт `StreamStudents.factsOf`,
@@ -41,16 +41,16 @@ const withActivity = (
 
 const stream = StreamAr.restore(streamStored('active'));
 
-describe('StreamMembersDqs.facts', () => {
-  it('факт по каждому студенту: статус, settled, inProgress, neverStarted', () => {
-    const facts = new StreamMembersDqs(stream, [
-      withActivity(testUuid(1), 'enrolled'),
-      withActivity(testUuid(2), 'active', 2),
-      withActivity(testUuid(3), 'abandoned'),
-      withActivity(testUuid(4), 'advanced', 2),
-      withActivity(testUuid(5), 'not_advanced', 2),
-      withActivity(testUuid(6), 'unfinished', 2),
-    ]).facts();
+describe('StreamMembersDqs — заявки в потоке', () => {
+  const students = () => [
+    withActivity(testUuid(1), 'active', 2),
+    withActivity(testUuid(2), 'requested'),
+    withActivity(testUuid(3), 'declined'),
+    withActivity(testUuid(4), 'abandoned'),
+  ];
+
+  it('facts — все записи потока: заявка не settled (блокирует завершение), отклонённая settled; поля — вопросы записи', () => {
+    const facts = new StreamMembersDqs(stream, students()).facts();
     expect(
       facts.map((f) => [
         f.studentId,
@@ -60,35 +60,12 @@ describe('StreamMembersDqs.facts', () => {
         f.neverStarted,
       ]),
     ).toEqual([
-      [testUuid(1), 'enrolled', false, true, false],
-      [testUuid(2), 'active', false, true, false],
-      [testUuid(3), 'abandoned', true, false, true],
-      [testUuid(4), 'advanced', true, false, false],
-      [testUuid(5), 'not_advanced', true, false, false],
-      [testUuid(6), 'unfinished', true, false, false],
+      [testUuid(1), 'active', false, true, false],
+      [testUuid(2), 'requested', false, false, false],
+      [testUuid(3), 'declined', true, false, false],
+      [testUuid(4), 'abandoned', true, false, true],
     ]);
-    expect(facts[0]?.userId).toBe(`11111111-1111-4111-8111-111111111111`);
-  });
-});
-
-describe('StreamMembersDqs — заявки в потоке', () => {
-  const students = () => [
-    withActivity(testUuid(1), 'active', 2),
-    withActivity(testUuid(2), 'requested'),
-    withActivity(testUuid(3), 'declined'),
-    withActivity(testUuid(4), 'abandoned'),
-  ];
-
-  it('facts — все записи потока: заявка не settled (блокирует завершение), отклонённая settled', () => {
-    const facts = new StreamMembersDqs(stream, students()).facts();
-    expect(
-      facts.map((f) => [f.studentId, f.status, f.settled, f.inProgress]),
-    ).toEqual([
-      [testUuid(1), 'active', false, true],
-      [testUuid(2), 'requested', false, false],
-      [testUuid(3), 'declined', true, false],
-      [testUuid(4), 'abandoned', true, false],
-    ]);
+    expect(facts[0]?.userId).toBe('11111111-1111-4111-8111-111111111111');
   });
 
   it('memberFacts — только участники: заявки и отклонённой нет, статус и факты прежние', () => {
@@ -149,11 +126,6 @@ describe('StreamMembersDqs.requests', () => {
       ),
     ).toEqual([testUuid(1), testUuid(2), testUuid(3)]);
   });
-
-  it('заявок нет — пусто', () => {
-    expect(ids(at(testUuid(1), 'active', 1))).toEqual([]);
-    expect(ids()).toEqual([]);
-  });
 });
 
 describe('StreamMembersDqs.roster', () => {
@@ -161,15 +133,6 @@ describe('StreamMembersDqs.roster', () => {
     new StreamMembersDqs(stream, students).roster(AT);
   const lag = (...students: StudentAr[]) =>
     roster(...students).map((r) => r.lagLevel);
-
-  it('запись на студента, порядок входа, hoursSinceLastActivity', () => {
-    const res = roster(
-      withActivity(testUuid(1), 'active', 3),
-      withActivity(testUuid(2), 'active', 5),
-    );
-    expect(res.map((r) => r.studentId)).toEqual([testUuid(1), testUuid(2)]);
-    expect(res[0]?.hoursSinceLastActivity).toBe(3);
-  });
 
   it('студент без шагов — on_track, 0 часов', () => {
     const res = roster(withActivity(testUuid(1), 'active'));
@@ -179,12 +142,6 @@ describe('StreamMembersDqs.roster', () => {
       hasActivity: false,
     });
     expect(res[0]?.lagReason).toBeUndefined();
-  });
-
-  it('есть шаги — hasActivity true', () => {
-    expect(roster(withActivity(testUuid(1), 'active', 3))[0]?.hasActivity).toBe(
-      true,
-    );
   });
 
   it('lagReason: по часам — pause, по медиане — pace, иначе нет', () => {
@@ -218,33 +175,21 @@ describe('StreamMembersDqs.roster', () => {
     ]);
   });
 
-  it('терминальные статусы — всегда on_track', () => {
-    expect(
-      lag(
-        withActivity(testUuid(1), 'abandoned', 30 * 24),
-        withActivity(testUuid(2), 'advanced', 30 * 24),
-        withActivity(testUuid(3), 'not_advanced', 30 * 24),
-      ),
-    ).toEqual(['on_track', 'on_track', 'on_track']);
+  it('ушедший — on_track при любой давности активности', () => {
+    expect(lag(withActivity(testUuid(1), 'abandoned', 30 * 24))).toEqual([
+      'on_track',
+    ]);
   });
 
-  it('медиана: on_track по времени, но отстаёт на 30%+ → lagging', () => {
-    // 1 ч и 50 ч: медиана 25.5, порог 33.15
+  it('медиана считается только по учащимся: ушедшие с давней активностью её не сдвигают', () => {
+    // учащиеся 1 ч и 50 ч: медиана 25.5, 50 ч — lagging; с ушедшим (30 суток) в медиане было бы 50
     expect(
       lag(
         withActivity(testUuid(1), 'active', 1),
         withActivity(testUuid(2), 'active', 50),
+        withActivity(testUuid(3), 'abandoned', 30 * 24),
       ),
-    ).toEqual(['on_track', 'lagging']);
-  });
-
-  it('медиана считается только по учащимся: ушедшие с давней активностью её не сдвигают', () => {
-    expect(
-      lag(
-        withActivity(testUuid(1), 'active', 10),
-        withActivity(testUuid(2), 'abandoned', 3 * 24),
-      ),
-    ).toEqual(['on_track', 'on_track']);
+    ).toEqual(['on_track', 'lagging', 'on_track']);
   });
 });
 
@@ -277,26 +222,12 @@ describe('StreamMembersDqs.roster — «активен с» (возврат вы
   const roster = (...students: StudentAr[]) =>
     new StreamMembersDqs(stream, students).roster(AT);
 
-  it('hasActivity — по шагам и занятиям, activeSince его не даёт', () => {
+  it('hasActivity — по шагам, activeSince его не даёт', () => {
     const res = roster(
       withSince(testUuid(1), 30 * 24, 2),
       withSince(testUuid(2), undefined, 2),
     );
     expect(res.map((r) => r.hasActivity)).toEqual([true, false]);
-  });
-
-  it('без шагов, activeSince 10 часов назад — отсчёт от activeSince', () => {
-    const [entry] = roster(withSince(testUuid(1), undefined, 10));
-    expect(entry).toMatchObject({
-      lagLevel: 'on_track',
-      hoursSinceLastActivity: 10,
-      hasActivity: false,
-    });
-  });
-
-  it('activeSince раньше последнего шага — отсчёт от шага (как раньше)', () => {
-    const [entry] = roster(withSince(testUuid(1), 3, 100));
-    expect(entry?.hoursSinceLastActivity).toBe(3);
   });
 
   it('вернувшийся (шаг 30 суток назад): on_track, часы от activeSince, и не тянет медиану вверх — медленный сосед получает pace', () => {
@@ -314,53 +245,5 @@ describe('StreamMembersDqs.roster — «активен с» (возврат вы
       ['on_track', undefined],
       ['lagging', 'pace'],
     ]);
-  });
-});
-
-describe('StreamMembersDqs.roster — занятие (ФР-17)', () => {
-  const withSession = (
-    uuid: string,
-    stepHoursAgo: number | undefined,
-    actionHoursAgo: number,
-  ) =>
-    StudentAr.restore(
-      stored('active', {
-        uuid,
-        userId: `11111111-1111-4111-8111-11111111111${uuid.at(-1)}`,
-        steps:
-          stepHoursAgo === undefined
-            ? []
-            : [
-                {
-                  stepId: STEP,
-                  status: 'completed',
-                  issuedAt: hoursAgo(stepHoursAgo + 1),
-                  completedAt: hoursAgo(stepHoursAgo),
-                },
-              ],
-        studySessions: [
-          openSession(hoursAgo(actionHoursAgo), {
-            lastActionAt: hoursAgo(actionHoursAgo),
-          }),
-        ],
-      }),
-    );
-  const roster = (...students: StudentAr[]) =>
-    new StreamMembersDqs(stream, students).roster(AT);
-
-  it('начатое занятие без отметки шага — не отстаёт: активность по lastActionAt', () => {
-    // Последний шаг 5 суток назад — отстаёт; занятие начато 2 часа назад
-    const [entry] = roster(withSession(testUuid(1), 5 * 24, 2));
-
-    expect(entry).toMatchObject({
-      lagLevel: 'on_track',
-      hoursSinceLastActivity: 2,
-    });
-  });
-
-  it('только занятие, шагов нет — часы считаются от занятия, а не 0', () => {
-    const [entry] = roster(withSession(testUuid(1), undefined, 3));
-
-    expect(entry?.hoursSinceLastActivity).toBe(3);
   });
 });

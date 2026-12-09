@@ -4,7 +4,6 @@ import { StepCompletionDcs } from './step-completion.dcs';
 import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StudentAr } from './student/student.ar';
-import { StudentEvents } from './student/student.events';
 import { openSession, stored, T0, T1 } from './student/student.fixture';
 
 // Перенос `StreamDs.completeStep` / `tryIssueTailStep` (stream-ds.test.ts):
@@ -106,27 +105,8 @@ describe('StepCompletionDcs.completeStep — уровни', () => {
 describe('StepCompletionDcs.completeStep — отказы и повторы', () => {
   it('шага нет в потоке — STUDENT_STEP_NOT_IN_STREAM (проверяется раньше «не выдан»)', () => {
     const st = studentAt(S11a);
-    const error = expectErr(
-      run(streamOf(small), st, S21),
-      'STUDENT_STEP_NOT_IN_STREAM',
-    );
-    expect(error.kind).toBe('validation');
+    expectErr(run(streamOf(small), st, S21), 'STUDENT_STEP_NOT_IN_STREAM');
     expect(st.snapshot().steps).toHaveLength(1);
-  });
-
-  it('шаг вне потока без занятия — STUDENT_STEP_NOT_IN_STREAM (проверяется раньше «нужно занятие»)', () => {
-    const st = StudentAr.restore(
-      stored('active', {
-        currentStepId: S11a,
-        steps: [{ stepId: S11a, status: 'issued', issuedAt: T0 }],
-      }),
-    );
-
-    expectErr(
-      new StepCompletionDcs(streamOf(small), st).completeStep(S21, T1),
-      'STUDENT_STEP_NOT_IN_STREAM',
-    );
-    expect(st.snapshot().studySessions ?? []).toEqual([]);
   });
 
   it('шаг в потоке, но студенту не выдан — STUDENT_STEP_NOT_ISSUED', () => {
@@ -138,67 +118,13 @@ describe('StepCompletionDcs.completeStep — отказы и повторы', ()
 
   it('повтор завершённого шага в новом занятии — already_completed с currentStepId студента', () => {
     const st = studentAt(S11a);
-    expectOk(run(streamOf(small), st, S11a));
+    expectOk(run(streamOf(multi), st, S11a));
     expectOk(st.startSession(T1));
-    expect(expectOk(run(streamOf(small), st, S11a))).toEqual({
+    expect(expectOk(run(streamOf(multi), st, S11a))).toEqual({
       level: 'already_completed',
       currentStepId: S11b,
     });
     expect(st.snapshot().steps).toHaveLength(2);
-  });
-});
-
-describe('StepCompletionDcs.completeStep — закрытая запись и событие программы', () => {
-  const tail = [
-    ...small,
-    {
-      projectId: NEW_P,
-      projectTitle: 'П2',
-      lessons: [{ lessonId: NEW_L, lessonTitle: 'У2', stepIds: [NEW_S] }],
-    },
-  ];
-
-  it('запись закрыта (исход поставлен) — STUDENT_STUDY_CLOSED, «хвост» расширенного снимка не выдаётся', () => {
-    const st = StudentAr.restore(
-      stored('advanced', {
-        currentStepId: S11b,
-        steps: [
-          { stepId: S11a, status: 'completed', issuedAt: T0, completedAt: T0 },
-          { stepId: S11b, status: 'completed', issuedAt: T0, completedAt: T0 },
-        ],
-      }),
-    );
-    const before = st.snapshot();
-
-    const error = expectErr(
-      run(streamOf(tail), st, S11b),
-      'STUDENT_STUDY_CLOSED',
-    );
-
-    expect(error.kind).toBe('conflict');
-    expect(st.snapshot()).toEqual(before);
-    expect(st.snapshot().steps.some((s) => s.stepId === NEW_S)).toBe(false);
-  });
-
-  it('последний шаг публикует programFinished один раз; повтор в новом занятии — already_completed без события', () => {
-    const st = studentAt(S11a);
-    expectOk(run(streamOf(small), st, S11a));
-    st.pullEvents();
-
-    expect(expectOk(run(streamOf(small), st, S11b))).toEqual({
-      level: 'stream',
-      completed: true,
-    });
-    expect(st.pullEvents().map((e) => e.name)).toEqual([
-      StudentEvents.programFinished.name,
-      StudentEvents.sessionClosed.name,
-    ]);
-
-    expectOk(st.startSession(T1));
-    expect(expectOk(run(streamOf(small), st, S11b)).level).toBe(
-      'already_completed',
-    );
-    expect(st.pullEvents()).toEqual([]);
   });
 });
 
@@ -267,12 +193,23 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
     expect(st.snapshot().steps).toHaveLength(2);
   });
 
-  it('хвостовой шаг уже выдан — в новом занятии already_completed (дубля нет)', () => {
-    const st = finished();
-    expectOk(st.startSession(T1));
-    expectOk(run(streamOf(extended), st, S11b));
-    const again = expectOk(run(streamOf(extended), st, S11b));
-    expect(again.level).toBe('already_completed');
+  it('текущий завершён, а хвостовой шаг уже выдан (запись прежнего формата) — already_completed, дубля нет', () => {
+    const st = StudentAr.restore(
+      stored('active', {
+        currentStepId: S11b,
+        steps: [
+          { stepId: S11a, status: 'completed', issuedAt: T0, completedAt: T0 },
+          { stepId: S11b, status: 'completed', issuedAt: T0, completedAt: T0 },
+          { stepId: NEW_S, status: 'issued', issuedAt: T0 },
+        ],
+        studySessions: [openSession(T0)],
+      }),
+    );
+
+    expect(expectOk(run(streamOf(extended), st, S11b))).toEqual({
+      level: 'already_completed',
+      currentStepId: S11b,
+    });
     expect(st.snapshot().steps.filter((s) => s.stepId === NEW_S)).toHaveLength(
       1,
     );
@@ -309,17 +246,6 @@ describe('StepCompletionDcs.completeStep — ближайший незаверш
     );
   });
 
-  it('B зачтён: после перехода на C отметка C проходит без STEP_NOT_CURRENT', () => {
-    const st = studentAt(A);
-    expectOk(st.creditStep(B, T0));
-    expectOk(run(streamOf(abc), st, A));
-
-    expect(expectOk(run(streamOf(abc), st, C))).toEqual({
-      level: 'stream',
-      completed: true,
-    });
-  });
-
   it('зачтённый впереди шаг на границе урока: уровень lesson по месту отмеченного шага', () => {
     const st = studentAt(S11b);
     expectOk(st.creditStep(S12, T0));
@@ -332,7 +258,7 @@ describe('StepCompletionDcs.completeStep — ближайший незаверш
     expect(st.snapshot().currentStepId).toBe(S21);
   });
 
-  it('все дальнейшие шаги зачтены — stream, programFinished один раз, занятие program_end', () => {
+  it('все дальнейшие шаги зачтены — уровень stream', () => {
     const st = studentAt(A);
     expectOk(st.creditStep(B, T0));
     expectOk(st.creditStep(C, T0));
@@ -341,32 +267,6 @@ describe('StepCompletionDcs.completeStep — ближайший незаверш
       level: 'stream',
       completed: true,
     });
-    expect(st.pullEvents().map((e) => e.name)).toEqual([
-      StudentEvents.programFinished.name,
-      StudentEvents.sessionClosed.name,
-    ]);
-    const sessions = st.snapshot().studySessions ?? [];
-    expect(sessions.at(-1)?.closedBy).toBe('program_end');
-
-    expectOk(st.startSession(T1));
-    expect(expectOk(run(streamOf(abc), st, A)).level).toBe('already_completed');
-    expect(st.pullEvents()).toEqual([]);
-  });
-
-  it('предпоследний закрыт, последний зачтён — stream и programFinished', () => {
-    const st = studentAt(A);
-    expectOk(run(streamOf(abc), st, A));
-    expectOk(st.creditStep(C, T0));
-    st.pullEvents();
-
-    expect(expectOk(run(streamOf(abc), st, B))).toEqual({
-      level: 'stream',
-      completed: true,
-    });
-    expect(st.pullEvents().map((e) => e.name)).toEqual([
-      StudentEvents.programFinished.name,
-      StudentEvents.sessionClosed.name,
-    ]);
   });
 
   it('застрявший (текущий завершён, следующий зачтён) — повторная отметка выдаёт ближайший незавершённый', () => {

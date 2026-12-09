@@ -81,14 +81,6 @@ const dqs = (student: StudentAr, snap: Snapshot = snapshot) =>
   new StudentProgressDqs(snap, student);
 
 describe('StudentProgressDqs.computeProgress', () => {
-  it('0/4 — только начал', () => {
-    expect(dqs(studentOf([open(A)])).computeProgress()).toEqual({
-      completed: 0,
-      total: 4,
-      percent: 0,
-    });
-  });
-
   it('3/4 — многопроектный', () => {
     expect(
       dqs(studentOf([done(A), done(B), done(C), open(D)])).computeProgress(),
@@ -143,6 +135,11 @@ describe('StudentProgressDqs.buildNavigationTree', () => {
       totalLessons: 2,
     });
     expect(tree.projects[1]?.status).toBe('locked');
+
+    const mixed = dqs(
+      studentOf([done(A), open(B), done(C)]),
+    ).buildNavigationTree();
+    expect(mixed.projects[0]?.status).toBe('current');
   });
 
   it('всё пройдено — проекты completed', () => {
@@ -203,10 +200,19 @@ describe('StudentProgressDqs.computeProjectLevelProgress', () => {
 });
 
 describe('StudentProgressDqs.computeStreamProjectProgress', () => {
-  it('0/2, 1/2, 2/2', () => {
+  it('0/2 (пока не пройдены все уроки проекта), 1/2, 2/2', () => {
     const f = (steps: Step[]) =>
       dqs(studentOf(steps)).computeStreamProjectProgress();
-    expect(f([done(A)])).toEqual({ completed: 0, total: 2, percent: 0 });
+    expect(f([done(A), done(B)])).toEqual({
+      completed: 0,
+      total: 2,
+      percent: 0,
+    });
+    expect(f([done(A), done(C)])).toEqual({
+      completed: 0,
+      total: 2,
+      percent: 0,
+    });
     expect(f([done(A), done(B), done(C)])).toEqual({
       completed: 1,
       total: 2,
@@ -257,12 +263,14 @@ describe('StudentProgressDqs.getStepLessonProgress', () => {
 });
 
 describe('StudentProgressDqs.stepPosition', () => {
-  it('индексы и заголовки (1-based) и размер урока; неизвестный шаг — null', () => {
-    expect(dqs(studentOf([])).stepPosition(C)).toMatchObject({
+  it('индексы (1-based), заголовки и размер урока; неизвестный шаг — null', () => {
+    expect(dqs(studentOf([])).stepPosition(C)).toEqual({
       projectIndex: 1,
       projectTitle: 'П1',
       lessonIndex: 2,
       lessonTitle: 'У1.2',
+      stepIndex: 1,
+      totalSteps: 1,
     });
     expect(dqs(studentOf([])).stepPosition(UNKNOWN)).toBeNull();
   });
@@ -281,8 +289,7 @@ const timing = (steps: Step[], ...sessions: StudySession[]) => {
 };
 
 describe('StudentProgressDqs.computeStepTimeStats', () => {
-  it('нет шагов → все нули; незавершённые пропускаются', () => {
-    expect(timing([], WHOLE).stats).toEqual(NO_TIME);
+  it('незавершённые шаги пропускаются: все нули', () => {
     expect(timing([open(A)], WHOLE).stats).toEqual(NO_TIME);
   });
 
@@ -292,21 +299,12 @@ describe('StudentProgressDqs.computeStepTimeStats', () => {
     expect(stats(1)).toMatchObject({ fast: 1 });
     expect(stats(5)).toMatchObject({ normal: 1 });
     expect(stats(15)).toMatchObject({ deep: 1 });
-    expect(stats(20)).toMatchObject({ deep: 1 });
   });
 
   it('пачка: шаг нулевой длины внутри занятия — «🏃», а не вне статистики', () => {
     const { stats, avg } = timing([done(A, 0)], WHOLE);
     expect(stats).toEqual({ ...NO_TIME, runner: 1 });
     expect(avg.dominant).toMatchObject({ emoji: '🏃', name: 'Бегун' });
-  });
-});
-
-describe('StudentProgressDqs: время шага по занятиям (Р-6)', () => {
-  it('шаг без занятий не учитывается: не ноль, а вне статистики, медиана null', () => {
-    const { stats, avg } = timing([done(A, 5)]);
-    expect(stats).toEqual(NO_TIME);
-    expect(avg).toEqual(NO_AVG);
   });
 });
 
@@ -319,10 +317,6 @@ describe('StudentProgressDqs.computeAvgTime', () => {
     const { avg } = timing([done(A, 2)], WHOLE);
     expect(avg.medianMinutes).toBe(2);
     expect(avg.dominant).toMatchObject({ emoji: '⚡', name: 'Спринтер' });
-  });
-
-  it('медиана двух шагов (1 и 5 минут) — 3', () => {
-    expect(timing([done(A, 1), done(B, 5)], WHOLE).avg.medianMinutes).toBe(3);
   });
 });
 
@@ -410,13 +404,6 @@ describe('StudentProgressDqs: зачтённые синхронизацией ш
 
 describe('StudentProgressDqs.awaitsOutcome', () => {
   const ALL = [done(A), done(B), done(C), done(D)];
-  const credit = (stepId: string): Step => ({
-    stepId,
-    status: 'completed',
-    issuedAt: T,
-    completedAt: T,
-    completionSource: 'content_sync',
-  });
 
   it('учится и все шаги снимка пройдены — ждёт итога', () => {
     expect(dqs(studentOf(ALL)).awaitsOutcome()).toBe(true);
@@ -428,60 +415,14 @@ describe('StudentProgressDqs.awaitsOutcome', () => {
     ).toBe(false);
   });
 
-  it('часть шагов снимка не выдана — не ждёт', () => {
-    expect(dqs(studentOf([done(A), done(B)])).awaitsOutcome()).toBe(false);
-  });
-
   it('пустой снимок — не ждёт, даже когда шаги студента пройдены', () => {
     expect(dqs(studentOf(ALL), []).awaitsOutcome()).toBe(false);
   });
 
-  it('пройденный шаг вне снимка не засчитывается: A–C и чужой шаг — не ждёт', () => {
-    expect(
-      dqs(
-        studentOf([done(A), done(B), done(C), done(UNKNOWN)]),
-      ).awaitsOutcome(),
-    ).toBe(false);
-  });
-
-  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'итог поставлен (%s) — не ждёт',
-    (status) => {
-      expect(dqs(studentOf(ALL, { status })).awaitsOutcome()).toBe(false);
-    },
-  );
-
-  it('ушёл из потока — не ждёт', () => {
-    expect(dqs(studentOf(ALL, { status: 'abandoned' })).awaitsOutcome()).toBe(
+  it('итог поставлен — не ждёт, хотя все шаги пройдены', () => {
+    expect(dqs(studentOf(ALL, { status: 'advanced' })).awaitsOutcome()).toBe(
       false,
     );
-  });
-
-  it('последний шаг зачтён синхронизацией — ждёт итога: состояние, а не событие', () => {
-    expect(
-      dqs(studentOf([done(A), done(B), done(C), credit(D)])).awaitsOutcome(),
-    ).toBe(true);
-  });
-
-  it('в снимок добавили шаг — снимается; после его прохождения возвращается', () => {
-    const E = '12121212-1212-4121-8121-121212121212';
-    const grown = [
-      ...snapshot,
-      {
-        projectId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
-        projectTitle: 'П3',
-        lessons: [
-          {
-            lessonId: '13131313-1313-4131-8131-131313131313',
-            lessonTitle: 'У3.1',
-            stepIds: [E],
-          },
-        ],
-      },
-    ];
-
-    expect(dqs(studentOf(ALL), grown).awaitsOutcome()).toBe(false);
-    expect(dqs(studentOf([...ALL, done(E)]), grown).awaitsOutcome()).toBe(true);
   });
 });
 
@@ -492,10 +433,6 @@ describe('StudentProgressDqs.buildStepHistory', () => {
     issuedAt,
     completedAt: issuedAt,
     completionSource: 'content_sync',
-  });
-
-  it('нет шагов — пустая история', () => {
-    expect(dqs(studentOf([])).buildStepHistory()).toEqual([]);
   });
 
   it('по возрастанию выдачи, а не в порядке записей', () => {
@@ -528,22 +465,6 @@ describe('StudentProgressDqs.buildStepHistory', () => {
         totalSteps: 2,
       },
     });
-  });
-
-  it('studyMs — то же время, что у `studyTimeOf`: ночь и ожидание вне занятий не входят', () => {
-    const student = timed([done(A, 600)], lesson(0, 5), lesson(595, 600));
-
-    const [entry] = dqs(student).buildStepHistory();
-
-    expect(entry?.studyMs).toBe(student.studyTimeOf(A));
-    expect(entry?.studyMs).toBe(10 * MIN);
-  });
-
-  it('шаг без занятий — studyMs пусто, но даты есть', () => {
-    const [entry] = dqs(studentOf([done(A, 5)])).buildStepHistory();
-
-    expect(entry?.completedAt).toBe(T + 5 * MIN);
-    expect(entry?.studyMs).toBeUndefined();
   });
 
   it('выданный, но не завершённый шаг — без completedAt и studyMs', () => {

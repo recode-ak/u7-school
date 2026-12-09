@@ -16,17 +16,13 @@ const empty = {
   steps: { added: [], removed: [], moved: [] },
 };
 
-describe('SnapshotDiffDqs.compute — заголовки и пустые', () => {
+describe('SnapshotDiffDqs.compute — проекты и уроки', () => {
   it('идентичные снимки: changed=false, всё пусто', () => {
     const snap = tree({ P1: { L1: ['a', 'b'] }, P2: { L2: ['c'] } });
     expect(diff(snap, structuredClone(snap))).toEqual({
       changed: false,
       ...empty,
     });
-  });
-
-  it('оба снимка пусты: changed=false', () => {
-    expect(diff([], [])).toEqual({ changed: false, ...empty });
   });
 
   it('из пустого в непустой: добавлены проект, урок и шаги', () => {
@@ -99,35 +95,12 @@ describe('SnapshotDiffDqs.compute — заголовки и пустые', () =>
       { stepId: 'b', lessonId: 'L2', projectId: 'P1', index: 2 },
     ]);
   });
-
-  it('удалён урок целиком: lessons.removed и его шаги в steps.removed', () => {
-    const result = diff(
-      tree({ P1: { L1: ['a'], L2: ['b'] } }),
-      tree({ P1: { L1: ['a'] } }),
-    );
-    expect(result.lessons.removed).toEqual([
-      { lessonId: 'L2', projectId: 'P1', title: 'заголовок-L2' },
-    ]);
-    expect(result.steps.removed).toEqual([
-      { stepId: 'b', lessonId: 'L2', projectId: 'P1', index: 2 },
-    ]);
-    expect(result.steps.moved).toEqual([]);
-  });
 });
 
 describe('SnapshotDiffDqs.compute — шаги', () => {
-  it('добавлен в конец: index — позиция в новом, moved пуст', () => {
-    const result = diff(flat(['a', 'b']), flat(['a', 'b', 'c']));
-    expect(result.changed).toBe(true);
-    expect(result.steps.added).toEqual([
-      { stepId: 'c', lessonId: 'L', projectId: 'P', index: 3 },
-    ]);
-    expect(result.steps.removed).toEqual([]);
-    expect(result.steps.moved).toEqual([]);
-  });
-
   it('добавлен в середину: сдвиг чужих шагов не считается moved', () => {
     const result = diff(flat(['a', 'b']), flat(['a', 'x', 'b']));
+    expect(result.changed).toBe(true);
     expect(result.steps.added).toEqual([
       { stepId: 'x', lessonId: 'L', projectId: 'P', index: 2 },
     ]);
@@ -140,17 +113,6 @@ describe('SnapshotDiffDqs.compute — шаги', () => {
       { stepId: 'b', lessonId: 'L', projectId: 'P', index: 2 },
     ]);
     expect(result.steps.added).toEqual([]);
-    expect(result.steps.moved).toEqual([]);
-  });
-
-  it('удалён и добавлен под новым id на то же место: removed + added', () => {
-    const result = diff(flat(['a', 'b', 'c']), flat(['a', 'x', 'c']));
-    expect(result.steps.removed).toEqual([
-      { stepId: 'b', lessonId: 'L', projectId: 'P', index: 2 },
-    ]);
-    expect(result.steps.added).toEqual([
-      { stepId: 'x', lessonId: 'L', projectId: 'P', index: 2 },
-    ]);
     expect(result.steps.moved).toEqual([]);
   });
 
@@ -167,14 +129,15 @@ describe('SnapshotDiffDqs.compute — шаги', () => {
     expect(result.steps.removed).toEqual([]);
   });
 
-  it('перестановка двух соседних: moved ровно один шаг, from/to согласованы с позициями', () => {
+  it('перестановка двух соседних: moved один — тот, что позже в старом порядке (T11)', () => {
     const result = diff(flat(['a', 'b', 'c']), flat(['a', 'c', 'b']));
-    expect(result.steps.moved).toHaveLength(1);
-    const [moved] = result.steps.moved;
-    const before = ['a', 'b', 'c'];
-    const after = ['a', 'c', 'b'];
-    expect(moved?.from.index).toBe(before.indexOf(moved?.stepId ?? '') + 1);
-    expect(moved?.to.index).toBe(after.indexOf(moved?.stepId ?? '') + 1);
+    expect(result.steps.moved).toEqual([
+      {
+        stepId: 'c',
+        from: { projectId: 'P', lessonId: 'L', index: 3 },
+        to: { projectId: 'P', lessonId: 'L', index: 2 },
+      },
+    ]);
   });
 
   it('перенос в другой урок с сохранением порядка: moved со сменой lessonId', () => {
@@ -193,16 +156,16 @@ describe('SnapshotDiffDqs.compute — шаги', () => {
     expect(result.steps.removed).toEqual([]);
   });
 
-  it('перенос в другой проект с сохранением порядка: moved со сменой projectId', () => {
+  it('перенос в другой проект с сохранением порядка и тем же lessonId: moved со сменой projectId', () => {
     const result = diff(
-      tree({ P1: { L1: ['a', 'b'] }, P2: { L2: ['c'] } }),
-      tree({ P1: { L1: ['a'] }, P2: { L2: ['b', 'c'] } }),
+      tree({ P1: { L: ['a', 'b'] }, P2: { L: ['c'] } }),
+      tree({ P1: { L: ['a'] }, P2: { L: ['b', 'c'] } }),
     );
     expect(result.steps.moved).toEqual([
       {
         stepId: 'b',
-        from: { projectId: 'P1', lessonId: 'L1', index: 2 },
-        to: { projectId: 'P2', lessonId: 'L2', index: 2 },
+        from: { projectId: 'P1', lessonId: 'L', index: 2 },
+        to: { projectId: 'P2', lessonId: 'L', index: 2 },
       },
     ]);
   });
@@ -223,29 +186,12 @@ describe('SnapshotDiffDqs.compute — шаги', () => {
     expect(result.lessons.removed).toEqual([]);
   });
 
-  it('дубликат stepId в снимке — учитывается первое вхождение', () => {
-    const result = diff(flat(['a', 'a', 'b']), flat(['a', 'b']));
-    expect(result.steps.added).toEqual([]);
-    expect(result.steps.removed).toEqual([]);
+  it('дубликат stepId в старом снимке — позиция удалённого по первому вхождению', () => {
+    const result = diff(flat(['a', 'b', 'a']), flat(['b']));
+    expect(result.steps.removed).toEqual([
+      { stepId: 'a', lessonId: 'L', projectId: 'P', index: 1 },
+    ]);
     expect(result.steps.moved).toEqual([]);
-  });
-
-  it('дубликат stepId в новом снимке не даёт added', () => {
-    const result = diff(flat(['a', 'b']), flat(['a', 'b', 'a']));
-    expect(result.steps.added).toEqual([]);
-    expect(result.steps.moved).toEqual([]);
-  });
-
-  it('детерминизм: повторный расчёт даёт тот же moved, входы не меняются', () => {
-    const before = flat(['a', 'b', 'c', 'd']);
-    const after = flat(['b', 'a', 'd', 'c']);
-    const copyBefore = structuredClone(before);
-    const copyAfter = structuredClone(after);
-    const first = diff(before, after);
-    expect(diff(before, after).steps.moved).toEqual(first.steps.moved);
-    expect(first.steps.moved).toHaveLength(2);
-    expect(before).toEqual(copyBefore);
-    expect(after).toEqual(copyAfter);
   });
 });
 
@@ -268,13 +214,6 @@ describe('SnapshotDiffDqs.shiftsAround', () => {
       pivotInOld: 2,
       newlyBehind: [],
       newlyAhead: ['y'],
-    });
-  });
-
-  it('добавлен в конец, pivot — последний: newlyAhead', () => {
-    expect(shifts(['a', 'b', 'c'], ['a', 'b', 'c', 'z'], 'c')).toMatchObject({
-      newlyBehind: [],
-      newlyAhead: ['z'],
     });
   });
 
@@ -313,36 +252,9 @@ describe('SnapshotDiffDqs.shiftsAround', () => {
     ).toMatchObject({ newlyBehind: [], newlyAhead: [] });
   });
 
-  it('перенос в другой урок не меняет сторону: списки пусты', () => {
-    const dqs = new SnapshotDiffDqs(
-      tree({ P: { L1: ['a', 'b'], L2: ['c'] } }),
-      tree({ P: { L1: ['a'], L2: ['b', 'c'] } }),
-    );
-    expect(dqs.shiftsAround('a')).toMatchObject({
-      newlyBehind: [],
-      newlyAhead: [],
-    });
-  });
-
-  it('удалённый шаг не попадает ни в один список', () => {
-    expect(shifts(['a', 'b', 'c'], ['a', 'c'], 'c')).toMatchObject({
-      newlyBehind: [],
-      newlyAhead: [],
-    });
-  });
-
-  it('снимки идентичны: списки пусты', () => {
-    expect(shifts(['a', 'b'], ['a', 'b'], 'a')).toEqual({
-      pivotInNew: 1,
-      pivotInOld: 1,
-      newlyBehind: [],
-      newlyAhead: [],
-    });
-  });
-
-  it('pivot нет в старом: только добавленные, по стороне от pivot', () => {
-    expect(shifts(['a', 'b'], ['x', 'p', 'y', 'a', 'b'], 'p')).toMatchObject({
-      pivotInNew: 2,
+  it('pivot нет в старом: только добавленные, по стороне от pivot; старые шаги не считаются', () => {
+    expect(shifts(['a', 'b'], ['a', 'x', 'p', 'y', 'b'], 'p')).toMatchObject({
+      pivotInNew: 3,
       newlyBehind: ['x'],
       newlyAhead: ['y'],
     });

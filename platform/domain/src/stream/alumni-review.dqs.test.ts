@@ -92,14 +92,6 @@ describe('AlumniReviewDqs.due — кому пора', () => {
     expect(ids(result)).toEqual([USER_A]);
   });
 
-  it('оба основания (выбрал «дальше», тема жива): в списке', () => {
-    const result = dqs(
-      candidate(USER_A, [graduate(1, { choice: 'wants_next' })]),
-    ).due(DUE);
-
-    expect(ids(result)).toEqual([USER_A]);
-  });
-
   it('основание не только от выпуска (живая запись): не в списке', () => {
     const one = candidate(USER_A, [graduate(1), studying(2)]);
 
@@ -133,20 +125,6 @@ describe('AlumniReviewDqs.due — кому пора', () => {
     expect(dqs(one).due(DUE)).toEqual([]);
     expect(dqs(one).due(keptDue)).toMatchObject([
       { userId: USER_A, lastStudiedAt: GRADUATED, dueAt: keptDue },
-    ]);
-  });
-
-  it('старая запись без completedAt берёт updatedAt', () => {
-    const old = StudentAr.restore(
-      stored('advanced', {
-        uuid: recordId(1),
-        completionDetails: { nextPreference: 'undecided' },
-        updatedAt: GRADUATED,
-      }),
-    );
-
-    expect(dqs(candidate(USER_A, [old])).due(DUE)).toMatchObject([
-      { userId: USER_A, lastStudiedAt: GRADUATED, dueAt: DUE },
     ]);
   });
 
@@ -194,11 +172,7 @@ describe('AlumniReviewDqs.toAsk — о ком спросить в этом пр�
   it('раньше не спрашивали — все, кому пора', () => {
     const many = dqs(one(), candidate(USER_B, [graduate(2)]));
 
-    expect(many.toAsk(DUE, undefined)).toEqual(many.due(DUE));
-  });
-
-  it('раньше не спрашивали, а срок не вышел — никого', () => {
-    expect(dqs(one()).toAsk(DUE - 1, undefined)).toEqual([]);
+    expect(ids(many.toAsk(DUE, undefined))).toEqual([USER_A, USER_B]);
   });
 
   it('срок наступил после прошлого вопроса — спрашиваем', () => {
@@ -223,16 +197,5 @@ describe('AlumniReviewDqs.toAsk — о ком спросить в этом пр�
     const both = dqs(one(), candidate(USER_B, [fresh]));
 
     expect(ids(both.toAsk(freshDue, ASKED))).toEqual([USER_B]);
-  });
-
-  it('«оставил» после вопроса: срок сдвинулся, через срок он снова новый — спрашиваем', () => {
-    const keptAt = ASKED + 2 * DAY;
-    const kept = candidate(USER_A, [
-      graduate(1, { alumniReview: { decision: 'kept', at: keptAt } }),
-    ]);
-    const keptDue = SCHOOL_DAY.startOfDayAfterMonths(keptAt, MONTHS);
-
-    expect(dqs(kept).toAsk(keptDue - 1, ASKED)).toEqual([]);
-    expect(ids(dqs(kept).toAsk(keptDue, ASKED))).toEqual([USER_A]);
   });
 });

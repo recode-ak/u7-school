@@ -52,9 +52,8 @@ describe('SchoolStudentDqs', () => {
     ).toBe(true);
   });
 
-  it('isStudent — false без живых записей и при пустом наборе', () => {
+  it('isStudent — false без живых записей', () => {
     expect(new SchoolStudentDqs([REC_A2], STREAMS).isStudent()).toBe(false);
-    expect(new SchoolStudentDqs([], STREAMS).isStudent()).toBe(false);
   });
 
   it('liveIn — живые записи потоков школы', () => {
@@ -65,19 +64,11 @@ describe('SchoolStudentDqs', () => {
     expect(dqs.liveIn(SCHOOL_C)).toEqual([]);
   });
 
-  it('isStudentOf — true для школ с живой записью, false для остальных', () => {
+  it('isStudentOf — true для школы с живой записью, false для остальных', () => {
     const dqs = new SchoolStudentDqs([REC_A1, REC_A2, REC_B], STREAMS);
 
     expect(dqs.isStudentOf(SCHOOL_A)).toBe(true);
-    expect(dqs.isStudentOf(SCHOOL_B)).toBe(true);
     expect(dqs.isStudentOf(SCHOOL_C)).toBe(false);
-  });
-
-  it('только выбывшая запись в школе A — не студент школы A', () => {
-    const dqs = new SchoolStudentDqs([REC_A2], STREAMS);
-
-    expect(dqs.liveIn(SCHOOL_A)).toEqual([]);
-    expect(dqs.isStudentOf(SCHOOL_A)).toBe(false);
   });
 
   it('запись без потока среди переданных — в live есть, в liveIn нет', () => {
@@ -90,7 +81,6 @@ describe('SchoolStudentDqs', () => {
 
     expect(dqs.live()).toEqual([lost]);
     expect(dqs.liveIn(SCHOOL_A)).toEqual([]);
-    expect(dqs.isStudentOf(SCHOOL_A)).toBe(false);
   });
 });
 

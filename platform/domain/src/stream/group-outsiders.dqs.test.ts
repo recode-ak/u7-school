@@ -4,7 +4,6 @@ import { GroupOutsidersDqs } from './group-outsiders.dqs';
 import { GroupParticipantAr } from './group-participant/group-participant.ar';
 import {
   approvedBy,
-  DECLINED,
   LISTED,
   OTHER_USER,
   PARTICIPANT,
@@ -84,18 +83,6 @@ describe('GroupOutsidersDqs', () => {
     expect(dqs.outsiders()).toEqual([]);
   });
 
-  it('одобрение по основанию (basis) и отклонённая заявка основания не дают — виден', () => {
-    const dqs = new GroupOutsidersDqs([
-      candidate({ outsider: LISTED, request: approvedBy('basis') }),
-      candidate({ uuid: SECOND, outsider: LISTED, request: DECLINED }),
-    ]);
-
-    expect(dqs.outsiders().map((one) => one.participantId)).toEqual([
-      PARTICIPANT,
-      SECOND,
-    ]);
-  });
-
   it('порядок — по since, а не по порядку кандидатов; при равных since — как пришли', () => {
     const dqs = new GroupOutsidersDqs([
       candidate({ uuid: THIRD, outsider: { since: T0 + 2 } }),
@@ -108,9 +95,5 @@ describe('GroupOutsidersDqs', () => {
       PARTICIPANT,
       THIRD,
     ]);
-  });
-
-  it('кандидатов нет — список пуст', () => {
-    expect(new GroupOutsidersDqs([]).outsiders()).toEqual([]);
   });
 });

@@ -36,41 +36,22 @@ describe('PassedModulesDqs.moduleIds', () => {
     ).toEqual([MODULE_A]);
   });
 
-  it.each([
-    'not_advanced',
-    'unfinished',
-    'enrolled',
-    'active',
-    'abandoned',
-  ] as const)('запись в статусе %s — не пройден', (status) => {
+  it('запись с исходом «не пройден» — модуль не пройден', () => {
     expect(
-      moduleIds([studentIn(status, STREAM_A)], [streamOf(STREAM_A, MODULE_A)]),
+      moduleIds(
+        [studentIn('not_advanced', STREAM_A)],
+        [streamOf(STREAM_A, MODULE_A)],
+      ),
     ).toEqual([]);
   });
 
-  it.each<{
-    title: string;
-    students: StudentAr[];
-    streams: StreamAr[];
-    expected: string[];
-  }>([
-    {
-      title: 'пройден другой модуль — только он и попадает в результат',
-      students: [studentIn('advanced', STREAM_B)],
-      streams: [streamOf(STREAM_A, MODULE_A), streamOf(STREAM_B, MODULE_B)],
-      expected: [MODULE_B],
-    },
-    {
-      title: 'прошёл один модуль, второй не завершил — только пройденный',
-      students: [
-        studentIn('advanced', STREAM_A, 1),
-        studentIn('not_advanced', STREAM_B, 2),
-      ],
-      streams: [streamOf(STREAM_A, MODULE_A), streamOf(STREAM_B, MODULE_B)],
-      expected: [MODULE_A],
-    },
-  ])('$title', ({ students, streams, expected }) => {
-    expect(moduleIds(students, streams)).toEqual(expected);
+  it('пройден другой модуль — только он и попадает в результат', () => {
+    expect(
+      moduleIds(
+        [studentIn('advanced', STREAM_B)],
+        [streamOf(STREAM_A, MODULE_A), streamOf(STREAM_B, MODULE_B)],
+      ),
+    ).toEqual([MODULE_B]);
   });
 
   it('запись без своего потока среди переданных пропускается', () => {
