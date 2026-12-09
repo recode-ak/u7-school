@@ -4,7 +4,7 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-80
+**Последний выданный ID:** C-DEBT-87
 
 ---
 
@@ -132,13 +132,13 @@
 - **Триггер:** перенос входа графа или второй вход (приложение UI отдельно); вариант — `ArchApp` берёт вход из `graph.app` в `dmg-core`
 - **Критерий снятия:** вход графа проверок архитектуры — из `graph.app`; признака в Месте нет
 
-### C-DEBT-79: `getUsersByIds` отдаёт полный профиль любому вызывающему
-- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserState`, включая `telegramId` и имя; экраны берут из него только имя
+### C-DEBT-79: `getUser` и `getUsersByIds` отдают полный профиль любому вызывающему
+- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserView = UserState` (`user.ar.ts`): `telegramId`, роли, сообщества, зона; экраны берут через `ProfilePerson.of` (`fe-app`, с тестом) только uuid, имя, ник, `nameSource`, `directChannel`
 - **Признак:** `policy: allowAll`
-- **Корень:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`
-- **Причина:** найдено аудитом безопасности правок ручной проверки трека `stream-late-enrollment_20261208` (2026-12-08): список заявителей сужен до ментора потока, но по известному uuid профиль заявителя (и любого пользователя) читает кто угодно. Сейчас UC зовут только экраны с uuid из других ответов — открытой дыры в боте нет, есть лишний выход.
-- **Триггер:** новый канал с прямым вызовом UC (web, API) или правка модуля `user`
-- **Критерий снятия:** выход `getUsersByIds` — только то, что нужно экранам (имя, ник), или допуск по субъекту; признака в Месте нет
+- **Корень:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts`
+- **Причина:** найдено аудитом безопасности правок ручной проверки трека `stream-late-enrollment_20261208` (2026-12-08): список заявителей сужен до ментора потока, но по известному uuid профиль заявителя (и любого пользователя) читает кто угодно. Сейчас UC зовут только экраны с uuid из других ответов — открытой дыры в боте нет, есть лишний выход. Трек `my-profile_20261209` открыл `getUser` экрану профиля (`visible`) — тот же выход по uuid из адреса; публичный вид — правка контракта `user` у ~30 читателей (spec трека, «За рамками»; сводный аудит Ф12).
+- **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC; кнопка связи по `telegramId` (`tg://user?id=`); экран или уведомление, кладущее `UserView` в данные мимо `ProfilePerson`. Тогда же `syncNick` и `setDirectChannel` перестают принимать значение от человека (сейчас их зовёт только раннер со значением из апдейта Telegram)
+- **Критерий снятия:** чтение чужой записи отдаёт только публичный вид (uuid, имя, ник, `nameSource`, `directChannel`, `createdAt`); `telegramId`, роли и зона — себе и `system`; признака в Месте нет
 
 ### C-DEBT-80: JSON-репозиторий записей студентов разбирает весь файл на каждое чтение
 - **Место:** `backend/stream/src/infra/student.json-repo.ts` — `rows()`: каждое чтение (`findByUser`, `findByStream`, `findById`, …) и каждая запись читают `students.json` и разбирают valibot все записи; тот же приём в остальных JSON-репозиториях (`backend/*/src/infra`, 16 файлов), но заметен только здесь
@@ -147,3 +147,59 @@
 - **Причина:** замер Ф2 трека `my-profile_20261209` (`summary.md` трека, «Замеры»): ~75% времени чтения — разбор valibot всех записей, ~25% — `JSON.parse`. `getUserStudy` (окно «🎓 Учёба», карточка профиля) на 5 000 записей — ~400 мс, на 20 000 — ~1,4–2 с; `getUserMentoring` после `findByStreams` — один разбор плюс `StudentAr.restore` всех R записей потоков ментора и `UserMentoringDqs.participants()` с обходом O(S×R) (S — потоки ментора; разбор Ф9, бриф `achievements` трека): на 5 000 записей при R = 210 — ~0,5 с, при R = 2 100 — 1,0–1,5 с; `streams.findAll` со снимками контента не узкое место (100 потоков × 27 КБ — ~70 мс). Прод (2026-12-09): 104 записи, 1,9 МБ — `getUserMentoring` ~50–120 мс, зовётся только окном «Менторство»; дешёвая правка `participants()` (один проход с группировкой по `streamId`) — вместе со снятием.
 - **Триггер:** `students.json` больше ~3 000 записей или 20 МБ; жалоба на задержку карточки профиля
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
+
+### C-DEBT-81: правило достижимости адресата продублировано в UI
+- **Место:** `frontend/profile/logic/src/direct-channel-gate.ts` — `DirectChannelGate` ветвится по полю `directChannel` записи (`UserView` = состояние агрегата) рядом с `UserAr.isDirectChannelReachable` домена; отступление от DOM-18 записано в JSDoc класса
+- **Признак:** `directChannel === 'blocked'`
+- **Корень:** `frontend/*/logic/src/**/*.ts`
+- **Причина:** трек `my-profile_20261209`, Ф10: UI не создаёт `Ar`, а вывода `reachable` в контракте `user` нет; правка контракта — вне среза UI. Сервер перепроверяет каждую отправку (`RECIPIENT_UNREACHABLE`), расхождение безопасно.
+- **Триггер:** новое состояние признака личного канала (`muted` и т. п.) или правка `UserView`
+- **Критерий снятия:** контракт `user` отдаёт `reachable` (или вопрос о достижимости), UI читает его; признака в Месте нет
+
+### C-DEBT-82: слова исхода учёбы в трёх местах фронта
+- **Место:** `frontend/profile/chat/src/shared/study-outcome-text.ts`, `frontend/streams/chat/src/choose-next/outcome-words.ts`, `frontend/app/src/study-status-lines.ts` — «пройден», «пройден, но не освоен», «не пройден» и строки статуса записаны трижды
+- **Признак:** `пройден, но не освоен`
+- **Корень:** `frontend/profile/chat/src/shared/study-outcome-text.ts`, `frontend/streams/chat/src/choose-next/outcome-words.ts`, `frontend/app/src/study-status-lines.ts`
+- **Причина:** трек `my-profile_20261209`, Ф8–Ф9: общая таблица — в `fe-app`, а `frontend/streams` правит соседний трек `test-audit-u7`; свести после слияния, чтобы не конфликтовать.
+- **Триггер:** слияние `main` с треком `test-audit-u7` или четвёртое место
+- **Критерий снятия:** одна таблица слов исхода в `fe-app`, модули берут её; одно место с фразой
+
+### C-DEBT-83: карточка отзыва собирается трижды, листание отзывов школы — своё
+- **Место:** `frontend/profile/logic/src/view-profile/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
+- **Признак:** `ReviewCard`
+- **Корень:** `frontend/profile/logic/src/view-profile/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
+- **Причина:** трек `my-profile_20261209`, Ф9 (Q-2 брифа `achievements` → А): сборка из `peer-review` модулю профиля недоступна (UI-30), вынос в общий код трогает `frontend/school` и `frontend/peer-review` соседнего трека `test-audit-u7`.
+- **Триггер:** слияние `main` с треком `test-audit-u7` или четвёртая сборка
+- **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`
+
+### C-DEBT-84: второй формат человека `GroupPerson` рядом с `PersonLabel`
+- **Место:** `frontend/streams/chat/src/student-group/group-person.ts` — «Имя (@ник)» для `groupOutsiders` и уведомлений группы, без пометки временного имени и ссылки ника
+- **Признак:** `class GroupPerson`
+- **Корень:** `frontend/streams/chat/src/student-group/group-person.ts`
+- **Причина:** трек `my-profile_20261209`, Ф11: входы в профиль первой очереди не включали состав группы и уведомления.
+- **Триггер:** вторая очередь входов в профиль ([my-profile.md](../my-profile.md) § 2)
+- **Критерий снятия:** люди группы — `PersonLabel` и `ContactLinks`; класса нет
+
+### C-DEBT-85: второй счёт недели — `HistoryCalendar.mondayOf`
+- **Место:** `frontend/mentoring/logic/src/view-student-history/history-calendar.ts` — понедельник недели по зоне человека рядом с `SchoolDay.weekNumber` домена (номер недели по зоне школы)
+- **Признак:** `mondayOf`
+- **Корень:** `frontend/*/logic/src/**/*.ts`
+- **Причина:** трек `my-profile_20261209`, Ф11 (Р-8 брифа `profile-entries`): операции разные (даты недели по зоне человека и номер недели по зоне школы), `SchoolDay` не в `contract`; свести можно, только если домен отдаст начало недели по зоне.
+- **Триггер:** третье место счёта недели или `weekStartOf(day)` в контракте `stream`
+- **Критерий снятия:** неделя считается в одном месте; признака в Месте нет
+
+### C-DEBT-86: одноразовая миграция имён
+- **Место:** `scripts/user-names-migration.ts`, `platform/domain/src/user/user/user.ar.ts`, `platform/domain/src/user/user/user.ar.test.ts` — `resetName` (с ним без признака: `scripts/migrate-user-names.ts`, `scripts/user-names-migration.types.ts`, тесты скриптов, пункт «`migrate-user-names.ts`» в `docs/ops/data.md`)
+- **Признак:** `resetName`
+- **Корень:** `{platform,backend}/*/src/**/*.ts`
+- **Причина:** трек `my-profile_20261209`, Ф7 (Р-9 брифа `migrate-names`): скрипт нужен один раз — при выкатке трека, по порядку `docs/ops/data.md`.
+- **Триггер:** миграция имён применена на проде (выкатка трека `my-profile_20261209`)
+- **Критерий снятия:** скрипты, `UserAr.resetName` с тестами и пункт в `docs/ops/data.md` удалены
+
+### C-DEBT-87: источники достижений собираются дважды
+- **Место:** `frontend/profile/logic/src/view-profile/profile.scode.ts`, `frontend/profile/logic/src/write-message/profile-message-received.ncode.ts` — четыре чтения (`getUserStudy`, `getUserMentoring`, `listCourses`, `listModules`), флаги достижений и правило «отказ декоративного чтения — без достижения» повторены
+- **Признак:** `ProfileAchievements\.of\(`
+- **Корень:** `frontend/profile/logic/src/view-profile/profile.scode.ts`, `frontend/profile/logic/src/write-message/profile-message-received.ncode.ts`
+- **Причина:** трек `my-profile_20261209`, Ф10–Ф11: общий класс источников окупается с третьим потребителем.
+- **Триггер:** третий потребитель достижений (окно, второе уведомление, другой модуль)
+- **Критерий снятия:** один класс источников достижений; `ProfileAchievements.of` вызывается в одном месте
