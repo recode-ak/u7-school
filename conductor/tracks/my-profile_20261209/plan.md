@@ -76,8 +76,8 @@
 ## Фаза 4: модуль `messages` — сообщения через бота (домен и API)
 
 - [x] Task: Бриф `slices/messages.md` — `dmg-tech-lead` (скил `dmg-architecture`, `dmg-core gen`): модуль `messages` (`dependsOn: user`), агрегат `message` (от, кому, текст `F.sensitive`, когда, `replyTo?`), UC `sendMessage { toUserId, text, replyTo? }` по субъекту, правило достижимости адресата (`directChannel: blocked` → `RECIPIENT_UNREACHABLE`; нет поля — достижим), себе нельзя, лимит длины текста; событие отправки; чтение для уведомления (`getMessage`, только отправитель и адресат); модуль в `AppDef` `8b05f3c` (Q-1 срок хранения текста — по таймауту А: без срока, долг в Ф12; `open-school.app.test.ts` — удалить, Q-6)
-- [ ] Task: Red — `dmg-test-designer`: отправка, ответ, недостижимый адресат (`blocked`), неизвестный признак — отправка проходит, себе — отказ, длина; чтение сообщения чужим — отказ
-- [ ] Task: Green — `dmg-domain-author` (Opus), `dmg-api-author` (json-репозиторий, сборка в `runners/assembly`); состав приложения (`open-school.app.test.ts`, граф); `bun run check`
+- [x] Task: Red — `dmg-test-designer`: отправка, ответ, недостижимый адресат (`blocked`), неизвестный признак — отправка проходит, себе — отказ, длина; чтение сообщения чужим — отказ `1222ad0` (29 тестов; длина — у схемы, не у UC)
+- [x] Task: Green — `dmg-domain-author` (Opus), `dmg-api-author` (json-репозиторий, сборка в `runners/assembly`); состав приложения (`open-school.app.test.ts`, граф); `bun run check` `1222ad0` (`open-school.app.test.ts` удалён; `package.json` пакета — `dmg-core` из git вместо npm от `gen`)
 - [ ] Task: Аудит — `dmg-security-auditor`: текст `F.sensitive` не уходит во внешний контур, чтение — только участники, подмена отправителя невозможна
 - [ ] Task: Данные — `dmg-data-keeper`: новый каталог `data/messages/`, бэкап его захватывает
 - [ ] Task: Ревью — `dmg-reviewer`
