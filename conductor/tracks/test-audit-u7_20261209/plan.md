@@ -141,7 +141,7 @@
 
 - [x] Task: Разметка `frontend/*` (flash) `1d0c42c`
     - разметка — `inventory/f6/markup.md` (flash, $0.19, 70 ходов): 151 файл, 2017 тестов; маркер Б-20 скриптом — `inventory/f6/snap-literals.txt` (278 литералов тестов, дословно в снимках превью); из 129 «массовых» сверкой оркестратора оставлено 54 (`inventory/f6/prompt-mass.md`): транзит `ncode`, «ссылок нет», двери и выходы без параметров, экраны без чтений, Б-12, Б-7; Б-20, Б-15, Б-11 — к суждению (условные строки вида — ветки); бриф суждения — `slices/audit-frontend.md`
-- [x] Task: `frontend/streams`, `frontend/learning` (Sonnet): Б-20 (транзит по слоям), Б-4 сторис ↔ `scode` `1c96d75`
+- [x] Task: `frontend/streams`, `frontend/learning` (Sonnet): Б-20 (транзит по слоям), Б-4 сторис ↔ `scode` `1c96d75` `d08bfbe`
     - массовый проход frontend 2017 → 1958 (flash, $0.05); суждение Sonnet ×3 параллельно: streams 829 → 460 (75 → 51 файл: 22 вида — тексты держат снимки, 2 `ncode` без ветвления), learning 518 → 308; дыры — T-DEBT-27
 - [ ] Task: `frontend/app`, `courses`, `home`, `mentoring`, `peer-review`, `questionnaire`, `school` (Sonnet); `school-community.scode.test.ts` против `reads` в `scripts/open-school.graph.test.ts`
 - [ ] Task: ФР-6 — `movedTo`, `campaignOf`, `foreign` в `@u7-scl/fe-app/testing` (вход `./testing` проверить), тест-киты фронт-модулей на них (Sonnet)
