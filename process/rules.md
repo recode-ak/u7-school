@@ -8,7 +8,7 @@
 
 - **lint** — `biome.json` корня (`overrides`; у пакета — свой `biome.json` в его репо), плагины — `node_modules/dmg-core/biome-plugins/*.grit` (правила DMG принадлежат пакету; корень подключает их из установленного пакета); тест правил проекта — `scripts/lint-rules.test.ts` на фикстурах `lint-fixtures/`, правил на коде пакета — `scripts/lint-rules.test.ts` на `lint-fixtures/` в репо пакета.
 - **test** — `bun run arch:check` (`scripts/arch-check.ts`, конфиг проверок из входа графа, `scripts/domain-arch.ts`) и контрактные тесты; всё входит в `bun run check`.
-- **снимок** — `bun run docs:gen --check`: объявленное (состав модуля, `callers`, переходы, метки) держит `docs/state/`, тест его не переписывает; diff снимка читает ревью.
+- **снимок** — `bun run docs:gen --check`: объявленное (состав модуля, `callers`, переходы, метки) держит `docs/state/`, тест его не переписывает (тест состава модуля в u7-school не пишется — снимок есть); diff снимка читает ревью.
 - **review** — роль `dmg-reviewer` (`node_modules/dmg-core/agents/roles/dmg-reviewer.md` + общий блок проекта).
 
 ## Что блокирует, что нет
@@ -33,7 +33,7 @@
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
 | TST-08 | лишние тесты — признаки Б-n [каталога](../roadmap/debt/README.md) § 3.1; что и на каком уровне проверять — пирамида пакета (`testing.md`); каждое удаление — строкой «что защищал → где покрыто / почему не нужно» |
-| TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (охват `*.scode.test.ts`, `*.ncode.test.ts` — задача Ф7 трека `test-audit-u7`; до неё — ревью) (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 (состав, `callers`, метки, переходы) — снимок `docs/state/` и ревью, признаки Б-7, Б-21, Б-22 — [каталог](../roadmap/debt/README.md) § 3.1 |
+| TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (`*.scode.test.ts`, `*.ncode.test.ts` сканер пока не охватывает — их держит ревью) (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 (состав, `callers`, метки, переходы) — снимок `docs/state/` и ревью, признаки Б-7, Б-21, Б-22 — [каталог](../roadmap/debt/README.md) § 3.1 |
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 

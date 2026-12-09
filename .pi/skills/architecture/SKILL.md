@@ -18,7 +18,7 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 
 - Где какой пакет — `docs/architecture/layout.md`; правила с ID по пакетам — `process/rules.md`.
 - Генератор и раскладка `.dmg/config.json` — `process/naming.md`; эталон и образцы — `process/agents.md` § 6.
-- Тесты вида: что и на каком уровне проверять, чего не повторять — пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md` § 3; UI — лист «Тесты UI» `dmg-ui`), затем гайд вида «как»; признаки лишнего теста — `roadmap/debt/README.md` § 3.1.
+- Тесты вида: что и на каком уровне проверять, чего не повторять — пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md` § 3; UI — лист «Тесты UI» `node_modules/dmg-ui/docs/reference/testing.md`), затем гайд вида «как»; признаки лишнего теста — `roadmap/debt/README.md` § 3.1.
 
 ## 3. Завершение и остановка
 
