@@ -39,16 +39,23 @@ describe('StudentPolicy.isSelf', () => {
   });
 
   it('не владелец (даже ментор потока) — denied', () => {
-    expect(isSelf.evaluate(who(MENTOR, 'GUEST'), { student }).allowed).toBe(
-      false,
-    );
+    expect(isSelf.evaluate(who(MENTOR, 'GUEST'), { student })).toMatchObject({
+      allowed: false,
+      rule: 'isSelf',
+    });
+  });
+
+  it('админ, не владелец — denied', () => {
+    expect(
+      isSelf.evaluate(who(OTHER_MENTOR, 'ADMIN'), { student }),
+    ).toMatchObject({ allowed: false, rule: 'isSelf' });
   });
 });
 
 describe.each([
   ['canComplete', canComplete],
   ['canMarkAbandoned', canMarkAbandoned],
-] as const)('StudentPolicy.%s', (_, rule) => {
+] as const)('StudentPolicy.%s', (name, rule) => {
   it('ментор потока — allowed', () => {
     expect(rule.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
   });
@@ -58,19 +65,39 @@ describe.each([
   });
 
   it('ментор чужого потока — denied', () => {
-    expect(rule.evaluate(who(OTHER_MENTOR, 'GUEST'), ctx).allowed).toBe(false);
+    expect(rule.evaluate(who(OTHER_MENTOR, 'GUEST'), ctx)).toMatchObject({
+      allowed: false,
+      rule: name,
+    });
+  });
+
+  it('сам студент, не ментор и не админ — denied', () => {
+    expect(rule.evaluate(who(USER, 'GUEST'), ctx)).toMatchObject({
+      allowed: false,
+      rule: name,
+    });
   });
 });
 
 describe.each([
   ['canReinstate', canReinstate],
   ['canDecideRequest', canDecideRequest],
-] as const)('StudentPolicy.%s — только ментор потока', (_, rule) => {
+] as const)('StudentPolicy.%s — только ментор потока', (name, rule) => {
   it('ментор потока — allowed', () => {
     expect(rule.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(allowed);
   });
 
   it('админ, не ментор потока — denied', () => {
-    expect(rule.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed).toBe(false);
+    expect(rule.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx)).toMatchObject({
+      allowed: false,
+      rule: name,
+    });
+  });
+
+  it('сам студент — denied', () => {
+    expect(rule.evaluate(who(USER, 'GUEST'), ctx)).toMatchObject({
+      allowed: false,
+      rule: name,
+    });
   });
 });

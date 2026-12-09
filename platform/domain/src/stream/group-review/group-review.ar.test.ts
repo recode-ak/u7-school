@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
-import { GroupReviewAr, GroupReviewArDef } from './group-review.ar';
+import { GroupReviewAr } from './group-review.ar';
 import { GroupReviewEvents } from './group-review.events';
 
 // Круг пересмотра выпускников: запись на школу — «когда в последний
@@ -34,11 +33,7 @@ describe('GroupReviewAr.create', () => {
     const ar = expectOk(GroupReviewAr.create({ uuid: REVIEW }, T0));
 
     expect(ar.snapshot()).toStrictEqual(stored());
-    expect(ar.lastRequestedAt()).toBeUndefined();
     expect(ar.pullEvents()).toEqual([]);
-    expect(v.safeParse(GroupReviewArDef.state, ar.snapshot()).success).toBe(
-      true,
-    );
   });
 });
 

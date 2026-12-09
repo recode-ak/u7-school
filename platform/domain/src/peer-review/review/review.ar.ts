@@ -95,29 +95,12 @@ export class ReviewAr extends Aggregate<typeof ReviewArDef> {
 
   // ── Вопросы ──
 
-  get campaignId(): string {
-    return this.state.campaignId;
-  }
-
-  get scopeId(): string {
-    return this.state.scopeId;
-  }
-
   get authorId(): string {
     return this.state.authorId;
   }
 
   get recipientId(): string {
     return this.state.recipientId;
-  }
-
-  get direction(): ReviewDirection {
-    return this.state.direction;
-  }
-
-  /** Снимок исхода автора-студента; у ментора — `undefined`. */
-  get authorOutcome(): StudentOutcome | undefined {
-    return this.state.authorOutcome;
   }
 
   get text(): string {

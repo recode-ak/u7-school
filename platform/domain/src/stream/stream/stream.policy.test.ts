@@ -44,11 +44,23 @@ describe('StreamPolicy.canCreate', () => {
   });
 
   it('роль MENTOR вне списка школы — denied', () => {
-    expect(canCreate.evaluate(who(MENTOR, 'MENTOR'), {}).allowed).toBe(false);
+    expect(canCreate.evaluate(who(MENTOR, 'MENTOR'), {})).toMatchObject({
+      allowed: false,
+      rule: 'canCreate',
+    });
   });
 
   it('админ без списка школы — denied (как в legacy)', () => {
-    expect(canCreate.evaluate(who(MENTOR, 'ADMIN'), {}).allowed).toBe(false);
+    expect(canCreate.evaluate(who(MENTOR, 'ADMIN'), {})).toMatchObject({
+      allowed: false,
+      rule: 'canCreate',
+    });
+  });
+
+  it('организатор школы без менторства — denied', () => {
+    expect(
+      canCreate.evaluate(inSchool(MENTOR, ['ORGANIZER'], 'GUEST'), {}),
+    ).toMatchObject({ allowed: false, rule: 'canCreate' });
   });
 });
 
@@ -65,16 +77,14 @@ describe('StreamPolicy.canManage', () => {
 
   it('чужой ментор — denied, даже ментор школы', () => {
     expect(
-      canManage.evaluate(inSchool(OTHER_MENTOR, ['MENTOR'], 'GUEST'), ctx)
-        .allowed,
-    ).toBe(false);
+      canManage.evaluate(inSchool(OTHER_MENTOR, ['MENTOR'], 'GUEST'), ctx),
+    ).toMatchObject({ allowed: false, rule: 'canManage' });
   });
 
   it('организатор школы, не ментор потока — denied: запуск, завершение и архив ему не даны', () => {
     expect(
-      canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx)
-        .allowed,
-    ).toBe(false);
+      canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx),
+    ).toMatchObject({ allowed: false, rule: 'canManage' });
   });
 });
 
@@ -87,8 +97,8 @@ describe('StreamPolicy.canDecideRequests', () => {
 
   it('админ, не ментор потока — denied: решения по заявкам не за админом', () => {
     expect(
-      canDecideRequests.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed,
-    ).toBe(false);
+      canDecideRequests.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx),
+    ).toMatchObject({ allowed: false, rule: 'canDecideRequests' });
   });
 });
 
@@ -147,7 +157,10 @@ describe('StreamPolicy.canReadContent', () => {
       stream,
       student: student(USER, OTHER_STREAM),
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({
+      allowed: false,
+      rule: 'canReadContent',
+    });
   });
 
   it('запись чужого студента — denied', () => {
@@ -155,7 +168,10 @@ describe('StreamPolicy.canReadContent', () => {
       stream,
       student: student(USER),
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({
+      allowed: false,
+      rule: 'canReadContent',
+    });
   });
 
   it('ментор потока без роли и списка школы (по uuid) — allowed', () => {
@@ -231,7 +247,7 @@ describe('StreamPolicy.canReadStep', () => {
       student: student('active', { steps: [completed(STEP_1, T0, T0)] }),
       stepId: STEP_2,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: false, rule: 'canReadStep' });
   });
 
   it('студент другого потока с выданным шагом — denied', () => {
@@ -240,7 +256,7 @@ describe('StreamPolicy.canReadStep', () => {
       student: student('active', { ...progress, streamId: OTHER_STREAM }),
       stepId: STEP_1,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: false, rule: 'canReadStep' });
   });
 
   it.each([
@@ -262,7 +278,7 @@ describe('StreamPolicy.canReadStep', () => {
         stream,
         student: undefined,
         stepId: STEP_1,
-      }).allowed,
-    ).toBe(false);
+      }),
+    ).toMatchObject({ allowed: false, rule: 'canReadStep' });
   });
 });

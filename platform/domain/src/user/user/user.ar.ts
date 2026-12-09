@@ -100,11 +100,6 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     return this.hasRole('ADMIN');
   }
 
-  /** Наставник. */
-  isMentor(): boolean {
-    return this.hasRole('MENTOR');
-  }
-
   /** Автор контента (роль `AUTHOR`; не путать с автором конкретного модуля). */
   isAuthor(): boolean {
     return this.hasRole('AUTHOR');

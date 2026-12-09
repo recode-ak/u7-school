@@ -39,14 +39,14 @@ describe('ModulePolicy.canSeeUnpublished', () => {
   });
 
   it('ментор (роль), не автор — denied (пересмотр)', () => {
-    expect(canSeeUnpublished.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
-      false,
+    expect(canSeeUnpublished.evaluate(who(OTHER, 'MENTOR'), ctx)).toMatchObject(
+      { allowed: false, rule: 'canSeeUnpublished' },
     );
   });
 
   it('ментор с ролью AUTHOR, но чужой модуль — denied', () => {
-    expect(canSeeUnpublished.evaluate(who(OTHER, 'AUTHOR'), ctx).allowed).toBe(
-      false,
+    expect(canSeeUnpublished.evaluate(who(OTHER, 'AUTHOR'), ctx)).toMatchObject(
+      { allowed: false, rule: 'canSeeUnpublished' },
     );
   });
 });
@@ -71,16 +71,16 @@ describe('ModulePolicy.canReadStepBody', () => {
   });
 
   it('роль MENTOR вне списка школы, не автор — denied', () => {
-    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
-      false,
-    );
+    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'canReadStepBody',
+    });
   });
 
   it('организатор школы без менторства, не автор — denied', () => {
     expect(
-      canReadStepBody.evaluate(inSchool(OTHER, ['ORGANIZER'], 'GUEST'), ctx)
-        .allowed,
-    ).toBe(false);
+      canReadStepBody.evaluate(inSchool(OTHER, ['ORGANIZER'], 'GUEST'), ctx),
+    ).toMatchObject({ allowed: false, rule: 'canReadStepBody' });
   });
 
   it('роль AUTHOR, чужой модуль — allowed', () => {

@@ -4,8 +4,9 @@ import { CreateStreamUcDef } from './uc/create-stream.uc';
 import { EditStreamUcDef } from './uc/edit-stream.uc';
 
 // Своя логика схем входа создания и правки: место — необязательный текст с
-// обрезкой, `null` как «очистить», кодовое слово не пустая строка. Приём
-// `F.timestamp`, `F.uuid`, `expectedVersion` — дело фреймворка; непустые
+// обрезкой, кодовое слово не пустая строка. Приём `F.timestamp`, `F.uuid`,
+// `expectedVersion`, `null` как «очистить» (тип поля — снимок `editStream`) —
+// дело фреймворка и типа; непустые
 // название и описание — схема `StreamState` (`stream.state.test.ts`).
 
 const STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f10';
@@ -54,29 +55,6 @@ describe('createStream — вход', () => {
 });
 
 describe('editStream — вход', () => {
-  it.each([
-    'goal',
-    'result',
-    'rules',
-    'targetAudience',
-    'additional',
-    'venue',
-    'enrollmentKey',
-  ])('null у %s — «очистить», схема принимает', (field) => {
-    expect(
-      parse(EditStreamUcDef.input, { ...editInput, [field]: null }).success,
-    ).toBe(true);
-  });
-
-  it.each(['title', 'description', 'startDate'])(
-    '%s: null — отказ (очищаются только необязательные поля)',
-    (field) => {
-      expect(
-        parse(EditStreamUcDef.input, { ...editInput, [field]: null }).success,
-      ).toBe(false);
-    },
-  );
-
   it('слово: пустая строка — отказ с текстом (acceptsEnrollmentKey при «» ведёт себя как слово)', () => {
     const parsed = parse(EditStreamUcDef.input, {
       ...editInput,

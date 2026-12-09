@@ -38,12 +38,11 @@ describe('ModulePrerequisiteDqs.verdict — допущен', () => {
     expect(verdict([course([M1, M2])], OUTSIDE)).toEqual({ admitted: true });
   });
 
-  it('входной модуль — допущен без пройденных модулей', () => {
-    expect(verdict([course([M1, M2])], M1, [])).toEqual({ admitted: true });
-  });
-
+  // Записей модулей нет: пройденный предыдущий решает до поиска записи.
   it('предыдущий модуль пройден — допущен', () => {
-    expect(verdict([course([M1, M2])], M2, [M1])).toEqual({ admitted: true });
+    expect(verdict([course([M1, M2])], M2, [M1], [])).toEqual({
+      admitted: true,
+    });
   });
 
   it('пройден сам модуль, а не предыдущий — отказ', () => {
@@ -70,29 +69,13 @@ describe('ModulePrerequisiteDqs.verdict — closed (Т6)', () => {
     expect(verdictOut).toEqual({ admitted: false, reason: 'closed' });
   });
 
-  it('предыдущий пройден — запись модуля не нужна, допущен', () => {
-    expect(verdict([course([M1, M2])], M2, [M1], [])).toEqual({
-      admitted: true,
-    });
-  });
-
   it('входной модуль — запись модуля не нужна, допущен', () => {
     expect(verdict([course([M1, M2])], M1, [], [])).toEqual({ admitted: true });
   });
 });
 
+// Порядок файла — `module-courses.dqs.test.ts`; здесь — проводка `firstIncluding`.
 describe('ModulePrerequisiteDqs.verdict — выбор курса (Т18)', () => {
-  it('первый в порядке файла из курсов, включающих модуль', () => {
-    // В первом курсе M2 — второй (нужен M1), во втором — входной.
-    const first = course([M1, M2], [], { uuid: COURSE_A });
-    const second = course([M2], [], { uuid: COURSE_B });
-    expect(verdict([first, second], M2, [])).toMatchObject({
-      admitted: false,
-      reason: 'previous-not-passed',
-    });
-    expect(verdict([second, first], M2, [])).toEqual({ admitted: true });
-  });
-
   it('статус курса не важен: архивный первый в файле решает', () => {
     const archived = CourseAr.restore(
       stored('archived', { uuid: COURSE_A, moduleIds: [M1, M2], phases: [] }),

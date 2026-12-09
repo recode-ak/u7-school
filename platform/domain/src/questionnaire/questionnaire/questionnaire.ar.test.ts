@@ -362,6 +362,22 @@ describe('QuestionnaireAr.answer — отказы', () => {
   });
 });
 
+describe('QuestionnaireAr.answer — множественный выбор', () => {
+  it('среди кодов есть неизвестный — QUESTIONNAIRE_INVALID_ANSWER, состояние прежнее', () => {
+    const ar = inProgress(mixedPool(), {
+      currentQuestionCode: 'q2',
+      answers: [{ questionCode: 'q1', answerCode: 'yes', answeredAt: T0 }],
+    });
+    const before = ar.snapshot();
+    expectErr(
+      ar.answer(at(1), { questionCode: 'q2', answer: ['fe', 'alien'] }),
+      'QUESTIONNAIRE_INVALID_ANSWER',
+    );
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
 describe('QuestionnaireAr — повреждённая запись (исключение, а не отказ)', () => {
   it('in_progress без текущего вопроса', () => {
     const ar = restore('in_progress', { currentQuestionCode: null });

@@ -48,6 +48,10 @@ describe('ReviewCampaignRules.unique (D-40): ключ (скоуп, субъек�
     expect(error.payload).toEqual({ scopeId: SCOPE, subjectId: SUBJECT });
   });
 
+  it('кампаний нет — ok', () => {
+    expectOk(unique.check(ctx('left', [])));
+  });
+
   it('есть «ушёл» — «завершил» той же пары разрешён (вернувшийся)', () => {
     expectOk(unique.check(ctx('completed', [campaign()])));
   });

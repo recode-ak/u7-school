@@ -33,15 +33,15 @@ describe('UserAr: роли в школе', () => {
   it('роль записи MENTOR не делает ментором школы', () => {
     const ar = UserAr.restore(stored({ roles: ['MENTOR'] }), ['ORGANIZER']);
 
-    expect(ar.isMentor()).toBe(true);
+    expect(ar.hasRole('MENTOR')).toBe(true);
     expect(ar.isSchoolMentor()).toBe(false);
   });
 
-  it('ментор школы без роли MENTOR в записи — isMentor() false', () => {
+  it('ментор школы без роли MENTOR в записи — роли MENTOR нет', () => {
     const ar = UserAr.restore(stored({ roles: ['GUEST'] }), ['MENTOR']);
 
     expect(ar.isSchoolMentor()).toBe(true);
-    expect(ar.isMentor()).toBe(false);
+    expect(ar.hasRole('MENTOR')).toBe(false);
   });
 
   it('snapshot() и view() не содержат выжимки школы', () => {

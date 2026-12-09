@@ -40,9 +40,17 @@ describe('QuestionnairePolicy.isRespondent', () => {
   });
 
   it('другой пользователь — denied', () => {
-    expect(isRespondent.evaluate(who(OTHER_USER, 'GUEST'), ctx).allowed).toBe(
-      false,
-    );
+    expect(isRespondent.evaluate(who(OTHER_USER, 'GUEST'), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'isRespondent',
+    });
+  });
+
+  it('admin, не респондент — denied', () => {
+    expect(isRespondent.evaluate(who(ADMIN_USER, 'ADMIN'), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'isRespondent',
+    });
   });
 });
 
@@ -52,7 +60,10 @@ describe('QuestionnairePolicy.isAdmin', () => {
   });
 
   it('не админ (ментор) — denied', () => {
-    expect(isAdmin.evaluate(who(OTHER_USER, 'MENTOR'), {}).allowed).toBe(false);
+    expect(isAdmin.evaluate(who(OTHER_USER, 'MENTOR'), {})).toMatchObject({
+      allowed: false,
+      rule: 'isAdmin',
+    });
   });
 });
 
@@ -70,9 +81,10 @@ describe('QuestionnairePolicy.canAccess', () => {
   });
 
   it('чужой не-админ — denied', () => {
-    expect(canAccess.evaluate(who(OTHER_USER, 'GUEST'), ctx).allowed).toBe(
-      false,
-    );
+    expect(canAccess.evaluate(who(OTHER_USER, 'GUEST'), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'canAccess',
+    });
   });
 });
 
@@ -95,6 +107,6 @@ describe('QuestionnairePolicy.canListFor', () => {
     const decision = canListFor.evaluate(who(OTHER_USER, 'GUEST'), {
       userId: RESPONDENT,
     });
-    expect(decision.allowed).toBe(false);
+    expect(decision).toMatchObject({ allowed: false, rule: 'canListFor' });
   });
 });

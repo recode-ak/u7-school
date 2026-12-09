@@ -64,6 +64,15 @@ describe('streamOpen', () => {
     );
   });
 
+  it('поток идёт (active) — ok', () => {
+    expectOk(
+      streamOpen.check({
+        ...baseCtx,
+        stream: StreamAr.restore(streamStored('active')),
+      }),
+    );
+  });
+
   it('поток в статусе completed — STUDENT_ENROLLMENT_CLOSED', () => {
     expectErr(
       streamOpen.check({
@@ -90,6 +99,10 @@ describe('streamRunning (возврат выбывшего: поток идёт,
       'STUDENT_RETURN_CLOSED',
     );
   });
+
+  it('поток завершён (completed) — STUDENT_RETURN_CLOSED', () => {
+    expectErr(streamRunning.check(ctxOf('completed')), 'STUDENT_RETURN_CLOSED');
+  });
 });
 
 describe('notStreamMentor', () => {
@@ -111,6 +124,10 @@ const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 // `isRequested()`/`isInProgress()` (`student.ar.test.ts`, «вопросы»): здесь по
 // строке на исход; запись другого потока — отдельная ветка `belongsToStream`.
 describe('notLeftThisStream (ФР-7)', () => {
+  it('записей пользователя нет — ok', () => {
+    expectOk(notLeftThisStream.check({ ...baseCtx, userStudents: [] }));
+  });
+
   it('выбывший из этого потока (в том числе старая запись без abandonDetails) — STUDENT_LEFT_THIS_STREAM', () => {
     expectErr(
       notLeftThisStream.check({
@@ -141,6 +158,10 @@ describe('notLeftThisStream (ФР-7)', () => {
 });
 
 describe('notFinishedThisStream (security major 2)', () => {
+  it('записей пользователя нет — ok', () => {
+    expectOk(notFinishedThisStream.check({ ...baseCtx, userStudents: [] }));
+  });
+
   it('запись с исходом модуля в этом потоке — STUDENT_FINISHED_THIS_STREAM', () => {
     expectErr(
       notFinishedThisStream.check({
@@ -171,6 +192,10 @@ describe('notFinishedThisStream (security major 2)', () => {
 });
 
 describe('noPendingRequest', () => {
+  it('записей пользователя нет — ok', () => {
+    expectOk(noPendingRequest.check({ ...baseCtx, userStudents: [] }));
+  });
+
   it('ждущая заявка в этом потоке — STUDENT_REQUEST_PENDING', () => {
     expectErr(
       noPendingRequest.check({

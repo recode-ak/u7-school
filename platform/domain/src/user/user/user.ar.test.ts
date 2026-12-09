@@ -83,10 +83,3 @@ describe('UserAr.removeRole', () => {
     expect(ar.snapshot()).toEqual(stored({ roles: ['ADMIN'] }));
   });
 });
-
-describe('UserAr — вопросы о ролях', () => {
-  it('isMentor: MENTOR среди нескольких ролей — true; без MENTOR — false', () => {
-    expect(restore('ADMIN', 'MENTOR').isMentor()).toBe(true);
-    expect(restore('ADMIN').isMentor()).toBe(false);
-  });
-});

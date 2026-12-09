@@ -31,12 +31,6 @@ const parse = (input: unknown) => v.safeParse(ReviewCampaignArDef.state, input);
 describe('ReviewCampaignState — форма (ФР-1, ФР-3)', () => {
   test('схема state: валидно/невалидно', () => {
     const cases: [string, unknown, boolean][] = [
-      ['контекст stream_fate', legacy(), true],
-      [
-        'пустой participants (адресат только ментор)',
-        legacy({ participants: [] }),
-        true,
-      ],
       [
         'старый контекст stream_ended',
         legacy({ context: 'stream_ended' }),

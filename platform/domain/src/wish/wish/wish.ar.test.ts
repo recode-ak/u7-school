@@ -296,3 +296,11 @@ describe('WishAr.isFulfilledBy — вид цели', () => {
     expect(forModule('expressed').isFulfilledBy(swapped)).toBe(false);
   });
 });
+
+describe('WishAr.isCreatedAfter — порядок создания', () => {
+  it('созданное одновременно — не «позже» (на равенстве первое остаётся последним)', () => {
+    const a = WishAr.restore(stored('expressed', { createdAt: T1 }));
+    const b = WishAr.restore(stored('expressed', { createdAt: T1 }));
+    expect(a.isCreatedAfter(b)).toBe(false);
+  });
+});

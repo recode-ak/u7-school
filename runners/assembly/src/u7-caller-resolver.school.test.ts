@@ -54,7 +54,7 @@ describe('U7CallerResolver: роли школы по списку', () => {
     const subject = (await app.callers.resolve(LISTED, testTrace())).subject();
 
     expect(subject?.isSchoolMentor()).toBe(true);
-    expect(subject?.isMentor()).toBe(false);
+    expect(subject?.hasRole('MENTOR')).toBe(false);
   });
 
   test('resolve: roles MENTOR вне списка — isSchoolMentor() false, пустая выжимка', async () => {
@@ -62,7 +62,7 @@ describe('U7CallerResolver: роли школы по списку', () => {
       await app.callers.resolve(OUTSIDER, testTrace())
     ).subject();
 
-    expect(subject?.isMentor()).toBe(true);
+    expect(subject?.hasRole('MENTOR')).toBe(true);
     expect(subject?.isSchoolMentor()).toBe(false);
     expect(subject?.schoolRoles()).toEqual([]);
   });

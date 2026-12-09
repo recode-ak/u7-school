@@ -32,6 +32,10 @@ describe('ReviewCampaignPolicy.isWindowAuthor', () => {
     expect(isWindowAuthor.evaluate(user(MENTOR), ctx)).toEqual(allowed);
   });
 
+  it('субъект окна — allowed', () => {
+    expect(isWindowAuthor.evaluate(user(SUBJECT), ctx)).toEqual(allowed);
+  });
+
   it('адресуемый соученик, не автор окна — denied правилом isWindowAuthor', () => {
     expect(isWindowAuthor.evaluate(user(ALICE), ctx)).toMatchObject({
       allowed: false,

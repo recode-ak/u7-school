@@ -804,6 +804,10 @@ describe('StudentAr — вопросы', () => {
     expect(restore('abandoned').isMember()).toBe(true);
   });
 
+  it('isMember: выпускник (исход модуля) — участник потока', () => {
+    expect(restore('advanced').isMember()).toBe(true);
+  });
+
   it.each(OUTCOME_TABLE)(
     'исход %s: завершён, терминален, выпускник с основанием, знак %s, passed %j',
     (status, sign, passed) => {
