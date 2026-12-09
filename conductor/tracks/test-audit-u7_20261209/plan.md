@@ -113,9 +113,11 @@
     - `wish` 154 → 82; бриф `slices/audit-domain.md` (уроки эталона), чек-лист § 7 п. 3, 13
 - [x] Task: Остальные модули домена (Sonnet), в том числе Б-6 `step.state`, `user.state`, `snapshot-diff.dqs`; `platform/kernel/src/local-zone.test.ts`; Б-18 (тест Def в домене ↔ тест UC модуля) `9fb7826` `2eb05cb` `06c02bc` `3624b75` `160332a` `dc1a44314`
     - Sonnet ×5 в две волны; `platform/domain` 2078 → 1134, `platform/kernel` 49 → 22; T-DEBT-15 случаи `platform/` разобраны; Б-18 — `get-review-occasions.uc` (домен) удалён; дыры — T-DEBT-27
-- [ ] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1
-- [ ] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу
-- [ ] Task: Conductor - User Manual Verification 'Аудит platform' (Protocol in workflow.md)
+- [x] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1 `a12f4b1b3` `6f410e26c` `55ff49939`
+    - три ревьюера параллельно (Opus xhigh — основное, Opus high и Fable high — замер), сводка `inventory/f4/review-merged.md`: ≈30 верных находок, 5 blocker — правки Sonnet, повторное ревью Opus high без `error`; уроки брифа 12–15
+- [ ] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу `6f410e26c` polis `ccb935c`
+    - Opus xhigh 8 находок ≈ $20, Opus high 10 (3 blocker) ≈ $13, Fable high 18 (2 blocker) ≈ $43; пересечение ≈ пусто; Ф5–Ф8 — Opus high и скрипты оркестратора до ревью (сверка ссылок, дифференциальные мутации, метки с `docs:gen --check`)
+- [x] Task: Conductor - User Manual Verification 'Аудит platform' (Protocol in workflow.md)
 
 **Приёмка Ф4:** каждый тестовый файл `platform/` в таблице «оставить / переписать / удалить»; известные случаи T-DEBT-15 этого раздела разобраны поимённо; строки удалений; ревью без открытых `error`; `bun run check` зелёный.
 
