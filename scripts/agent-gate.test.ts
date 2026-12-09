@@ -48,10 +48,6 @@ describe('parseStatus', () => {
       'platform/core/old.ts',
     ]);
   });
-
-  test('пустой вывод — нет путей', () => {
-    expect(parseStatus('')).toEqual([]);
-  });
 });
 
 describe('planGate', () => {

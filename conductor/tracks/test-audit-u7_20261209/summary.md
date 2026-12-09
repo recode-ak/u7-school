@@ -1546,7 +1546,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it` / снимок, буква) / почему не нужно |
 |---|---|---|---|
-| `school-community.scode.test.ts`: «UC при открытии не вызываются» | Б-22 (С-14) | у экрана нет `reads`: `kit.ucs.calls` пуст | у экрана нет чтений — ошибка кода модуля не может уронить тест, кроме добавления чтения, а чтения объявлены в Def и держатся `scripts/open-school.graph.test.ts` (reads экрана) и `bun run docs:gen --check` (состояние: читаемые UC); тест открытия остаётся |
+| `school-community.scode.test.ts`: «UC при открытии не вызываются» | Б-22 (С-14) | у экрана нет `reads`: `kit.ucs.calls` пуст | у экрана нет чтений — ошибка кода модуля не может уронить тест, кроме добавления чтения, а чтения объявлены в Def и держатся `bun run docs:gen --check` (состояние: читаемые UC; `scripts/open-school.graph.test.ts` с рёбрами `reads` снят в Ф7 как копия снимка); тест открытия остаётся |
 | `school-hub.scode.test.ts`: «Инфо» — moved на сведения о школе | Б-22 | дверь без параметров `at({})` | адрес и отсутствие параметров — тип (`tsc`); кто куда ведёт — Def `moves` и состояние (`docs:gen --check`); подмена цели на другой экран с `{}` тестом не ловится (S1) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
 | `school-hub.scode.test.ts`: «Сообщество» — moved на экран сообщества | Б-22 | то же | то же (аналог S1) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
 | `school-hub.scode.test.ts`: «Потоки» — moved на каталог без флагов | Б-22 | то же | то же (S2) — **возвращено ревью Ф6** (§ «Ф6 · правки ревью») |
@@ -1666,6 +1666,21 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream-enroll.scode.test.ts:558`: сняты проверки «без `limits`/`example`» | читают Def | тест метки `F.secret` оставлен |
 | **Ф4, домен:** `abandonment-recipients.dqs` (`self` + `by_mentor`), `GroupParticipantAr` «после одобрения по основанию, которого уже нет: заново pending», `StudentAr` (`neverStarted` у завершившего; «не решил» у `not_advanced`/`unfinished`; `sessionStats` `record_closed`/`program_end`; `returnSession` `program_end`/`reconstructed`), `QuestionnaireAr` (`respondentView` `abandoned`; отказ `NOT_IN_PROGRESS` у `answer`, `skipClarification`, `goBack`, `keepAnswer` — таблица `invited`/`completed`/`abandoned`, одиночные слиты) | повторный прогон оператора «литерал союза» (союзы `v.picklist`, операнд без префикса вызова): 20 мутантов, на базе Ф4 `23de439` их роняли удалённые тесты домена, на HEAD с тестами `backend` — ничто (`inventory/f6/f4-lost-union.jsonl`); Ф6 — 19 кандидатов, все держит превью бота | тесты рядом с файлами в `platform/domain/src/{stream,questionnaire}/**` |
 
+### Ф7 · массовый проход `scripts/` (вердикты Ф1 § 3.3, D-OS-17): 318 → 278
+
+Разметка — `inventory/f7/markup.md` (flash); из 41 кандидата разметки взяты 40 (список — `inventory/f7/prompt-mass.md`); `agents-sync.test.ts` «совпадение — расхождений нет» оставлен — держит отсутствие ложного расхождения, не Б-12. Остальное — суждением по файлам.
+
+| Признак | Тесты | Что защищал → почему не нужно |
+|---|---|---|
+| Ф1 § 3.3, повтор шага | `scripts/arch-check.test.ts` «зарегистрированные приложения — без нарушений», «репозиторий — без нарушений долга, кода UI, роли MENTOR…» | `arch:check` на настоящем дереве → то же делает шаг `arch:check` в `bun run check` (принцип «дерево — один шаг», `test-strategy.md` § 3.1) |
+| Ф1 § 3.3, Б-11 | `scripts/arch-check.test.ts` «конфиг проверок берёт приложение из входа графа, вход для других — contract» | `ARCH_APPS` против `OpenSchoolAppDef` — тавтология конфига; подмену входа ловит шаг `arch:check` и снимок |
+| Ф1 § 3.3, TST-09 | `scripts/arch-check.test.ts` «приложение без сторис — вход ведёт мимо его сторис, UI-05» | правило UI-05 `dmg-ui` на вручную собранном поставщике — тест пакета; подключение `UiGraphProvider` видно снимку (узлы UI в `docs/state/openSchoolUi`). Осталась сцена «точек входа нет → CH-02, TG-05» — поставщик без узлов |
+| Ф1 § 3.3, Б-7 (D-OS-17) | `scripts/open-school.graph.test.ts` — файл (3): «bun run graph пишет граф с версией», «узлы набора, модуля, сторис…», «reads — хаб к getUsersByIds…» | копия снимка `docs/state/openSchoolUi/school/*.md` (`docs:gen --check`) с охватом 1 модуля из 8; версию `graph.json` никто не читает. Ссылка Ф6 (`school-community`, § «Ф6 · `frontend/school`») перенесена на снимок |
+| Ф1 § 3.3 (D-OS-17) | `scripts/graph-diff.test.ts` — файл (27) вместе с инструментом `scripts/graph-diff.ts` | инструмент одной миграции (сравнение `graph.json`), заменён `git diff docs/state` и `docs:gen --check`; импортов и npm-скриптов не было |
+| Ф1 § 3.3, Б-11 | `scripts/domain-arch.test.ts` «каталоги слоёв — из gen `.dmg/config.json`», «каталоги слоёв фронта — из layers `.dmg/config.json`» | копия `.dmg/config.json` литералом; неверный путь слоя роняет шаг `arch:check` (слои) и `gen:e2e` |
+| Ф1 § 3.3, поведение пакета | `scripts/domain-arch.test.ts` «ARC-13: слой chat-kit убран из layers…», «ARC-14: реализация импортирует пакет, которого нет в её package.json», «ARC-15: подпуть домена мимо exports» | поведение `ArchChecker` `dmg-core` (`unit-checker.test.ts`, `layer-map` пакета); логика `OpenSchoolArch` (раннеры, единица без оси, ARC-08 `tests/`, ARC-16) осталась |
+| Б-12 | `scripts/agent-gate.test.ts` «пустой вывод — нет путей» | `parseStatus('')`: фильтр пустых токенов проходит `agent-gate.test.ts` «пути из git status -z, включая новые и удалённые» (вывод кончается `\0`) |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1717,6 +1732,8 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф6 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2017 → 1958 — $0.05, 49 ходов |
 | Ф6 · `streams` A, `streams` B, `learning` ×3 параллельно (`dmg-test-designer`) | Sonnet | streams A 329 → 216 (≈264k, 16 мин), streams B 468 → 244 (≈309k, 17 мин, 22 файла удалены — тексты видов держат снимки, мутации текста O1–O22), learning 511 → 308 (≈346k, 17 мин); эскалаций нет; сверка ссылок `links.ts` — 9 неточных имён поправлены оркестратором, 2 ложных «удалено» (строка сама называет удалённое) |
 | Ф6 · mentoring+school+home, courses+peer-review, questionnaire+app ×3 параллельно (`dmg-test-designer`) | Sonnet | mentoring 162 → 94, school 32 → 23, home 16 → 8 (≈257k, 17 мин, ≈80 мутаций); courses 78 → 63, peer-review 110 → 88 (≈204k, 11 мин, 25 мутаций); questionnaire 129 → 92, app 123 → 121 (≈183k, 14 мин, 32 мутации); эскалаций нет; сверка `links.ts` — 13 неточных имён поправлены оркестратором |
+| Ф7 · разметка `runners/assembly`, `scripts/`, `authoring/` (`dmg-test-designer`, pi) | flash | 49 файлов, 466 тестов; массовый список впервые почти точен (41 → 40: один «пусто → пусто» держит отсутствие ложного расхождения); одна ссылка-фикстура в тексте разметки уронила `docs:links` — поправлено оркестратором — $0.26, 132 хода |
+| Ф7 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (опустевшие `describe` и фикстуры убраны уборкой), 318 → 278 — $0.02, 22 хода |
 
 ## Якоря
 
