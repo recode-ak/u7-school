@@ -104,14 +104,14 @@
 
 **Приёмка Ф6:** критерий 9; записи D-DEBT-13 нет; `bun run check` зелёный.
 
-## Фаза 7: миграция имён — скрипт и сухой прогон на фикстурах
+## Фаза 7: миграция имён — скрипт и сухой прогон на фикстурах [checkpoint: 5849b63]
 
 - [x] Task: Бриф `slices/migrate-names.md` — `dmg-tech-lead` `91b65ad` (Sonnet 110k; + метод Ar `resetName`, классы записей, CLI отдельно от ядра): `scripts/migrate-user-names.ts` по образцу скриптов `docs/ops/data.md`; запись через json-репозиторий и метод агрегата (одноразово, без постоянного админ-UC); `--dry-run` — отчёт «было → станет», без записи; правило — VO Ф1; «друг» точно → «Без имени» + `default`; идемпотентность
 - [x] Task: Red — `dmg-test-designer` `750e5aa` (3 теста Ar, ~14 ядра, 5 CLI; эскалация ARC-04 — тесты на `UserView` из contract): во временном каталоге — сухой прогон не меняет ни байта, отчёт, применение, повтор без изменений, пригодные нетронуты
 - [x] Task: Green — Sonnet `750e5aa` (`dmg-api-author`); запись в `docs/ops/data.md` (как запускать при выкатке); `bun run check`
 - [x] Task: Проверка — `dmg-data-keeper` `c6a6e25` (Sonnet; E1/E2/W1–W4 — порядок выкатки переписан): протокол опасной задачи, `bun run backup`, откат; `data/` в треке не тронут
 - [x] Task: Ревью — `dmg-reviewer` `c6a6e25` (Opus high; 2 warn, 5 info — исправлены)
-- [ ] Task: Conductor - User Manual Verification 'Миграция имён' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Миграция имён' (Protocol in workflow.md) `5849b63`
 
 **Приёмка Ф7:** критерий 8 (тест сравнивает каталог до и после сухого прогона); порядок выкатки в `docs/ops/data.md`; `git status data/` чист; `bun run check` зелёный.
 
