@@ -33,9 +33,9 @@
 | `backend/stream` | 5 | 78 | 754 | 0,50 | 512 (80 файлов; smoke +3) |
 | `backend/course` | 5 | 21 | 186 | 0,22 | 162 (22 файла; smoke +1) |
 | `backend/user` | 5 | 11 | 69 | 0,16 | 52 (12 файлов) |
-| `backend/peer-review` | 5 | 13 | 92 | 0,19 | |
-| `backend/questionnaire` | 5 | 16 | 91 | 0,21 | |
-| `backend/wish` | 5 | 11 | 100 | 0,21 | |
+| `backend/peer-review` | 5 | 13 | 92 | 0,19 | 90 (13 файлов; smoke на json-репозиториях) |
+| `backend/questionnaire` | 5 | 16 | 91 | 0,21 | 68 (16 файлов; smoke `dispatch` + `runJob`) |
+| `backend/wish` | 5 | 11 | 100 | 0,21 | 68 (11 файлов; smoke на json-репозитории) |
 | `backend/dossier` | 5 | 1 | 1 | 0,12 | 0 (файла нет) |
 | `frontend/streams` | 6 | 75 | 829 | 0,70 | |
 | `frontend/learning` | 6 | 24 | 518 | 0,58 | |
@@ -153,7 +153,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`) / почему не нужно |
 |---|---|---|---|
-| `wish/wish.ar.test.ts`: «новое желание в статусе %s, без событий», строка `expressed` | Б-6 | `create` копирует статус из входа | код по статусу не ветвится; оставлена строка `pending`: `wish/wish.ar.test.ts`: «новое желание в статусе из входа, без событий» — ловит статус-константу (S) |
+| `wish/wish.ar.test.ts`: «новое желание в статусе %s, без событий», строка `expressed` | Б-6 | `create` копирует статус из входа | код по статусу не ветвится; оставлена строка `pending`: `wish/wish.ar.test.ts`: «новое желание в статусе из входа, без событий» — ловит статус-константу (S); Ф5: `WishAr.create` удалён как мёртвый экспорт вместе с этим тестом (Б-13, «Ф5 · `backend/wish`») |
 | `wish/wish.ar.test.ts`: «после restore pending-желание курса с пулом снова даёт анкету» | круг `snapshot` (пирамида, «Ar» — чего не повторять) | анкета выводится из state | класс входа — `wish/wish.ar.test.ts`: «у курса есть пул — pending, outcome questionnaire, анкета: пул и { courseId }»; анкету у восстановленного желания никто не спрашивает (единственный вызов — `backend/wish/src/wish/uc/create-course-wish.uc.ts:97`, сразу после `createForCourse`) |
 | `wish/wish.ar.test.ts`: «pending module-желания — анкеты нет» | не может упасть | ветка `target.kind !== 'course'` в `questionnaire()` | проверка `kind` — сужение типа: без неё у цели-модуля `findCoursePool(target.courseId)` = `findCoursePool(undefined)` → `undefined`, тест зелёный (A: 154 из 154); состояние «модуль в pending» кодом создания недостижимо (`createForModule` — всегда `expressed`, переходов в `pending` нет) |
 | `wish/wish.ar.test.ts`: «из %s — WISH_NOT_CONFIRMABLE», строки `confirmed`, `cancelled`, `abandoned`, `fulfilled` | Б-21 | таблица `rejects` перехода `confirm` | `WishArDef.transitions.confirm`: тип `RejectOf`, снимок `docs/state/open-school/wish/wish.md` (transitions), исполняет `transition`; метод в обход перехода — `wish/wish.ar.test.ts`: «из expressed — WISH_NOT_CONFIRMABLE, без изменений и событий» |
@@ -1075,6 +1075,105 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `user.module.test.ts`: «smoke: registerGuest доходит до json-репозитория» | Модуль | S (регистрация UC в карте); правка `UserJsonRepo`/сборки |
 | `get-telegram-addresses.uc.test.ts`: «адреса как есть, в порядке входа, одним запросом», «нет профиля — пользователя нет в ответе, без ошибки» | UC | порядок/дедуп адресов, один запрос `findByIds`, пропуск отсутствующих (перенос из module-теста на фикстуру UC) |
 
+### Ф5 · `backend/wish`, smoke модуля, Б-13 `WishAr.create` (Sonnet): 92 → 68 (json-repo Ф3 26 — только `sample` на `createForModule`; домен wish 83 → 82)
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-wish.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, буква) / почему не нужно |
+|---|---|---|---|
+| `er/fulfill-wish.er.test.ts`: «курс не включает модуль — желание не меняется» | Б-1 | ветка DCS: курс не признал | `wish-fulfillment.dcs.test.ts`: «реализует желания, цели которых курс признал…» (`otherCourse` остаётся `confirmed`), `wish.ar.test.ts`: «вид цели важен…» (M1) |
+| `er/fulfill-wish.er.test.ts`: «другой модуль — желание не меняется» | Б-1 | ветка DCS: модуль не совпал | `wish.ar.test.ts`: «вид цели важен: id курса среди модулей…» (M2) |
+| `er/fulfill-wish.er.test.ts`: `it.each` «%s → fulfilled…», строка `expressed` | Б-1/Б-21 | реализация из второго статуса `from` | оставлена строка `confirmed` (одна, «confirmed → fulfilled на момент часов приложения»); перечень статусов — `from` `fulfill` в Def и снимке; `wish.ar.test.ts`: «expressed → fulfilled» |
+| `er/fulfill-wish.er.test.ts`: «реагирует на stream.student.requestApproved из шины» | Б-7 (доставка шиной) | `subscribe` на второе событие | доставку держит smoke `wish.module.test.ts` «subscribe: …» (S1); список событий реакции — `on` в Def и снимок |
+| `er/fulfill-wish.er.test.ts`: «реагирует на stream.student.enrolled из шины» | Б-7 | то же | smoke (S1); `testing.md` § 3, строка ER: «`subscribe` — у smoke модуля» |
+| `er/invite-wishers.er.test.ts`: «исторический матчинг: желание на форк курса получает приглашение» | Б-6 | то же, что «курс начинается с модуля потока», id другой | идентичность курсов решает модуль курсов (`backend/course`); в ER нет ветки по форку — стаб отвечает по id |
+| `er/invite-wishers.er.test.ts`: `it.each` «цель не совпала: %s», строка «другой модуль» | Б-1/Б-6 | ветка DCS: цель-модуль не совпала | DCS `reachQuestion` «ничего не совпало — вопросов нет» и `invite` «приглашает совпавших…» (M3); `wish.ar.test.ts`: «приглашается, если цель среди совпавших; вид цели важен» |
+| `er/invite-wishers.er.test.ts`: «несколько совпавших желаний — событие каждому, один вызов потока и адресов» | Б-1 | цикл приглашений и батч без повторов | DCS «приглашает совпавших…» (M6), «есть совпавшие — вопрос о потоке и адресах их пользователей без повторов» |
+| `er/invite-wishers.er.test.ts`: «поток не найден — событий нет, без ошибки и без предупреждения» | Б-1 | ветка DCS: потока нет | DCS «потока нет — никого не зовём и ничего не предупреждаем» (M4) |
+| `er/invite-wishers.er.test.ts`: «пользователь с несколькими желаниями без адреса — одно предупреждение» | Б-1 | дедупликация `unreachable` | DCS «нет адреса — недостижимый userId (без повторов), остальные приглашены» (M5, M9); предупреждение само — оставленный ER-тест «у адресата нет telegramId…» |
+| `er/invite-wishers.er.test.ts`: «отказ пользователей → ошибка, ничего не опубликовано» | Б-6 | `Err` чужого UC (второй раунд) | один `Err` чужого UC на ER — оставлен «отказ курсов → ошибка, … лог и запись в oplog» |
+| `er/invite-wishers.er.test.ts`: «реагирует на stream.stream.created из шины» | Б-7 | `subscribe` | smoke (S1) |
+| `er/confirm-wish.er.test.ts`: «реагирует на questionnaire.completed из шины» | Б-7 | `subscribe` | smoke `wish.module.test.ts` — именно это событие (S1) |
+| `er/abandon-wish.er.test.ts`: «реагирует на questionnaire.abandoned из шины» | Б-7 | `subscribe` | доставку держит smoke на `confirmWish` (S1); `on` — Def и снимок |
+| `er/wish-from-next-choice.er.test.ts`: ««повторить» стартовый модуль курса (isFirst)…» | Б-6 | то же, что «повторить»; отличие — флаг `isFirst`, который ни DCS, ни ER не читают | DCS ««повторить» последний или единственный модуль курса…»; `isFirst` в коде не используется |
+| `er/wish-from-next-choice.er.test.ts`: ««повторить» модуль вне опубликованных курсов — желаний нет, записи нет» | Б-1 | ветка DCS: места нет | DCS ««повторить» модуль вне опубликованных курсов (места нет)…» (M7) |
+| `er/wish-from-next-choice.er.test.ts`: ««дальше» после последнего модуля — желаний нет, записи нет» | Б-1 | ветка DCS: нет следующего | DCS ««дальше» после последнего модуля или вне курсов — желания нет» (M8) |
+| `er/wish-from-next-choice.er.test.ts`: `it.each` «курс не ответил при выборе %s…», строка `wants_repeat` | Б-6 | `Err` чужого UC | `needsPlace` = «не `undecided`» — DCS; оставлена строка `wants_next` (один `Err` чужого UC на ER) |
+| `er/confirm-wish.er.test.ts`, `er/abandon-wish.er.test.ts`: вторая половина «желание не pending — игнор» (`confirmed`/`abandoned` на другой курс) | Б-6/Б-21 | игнор желания в другом статусе | в тесте оставлен первый статус (`expressed`); перечень — `from` `confirm`/`abandon` в Def |
+| `uc/cancel-wish.uc.test.ts`: `it.each` «отменяет %s-желание на курс», строка `confirmed` | Б-21 | отмена из второго статуса `from` | `wish.ar.test.ts`: «expressed → cancelled»; `wish.rules.test.ts`: «expressed — ok»; перечень — `from` `cancel` в Def и снимке (мутация X — 0 fail в обеих сторонах, это объявление) |
+| `uc/cancel-wish.uc.test.ts`: «отменяет желание на модуль по варианту { kind: module }» | Б-6 | то же, что «отменяет желание на курс» | UC не ветвится по виду цели; поиск `findAllByUserAndTarget` в тесте подменён и цель не читает; вариант цели — Def; выбор по виду цели — `wish-selection.dqs.test.ts`, `wish.json-repo.test.ts` («findAllByUserAndTarget: module») |
+| `uc/create-course-wish.uc.test.ts`: `it.each` «WISH_ALREADY_EXISTS …», строки `expressed`, `confirmed` | Б-1/Б-6 | статус в payload и активность статуса | `wish.rules.test.ts`: «есть активное — WISH_ALREADY_EXISTS со статусом существующего» (R); активность `confirmed` — UC create-module (Q1), DQS «активное предпочитается…» |
+| `uc/create-module-wish.uc.test.ts`: `it.each` «WISH_ALREADY_EXISTS …», строки `expressed`, `pending` | Б-1/Б-6 | то же | то же (R); активность `expressed`/`pending` — Q2, `wish.ar.ts` `ACTIVE_STATUSES` |
+| `uc/list-user-wishes.uc.test.ts`: «query ничего не пишет: файл не изменился» | Б-9/не может упасть | отсутствие записи | у query нет `uow` (`execute` принимает `UnitOfWork` и не использует); отдельный `it` на «записей нет» — Б-9 |
+| `wish.module.test.ts`: прежний smoke на `WishRepoFake` | Б-5/Б-10 | то же, на фейке | заменён smoke на настоящем репозитории (раздел «Новые») |
+| `platform/domain/src/wish/wish/wish.ar.test.ts`: «новое желание в статусе из входа, без событий» (`WishAr.create`) | Б-13 | мёртвый экспорт | вызовов вне тестов нет (отчёт `inventory/f5/decisions-wish.md`, раздел «Б-13»), метод удалён; `createForCourse`/`createForModule` держат статус и состояние создания |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `wish.module.test.ts`: «dispatch: createCourseWish пишет желание на диск» | Модуль | S2; правка сборки/репозитория (`WishJsonRepo`, файл `wishes.json`) |
+| `wish.module.test.ts`: «subscribe: questionnaire.completed на шине — желание на диске подтверждено» | Модуль | S1; доставка шиной `confirmWish`, чтение/запись json |
+
+### Ф5 · `backend/peer-review`, smoke модуля (Sonnet): 99 → 90 (json-repo Ф3 не тронуты; `Bun.sleep` из smoke убран)
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-peer-review.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `peer-review.module.test.ts`: «вертикаль: student.completed → кампания → getMyCampaigns / getCampaignRecipients» | Б-5, Б-23 | цепочка ER + 2 UC на фейках, `Bun.sleep`/`waitUntil` | доставка события — новый smoke «subscribe» (S1); `getMyCampaigns`/`getCampaignRecipients` — `get-my-campaigns.uc.test.ts`, `get-campaign-recipients.uc.test.ts`; создание — `create-student-campaign.er.test.ts` |
+| `peer-review.module.test.ts`: «полный цикл: отзывы пишутся и читаются через dispatch» | Б-5 | цепочка `createReview` → 5 UC чтения | команда — smoke «dispatch» (S2); чтения — тесты UC (`list-scope-reviews`, `list-my-reviews`, `list-scope-facts`, `get-my-review`, `get-my-campaigns`); направление `mentor_student/student_student` — `review-draft.dqs.test.ts` домена |
+| `get-campaign-recipients.uc.test.ts`: `it.each` строка «посторонний» (`IDS.stranger`) | Б-1 | `ACCESS_DENIED` не автору окна | `it` «адресуемый соученик» тут же (оставлен единственным denied); домен `ReviewCampaignPolicy.isWindowAuthor > адресуемый соученик…` (H) — тот же путь `authorRoleOf === undefined` |
+| `create-student-campaign.er.test.ts`: «abandoned, субъект никогда не начинал → never_started» | Б-1 (ветка DCS) | `forAbandoned` → `never_started` | домен `student-fate.dqs.test.ts`: «субъект никогда не начинал (neverStarted) → never_started» (D); сквозная проводка — «две записи одного человека» (`never_started` в потоке B, D) |
+| `create-student-campaign.er.test.ts`: ««завершил» уже есть — completed: Ok без записи и без события» | Б-6 | `unique` для вида `completed` | «повтор с новым eventId» (B, A: падает) + «вернувшийся» (B); `rules.unique` — домен `review-campaign.rules.test.ts` |
+| `create-student-campaign.er.test.ts`: ««завершил» есть — abandoned создаёт «ушёл» (виды независимы)» | Б-6 | вид `left` не блокируется `completed` | «вернувшийся: «ушёл» есть — completed создаёт…» (обратная пара) и «две записи» (A, C); `isFor` — домен (J, K) |
+| `create-student-campaign.er.test.ts`: «повторный уход после возврата и завершения — «ушёл» уже есть» | Б-6 | то же, что «ушёл уже есть» с лишним засевом | «ушёл уже есть — abandoned» (A, C) |
+| `create-student-campaign.er.test.ts`: `describe subscribe`: «реагирует на student.completed и student.abandoned из шины» | Б-7 | `on` ER (объявление) | снимок `docs/state/open-school/peer-review/createStudentCampaign.md`; доставка — smoke «subscribe» (S1) |
+| `close-left-campaign.er.test.ts`: «есть только «завершил» той же пары — не трогается» | Б-6 | вид `left` в запросе | «завершил и ушёл одной пары — закрывается только «ушёл»» (F1: падает) |
+| `close-left-campaign.er.test.ts`: ««ушёл» другого студента или другого потока — не трогается» | Б-1 | ключ пары в `findByFate` | аргументы ER — «открытая «ушёл»» (F2); ключ — домен `isFor: другой скоуп или субъект` (J, K) и контракт `findByFate` Ф3 |
+| `close-left-campaign.er.test.ts`: `describe subscribe`: «реагирует на student.reinstated из шины» | Б-7 | `on` ER | снимок `closeLeftCampaign.md`; доставка события — smoke (S1) |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `peer-review.module.test.ts`: «dispatch: createReview автором окна пишет отзыв на диск» | Модуль | S2 (не та операция в карте), сборка `ReviewJsonRepo` |
+| `peer-review.module.test.ts`: «subscribe: student.completed на шине — кампания записана на диск» | Модуль | S1 (ER не зарегистрирован), сборка `ReviewCampaignJsonRepo` |
+
+### Ф5 · `backend/questionnaire`, smoke модуля (Sonnet): 95 → 68 (без json-repo Ф3: 69 → 42)
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f5/decisions-questionnaire.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it`, мутация) / почему не нужно |
+|---|---|---|---|
+| `answer.uc.test.ts`: «анкета не в работе — NOT_IN_PROGRESS» | Б-1 (дубль Ф4) | страж статуса `answer`, прохождение отказа Ar | домен `questionnaire.ar.test.ts`: «из invited — QUESTIONNAIRE_NOT_IN_PROGRESS…» (M1); проводку «отказ Ar наружу» держит оставленный «повтор ответа…» (M6). Правило `answer` в Ar одно на метод — один отказ на UC |
+| `answer.uc.test.ts`: «вопрос не текущий — QUESTION_NOT_CURRENT» | Б-1/Б-6 | то же, второй отказ того же метода | домен: «вопрос из пула, но не текущий…» (M2); в UC остался «повтор ответа после принятия…» (последовательность ok → отказ: вторая запись не пишется) |
+| `answer.uc.test.ts`: «закрытый вопрос с кодом ответа текущего — QUESTION_NOT_CURRENT» | Б-6 | повтор того же отказа | то же (M2) |
+| `answer.uc.test.ts`: «ответ не подходит — INVALID_ANSWER без payload» | Б-1 | отказ `buildValidationSchema` через Ar | домен: «код не из вариантов…», «среди кодов есть неизвестный…» (M3); проводка — M6 |
+| `answer.uc.test.ts`: `it.each` INPUT_VALIDATION (6): пустой код вопроса, код не задан, ответ не задан, ответ — число, массив чисел, анкета — не uuid | Б-8 | разбор `v.string()`, `nonEmpty`, `union`, `F.uuid` | платформа; своей логики нет (`nonEmpty` кода вопроса — без смысла: пустой код всё равно отдал бы QUESTION_NOT_CURRENT); значения — снимок `docs/state`; форма ответа проверяется движком — `questionnaire-engine.test.ts` (Ф4) |
+| `answer.uc.test.ts`: `it.each` «чужой человек» | Б-1 | `isRespondent` не пускает чужого | домен `questionnaire.policy.test.ts`: «другой пользователь — denied» (M4) |
+| `go-back`, `keep-answer`, `skip-clarification`: `it.each` INPUT_VALIDATION (3×3): пустой код вопроса, код не задан, анкета — не uuid | Б-8 | как выше | как выше |
+| `go-back`, `keep-answer`, `skip-clarification`: `it.each` «чужой человек» (×3) | Б-1 | как выше | домен: «другой пользователь — denied» (M4) |
+| `start-questionnaire.uc.test.ts`: «пустой пул — INPUT_VALIDATION» | Б-18 | порог `minLength(1)` пула | домен `question.test.ts`: «QuestionnairePoolSchema — пороги длины > пустой список вопросов» (M7) |
+| `start-questionnaire.uc.test.ts`: «выход — questionnaireId: uuid записанной анкеты» | Б-6 | выход = uuid записи | слит в первый тест (там же запись и событие); regex `^[0-9a-f-]{36}$` — `F.uuid`, Б-8 |
+| `start-by-invite.uc.test.ts`: «не публикует started (Т5)» | Б-9 («событий нет» отдельным `it`) | отсутствие события | слит в первый тест (`published` пуст после перехода) |
+| `get-respondent-view.uc.test.ts`: «чтение ничего не пишет и не публикует» | Б-9 | query не пишет | вид `query` в Def (снимок); UC не регистрирует агрегат в UoW — в коде `getRespondentView` записи нет |
+| `sweep-abandoned….job.test.ts`: «цепочка 3 → 6 → 9 ч» | Б-1 | ступени `sweepIdle` | домен `questionnaire.ar.test.ts`: `describe sweepIdle` (3 ч, 6 ч, 9 ч), `needsSweep`; пропуск Job — новый «повторный прогон…» (M10) |
+| `questionnaire.module.test.ts`: «запуск → два ответа → завершение → список; likert → отказ; abandon; get*» | Б-5 | сценарии UC в тесте модуля | `answer`, `start-questionnaire`, `send-likert-invite`, `start-by-invite`, `abandon`, `decline-invite`, `get-*.uc.test.ts`; состав команд — Б-7 (снимок/`arch:check`) |
+| `questionnaire.module.test.ts`: «Другое → пропуск → назад → оставить: каждый новый UC по разу» | Б-5 | сценарии `skip/goBack/keepAnswer` | `skip-clarification`, `go-back`, `keep-answer.uc.test.ts`; правила — `questionnaire.ar.test.ts` |
+
+**Новые:**
+
+| Тест | Строка пирамиды | Какую мутацию роняет |
+|---|---|---|
+| `questionnaire.module.test.ts`: «dispatch: startQuestionnaire пишет анкету на диск…» | Модуль | M9 (регистрация UC), сборка `QuestionnaireJsonRepo` |
+| `questionnaire.module.test.ts`: «runJob: анкета, простаивающая 9 ч, закрыта…» | Модуль | M8 (регистрация Job) |
+| `sweep-abandoned….job.test.ts`: «повторный прогон на той же ступени…» | Job | M10 |
+
+### Ф5 · `backend/dossier`: тестов нет (smoke состава удалён массовым проходом)
+
+Б-13 проверен: `SkillMappingSchema`, `SkillScoreSchema` (`platform/domain/src/dossier/`) без потребителей вне своих тестов — решение «потребитель или удалить» остаётся за треком модуля (`T-DEBT-13`); тесты инварианта связи и порогов `score` оставлены Ф4.
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1109,6 +1208,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф5 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (один лишний реэкспорт `anonymous` убран уборкой), 1310 → 1253 — $0.08, 73 хода |
 | Ф5 · `backend/stream` ×3 параллельно (`dmg-test-designer`) | Sonnet | student 238 → 166 (≈266k), stream 274 → 146 (≈255k), группы 134 → 117 + smoke (≈176k); эскалаций нет; гонка мутаций на общем `stream.ar.ts` → правило `flock` в брифе |
 | Ф5 · `backend/course` + smoke, `backend/user` параллельно (`dmg-test-designer`) | Sonnet | course 180 → 162 (≈147k), user 61 → 52 (≈78k); эскалаций нет; `flock` без столкновений |
+| Ф5 · `backend/wish`, `peer-review`, `questionnaire` ×3 параллельно (`dmg-test-designer`); `dossier` — оркестратор | Sonnet | wish 92 → 68 (≈171k, 7 мин), peer-review 99 → 90 (≈128k, 5 мин), questionnaire 95 → 68 (≈112k, 3,5 мин); эскалаций нет; сосед перезаписал общий `mut.sh` в корне scratchpad (вреда нет) → в брифе «свой подкаталог scratchpad» |
 | Ф4 · эталон `wish` (`dmg-test-designer`) | Opus, xhigh | 154 → 82, 21 мутация прод-кода подтверждает «где покрыто», 3 слабых теста переписаны (Б-16), 8 уроков → бриф и чек-лист § 7 — 18 мин, 311k |
 | Ф4 · `course`, `user`, `dossier`, `kernel` (`dmg-test-designer`) | Sonnet | 345 → 177, ≈45 мутаций, 3 дыры; удалил `index.test.ts` (§ 6.3, держит `tsc`) — 11 мин, 249k |
 | Ф4 · `stream/student` | Sonnet | 488 → 266, ≈45 мутаций; удалил `student.errors.test.ts` (требование Т10, не литерал Def) — возвращён оркестратором, урок 11 брифа — 13 мин, 295k |
@@ -1140,7 +1240,6 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `dmg-core` `src/app/uow/repository.test.ts:109` (замок базы) | Ф2 `task.json-repo`, Ф3 общие строки |
 | `backend/stream/src/group-participant/group-facts.collector.test.ts`: «admittedByOrganizer: %s → %s» (строка «заявка одобрена по основанию…») | Ф4 корень `stream` (перенос ссылки оркестратором): `group-admission.dcs`, `group-outsiders.dqs` — Ф5 не удаляет |
 | `platform/domain/src/stream/student/student.ar.test.ts`: «таймер 60 минут: тишина на 39-й, напоминания на 40-й и 50-й…» | Ф4 массовый, `session-sweep.job.test.ts` |
-| `platform/domain/src/wish/wish/wish.ar.test.ts`: «новое желание в статусе из входа, без событий» | Ф4 `wish`: строка `expressed` того же `it.each` |
 | `platform/domain/src/wish/wish/wish.ar.test.ts`: «у курса есть пул — pending, outcome questionnaire, анкета: пул и { courseId }» | Ф4 `wish`: «после restore…»; `course-pool.test.ts` «…валидный пул» |
 | `platform/domain/src/wish/wish/wish.ar.test.ts`: «у курса нет пула — expressed, outcome instant, анкеты нет» | Ф4 `wish`: `course-pool.test.ts` «курс без пула — undefined» |
 | `platform/domain/src/wish/wish/wish.ar.test.ts`: «module-желание в pending — canConfirm false и WISH_NOT_CONFIRMABLE, без событий» | Ф4 `wish`: строка `canConfirm` таблицы предикатов |
@@ -1246,6 +1345,22 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `platform/domain/src/course/module-snapshot.dqs.test.ts`: «draft и archived шаги не попадают…», «stepId без шага…» | Ф5 course: удалённые «archived-шаг…», «шаг, которого нет…» (K, L) |
 | `platform/domain/src/course/lesson-steps.dqs.test.ts`: «отдаёт только uuid, description и status шага» | Ф5 course: удалённая форма элемента |
 | нет | Ф5 user: `backend/user` в «Якорях» `summary.md` не упомянут; ссылки «где покрыто» ведут в домен (`platform/domain/src/user/user/user.ar.test.ts`, `platform/domain/src/user/user/user.policy.test.ts`, `platform/domain/src/user/user/user.rules.test.ts`), чужие шаги их не удаляют |
+| `platform/domain/src/wish/wish-fulfillment.dcs.test.ts`: «реализует желания, цели которых курс признал, и возвращает их»; `platform/domain/src/wish/wish/wish.ar.test.ts`: «вид цели важен: id курса среди модулей не реализует желание на курс» | Ф5 `backend/wish`: ER `fulfill-wish` (M1, M2) |
+| `platform/domain/src/wish/wish-invitation.dcs.test.ts`: «приглашает совпавших…», «ничего не совпало — вопросов нет», «есть совпавшие — вопрос о потоке и адресах… без повторов», «потока нет — никого не зовём…», «нет адреса — недостижимый userId (без повторов)…» | Ф5 `backend/wish`: ER `invite-wishers` (M3–M6, M9) |
+| `platform/domain/src/wish/wish-next-choice.dcs.test.ts`: ««повторить» модуль вне опубликованных курсов (места нет)…», ««дальше» после последнего модуля или вне курсов…», ««повторить» последний или единственный модуль курса…» | Ф5 `backend/wish`: ER `wish-from-next-choice` (M7, M8) |
+| `platform/domain/src/wish/wish/wish.rules.test.ts`: «есть активное — WISH_ALREADY_EXISTS со статусом существующего»; `backend/wish/src/wish/uc/create-module-wish.uc.test.ts`: «WISH_ALREADY_EXISTS при активном желании — со статусом существующего» (`confirmed`) | Ф5 `backend/wish`: строки статусов UC `create-*-wish` (R, Q1) |
+| `backend/wish/src/wish.module.test.ts`: «dispatch: createCourseWish пишет желание на диск», «subscribe: questionnaire.completed на шине — желание на диске подтверждено» | Ф5 `backend/wish`: `subscribe` четырёх ER (S1) |
+| `backend/wish/src/wish/er/confirm-wish.er.test.ts`: «среди завершённых желаний на ту же цель выбирает активное pending» | Ф5 `backend/wish`: проводка `WishSelectionDqs.current` в ER (C2; домен её не ловит) |
+| `backend/peer-review/src/review-campaign/uc/get-campaign-recipients.uc.test.ts`: «адресуемый соученик — ACCESS_DENIED (Policy isWindowAuthor), вместо PEER_REVIEW_NOT_PARTICIPANT» | Ф5 `backend/peer-review`: строка «посторонний» |
+| `backend/peer-review/src/review-campaign/er/create-student-campaign.er.test.ts`: ««ушёл» уже есть — abandoned…», «вернувшийся: «ушёл» есть — completed создаёт вторую кампанию…», «повтор с новым eventId — без записей и событий (D-47)», «уход из потока A, затем из потока B…» | Ф5 `backend/peer-review`: `never_started`, «завершил уже есть», «завершил есть — abandoned создаёт», «повторный уход» |
+| `backend/peer-review/src/review-campaign/er/close-left-campaign.er.test.ts`: ««завершил» и «ушёл» одной пары — закрывается только «ушёл»», «открытая «ушёл» — одна запись…» | Ф5 `backend/peer-review`: «есть только завершил», «другого студента или потока» |
+| `backend/peer-review/src/peer-review.module.test.ts`: «dispatch: createReview автором окна пишет отзыв на диск», «subscribe: student.completed на шине — кампания записана на диск» | Ф5 `backend/peer-review`: вертикали модуля на фейках |
+| `platform/domain/src/peer-review/review-campaign/student-fate.dqs.test.ts`, `review-campaign.ar.test.ts` (`isFor`, `closeWindow`), `review-campaign.policy.test.ts` (`isWindowAuthor`) | Ф5 `backend/peer-review` (мутации D, J, K, L, H) |
+| `platform/domain/src/questionnaire/questionnaire/questionnaire.ar.test.ts`: «из invited — QUESTIONNAIRE_NOT_IN_PROGRESS…», «вопрос из пула, но не текущий…», «ответ на другой вопрос во время шага…», «код не из вариантов…», «среди кодов есть неизвестный…», `describe` `sweepIdle` | Ф5 `backend/questionnaire`: `answer` (M1–M3), Job «цепочка 3 → 6 → 9 ч» |
+| `platform/domain/src/questionnaire/questionnaire/questionnaire.policy.test.ts`: `isRespondent` «другой пользователь — denied», «admin, не респондент — denied» | Ф5 `backend/questionnaire`: «чужой человек» ×4 UC (M4, M5) |
+| `platform/domain/src/questionnaire/questionnaire/question.test.ts`: `describe` «QuestionnairePoolSchema — пороги длины», строка «пустой список вопросов» | Ф5 `backend/questionnaire`: `start-questionnaire` «пустой пул» (M7) |
+| `backend/questionnaire/src/questionnaire/uc/answer.uc.test.ts`: «повтор ответа после принятия — отказ Ar QUESTION_NOT_CURRENT проходит наружу, второй ответ не записан»; «администратор — ACCESS_DENIED…» в `answer`, `go-back`, `keep-answer`, `skip-clarification` | Ф5 `backend/questionnaire`: проводка отказа Ar (M6), урок 13 (M5) |
+| `backend/questionnaire/src/questionnaire.module.test.ts`: «dispatch: startQuestionnaire пишет анкету на диск…», «runJob: анкета, простаивающая 9 ч, закрыта…»; `backend/questionnaire/src/questionnaire/job/sweep-abandoned-questionnaires.job.test.ts`: «повторный прогон на той же ступени — события нет, запись не пишется» | Ф5 `backend/questionnaire`: сценарии модуля (Б-5), Job (M10) |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
@@ -1257,7 +1372,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `gen module` не кладёт тест состава, а проект без снимка по правилу его должен иметь | автор образца Ф2 | долг `dmg-core`: `docs gen` в каркас `init` или заготовка теста состава |
 | `RepoContract.sample` требует незаписанный агрегат, а у контентных Ar (`course`, `lesson`, `module`, `step`) нет `create` — тест строит его подклассом `Aggregate` через защищённый `newState` | flash Ф3 (`course`) | `discussion.md` `dmg-core`: помощник «новый агрегат» в `dmg-core/testing` или `sample` по `restore` |
 | помощника субъекта (`testUser(uuid, { admin })`) в `dmg-core/testing` нет — каждый тест собирает субъект сам | автор образца Ф2 | `discussion.md` `dmg-core` |
-| `WishAr.create` вызывается только из тестов (`wish.ar.test.ts`, `sample` в `backend/wish/src/infra/wish.json-repo.test.ts:49`) | эталон Ф4 (`wish`) | Ф5 `wish`: `sample` на `createForModule`, затем `create` и его тест — Б-13 |
+| `WishAr.create` вызывается только из тестов (`wish.ar.test.ts`, `sample` в `backend/wish/src/infra/wish.json-repo.test.ts:49`) | эталон Ф4 (`wish`) | сделано в Ф5 `wish`: `sample` на `createForModule`, `create` и его тест удалены (Б-13) |
 | дубли вне границ: `backend/wish/src/wish/er/{fulfill-wish,invite-wishers,wish-from-next-choice}.er.test.ts` повторяют ветки DCS (Б-1), `SERVER_INTERNAL` (Б-9); `runners/u7-bot/tests/wish/wish-legacy-records.integration.test.ts` — фолбэк (Б-9) | эталон Ф4 | Ф5 `wish`, Ф8 |
 | `canInvite` — рукописная копия `from` (`expressed \| confirmed`); состояние «модуль в pending» недостижимо, но стерегут два места | эталон Ф4 | `discussion.md` проекта: `invite` переходом Def или `refine` в state — правка прод-кода вне трека |
 | снимок `docs/state` не называет вложенное `F.service` поименно («внутри: служебное»), ветки `variant` и payload событий и ошибок — тесты таких меток единственный страж, если снятие метки не меняет снимок (урок 15, повторное ревью Ф4) | оркестратор Ф4 | `discussion.md` `dmg-core`: колонка «Метка» для `F.service`, payload событий |
