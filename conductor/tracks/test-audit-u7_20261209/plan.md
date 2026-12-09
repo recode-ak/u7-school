@@ -144,7 +144,8 @@
 - [ ] Task: `frontend/app`, `courses`, `home`, `mentoring`, `peer-review`, `questionnaire`, `school` (Sonnet); `school-community.scode.test.ts` против `reads` в `scripts/open-school.graph.test.ts`
 - [ ] Task: ФР-6 — `movedTo`, `campaignOf`, `foreign` в `@u7-scl/fe-app/testing` (вход `./testing` проверить), тест-киты фронт-модулей на них (Sonnet)
 - [ ] Task: ФР-2 — подписи исходов автора-студента: `school-reviews.view.ts` на общий источник с `review-texts.ts` по `docs/ux.md` §7 (Sonnet; снимки — пересборкой с просмотром разницы)
-- [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
+- [ ] Task: Скрипты оркестратора до ревью (как Ф5): `tools/{links,diff-mutants,marks}.ts` на слоях `frontend/<m>` и `platform/ui/src/<m>`; до прогона — операторы `diff-mutants.ts` «подмена правила той же Policy», «`|| <роль соседнего правила>`», «литерал союза в `=== 'x'`» (хвост ревью Ф5, `summary.md` «Хвосты»), проверка на базе Ф5; находки — авторам до ревью
+- [ ] Task: Ревью — `dmg-reviewer` (Opus, high) по чек-листу Ф1, постановка по образцу `inventory/f5/prompt-review.md` (Б-1 поимённо, мутации «добавить ветку», урок 16 брифа Ф5)
 - [ ] Task: Conductor - User Manual Verification 'Аудит frontend' (Protocol in workflow.md)
 
 **Приёмка Ф6:** как Ф4; `grep -rn "function movedTo\|function campaignOf\|function foreign\|const movedTo\|const campaignOf\|const foreign" frontend/*/logic/src` пуст; подписи исходов — в одном месте; тексты экранов не изменились (снимки).
