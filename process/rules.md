@@ -33,7 +33,7 @@
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
 | TST-08 | лишние тесты — признаки Б-n [каталога](../roadmap/debt/README.md) § 3.1; что и на каком уровне проверять — пирамида пакета (`testing.md`); каждое удаление — строкой «что защищал → где покрыто / почему не нужно» |
-| TST-09 | тест `*.ui-app.test.ts`, `*.scode.test.ts` и `*.ncode.test.ts` не читает Def как данные (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 (состав, `callers`, метки, переходы) — снимок `docs/state/` и ревью, признаки Б-7, Б-21, Б-22 — [каталог](../roadmap/debt/README.md) § 3.1 |
+| TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (охват `*.scode.test.ts`, `*.ncode.test.ts` — задача Ф7 трека `test-audit-u7`; до неё — ревью) (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 (состав, `callers`, метки, переходы) — снимок `docs/state/` и ревью, признаки Б-7, Б-21, Б-22 — [каталог](../roadmap/debt/README.md) § 3.1 |
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 
@@ -49,4 +49,4 @@
 4. Строка в таблице «Привязка правил к пакетам проекта» выше — ID правила пакета или `D-OS-<n>`.
 5. Линтер — вместо шагов 2–3: `override` в `biome.json` и фикстура в `lint-fixtures/` (`scripts/lint-rules.test.ts`).
 
-Кандидат, который не лёг ни на один уровень, — запись в [discussion.md](../roadmap/discussion.md) (DISC-OS-12): третье замечание ревью одного вида — повод вернуться к правилу выбора.
+Кандидат в машинную проверку — запись в [discussion.md](../roadmap/discussion.md) (DISC-OS-12) со счётом повторов; третье замечание ревью одного вида — повод вернуться к правилу выбора.
