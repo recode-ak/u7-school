@@ -10,6 +10,7 @@ import {
   moduleState,
   OTHER_ID,
   OTHER_MODULE,
+  otherMentor,
   plainAuthor,
   REQ,
   STEP_1,
@@ -47,6 +48,23 @@ describe('GetStepsByLessonsUc — модули шагов', () => {
     env.modules.seed(
       moduleState('published', { uuid: OTHER_MODULE, authorId: OTHER_ID }),
     );
+  });
+
+  it('ментор (роль) получает только опубликованные шаги', async () => {
+    env.lessons.seed(
+      lessonState(LESSON_1, 'published', { stepIds: [STEP_1, STEP_2, STEP_3] }),
+    );
+    env.steps.seed(
+      textStep(STEP_1, 'published'),
+      textStep(STEP_2, 'draft'),
+      textStep(STEP_3, 'archived'),
+    );
+
+    const result = expectOk(await get([LESSON_1], otherMentor));
+
+    expect(result[LESSON_1]?.map((s) => [s.uuid, s.status])).toEqual([
+      [STEP_1, 'published'],
+    ]);
   });
 
   it('право считается по модулю каждого шага: автор видит свои черновики и не видит чужие', async () => {

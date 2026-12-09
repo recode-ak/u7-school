@@ -104,30 +104,33 @@ describe('RemoveStreamTopicsJob', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  // Причина (`rejected` / `unavailable`) только пишется в лог — один обработчик.
-  it('порт отказал одному потоку — остальные обработаны, у него привязка цела, следующий прогон повторит', async () => {
-    env.streams.seed(due(1), due(2), due(3));
-    env.topics.removeOutcome = (topic) =>
-      topic === handleOf(2) ? refused('rejected') : ok();
+  // Код делит `foreign` и прочие причины: строка на каждую из прочих.
+  it.each(['rejected', 'unavailable'] as const)(
+    'порт отказал (%s) одному потоку — остальные обработаны, у него привязка цела, следующий прогон повторит',
+    async (reason) => {
+      env.streams.seed(due(1), due(2), due(3));
+      env.topics.removeOutcome = (topic) =>
+        topic === handleOf(2) ? refused(reason) : ok();
 
-    expect(await sweep()).toMatchObject({ failed: 0 });
+      expect(await sweep()).toMatchObject({ failed: 0 });
 
-    expect(env.topics.calls).toEqual(removed(1, 2, 3));
-    expect(stored(1)).toHaveProperty('topicRemovedAt');
-    expect(stored(3)).toHaveProperty('topicRemovedAt');
-    expect(stored(2).topic?.handle).toBe(handleOf(2));
-    expect(stored(2)).not.toHaveProperty('topicRemovedAt');
-    expect(eventsOf()).toEqual([topicRemoved(1), topicRemoved(3)]);
-    expect(env.ctx.logs.filter((l) => l.level === 'warn')).toEqual([
-      expect.objectContaining({ source: 'removeStreamTopics' }),
-    ]);
-    expect(JSON.stringify(env.ctx.logs)).not.toContain(handleOf(2));
+      expect(env.topics.calls).toEqual(removed(1, 2, 3));
+      expect(stored(1)).toHaveProperty('topicRemovedAt');
+      expect(stored(3)).toHaveProperty('topicRemovedAt');
+      expect(stored(2).topic?.handle).toBe(handleOf(2));
+      expect(stored(2)).not.toHaveProperty('topicRemovedAt');
+      expect(eventsOf()).toEqual([topicRemoved(1), topicRemoved(3)]);
+      expect(env.ctx.logs.filter((l) => l.level === 'warn')).toEqual([
+        expect.objectContaining({ source: 'removeStreamTopics' }),
+      ]);
+      expect(JSON.stringify(env.ctx.logs)).not.toContain(handleOf(2));
 
-    env.topics.removeOutcome = () => ok();
-    await sweep();
-    expect(env.topics.calls.slice(3)).toEqual(removed(2));
-    expect(stored(2)).toHaveProperty('topicRemovedAt');
-  });
+      env.topics.removeOutcome = () => ok();
+      await sweep();
+      expect(env.topics.calls.slice(3)).toEqual(removed(2));
+      expect(stored(2)).toHaveProperty('topicRemovedAt');
+    },
+  );
 
   it('повторный прогон пуст: темы сняты, портов и событий больше нет', async () => {
     env.streams.seed(due(1), due(2));

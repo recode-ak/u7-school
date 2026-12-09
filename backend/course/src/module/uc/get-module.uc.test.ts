@@ -7,6 +7,7 @@ import {
   author,
   MODULE,
   makeEnv,
+  projectState,
   REQ,
   state,
   student,
@@ -42,6 +43,19 @@ describe('GetModuleUc — успех', () => {
   it('автор видит свой черновик (без роли AUTHOR)', async () => {
     env.modules.seed(state('draft'));
     expect(expectOk(await get(author)).status).toBe('draft');
+  });
+  it('опубликованный модуль: проекты-черновики видит автор, студент — нет', async () => {
+    env.modules.seed(
+      state('published', {
+        projects: [projectState('published'), projectState('draft')],
+      }),
+    );
+    const statuses = async (
+      caller: Parameters<ReturnType<typeof uc>['handle']>[1],
+    ) => expectOk(await get(caller)).projects.map((p) => p.status);
+
+    expect(await statuses(author)).toEqual(['published', 'draft']);
+    expect(await statuses(student)).toEqual(['published']);
   });
 });
 

@@ -12,8 +12,6 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// Раньше жил в `user.module.test.ts` на отдельном фейке (Б-5): вынесен к UC.
-
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetTelegramAddressesUc(env.deps, UserModuleDef);
 const system = new SystemCaller<ReadonlyAr<UserAr>>({

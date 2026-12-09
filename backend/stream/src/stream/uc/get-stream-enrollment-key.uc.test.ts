@@ -32,6 +32,14 @@ describe('GetStreamEnrollmentKeyUc', () => {
     expect(expectOk(res)).toEqual({ enrollmentKey: 'зимний-набор' });
   });
 
+  it('завершённый поток — слово читается', async () => {
+    env.streams.seed(state('completed', { enrollmentKey: 'зимний-набор' }));
+
+    const res = await uc().handle(input, mentor, REQ);
+
+    expect(expectOk(res)).toEqual({ enrollmentKey: 'зимний-набор' });
+  });
+
   it('чужой ментор — ACCESS_DENIED, слова в отказе нет', async () => {
     const res = await uc().handle(input, otherMentor, REQ);
 

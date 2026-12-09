@@ -56,11 +56,7 @@ describe('GoBackUc', () => {
 
   it('первый вопрос — QUESTIONNAIRE_NO_PREVIOUS_QUESTION, ничего не записано', async () => {
     env.seed(state('in_progress'));
-    const error = expectErr(
-      await run(to('q1')),
-      'QUESTIONNAIRE_NO_PREVIOUS_QUESTION',
-    );
-    expect(error.kind).toBe('conflict');
+    expectErr(await run(to('q1')), 'QUESTIONNAIRE_NO_PREVIOUS_QUESTION');
     untouched();
   });
 

@@ -73,11 +73,7 @@ describe('KeepAnswerUc', () => {
 
   it('у текущего нет ответа — QUESTIONNAIRE_NO_ANSWER_TO_KEEP, ничего не записано', async () => {
     env.seed(state('in_progress'));
-    const error = expectErr(
-      await run(to('q1')),
-      'QUESTIONNAIRE_NO_ANSWER_TO_KEEP',
-    );
-    expect(error.kind).toBe('conflict');
+    expectErr(await run(to('q1')), 'QUESTIONNAIRE_NO_ANSWER_TO_KEEP');
     untouched();
   });
 

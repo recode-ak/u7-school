@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamAr } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { userSubject } from '@u7-scl/domain/user/testing';
+import { UserCaller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import { GetStreamUc } from './get-stream.uc';
 import {
   admin,
+  anonymous,
   makeEnv,
   mentor,
   organizer,
@@ -21,6 +24,14 @@ import {
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
 // canEditDescription = право правки (ментор потока, организатор,
 // админ) И поток не в архиве; canEditEnrollment — право правки И слово правится (набор или идёт).
+
+/** Ментор школы по роли, но не ментор этого потока. */
+const schoolMentor = new UserCaller(
+  userSubject(
+    { uuid: '99999999-9999-4999-8999-999999999990', roles: ['GUEST'] },
+    ['MENTOR'],
+  ),
+);
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
@@ -119,18 +130,37 @@ describe('GetStreamUc — canDecideRequests и canReinstate: только мен
     });
   });
 
-  it('студент в идущем потоке: оба false', async () => {
+  it.each([
+    ['студент', student],
+    ['гость', anonymous],
+    ['организатор школы', organizer],
+    ['ментор школы, не потока', schoolMentor],
+  ] as const)('%s в идущем потоке: оба false', async (_, caller) => {
     env.streams.seed(state('active'));
 
-    const view = expectOk(
-      await uc().handle({ streamId: STREAM }, student, REQ),
-    );
+    const view = expectOk(await uc().handle({ streamId: STREAM }, caller, REQ));
 
     expect(view).toMatchObject({
       canDecideRequests: false,
       canReinstate: false,
     });
   });
+
+  it.each(['completed', 'archived'] as const)(
+    'ментор, поток %s (не идёт): canReinstate false, canDecideRequests true',
+    async (status) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, mentor, REQ),
+      );
+
+      expect(view).toMatchObject({
+        canDecideRequests: true,
+        canReinstate: false,
+      });
+    },
+  );
 
   it('признак «идёт» — от Ar, не от acceptsEntry: в наборе вход открыт, а вернуть нельзя', async () => {
     env.streams.seed(state('enrollment'));

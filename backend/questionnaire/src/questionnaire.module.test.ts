@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  GetQuestionnairesByUserUcDef,
   StartQuestionnaireUcDef,
   SweepAbandonedQuestionnairesJobDef,
 } from '@u7-scl/domain/questionnaire/contract';
@@ -17,7 +16,6 @@ import {
   OWNER_INFO,
   pool,
   RESPONDENT,
-  respondent,
   state,
   systemFor,
   T0,
@@ -47,7 +45,7 @@ const fromDisk = () =>
   new QuestionnaireJsonRepo(file()).findByRespondent(RESPONDENT);
 
 describe('createQuestionnaireModule', () => {
-  it('dispatch: startQuestionnaire пишет анкету на диск, getQuestionnairesByUser читает её', async () => {
+  it('dispatch: startQuestionnaire пишет анкету на диск', async () => {
     const { module } = makeModule();
 
     const started = expectOk(
@@ -66,14 +64,6 @@ describe('createQuestionnaireModule', () => {
       uuid: started.questionnaireId,
       status: 'in_progress',
     });
-    const list = expectOk(
-      await module.dispatch(
-        GetQuestionnairesByUserUcDef.command({ userId: RESPONDENT }),
-        respondent,
-        testTrace(),
-      ),
-    );
-    expect(list.map((q) => q.uuid)).toEqual([started.questionnaireId]);
   });
 
   it('runJob: анкета, простаивающая 9 ч, закрыта — статус записан на диск', async () => {

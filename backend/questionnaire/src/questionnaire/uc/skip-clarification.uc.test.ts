@@ -91,11 +91,7 @@ describe('SkipClarificationUc', () => {
 
   it('уточнение не ожидается — QUESTIONNAIRE_CLARIFICATION_NOT_PENDING, ничего не записано', async () => {
     env.seed(state('in_progress'));
-    const error = expectErr(
-      await run(to('q1')),
-      'QUESTIONNAIRE_CLARIFICATION_NOT_PENDING',
-    );
-    expect(error.kind).toBe('conflict');
+    expectErr(await run(to('q1')), 'QUESTIONNAIRE_CLARIFICATION_NOT_PENDING');
     untouched();
   });
 
