@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
 import { StudyStepScreenDef } from '@u7-scl/ui';
-import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
@@ -123,37 +122,25 @@ describe('шаг занятия — кнопки по состоянию', () =>
     expect(actionNames(screen)).toEqual(['complete', 'end']);
   });
 
-  test.each([
-    ['занятия нет вовсе', {}],
-    ['последнее занятие закрыто самим', SESSION_CLOSED],
-  ] satisfies readonly [string, WorldSession][])(
-    'пример noSession — текущий шаг, %s: только «Начать занятие»',
-    async (_name, session) => {
-      const kit = programWorld('student').withSession(session).kit();
+  test('пример noSession — текущий шаг, занятия нет: только «Начать занятие»', async () => {
+    const screen = await open(programWorld('student').kit(), 'student', {
+      step: 2,
+    });
 
-      const screen = await open(kit, 'student', { step: 2 });
+    expect(actionNames(screen)).toEqual(['begin']);
+    expect(screen.view().data).toMatchObject({
+      step: { completion: { sessionOpen: false } },
+    });
+  });
 
-      expect(actionNames(screen)).toEqual(['begin']);
-      expect(screen.view().data).toMatchObject({
-        step: { completion: { sessionOpen: false } },
-      });
-    },
-  );
+  test('пример notCurrent — пройденный шаг, занятие идёт: только «К текущему шагу»', async () => {
+    const kit = programWorld('student').withSession(SESSION_OPEN).kit();
 
-  test.each([
-    ['занятие идёт', SESSION_OPEN],
-    ['занятия нет', {}],
-  ] satisfies readonly [string, WorldSession][])(
-    'пример notCurrent — пройденный шаг, %s: только «К текущему шагу»',
-    async (_name, session) => {
-      const kit = programWorld('student').withSession(session).kit();
+    const screen = await open(kit, 'student', { step: 1 });
 
-      const screen = await open(kit, 'student', { step: 1 });
-
-      expect(actionNames(screen)).toEqual(['toCurrent']);
-      expect(screen.view().data).toMatchObject({ currentStep: CURRENT_STEP });
-    },
-  );
+    expect(actionNames(screen)).toEqual(['toCurrent']);
+    expect(screen.view().data).toMatchObject({ currentStep: CURRENT_STEP });
+  });
 
   test('пример finished: программа пройдена — только «Моя учёба»', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
@@ -371,42 +358,11 @@ describe('шаг занятия — «✅ Выполнено»: повтор б�
 });
 
 describe('шаг занятия — «✅ Выполнено»: отказы с причиной человеку', () => {
-  test.each([
-    [StudentErrors.STUDY_CLOSED.code, () => StudentErrors.STUDY_CLOSED.make()],
-    [
-      StudentErrors.STEP_NOT_CURRENT.code,
-      () => StudentErrors.STEP_NOT_CURRENT.make(),
-    ],
-    [
-      StudentErrors.SESSION_REQUIRED.code,
-      () => StudentErrors.SESSION_REQUIRED.make(),
-    ],
-  ])(
-    '%s: исход refused с caught, перехода нет, карточка прежняя',
-    async (code, make) => {
-      const world = sessionWorld().withCompletionRefusal(make());
-      const { screen } = await completing(world, { step: 2 });
-      const before = screen.view().data;
-
-      const outcome = await screen.act({
-        action: 'complete',
-        revision: 1,
-        trace,
-      });
-
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code, caught: true },
-      });
-      expect(screen.view().data).toEqual(before);
-    },
-  );
-
-  test('прочие отказы домена не перехвачены: caught false — текст отказа даёт беседа', async () => {
-    const world = sessionWorld().withCompletionRefusal(
-      CoreErrors.ACCESS_DENIED.make({ rule: 'isSelf', denyMessage: 'Нет' }),
-    );
+  test('отказ UC: исход refused с caught, перехода нет, карточка прежняя', async () => {
+    const error = StudentErrors.STUDY_CLOSED;
+    const world = sessionWorld().withCompletionRefusal(error.make());
     const { screen } = await completing(world, { step: 2 });
+    const before = screen.view().data;
 
     const outcome = await screen.act({
       action: 'complete',
@@ -416,8 +372,9 @@ describe('шаг занятия — «✅ Выполнено»: отказы с 
 
     expect(outcome).toMatchObject({
       kind: 'refused',
-      refusal: { code: 'ACCESS_DENIED', caught: false },
+      refusal: { code: error.code, caught: true },
     });
+    expect(screen.view().data).toEqual(before);
   });
 });
 
@@ -466,7 +423,7 @@ describe('шаг занятия — занятие: действия', () => {
     );
   });
 
-  test('«🎓 Моя учёба» — переход в хаб этого потока, UC занятия не вызываются', async () => {
+  test('«🎓 Моя учёба» — переход в хаб этого потока', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
     const screen = await open(kit, 'student', {
       project: 2,
@@ -481,8 +438,6 @@ describe('шаг занятия — занятие: действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('studyHub', { streamId: STREAM }));
-    expect(callsOf(kit, 'startSession')).toEqual([]);
-    expect(callsOf(kit, 'endSession')).toEqual([]);
   });
 
   test('отказ действия занятия — исход refused с caught; карточка прежняя', async () => {

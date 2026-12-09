@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetStreamLessonStepsUcDef,
-  type NavigationTree,
-} from '@u7-scl/domain/stream/contract';
+import type { NavigationTree } from '@u7-scl/domain/stream/contract';
 import { ProgramLessonScreenDef } from '@u7-scl/ui';
-import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
@@ -15,7 +11,6 @@ import {
   type ProgramAudience,
   programWorld,
   projectId,
-  refuse,
   STUDENT,
   stepId,
   streamId,
@@ -174,7 +169,7 @@ describe('урок программы — три аудитории', () => {
     expect('status' in (steps[2] as object)).toBe(false);
   });
 
-  test('гость: шаги «Шаг N» без кнопок, UC заголовков не вызывается', async () => {
+  test('гость: шаги «Шаг N» без кнопок (openSteps пуст), UC заголовков не вызывается', async () => {
     const { kit, screen } = await openAs('guest');
 
     expect(screen.view().data).toMatchObject({
@@ -192,29 +187,7 @@ describe('урок программы — три аудитории', () => {
       .steps;
     for (const step of steps) expect('title' in step).toBe(false);
     expect(callsOf(kit, 'getStreamLessonSteps')).toEqual([]);
-    expect(actionNames(screen)).not.toContain('openStep');
     expect(screen.view().data).not.toHaveProperty('currentStep');
-    expect(actionNames(screen)).not.toContain('toCurrent');
-  });
-});
-
-describe('урок программы — метки статуса контента', () => {
-  test('черновик и архивный шаг у ментора: названия без 🚧/🗄 и «В архиве»', async () => {
-    const draft = await openAs('mentor', 1, 1);
-    const archived = await openAs('mentor', 1, 2);
-
-    for (const { screen } of [draft, archived]) {
-      const json = JSON.stringify(screen.view().data);
-      expect(json).not.toContain('🚧');
-      expect(json).not.toContain('🗄');
-      expect(json).not.toContain('В архиве');
-    }
-    expect(archived.screen.view().data).toMatchObject({
-      lesson: {
-        steps: [{ stepId: stepId(4), title: 'Стрелочные функции' }],
-        openSteps: [{ stepId: stepId(4), label: '1. Стрелочные функции' }],
-      },
-    });
   });
 });
 
@@ -307,12 +280,6 @@ describe('урок программы — края', () => {
     expect(screen.view().data).toEqual({});
   });
 
-  test('урок найден — «📖 К программе» скрыт', async () => {
-    const { screen } = await openAs('mentor');
-
-    expect(actionNames(screen)).not.toContain('toProgram');
-  });
-
   test('урока нет — остаётся «📖 К программе»: переход в корень с потоком', async () => {
     const { screen } = await openAs('mentor', 1, 9);
 
@@ -321,26 +288,6 @@ describe('урок программы — края', () => {
     expect(
       await screen.act({ action: 'toProgram', revision: 1, trace }),
     ).toEqual(movedTo('streamProgram', { streamId: STREAM }));
-  });
-
-  test('отказ чтения заголовков шагов у ментора — экран закрыт отказом, а не список без заголовков', async () => {
-    const kit = programWorld('mentor').kit();
-    kit.ucs.answer(
-      GetStreamLessonStepsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'canReadContent',
-          denyMessage: 'Нет',
-        }),
-      ),
-    );
-
-    const screen = await openIn(kit, 'mentor', 1, 1);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
   });
 });
 

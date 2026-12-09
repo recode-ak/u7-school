@@ -12,7 +12,6 @@ import {
   streamId,
   streamOf,
   subjectContext,
-  VIEWER,
 } from '../streams-world.test-kit';
 
 // Экран заявки в идущий поток для ментора: заявка — в списке
@@ -155,37 +154,6 @@ describe('экран заявки — данные', () => {
     });
     expect(JSON.stringify(screen.view())).not.toContain(NAME);
   });
-
-  test('не-ментор: отказ чтения заявок домена закрывает экран его же кодом, данных нет', async () => {
-    const kit = new StreamsWorld()
-      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
-      .withRequests(STREAM, [
-        {
-          studentId: REQUEST,
-          userId: APPLICANT,
-          requestedAt: REQUESTED_AT,
-          name: NAME,
-        },
-      ])
-      .kit();
-
-    const screen = await open(kit, VIEWER);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-    expect(JSON.stringify(screen.view())).not.toContain(NAME);
-  });
-
-  test('потока нет — экран закрыт отказом с кодом потока', async () => {
-    const screen = await open(new StreamsWorld().kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
 });
 
 describe('экран заявки — действия', () => {
@@ -212,35 +180,9 @@ describe('экран заявки — действия', () => {
     expect(actionNames(screen)).not.toContain('approve');
     expect(actionNames(screen)).not.toContain('decline');
   });
-
-  test('«Отклонить» — форма с одним полем `reason`: подпись и подсказка из домена', async () => {
-    const screen = await open(world().kit());
-
-    expect(actionOf(screen, 'decline')?.fields).toMatchObject([
-      {
-        name: 'reason',
-        label: 'Причина отказа',
-        hint: 'Её увидит человек, подавший заявку',
-        kind: 'string',
-        optional: false,
-      },
-    ]);
-  });
 });
 
 describe('экран заявки — «Принять»', () => {
-  test('сначала подтверждение («Студент получит сообщение»), UC не вызван', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
-
-    const asked = await screen.act({ action: 'approve', revision: 1, trace });
-
-    expect(asked).toMatchObject({ kind: 'confirm' });
-    if (asked.kind !== 'confirm') throw new Error(asked.kind);
-    expect(JSON.stringify(asked)).toContain('Студент получит сообщение');
-    expect(callsOf(kit, 'approveEnrollmentRequest')).toEqual([]);
-  });
-
   test('с подтверждением: approveEnrollmentRequest с потоком и записью-заявкой; переход назад на список заявок', async () => {
     const kit = world().kit();
     const screen = await open(kit);
@@ -261,57 +203,44 @@ describe('экран заявки — «Принять»', () => {
     );
   });
 
-  test.each([
-    ['REQUEST_NOT_PENDING (другой ментор решил раньше)', 'pending'],
-    ['NOT_FOUND (запись исчезла)', 'notFound'],
-  ] as const)(
-    '%s — перехвачен: экран остаётся и перечитывается, а не отказ',
-    async (_, kind) => {
-      const kitWorld = world();
-      const kit = kitWorld.kit();
-      const screen = await open(kit);
-      kitWorld.withRequests(STREAM, []);
-      if (kind === 'notFound') {
-        kitWorld.withDecideRefusal(StudentErrors.NOT_FOUND.make());
-      }
+  test('REQUEST_NOT_PENDING (другой ментор решил раньше) перехвачен: экран остаётся и перечитывается, а не отказ', async () => {
+    const kitWorld = world();
+    const kit = kitWorld.kit();
+    const screen = await open(kit);
+    kitWorld.withRequests(STREAM, []);
 
-      const outcome = await screen.act({
-        action: 'approve',
-        confirmed: true,
-        revision: 1,
-        trace,
-      });
+    const outcome = await screen.act({
+      action: 'approve',
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(callsOf(kit, 'listEnrollmentRequests')).toHaveLength(2);
-      expect(screen.view().data).toMatchObject({ pending: false });
-      expect(actionNames(screen)).not.toContain('approve');
-    },
-  );
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'listEnrollmentRequests')).toHaveLength(2);
+    expect(screen.view().data).toMatchObject({ pending: false });
+    expect(actionNames(screen)).not.toContain('approve');
+  });
 
-  test.each([
-    ['STUDENT_ENROLLMENT_CLOSED', StudentErrors.ENROLLMENT_CLOSED.make()],
-    ['STUDENT_NO_STEPS', StudentErrors.NO_STEPS.make()],
-  ] as const)(
-    'отказ правила %s не перехвачен: refused с кодом (не текстом), экран не перечитан',
-    async (code, error) => {
-      const kit = world().withDecideRefusal(error).kit();
-      const screen = await open(kit);
+  test('отказ правила STUDENT_ENROLLMENT_CLOSED не перехвачен: refused с кодом (не текстом), экран не перечитан', async () => {
+    const kit = world()
+      .withDecideRefusal(StudentErrors.ENROLLMENT_CLOSED.make())
+      .kit();
+    const screen = await open(kit);
 
-      const outcome = await screen.act({
-        action: 'approve',
-        confirmed: true,
-        revision: 1,
-        trace,
-      });
+    const outcome = await screen.act({
+      action: 'approve',
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
 
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code, caught: false },
-      });
-      expect(callsOf(kit, 'listEnrollmentRequests')).toHaveLength(1);
-    },
-  );
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      refusal: { code: 'STUDENT_ENROLLMENT_CLOSED', caught: false },
+    });
+    expect(callsOf(kit, 'listEnrollmentRequests')).toHaveLength(1);
+  });
 });
 
 describe('экран заявки — «Отклонить»', () => {
@@ -332,39 +261,17 @@ describe('экран заявки — «Отклонить»', () => {
     );
   });
 
-  test('пустая причина — отказ схемы домена на поле reason, UC не вызван (пределы — тест UC)', async () => {
-    const kit = world().kit();
+  test('REQUEST_NOT_PENDING перехвачен: экран остаётся и перечитывается', async () => {
+    const kitWorld = world();
+    const kit = kitWorld.kit();
     const screen = await open(kit);
+    kitWorld.withRequests(STREAM, []);
 
-    const outcome = await decline(screen, '');
+    const outcome = await decline(screen, 'Нет мест');
 
-    expect(outcome).toMatchObject({
-      kind: 'rejected',
-      issues: [{ field: 'reason' }],
-    });
-    expect(callsOf(kit, 'declineEnrollmentRequest')).toEqual([]);
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(screen.view().data).toMatchObject({ pending: false });
   });
-
-  test.each([
-    ['REQUEST_NOT_PENDING', 'pending'],
-    ['NOT_FOUND', 'notFound'],
-  ] as const)(
-    '%s перехвачен: экран остаётся и перечитывается',
-    async (_, kind) => {
-      const kitWorld = world();
-      const kit = kitWorld.kit();
-      const screen = await open(kit);
-      kitWorld.withRequests(STREAM, []);
-      if (kind === 'notFound') {
-        kitWorld.withDecideRefusal(StudentErrors.NOT_FOUND.make());
-      }
-
-      const outcome = await decline(screen, 'Нет мест');
-
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(screen.view().data).toMatchObject({ pending: false });
-    },
-  );
 
   test('отказ политики (ACCESS_DENIED) не перехвачен — refused, перехода нет', async () => {
     const kit = world()

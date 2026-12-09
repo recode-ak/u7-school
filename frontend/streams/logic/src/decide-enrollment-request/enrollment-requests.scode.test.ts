@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { ListEnrollmentRequestsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { EnrollmentRequestsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -141,20 +140,6 @@ describe('заявки — данные и порядок', () => {
 });
 
 describe('заявки — имена', () => {
-  test('одно чтение getUsersByIds на страницу — только по показанным строкам', async () => {
-    const kit = world(many(20)).kit();
-
-    await open(kit);
-
-    const named = callsOf(kit, 'getUsersByIds');
-    expect(named).toHaveLength(1);
-    expect(askedIds(named)).toEqual(
-      many(20)
-        .slice(0, PAGE_SIZE)
-        .map((seed) => seed.userId),
-    );
-  });
-
   test('профиля нет — строка «Студент», экран открыт', async () => {
     const screen = await open(
       world([requestOf(1, { name: null }), requestOf(2)]).kit(),
@@ -185,18 +170,6 @@ describe('заявки — имена', () => {
 });
 
 describe('заявки — листание', () => {
-  test.each([
-    [1, 1],
-    [8, 1],
-    [9, 2],
-    [16, 2],
-    [17, 3],
-  ])('заявок %i — страниц %i', async (count, pages) => {
-    const screen = await open(world(many(count)).kit());
-
-    expect(dataOf(screen)).toMatchObject({ total: count, page: 0, pages });
-  });
-
   test('первая страница — 8 строк; последняя — остаток; total — всех', async () => {
     const first = await open(world(many(20)).kit());
     const last = await open(world(many(20)).kit(), 2);
@@ -226,13 +199,6 @@ describe('заявки — листание', () => {
         .slice(16)
         .map((seed) => seed.userId),
     );
-  });
-
-  test('страница за концом — последняя', async () => {
-    const screen = await open(world(many(20)).kit(), 9);
-
-    expect(dataOf(screen)).toMatchObject({ page: 2, pages: 3 });
-    expect(dataOf(screen).requests).toHaveLength(4);
   });
 
   test('«◀️ Пред.» скрыта на первой, «След. ▶️» — на последней; на средней обе; при одной странице обеих нет', async () => {
@@ -307,50 +273,5 @@ describe('заявки — пусто и отказы', () => {
       pages: 1,
     });
     expect(actionNames(screen)).toEqual(['toStream']);
-  });
-
-  test('отказ чтения заявок закрывает экран кодом домена, данных нет', async () => {
-    const kit = world(many(2)).kit();
-    kit.ucs.answer(
-      ListEnrollmentRequestsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'canDecideRequests',
-          denyMessage: 'Решает ментор потока',
-        }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-    expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
-  });
-
-  test('админ, не ментор (canManage true, canDecideRequests false): экран закрыт отказом домена', async () => {
-    const kit = new StreamsWorld()
-      .withStream(streamOf(1, { canManage: true, canDecideRequests: false }))
-      .withRequests(STREAM, many(2))
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-    expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
-  });
-
-  test('потока нет — отказ с кодом потока', async () => {
-    const screen = await open(new StreamsWorld().kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
   });
 });

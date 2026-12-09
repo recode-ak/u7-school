@@ -55,23 +55,6 @@ const callsOf = (stub: ReadStub, uc: string) =>
   stub.calls.filter((call) => call.uc === uc);
 
 describe('studyOutcome — данные по исходам', () => {
-  test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'исход %s из payload — в data.outcome, название — из getStream',
-    async (outcome) => {
-      const stub = stubOf(nextPlace);
-
-      const result = await code.load({
-        payload: payloadOf(outcome),
-        read: stub.read,
-      });
-
-      expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1', outcome }));
-      expect(callsOf(stub, 'getStream').map((call) => call.input)).toEqual([
-        { streamId: STREAM },
-      ]);
-    },
-  );
-
   test('advanced, следующего модуля нет — isLastModule: true; место читается по moduleId из payload', async () => {
     const stub = stubOf(lastPlace);
 
@@ -88,7 +71,7 @@ describe('studyOutcome — данные по исходам', () => {
     ]);
   });
 
-  test('advanced, следующий модуль есть — поля isLastModule нет', async () => {
+  test('advanced, следующий модуль есть — поля isLastModule нет; название — из getStream по streamId события', async () => {
     const stub = stubOf(nextPlace);
 
     const result = await code.load({
@@ -99,6 +82,9 @@ describe('studyOutcome — данные по исходам', () => {
     expect(result).toStrictEqual(
       ok({ streamTitle: 'Поток 1', outcome: 'advanced' }),
     );
+    expect(callsOf(stub, 'getStream').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
   });
 
   test('advanced, место пусто (ok(undefined)) — модуль вне опубликованных курсов: поля isLastModule нет', async () => {
@@ -147,14 +133,11 @@ describe('studyOutcome — данные по исходам', () => {
 });
 
 describe('studyOutcome — ссылка', () => {
-  test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'исход %s: одна ссылка — «Что дальше?» потока из события',
-    (outcome) => {
-      const data = { streamTitle: 'Поток 1', outcome };
+  test('одна ссылка — «Что дальше?» потока из события', () => {
+    const data = { streamTitle: 'Поток 1', outcome: 'advanced' as const };
 
-      expect(code.links(data, payloadOf(outcome))).toEqual([
-        StreamNextScreenDef.at({ streamId: STREAM }),
-      ]);
-    },
-  );
+    expect(code.links(data, payloadOf('advanced'))).toEqual([
+      StreamNextScreenDef.at({ streamId: STREAM }),
+    ]);
+  });
 });

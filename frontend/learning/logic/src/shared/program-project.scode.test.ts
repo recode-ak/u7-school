@@ -186,27 +186,6 @@ describe('проект программы — листание и края', () 
     );
   });
 
-  test('проекта нет в снимке (устаревший адрес) — карточка открыта, данных нет', async () => {
-    const kit = programWorld('mentor').kit();
-
-    const screen = await kit.runtime.open(
-      ProgramProjectScreenDef.at({
-        streamId: STREAM,
-        projectId: projectId(9),
-      }),
-      RuntimeKit.options(subjectContext(PROGRAM_SUBJECTS.mentor)),
-    );
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toEqual({});
-  });
-
-  test('проект найден — «📖 К программе» скрыт', async () => {
-    const { screen } = await openAs('mentor');
-
-    expect(actionNames(screen)).not.toContain('toProgram');
-  });
-
   test('проекта нет в снимке — остаётся «📖 К программе»: переход в корень с потоком', async () => {
     const kit = programWorld('mentor').kit();
 

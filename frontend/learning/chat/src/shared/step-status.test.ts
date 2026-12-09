@@ -22,9 +22,4 @@ describe('статус шага в карточке', () => {
     expect(StepStatus.of('completed', true).text).toBe('✅ Пройден');
     expect(StepStatus.of('locked', true).text).toBe('🔒 Закрыт');
   });
-
-  test('stopped не задан или false: «▶️ В процессе»', () => {
-    expect(StepStatus.of('current').text).toBe('▶️ В процессе');
-    expect(StepStatus.of('current', false).text).toBe('▶️ В процессе');
-  });
 });

@@ -95,17 +95,6 @@ describe('экран кандидата — данные', () => {
 
     expect('studentName' in (screen.view().data as object)).toBe(false);
   });
-
-  test('записи студента нет в потоке (NOT_FOUND) — экран закрыт отказом с кодом студента', async () => {
-    const kit = new StreamsWorld().withStream(streamOf(1)).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StudentErrors.NOT_FOUND.code },
-    });
-  });
 });
 
 describe('экран кандидата — «Снять с учёбы»', () => {
@@ -134,25 +123,6 @@ describe('экран кандидата — «Снять с учёбы»', () =>
       text: StudentErrors.NOT_STUDYING.label,
     });
     expect(actionNames(screen)).toContain('toStream');
-  });
-
-  test('сначала подтверждение с текстами старого экрана, UC не вызван', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
-
-    const asked = await screen.act({
-      action: 'markAbandoned',
-      revision: 1,
-      trace,
-    });
-
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Снять студента с учёбы за бездействие?',
-      description:
-        'Студент будет исключён из группы студентов и получит уведомление.',
-    });
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 
   test('с подтверждением — markAbandoned с потоком, записью и причиной inactivity, переход на карточку потока', async () => {
@@ -219,9 +189,8 @@ describe('экран кандидата — «Снять с учёбы»', () =>
 });
 
 describe('экран кандидата — «К потоку»', () => {
-  test('переход на карточку этого потока без вызова команд', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
+  test('переход на карточку этого потока', async () => {
+    const screen = await open(world().kit());
 
     const outcome = await screen.act({
       action: 'toStream',
@@ -230,6 +199,5 @@ describe('экран кандидата — «К потоку»', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 });

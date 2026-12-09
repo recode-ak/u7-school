@@ -1,10 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetStreamProgressUcDef,
-  GetStudentProgressUcDef,
-  type Standing,
-  StudentErrors,
-} from '@u7-scl/domain/stream/contract';
+import { type Standing, StudentErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -140,19 +135,6 @@ describe('карточка студентов — шапка и выбор ст�
       awaitingOutcome: 2,
     });
     expect(shownId(screen)).toBe(record(0));
-  });
-
-  test('студент из адреса — он и показан, позиция «i из N» по порядку домена', async () => {
-    const screen = await open(worldOf(students(5)).kit(), {
-      studentId: record(3),
-    });
-
-    expect(shownId(screen)).toBe(record(3));
-    expect(dataOf(screen).place).toEqual({
-      position: { index: 3, total: 5 },
-      prevId: record(2),
-      nextId: record(4),
-    });
   });
 
   test('порядок листания — как в ответе домена: экран не сортирует, все 8 положений в обратном порядке внимания', async () => {
@@ -297,13 +279,6 @@ describe('карточка студентов — листание', () => {
     expect(actionNames(last)).not.toContain('next');
   });
 
-  test('единственный студент — листания нет', async () => {
-    const screen = await open(worldOf(students(1)).kit());
-
-    expect(actionNames(screen)).not.toContain('prev');
-    expect(actionNames(screen)).not.toContain('next');
-  });
-
   test('«След. ▶️» и «◀️ Пред.» — карточка соседа по записи', async () => {
     const screen = await open(three().kit(), { studentId: record(1) });
 
@@ -385,21 +360,6 @@ describe('карточка студентов — студент вне выбо
     });
     expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
   });
-
-  test('запись другого потока — тот же отказ, прогресс студента не читается', async () => {
-    const kit = worldOf(students(3))
-      .withStream(streamOf(2))
-      .withStudents(streamId(2), students(2), 100)
-      .kit();
-
-    const screen = await open(kit, { studentId: record(100) });
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STUDENT_NOT_FOUND' },
-    });
-    expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
-  });
 });
 
 describe('карточка студентов — фильтр «выбывшие»', () => {
@@ -416,12 +376,6 @@ describe('карточка студентов — фильтр «выбывши�
     const screen = await open(worldOf(mixed()).kit());
 
     expect(dataOf(screen).place?.position).toEqual({ index: 0, total: 5 });
-  });
-
-  test('showLeft — выбывшие в листании вместе со всеми', async () => {
-    const screen = await open(worldOf(mixed()).kit(), { showLeft: true });
-
-    expect(dataOf(screen).place?.position).toEqual({ index: 0, total: 6 });
   });
 
   test('выбывшие есть, скрыты — предлагается «показать»; «скрыть» нет', async () => {
@@ -505,23 +459,13 @@ describe('карточка студентов — кнопки', () => {
   const ALWAYS = ['progress', 'history', 'compare', 'toStream'];
 
   test.each([
-    [false, 'on_track', undefined, false],
-    [false, 'awaiting_outcome', undefined, false],
-    [false, 'passed', undefined, false],
-    [false, 'on_track', { enrolled: true as const }, false],
-    [false, 'left', undefined, false],
-    [true, 'on_track', undefined, true],
-    [true, 'awaiting_outcome', undefined, true],
-    [true, 'passed', undefined, true],
-    [true, 'on_track', { enrolled: true as const }, true],
-    [true, 'left', undefined, false],
+    [false, 'on_track', false],
+    [true, 'on_track', true],
+    [true, 'left', false],
   ] as const)(
-    'canManage %s, положение %s, признаки %j: «🎯 Итог» %s; прогресс, история, сравнение и «К потоку» — всегда',
-    async (canManage, standing, detail, withResult) => {
-      const world = worldOf(
-        [seed(standing, detail ? { detail } : {})],
-        canManage,
-      );
+    'canManage %s, положение %s: «🎯 Итог» %s; прогресс, история, сравнение и «К потоку» — всегда',
+    async (canManage, standing, withResult) => {
+      const world = worldOf([seed(standing)], canManage);
 
       const screen = await open(world.kit(), {
         studentId: record(0),
@@ -620,24 +564,6 @@ describe('карточка студентов — состояния', () => {
     expect([...actionNames(screen)].sort()).toEqual(['showLeft', 'toStream']);
   });
 
-  test('все выбыли, показаны — карточка первого из них, «Скрыть выбывших» есть', async () => {
-    const screen = await open(worldOf(students(3, 'left')).kit(), {
-      showLeft: true,
-    });
-
-    expect(shownId(screen)).toBe(record(0));
-    expect(actionNames(screen)).toContain('hideLeft');
-  });
-
-  test('потока нет — отказ «не найден», а не пустая карточка', async () => {
-    const screen = await open(new StudentsWorld().kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
-
   test('отказ чтения имён не закрывает карточку: имя «Студент»', async () => {
     const kit = worldOf([seed('on_track', { name: 'Алия' })]).kit();
     kit.ucs.answer(
@@ -650,40 +576,6 @@ describe('карточка студентов — состояния', () => {
     const screen = await open(kit);
 
     expect(dataOf(screen).student?.name).toBe('Студент');
-  });
-
-  test('отказ чтения прогресса потока — отказ экрана', async () => {
-    const kit = worldOf(students(2)).kit();
-    kit.ucs.answer(
-      GetStreamProgressUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
-
-  test('отказ чтения прогресса студента — отказ экрана текстом, а не карточка без блока', async () => {
-    const kit = worldOf(students(2)).kit();
-    kit.ucs.answer(
-      GetStudentProgressUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
   });
 
   test('у записи нет расчётов по программе потока — отказ «поток не найден»', async () => {
@@ -699,67 +591,33 @@ describe('карточка студентов — состояния', () => {
 });
 
 describe('карточка студентов — число чтений', () => {
-  test.each([2, 5, 25])(
-    'студентов %i: прогресс потока и прогресс студента — по одному чтению, состав не читается, имя — только текущего',
-    async (count) => {
-      const kit = worldOf(students(count)).kit();
-      const current = Math.floor(count / 2);
+  test('студентов 25: прогресс потока и прогресс студента — по одному чтению, состав не читается, имя — только текущего', async () => {
+    const kit = worldOf(students(25)).kit();
 
-      const screen = await open(kit, { studentId: record(current) });
+    const screen = await open(kit, { studentId: record(12) });
 
-      expect(shownId(screen)).toBe(record(current));
-      expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
-        { streamId: STREAM },
-      ]);
-      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
-      expect(callsOf(kit, 'getStreamMembers')).toHaveLength(0);
-      expect(
-        callsOf(kit, 'getStudentProgress').map((call) => call.input),
-      ).toEqual([{ studentId: record(current) }]);
-      const named = callsOf(kit, 'getUsersByIds');
-      expect(named.length).toBeLessThanOrEqual(1);
-      const asked = named.flatMap(
-        (call) => (call.input as { userIds: string[] }).userIds,
-      );
-      expect(asked).toEqual([studentUserOf(current)]);
-    },
-  );
-});
-
-describe('карточка студентов — заявок здесь нет', () => {
-  test('ментор с заявками: заявки не читаются, в данных и действиях их нет — они на экране «Заявки»', async () => {
-    const kit = worldOf(students(2), true, false, true)
-      .withRequests(STREAM, [
-        {
-          studentId: '00000000-0000-4000-8000-0000000e0301',
-          userId: '00000000-0000-4000-8000-0000000a0301',
-          requestedAt: Date.UTC(2026, 9, 5, 9, 1),
-          name: 'Заявитель',
-        },
-      ])
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
-    expect(dataOf(screen)).not.toHaveProperty('requests');
-    expect(dataOf(screen)).not.toHaveProperty('requestsCeiling');
-    expect(actionNames(screen)).not.toContain('openRequest');
-    expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
+    expect(shownId(screen)).toBe(record(12));
+    expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
+    expect(callsOf(kit, 'getStreamMembers')).toHaveLength(0);
+    expect(
+      callsOf(kit, 'getStudentProgress').map((call) => call.input),
+    ).toEqual([{ studentId: record(12) }]);
+    expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+      { userIds: [studentUserOf(12)] },
+    ]);
   });
 });
 
 describe('карточка студентов — «↩️ Вернуть в поток»: доступность', () => {
   test.each([
-    ['left', 'выбывший', true],
-    ['on_track', 'учится', false],
-    ['awaiting_outcome', 'ждёт итога', false],
-    ['passed', 'advanced', false],
-    ['not_mastered', 'notAdvanced', false],
-    ['unfinished', 'unfinished', false],
+    ['left', true],
+    ['on_track', false],
   ] as const)(
-    'canReinstate true, положение %s (%s): кнопка есть — %j',
-    async (standing, _, visible) => {
+    'canReinstate true, положение %s: кнопка есть — %j',
+    async (standing, visible) => {
       const world = worldOf([seed(standing)], true, true);
 
       const screen = await open(world.kit(), {
@@ -770,18 +628,6 @@ describe('карточка студентов — «↩️ Вернуть в п�
       expect(actionNames(screen).includes('reinstate')).toBe(visible);
     },
   );
-
-  test('зачисленный до старта (enrolled) — кнопки нет', async () => {
-    const world = worldOf(
-      [seed('on_track', { detail: { enrolled: true } })],
-      true,
-      true,
-    );
-
-    const screen = await open(world.kit(), { studentId: record(0) });
-
-    expect(actionNames(screen)).not.toContain('reinstate');
-  });
 
   test('админ, не ментор: выбывший, canReinstate false при управляющем и идущем потоке (status active, acceptsEntry) — кнопки нет: экран смотрит только canReinstate, «идёт» не выводит (D-72)', async () => {
     const kit = new StudentsWorld()
@@ -808,7 +654,7 @@ describe('карточка студентов — «↩️ Вернуть в п�
     const screen = await open(world.kit());
 
     expect(dataOf(screen).student).toBeUndefined();
-    expect([...actionNames(screen)].sort()).toEqual(['showLeft', 'toStream']);
+    expect(actionNames(screen)).not.toContain('reinstate');
   });
 });
 
@@ -820,17 +666,13 @@ describe('карточка студентов — «↩️ Вернуть в п�
   const confirmed = (screen: Opened) =>
     screen.act({ action: RETURN, confirmed: true, revision: 1, trace });
 
-  test('сначала подтверждение: «Вернуть студента в поток?», UC не вызван', async () => {
+  test('сначала подтверждение, UC не вызван', async () => {
     const kit = world().kit();
     const screen = await open(kit, { studentId: record(2), showLeft: true });
 
     const asked = await act(screen, RETURN);
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Вернуть студента в поток?',
-      description: 'Студент получит сообщение и продолжит с прежним прогрессом',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'reinstateStudent')).toEqual([]);
   });
 
@@ -892,56 +734,29 @@ describe('карточка студентов — «↩️ Вернуть в п�
     );
   });
 
-  test.each([
-    ['NOT_ABANDONED (уже вернули или не выбывал)', StudentErrors.NOT_ABANDONED],
-    ['NOT_FOUND (запись исчезла)', StudentErrors.NOT_FOUND],
-  ] as const)(
-    '%s — перехвачен: экран остаётся и перечитывается, а не отказ',
-    async (_, def) => {
-      const kit = world().withReinstateRefusal(def.make()).kit();
-      const screen = await open(kit, { studentId: record(2), showLeft: true });
+  test('NOT_ABANDONED (уже вернули или не выбывал) перехвачен: экран остаётся и перечитывается, а не отказ', async () => {
+    const kit = world()
+      .withReinstateRefusal(StudentErrors.NOT_ABANDONED.make())
+      .kit();
+    const screen = await open(kit, { studentId: record(2), showLeft: true });
 
-      const outcome = await confirmed(screen);
+    const outcome = await confirmed(screen);
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(2);
-    },
-  );
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(2);
+  });
 
-  test.each([
-    ['RETURN_CLOSED', StudentErrors.RETURN_CLOSED.make()],
-    [
-      'ACCESS_DENIED (отказ Policy)',
-      CoreErrors.ACCESS_DENIED.make({
-        rule: 'canReinstate',
-        denyMessage: 'Только ментор потока',
-      }),
-    ],
-  ] as const)(
-    'отказ %s не перехвачен: refused с кодом (не текстом), экран не перечитан',
-    async (_, error) => {
-      const kit = world().withReinstateRefusal(error).kit();
-      const screen = await open(kit, { studentId: record(2), showLeft: true });
+  test('отказ RETURN_CLOSED не перехвачен: refused с кодом (не текстом), экран не перечитан', async () => {
+    const error = StudentErrors.RETURN_CLOSED.make();
+    const kit = world().withReinstateRefusal(error).kit();
+    const screen = await open(kit, { studentId: record(2), showLeft: true });
 
-      const outcome = await confirmed(screen);
+    const outcome = await confirmed(screen);
 
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code: error.code, caught: false },
-      });
-      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
-    },
-  );
-
-  test('листание рядом с кнопкой не затронуто: у ментора с выбывшим есть prev и reinstate', async () => {
-    const screen = await open(world().kit(), {
-      studentId: record(2),
-      showLeft: true,
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      refusal: { code: error.code, caught: false },
     });
-
-    expect(actionNames(screen)).toEqual(
-      expect.arrayContaining(['prev', 'reinstate']),
-    );
-    expect(dataOf(screen).place?.position).toEqual({ index: 2, total: 3 });
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
   });
 });

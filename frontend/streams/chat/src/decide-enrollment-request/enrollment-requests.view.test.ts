@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { ROW_LABEL_LIMIT } from '@u7-scl/fe-app';
-import { PlainText } from 'dmg-ui/chat-ui';
 import { EnrollmentRequestsView } from './enrollment-requests.view';
 
-// Текст экрана «Заявки» в беседе: заголовок с названием потока и числом
-// заявок, «Страница i из N» при нескольких страницах, слова о пустом списке.
-// Строки, листание и «К потоку» — варианты экрана; что в списке — код экрана
-// (`enrollment-requests.scode.test.ts`).
+// Вид экрана «Заявки» в беседе: ряд листания и подпись строки (день подачи в
+// зоне беседы, усечение имени). Текст экрана — снимки примеров; что в списке —
+// код экрана (`enrollment-requests.scode.test.ts`).
 
 const ROW = {
   studentId: '00000000-0000-4000-8000-0000000e0001',
@@ -20,50 +18,6 @@ const base = {
   page: 0,
   pages: 1,
 };
-
-/** Непустые строки текста по данным: набор показа подставной, возможности канала не нужны. */
-const linesOf = (data: Record<string, unknown>): string[] =>
-  PlainText.of(
-    EnrollmentRequestsView.render(
-      {
-        data: { ...base, ...data },
-        context: { timeZone: 'Asia/Oral' },
-      } as never,
-      { message: (text: unknown) => text, options: [] } as never,
-    ) as never,
-  )
-    .split('\n')
-    .filter((line) => line.trim() !== '');
-
-describe('заявки — текст', () => {
-  test('заголовок называет поток и число заявок', () => {
-    const lines = linesOf({ total: 12, pages: 2 });
-
-    expect(lines[0]).toContain('Заявки');
-    expect(lines[0]).toContain('«Поток 1»');
-    expect(lines.join('\n')).toMatch(/12/);
-  });
-
-  test('страниц несколько — «Страница i из N»', () => {
-    expect(linesOf({ total: 20, page: 1, pages: 3 }).join('\n')).toMatch(
-      /Страница:? 2 из 3/,
-    );
-  });
-
-  test('одна страница — строки «Страница» нет', () => {
-    expect(linesOf({}).some((line) => line.startsWith('Страница'))).toBe(false);
-  });
-
-  test('заявок нет — «Заявок нет»', () => {
-    const lines = linesOf({ total: 0, requests: [] });
-
-    expect(lines.join('\n')).toContain('Заявок нет');
-  });
-
-  test('заявки есть — слов «Заявок нет» нет', () => {
-    expect(linesOf({}).join('\n')).not.toContain('Заявок нет');
-  });
-});
 
 describe('заявки — кнопки', () => {
   test('«Пред.» и «След.» — одним рядом листания, остальные кнопки порядка Def не тронуты', () => {

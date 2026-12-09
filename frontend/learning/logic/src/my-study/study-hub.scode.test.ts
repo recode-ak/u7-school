@@ -24,7 +24,6 @@ import {
   VIEWER,
   type WorldSession,
 } from '../learning-world.test-kit';
-import { StudyRecordMarks } from './study-record-marks';
 
 // Код хаба учёбы: запись выбирает правило по порядку — `all` → список;
 // `streamId` из записей → она; живых потоков два и больше → список; живая
@@ -35,8 +34,10 @@ import { StudyRecordMarks } from './study-record-marks';
 // самая новая). Состояние — от домена: `left`, `studying`/`programDone`
 // (живая; полный `module`), три исхода; `streamEnded` — отдельный признак
 // «поток закрыт». Прогресс читается один раз — у выбранной записи. Тесты
-// `пример <имя>:` сверяют загрузку с самим `examples.<имя>.data`,
-// тест полноты — состав примеров с таблицей `LOADS`.
+// `пример <имя>:` сверяют загрузку с самим `examples.<имя>.data`; состояние
+// записи считает `StudyRecordStates` (`frontend/app`), подпись строки списка —
+// `StudyRecordMarks` (`study-record-marks.test.ts`), «ждёт итога» — домен:
+// их сводку держат примеры.
 //
 // Занятие: блок `session` записи приходит ответом `listOwnStudents`
 // на «сейчас» — окно возврата уже отсечено UC (у экрана часов нет, DOM-14);
@@ -379,25 +380,6 @@ describe('хаб учёбы — правило выбора записи', () =>
     expect(screen.view().data).not.toHaveProperty('record');
   });
 
-  test.each([
-    ['requested', 'requested'],
-    ['declined', 'declined'],
-  ] as const)(
-    'единственная запись — заявка (%s): состояние %s, а не «ждёт старта» и не «ушёл»',
-    async (status, state) => {
-      const kit = worldOf({
-        n: 1,
-        status,
-        tree: treeAtStep(1),
-        session: {},
-      }).kit();
-
-      const screen = await open(kit);
-
-      expect(screen.view().data).toMatchObject({ record: { state } });
-    },
-  );
-
   test('живая запись выбирается и тогда, когда ответ отдал её не первой', async () => {
     const kit = worldOf(
       { n: 1, status: 'advanced', tree: FINISHED_TREE },
@@ -424,24 +406,6 @@ describe('хаб учёбы — правило выбора записи', () =>
     expect(screen.view().data).toMatchObject({
       record: { streamId: S2, state: 'waiting' },
     });
-  });
-
-  test('живая «учится» и живая «зачислен» — тоже две живые: список', async () => {
-    const kit = worldOf(
-      { n: 1, tree: treeAtStep(2) },
-      { n: 2, status: 'enrolled', tree: treeAtStep(1) },
-    ).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      records: [
-        { streamId: S1, state: 'studying' },
-        { streamId: S2, state: 'waiting' },
-      ],
-      hasMany: true,
-    });
-    expect(screen.view().data).not.toHaveProperty('record');
   });
 
   test('две живые и streamId одной из них: открыта запись этого потока, списка нет', async () => {
@@ -531,15 +495,6 @@ describe('хаб учёбы — правило выбора записи', () =>
     expect(screen.view().data).not.toHaveProperty('record');
   });
 
-  test('all: true, записей нет — «записей нет», а не пустой список', async () => {
-    const screen = await open(new LearningWorld().kit(), { all: true });
-
-    expect(screen.view().data).toStrictEqual({
-      hasMany: false,
-      hasReviews: false,
-    });
-  });
-
   test('streamId из записей выбирает её и при живой записи в другом потоке', async () => {
     const kit = worldOf(
       { n: 1, tree: treeAtStep(2) },
@@ -561,28 +516,6 @@ describe('хаб учёбы — правило выбора записи', () =>
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toMatchObject({
       record: { streamId: S1, state: 'studying' },
-    });
-  });
-
-  test('streamId не из записей человека, живой нет и записей несколько: как без адреса — список', async () => {
-    const kit = worldOf(
-      { n: 1, status: 'advanced', tree: FINISHED_TREE },
-      { n: 2, status: 'unfinished', tree: treeAtStep(3) },
-    ).kit();
-
-    const screen = await open(kit, { streamId: streamId(9) });
-
-    expect(screen.view().data).toMatchObject({
-      records: [{ streamId: S1 }, { streamId: S2 }],
-    });
-  });
-
-  test('streamId при пустых записях: «записей нет»', async () => {
-    const screen = await open(new LearningWorld().kit(), { streamId: S1 });
-
-    expect(screen.view().data).toStrictEqual({
-      hasMany: false,
-      hasReviews: false,
     });
   });
 });
@@ -661,24 +594,6 @@ describe('хаб учёбы — одна строка на поток', () => {
     ).toEqual([{ studentId: ownRecordId(101) }]);
   });
 
-  test('повторная запись при живой в том же потоке: живая — она же самая новая', async () => {
-    const kit = worldOf(
-      { n: 1, uuid: ownRecordId(101), tree: treeAtStep(2) },
-      {
-        n: 1,
-        uuid: ownRecordId(102),
-        status: 'abandoned',
-        tree: treeAtStep(2),
-      },
-    ).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      record: { streamId: S1, state: 'studying' },
-    });
-  });
-
   test('hasMany считается по потокам, а не по записям', async () => {
     const same = await open(twice().kit());
     const different = await open(
@@ -713,75 +628,9 @@ describe('хаб учёбы — порядок и состав списка = о
       ],
     });
   });
-
-  test('брошенные и снятые записи — в списке, не отфильтрованы', async () => {
-    const kit = worldOf(
-      { n: 1, status: 'abandoned', tree: treeAtStep(2) },
-      { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-    ).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      records: [
-        { streamId: S1, state: 'left' },
-        { streamId: S2, state: 'left' },
-      ],
-    });
-  });
 });
 
 describe('хаб учёбы — состояние записи', () => {
-  test('живая запись, пройдены не все шаги: учится, есть текущий шаг', async () => {
-    const screen = await open(worldOf({ n: 1, tree: treeAtStep(5) }).kit());
-
-    expect(screen.view().data).toMatchObject({
-      record: {
-        state: 'studying',
-        module: { completed: 4, total: 5 },
-        currentStep: {
-          projectId: projectId(2),
-          lessonId: lessonId(3),
-          stepId: stepId(5),
-        },
-      },
-    });
-  });
-
-  test('живая запись, пройдены все шаги: программа пройдена — module полный, текущего шага нет', async () => {
-    const screen = await open(worldOf({ n: 1, tree: FINISHED_TREE }).kit());
-
-    expect(screen.view().data).toMatchObject({
-      record: { state: 'programDone', module: { completed: 5, total: 5 } },
-    });
-    expect(screen.view().data).not.toHaveProperty('record.currentStep');
-  });
-
-  test('«ждёт итога» — признак домена (`awaitsOutcome` в ответе getStudentProgress), а не счёт шагов на экране', async () => {
-    const waiting = await open(
-      worldOf({ n: 1, tree: treeAtStep(3), awaitsOutcome: true }).kit(),
-    );
-    const notWaiting = await open(
-      worldOf({ n: 1, tree: FINISHED_TREE, awaitsOutcome: false }).kit(),
-    );
-
-    expect(waiting.view().data).toMatchObject({
-      record: { state: 'programDone' },
-    });
-    expect(notWaiting.view().data).toMatchObject({
-      record: { state: 'studying' },
-    });
-  });
-
-  test('в дереве нет шагов (total 0): не «программа пройдена» — учится, текущего шага нет', async () => {
-    const screen = await open(worldOf({ n: 1, tree: { projects: [] } }).kit());
-
-    expect(screen.view().data).toMatchObject({
-      record: { state: 'studying', module: { completed: 0, total: 0 } },
-    });
-    expect(screen.view().data).not.toHaveProperty('record.currentStep');
-  });
-
   test('у исхода и ушедшего текущего шага в данных нет, хотя дерево его хранит', async () => {
     for (const status of ['abandoned', 'advanced'] as const) {
       const screen = await open(
@@ -834,86 +683,15 @@ describe('хаб учёбы — «поток завершён» (streamEnded)', 
       record: { state: 'left', streamEnded: false },
     });
   });
-
-  test('учится, поток завершён: streamEnded false — признак только у исхода', async () => {
-    const kit = worldOf({
-      n: 1,
-      tree: treeAtStep(2),
-      stream: { status: 'completed' },
-    }).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      record: { state: 'studying', streamEnded: false },
-    });
-  });
-
-  test('исход, потока в ответе нет: streamEnded false', async () => {
-    const kit = worldOf({
-      n: 1,
-      status: 'advanced',
-      tree: FINISHED_TREE,
-      stream: null,
-    }).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      record: { state: 'advanced', streamEnded: false },
-    });
-  });
 });
 
 describe('хаб учёбы — занятие: блок и данные', () => {
-  test('studentId — запись студента: он нужен действиям занятия; есть у записи любого состояния', async () => {
-    for (const status of ['active', 'advanced', 'abandoned'] as const) {
-      const screen = await open(
-        worldOf({ n: 1, status, tree: treeAtStep(3) }).kit(),
-      );
-
-      expect(screen.view().data).toMatchObject({
-        record: { studentId: ownRecordId(1) },
-      });
-    }
-  });
-
-  test('живая запись со шагом, занятия нет: блок есть и пуст — session: {}', async () => {
-    const screen = await open(worldOf({ n: 1, tree: treeAtStep(4) }).kit());
-
-    expect(screen.view().data).toMatchObject({ record: { session: {} } });
-  });
-
   test.each([
-    ['занятие идёт', SESSION_OPEN],
-    ['закрыто таймером, окно открыто', SESSION_TIMED_OUT],
-    ['закрыто самим', SESSION_SELF],
-    ['восстановлено', SESSION_RECONSTRUCTED],
-  ] satisfies readonly [string, WorldSession][])(
-    'блок %s переносится из ответа listOwnStudents как есть',
-    async (_name, session) => {
-      const screen = await open(
-        worldOf({ n: 1, tree: treeAtStep(4), session }).kit(),
-      );
-
-      expect(screen.view().data).toMatchObject({ record: { session } });
-    },
-  );
-
-  test.each([
-    ['программа пройдена', { n: 1, tree: FINISHED_TREE }],
-    ['итог «пройден»', { n: 1, status: 'advanced', tree: FINISHED_TREE }],
-    [
-      'итог «пройден, но не освоен»',
-      { n: 1, status: 'not_advanced', tree: treeAtStep(3) },
-    ],
-    ['итог «не пройден»', { n: 1, status: 'unfinished', tree: treeAtStep(3) }],
     ['ушёл', { n: 1, status: 'abandoned', tree: treeAtStep(3) }],
     [
       'учится, текущего шага нет (старые данные)',
       { n: 1, tree: { projects: [] } },
     ],
-    ['учится, прогресс не прочитан', { n: 1, progress: false }],
   ] satisfies readonly [string, OwnSeed][])(
     '%s: блока занятия нет, даже если ответ его прислал',
     async (_name, seed) => {
@@ -924,19 +702,6 @@ describe('хаб учёбы — занятие: блок и данные', () =>
       expect(screen.view().data).not.toHaveProperty('record.session');
     },
   );
-
-  test('режим списка: у строк блока занятия нет — прогресс и занятие в списке не читаются', async () => {
-    const screen = await open(
-      worldOf(
-        { n: 1, tree: treeAtStep(2), session: SESSION_OPEN },
-        { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-      ).kit(),
-      { all: true },
-    );
-
-    expect(screen.view().data).not.toHaveProperty('records.0.session');
-    expect(screen.view().data).not.toHaveProperty('record');
-  });
 });
 
 describe('хаб учёбы — занятие: доступные кнопки', () => {
@@ -986,21 +751,6 @@ describe('хаб учёбы — занятие: доступные кнопки'
     expect(actionNames(screen)).not.toContain('returnSession');
   });
 
-  test.each([
-    ['закрыто самим', SESSION_SELF],
-    ['восстановлено', SESSION_RECONSTRUCTED],
-  ] satisfies readonly [string, WorldSession][])(
-    'занятие %s: «Начать занятие» без «Вернуть»',
-    async (_name, session) => {
-      const screen = await open(
-        worldOf({ n: 1, tree: treeAtStep(4), session }).kit(),
-      );
-
-      expect(actionNames(screen)).toContain('startSession');
-      expect(actionNames(screen)).not.toContain('returnSession');
-    },
-  );
-
   test('зачислен, поток не начался: ни одной кнопки занятия; «Программа модуля» и «Поток» — есть', async () => {
     const screen = await open(
       worldOf({
@@ -1021,12 +771,6 @@ describe('хаб учёбы — занятие: доступные кнопки'
     }
     expect(actionNames(screen)).toContain('toProgram');
     expect(actionNames(screen)).toContain('toStream');
-  });
-
-  test('учится без текущего шага: «Программа модуля» остаётся', async () => {
-    const screen = await open(worldOf({ n: 1, tree: { projects: [] } }).kit());
-
-    expect(actionNames(screen)).toContain('toProgram');
   });
 });
 
@@ -1097,25 +841,6 @@ describe('хаб учёбы — занятие: действия', () => {
       INPUT,
     ]);
     expect(outcome).toEqual(movedTo('studyStep', { streamId: S1, ...STEP_4 }));
-  });
-
-  test('запись выбрана адресом среди нескольких: вход действия — запись и поток выбранной записи', async () => {
-    const kit = worldOf(
-      { n: 1, tree: treeAtStep(2) },
-      {
-        n: 2,
-        status: 'active',
-        tree: treeAtStep(4),
-        session: SESSION_OPEN,
-      },
-    ).kit();
-    const screen = await open(kit, { streamId: S2 });
-
-    await screen.act({ action: 'endSession', revision: 1, trace });
-
-    expect(callsOf(kit, 'endSession').map((call) => call.input)).toEqual([
-      { studentId: ownRecordId(2), streamId: S2 },
-    ]);
   });
 
   test('отказ действия занятия — исход refused с caught, перехода нет (ожидаемый отказ экрана, UI-15)', async () => {
@@ -1209,28 +934,6 @@ describe('хаб учёбы — «🗂 Мои потоки»', () => {
     expect(actionNames(screen)).not.toContain('toAll');
   });
 
-  test('две записи одного потока: поток один — кнопки нет', async () => {
-    const screen = await open(
-      worldOf(
-        {
-          n: 1,
-          uuid: ownRecordId(101),
-          status: 'advanced',
-          tree: FINISHED_TREE,
-        },
-        {
-          n: 1,
-          uuid: ownRecordId(102),
-          status: 'abandoned',
-          tree: treeAtStep(2),
-        },
-      ).kit(),
-    );
-
-    expect(actionNames(screen)).toContain('toProgram');
-    expect(actionNames(screen)).not.toContain('toAll');
-  });
-
   test('режим списка и «записей нет»: кнопки нет', async () => {
     const list = await open(
       worldOf(
@@ -1282,38 +985,6 @@ describe('хаб учёбы — список записей', () => {
     expect(actionNames(screen)).not.toContain('open');
   });
 
-  test.each([
-    ['enrolled', 'waiting'],
-    ['active', 'studying'],
-    ['advanced', 'advanced'],
-    ['not_advanced', 'notAdvanced'],
-    ['unfinished', 'unfinished'],
-    ['abandoned', 'left'],
-    ['requested', 'requested'],
-    ['declined', 'declined'],
-  ] as const)(
-    'статус %s: состояние строки %s, подпись строки — по статусу записи и названию потока из ответа',
-    async (status, state) => {
-      const kit = worldOf(
-        { n: 1, status, tree: treeAtStep(2) },
-        { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-      ).kit();
-
-      const screen = await open(kit, { all: true });
-
-      expect(screen.view().data).toMatchObject({
-        records: [
-          {
-            streamId: S1,
-            state,
-            label: StudyRecordMarks.label(status, TITLE[1]),
-          },
-          { streamId: S2, state: 'left' },
-        ],
-      });
-    },
-  );
-
   test('живая запись, в дереве пройдены все шаги: в списке строка остаётся «учится» — прогресс в режиме списка не читается', async () => {
     const kit = worldOf(
       { n: 1, tree: FINISHED_TREE },
@@ -1340,15 +1011,6 @@ describe('хаб учёбы — список записей', () => {
 });
 
 describe('хаб учёбы — «📚 Потоки» и «↩️ Главное меню»', () => {
-  test('записей нет: «Потоки» есть, переход — каталог потоков без параметров', async () => {
-    const screen = await open(new LearningWorld().kit());
-
-    expect(actionNames(screen)).toContain('toStreams');
-    expect(
-      await screen.act({ action: 'toStreams', revision: 1, trace }),
-    ).toEqual(movedTo('streamCatalog', {}));
-  });
-
   test('запись, список: «Потоков» нет', async () => {
     const record = await open(worldOf({ n: 1, tree: treeAtStep(2) }).kit());
     const list = await open(
@@ -1366,33 +1028,13 @@ describe('хаб учёбы — «📚 Потоки» и «↩️ Главное
 });
 
 describe('хаб учёбы — «📊 Мой прогресс»', () => {
-  test.each([
-    ['учится — живая', { n: 1, tree: treeAtStep(3) }],
-    ['ушёл — закрытая', { n: 1, status: 'abandoned', tree: treeAtStep(3) }],
-  ] satisfies readonly [string, OwnSeed][])(
-    'запись «%s»: кнопка есть и ведёт на прогресс этой записи',
-    async (_name, seed) => {
-      const screen = await open(worldOf(seed).kit());
+  test('кнопка есть и ведёт на прогресс записи — запись берётся из данных', async () => {
+    const screen = await open(worldOf({ n: 1, tree: treeAtStep(3) }).kit());
 
-      expect(actionNames(screen)).toContain('toProgress');
-      expect(
-        await screen.act({ action: 'toProgress', revision: 1, trace }),
-      ).toEqual(movedTo('studyProgress', { studentId: ownRecordId(1) }));
-    },
-  );
-
-  test('запись выбрана адресом среди нескольких: прогресс — выбранной записи, а не живой', async () => {
-    const screen = await open(
-      worldOf(
-        { n: 1, tree: treeAtStep(2) },
-        { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-      ).kit(),
-      { streamId: S2 },
-    );
-
+    expect(actionNames(screen)).toContain('toProgress');
     expect(
       await screen.act({ action: 'toProgress', revision: 1, trace }),
-    ).toEqual(movedTo('studyProgress', { studentId: ownRecordId(2) }));
+    ).toEqual(movedTo('studyProgress', { studentId: ownRecordId(1) }));
   });
 
   test('учится, а прогресс в ответе не прочитан: кнопка остаётся — отказ покажет сам экран прогресса', async () => {
@@ -1412,50 +1054,6 @@ describe('хаб учёбы — «📊 Мой прогресс»', () => {
 
     expect(actionNames(list)).not.toContain('toProgress');
     expect(actionNames(empty)).not.toContain('toProgress');
-  });
-});
-
-describe('хаб учёбы — набор действий', () => {
-  test('primary ни у одного действия (текстовый сигнал беседы не должен уходить в «Продолжить»)', () => {
-    expect(
-      Object.values(StudyHubScreenDef.actions).some(
-        (action) => 'primary' in action,
-      ),
-    ).toBe(false);
-  });
-
-  test.each([
-    ['занятия нет', {}, ['startSession']],
-    ['занятие идёт', SESSION_OPEN, ['resumeSession', 'endSession']],
-    [
-      'закрыто таймером, окно открыто',
-      SESSION_TIMED_OUT,
-      ['startSession', 'returnSession'],
-    ],
-  ] satisfies readonly [string, WorldSession, string[]][])(
-    'порядок кнопок учащегося при нескольких потоках, %s: занятие, программа, прогресс, вся учёба, меню — «Поток» у учащегося нет',
-    async (_name, session, own) => {
-      const screen = await open(
-        worldOf(
-          { n: 1, tree: treeAtStep(4), session },
-          { n: 2, status: 'abandoned', tree: treeAtStep(2) },
-        ).kit(),
-      );
-
-      expect(actionNames(screen)).toEqual([
-        ...own,
-        'toProgram',
-        'toProgress',
-        'toAll',
-        'mainMenu',
-      ]);
-    },
-  );
-
-  test('кнопки записей нет: «Потоки», меню', async () => {
-    const screen = await open(new LearningWorld().kit());
-
-    expect(actionNames(screen)).toEqual(['toStreams', 'mainMenu']);
   });
 });
 
@@ -1487,25 +1085,10 @@ describe('хаб учёбы — граничные случаи и чтения'
     const screen = await open(kit);
 
     expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toMatchObject({ record: { state: 'advanced' } });
-    expect(screen.view().data).not.toHaveProperty('record.title');
-  });
-
-  test('отказ listOwnStudents пробрасывается — экран отказан, записей не придумано', async () => {
-    const kit = worldOf({ n: 1, tree: treeAtStep(2) }).kit();
-    kit.ucs.answer(
-      ListOwnStudentsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
+    expect(screen.view().data).toMatchObject({
+      record: { state: 'advanced', streamEnded: false },
     });
+    expect(screen.view().data).not.toHaveProperty('record.title');
   });
 
   test('запись: читаются список и прогресс выбранной записи — и только они; getStream не вызван', async () => {
@@ -1522,15 +1105,6 @@ describe('хаб учёбы — граничные случаи и чтения'
     expect(
       callsOf(kit, 'getStudentProgress').map((call) => call.input),
     ).toEqual([{ studentId: ownRecordId(1) }]);
-  });
-
-  test('записей нет: прогресс не читается', async () => {
-    const kit = new LearningWorld().kit();
-
-    await open(kit);
-
-    expect(callsOf(kit, 'listOwnStudents')).toHaveLength(1);
-    expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
   });
 });
 

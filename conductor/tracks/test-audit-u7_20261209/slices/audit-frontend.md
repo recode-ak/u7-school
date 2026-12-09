@@ -87,3 +87,7 @@
 ## Отчёты шагов
 
 (оркестратор переносит сюда итоги)
+
+### Задача 2 (2026-12-09): `streams` A, `streams` B, `learning` — Sonnet ×3 параллельно
+
+Отчёты — `inventory/f6/decisions-{streams-a,streams-b,learning}.md`; `frontend/` 1958 → 1418 (streams 460, learning 308); строки — `summary.md` § «Ф6 · …», новые якоря — там же (в том числе `frontend/app/src/page-window.test.ts`, `study-record-states.test.ts`, `study-status*.test.ts` — шаг `frontend/app` их не удаляет). Сверка `links.ts`: 1576 ссылок, 9 неточных имён поправлены. Дыры — `T-DEBT-27` (строка Ф6). Сомнения к ревью: «Только активные» в `stream-catalog.scode` оставлен (адрес сбрасывает флаги — вычисление, а не дверь); отказ чтения после найденного шага в `learning` (ERR-07) удалён как проброс; `ncode` без ветвления оставлены по одному тесту данных и ссылки (перепутанные поля одного типа).

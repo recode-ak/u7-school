@@ -43,7 +43,7 @@ const sortedCalls = (stub: ReadStub) =>
   [...stub.calls].sort((a, b) => a.uc.localeCompare(b.uc));
 
 describe('candidateNotice — данные', () => {
-  test('имя и название — из чтений, дни и wasWarned — из payload', async () => {
+  test('имя и название — из чтений, дни и wasWarned — из payload; вызовы — getStream по streamId и getUsersByIds по userId студента', async () => {
     const stub = stubOf();
 
     const result = await code.load({
@@ -59,13 +59,6 @@ describe('candidateNotice — данные', () => {
         wasWarned: true,
       }),
     );
-  });
-
-  test('вызовы — ровно getStream по streamId и getUsersByIds по userId студента', async () => {
-    const stub = stubOf();
-
-    await code.load({ payload: payloadOf(), read: stub.read });
-
     expect(sortedCalls(stub)).toEqual([
       { uc: 'getStream', input: { streamId: STREAM } },
       { uc: 'getUsersByIds', input: { userIds: [CANDIDATE_USER] } },

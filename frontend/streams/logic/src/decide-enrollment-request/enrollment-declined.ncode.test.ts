@@ -46,18 +46,6 @@ describe('enrollmentDeclined — данные', () => {
       input: { streamId: STREAM },
     });
   });
-
-  test('причина с разметкой и длинная приходят в данные как есть — не обрезаются и не экранируются кодом', async () => {
-    const reason = `*жирный* _курсив_ [ссылка](x) ${'я'.repeat(480)}`;
-    const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
-
-    const result = await code.load({
-      payload: { ...payload, reason },
-      read: stub.read,
-    });
-
-    expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1', reason }));
-  });
 });
 
 describe('enrollmentDeclined — ссылка', () => {

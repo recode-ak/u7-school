@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ExcludeOutsiderUcDef,
-  GroupParticipantErrors,
-  ListGroupOutsidersUcDef,
-} from '@u7-scl/domain/stream/contract';
+import { ExcludeOutsiderUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { GroupOutsidersScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -147,83 +143,16 @@ describe('«Участники без основания» — данные', ()
     expect(actionNames(screen)).toEqual([]);
     expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
-
-  test('отказ домена на чтении списка (нет права решать) закрывает экран его же кодом', async () => {
-    const kit = world().kit();
-    kit.ucs.answer(
-      ListGroupOutsidersUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'canDecide',
-          denyMessage: 'Решают организаторы школы',
-        }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
-});
-
-describe('«Участники без основания» — описание действия (UI-38)', () => {
-  test('одно действие строки «🚪 Исключить»: ключ — participantId, подпись строки — поле label, вход — одно поле', () => {
-    const exclude = GroupOutsidersScreenDef.actions.exclude;
-
-    expect(exclude.label).toBe('🚪 Исключить');
-    expect(exclude.row).toEqual({
-      list: 'outsiders',
-      key: 'participantId',
-      label: 'label',
-    });
-    expect(Object.keys(exclude.input?.entries ?? {})).toEqual([
-      'participantId',
-    ]);
-    expect(Object.keys(GroupOutsidersScreenDef.actions)).toEqual(['exclude']);
-  });
 });
 
 describe('«Участники без основания» — «Исключить»', () => {
-  test('в списке есть строки — действие одно, доступно; строки действия — participantId и готовые подписи, по порядку списка', async () => {
+  test('в списке есть строки — действие одно, доступно', async () => {
     const screen = await open(world().kit());
 
     expect(actionNames(screen)).toEqual(['exclude']);
     expect(screen.view().actions[0]?.availability).toEqual({
       kind: 'available',
     });
-    expect(screen.view().actions[0]?.rows).toEqual([
-      {
-        value: OUTSIDER_ONE.participantId,
-        label: `${PREFIX}${OUTSIDER_ONE_NAME}`,
-      },
-      {
-        value: OUTSIDER_TWO.participantId,
-        label: `${PREFIX}${OUTSIDER_TWO_NAME}`,
-      },
-    ]);
-  });
-
-  test('сначала подтверждение с текстами ux, UC не вызван', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
-
-    const asked = await screen.act({
-      action: 'exclude',
-      input: { participantId: OUTSIDER_ONE.participantId },
-      revision: 1,
-      trace,
-    });
-
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Исключить участника из группы студентов?',
-      description:
-        'Человек выйдет из группы. Вернуться он сможет по ссылке с заявкой.',
-    });
-    expect(callsOf(kit, 'excludeOutsider')).toEqual([]);
   });
 
   test('с подтверждением: excludeOutsider со строкой, по которой нажали; экран перечитан — строка исчезла, соседняя на месте', async () => {
@@ -248,25 +177,6 @@ describe('«Участники без основания» — «Исключи�
     ]);
   });
 
-  test('исключили последнего — список пуст, действий нет', async () => {
-    const kit = new GroupWorld()
-      .withOutsiders(OUTSIDER_ONE)
-      .withPerson(OUTSIDER_ONE.userId, OUTSIDER_ONE_NAME)
-      .kit();
-    const screen = await open(kit);
-
-    await screen.act({
-      action: 'exclude',
-      input: { participantId: OUTSIDER_ONE.participantId },
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(screen.view().data).toStrictEqual({ outsiders: [] });
-    expect(actionNames(screen)).toEqual([]);
-  });
-
   test('NOT_OUTSIDER перехвачен (строку уже убрали): экран перечитан, строки нет, отказа нет', async () => {
     const group = world();
     const kit = group.kit();
@@ -285,48 +195,6 @@ describe('«Участники без основания» — «Исключи�
     expect(rowsOf(screen).map((row) => row.participantId)).toEqual([
       OUTSIDER_TWO.participantId,
     ]);
-  });
-
-  test('HAS_BASIS перехвачен (у участника появилось основание): экран перечитан, строка исчезла, отказа нет', async () => {
-    const group = world().withBasis(OUTSIDER_ONE.participantId);
-    const kit = group.kit();
-    const screen = await open(kit);
-
-    const outcome = await screen.act({
-      action: 'exclude',
-      input: { participantId: OUTSIDER_ONE.participantId },
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(rowsOf(screen).map((row) => row.participantId)).toEqual([
-      OUTSIDER_TWO.participantId,
-    ]);
-  });
-
-  test('NOT_FOUND перехвачен: экран перечитан, отказа нет', async () => {
-    const kit = world().kit();
-    kit.ucs.answer(
-      ExcludeOutsiderUcDef,
-      refuse(
-        GroupParticipantErrors.NOT_FOUND.make({
-          participantId: OUTSIDER_ONE.participantId,
-        }),
-      ),
-    );
-    const screen = await open(kit);
-
-    const outcome = await screen.act({
-      action: 'exclude',
-      input: { participantId: OUTSIDER_ONE.participantId },
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
   });
 
   test('отказ политики (ACCESS_DENIED) не перехвачен — вид отказа беседы, строки целы', async () => {

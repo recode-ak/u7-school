@@ -37,8 +37,8 @@
 | `backend/questionnaire` | 5 | 16 | 91 | 0,21 | 70 (16 файлов; smoke `dispatch` + `runJob`) |
 | `backend/wish` | 5 | 11 | 100 | 0,21 | 69 (11 файлов; smoke на json-репозитории) |
 | `backend/dossier` | 5 | 1 | 1 | 0,12 | 0 (файла нет) |
-| `frontend/streams` | 6 | 75 | 829 | 0,70 | |
-| `frontend/learning` | 6 | 24 | 518 | 0,58 | |
+| `frontend/streams` | 6 | 75 | 829 | 0,70 | 460 (51 файл) |
+| `frontend/learning` | 6 | 24 | 518 | 0,58 | 308 (23 файла) |
 | `frontend/app` | 6 | 11 | 123 | 0,16 | |
 | `frontend/courses` | 6 | 12 | 84 | 0,35 | |
 | `frontend/home` | 6 | 2 | 20 | 0,27 | |
@@ -1183,6 +1183,311 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Б-12, пусто → пусто | `streams/shared` — `student-sort` «пустой список», `standing-marks` «легенда пуста»; `learning/shared` — `program-tree` «пустое дерево», `stream-program.scode` «пустой снимок»; `school-hub.scode` «getUsersByIds вернул пустой список» | `map`/`filter`/поиск по пустому входу без своей ветки |
 | Б-7, примеры экрана | `learning/logic/src/my-study/study-hub.scode.test.ts` «каждому примеру экрана соответствует тест загрузки и наоборот» | наличие примеров — объявление (CH-01, снимки превью); загрузки по данным примеров остались |
 
+### Ф6 · `frontend/streams/{logic,chat}/src/{view-stream,view-stream-students,browse-streams,new-stream,shared}` (Sonnet): 329 → 216
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f6/decisions-streams-a.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it` / снимок, буква) / почему не нужно |
+|---|---|---|---|
+| `chat/view-stream/stream-card.view.test.ts`: ««📅 Старт: дд.мм.гггг в чч:мм (UTC+5)» по зоне места» | Б-20 | дата и время по зоне места | снимок `streamCard viewer` и др., A |
+| там же: «место указано — строка «📍 Место» под стартом» — половина «место указано» теста «место указано…; нет — строки нет» | Б-20 | строка места | снимок `streamCard viewer`, A; половина «нет» осталась (переписан) |
+| там же: it.each «вправе править описание» (слово задано) | Б-6 | `canEditDescription` → слово открыто | снимок `streamCard started` (право только на описание), B/E2 |
+| там же: «вправе править, слова нет: «🔑 Кодовое слово: не задано»» | Б-20 | строка «не задано» | снимки `streamCard organizer`, `mentorRequests`, B; данные — `stream-card.scode.test`: «вправе править, слова нет: ключа в данных нет, признак false» |
+| там же: «не вправе править, слова у потока нет: строки про слово нет» | Б-15 / Б-20 | отсутствие строки | снимки `streamCard viewer`, `enrolled`, `graduate`, E2 |
+| там же: «адрес пришёл: одна кнопка-ссылка…», «адреса нет: ни кнопки, ни строки про заявку» | Б-20 | кнопка-ссылка, строка про заявку, отсутствие | снимки `streamCard enrolled` и `viewer`, D |
+| там же: «requestsCount задан — подпись «📨 Заявки (N)»», «число из двух знаков — «📨 Заявки (12)»» | Б-20 / Б-6 | подпись с числом | снимок `streamCard mentorRequests`, C; «12» — тот же код без класса входа |
+| `chat/view-stream/stream-edit.view.test.ts`: «заголовок с потоком и три строки…» (файл удалён) | Б-20 | четыре строки текста | снимки `streamEdit enrolling/started/completed`, F |
+| `chat/view-stream-students/stream-compare.view.test.ts`: «в заголовке — название потока», «строки таблицы… в порядке данных», «заметка стоит в строке…», «нет оценочного «%s»» (5 строк), «легенда — значки данных…», «легенда называет только значки данных», «страниц несколько…», «страница одна…», «студентов в потоке нет», «все выбыли и скрыты», «строки есть — ни одного пустого состояния» (файл удалён) | Б-20 / Б-15 | весь текст сравнения | снимки `streamCompare standing/progress/activity/paged/leftShown/longest/allLeft/empty`; мутации G1, G3–G8 |
+| `chat/view-stream-students/stream-students.view.test.ts`: «первая строка — заголовок…», «итогов нет — ни одной строки итогов», «заголовок блока — «значок имя» и «i/N»», «единственный студент: «1/1» не рисуется», «строки статуса и последнего занятия», «модуль — полоса… проекты», «проект и урок названы», «темп… и категория», «нет данных — нет строки…», «выбывший: признаки исхода…», три пустых состояния | Б-20 / Б-15 / Б-3 | текст карточки | снимки `streamStudents studying/single/waiting/left/allLeft/empty…`; H1, H3, H4, H6–H8; причины ухода — `study-status-lines.test.ts` (помощник) |
+| `logic/view-stream/stream-card.scode.test.ts`: «поток не найден — экран закрыт отказом» | Б-9 | транзит `getStream` | вынужден типом (V) |
+| там же: «две живые записи (этот поток и другой)» | Б-6 | запись берётся по потоку карточки | «студент этого потока…», «живая запись только в другом потоке», вход `getStudentInStream {streamId}` в «зритель: …» (данные) |
+| там же: it.each «запись этого потока без живой (abandoned/advanced/requested) при живой записи в другом» | Б-6 | `inProgress=false` → нет `activeStudentId` | «запись без живой (выпускник): кнопки нет даже при пришедшей ссылке», «заявка в идущем потоке…», J |
+| там же: it.each «поток completed/archived (acceptsEntry false)» — строка `archived` | Б-6 | `acceptsEntry=false` | строка `completed` (переписана в одиночный) |
+| там же: it.each «заявка (requested/declined)» — строка `declined` | Б-6 | не-`completed` исход | строка `requested`, J |
+| там же: «без живой записи, у ментора и при записи в другом потоке — скрыта» | Б-6 | «Покинуть учёбу» скрыта | списки действий в «зритель…», «живая запись только в другом потоке…», «ментор набора…», J |
+| там же: «отказ прав домена (ACCESS_DENIED) не перехвачен — вид отказа» | Б-9 / урок 7 | умолчание рантайма; `denyMessage` Policy | «отказ «студенты без исхода» — текст причины показан» (одна проводка refused на действие); Policy — `platform/domain` |
+| там же: it.each «завершённая запись (advanced/not_advanced)» — строка `not_advanced`, проверка порядка кнопок | Б-6 / Def | `category==='completed'`; порядок объявлен | строка `advanced` (переписана), порядок — Def |
+| там же: it.each «запись enrolled/active/abandoned» — строка `enrolled` | Б-6 | не-`completed` | строки `active`, `abandoned` |
+| там же: «зритель и ментор без записи: действия нет» | Б-6 | нет записи → нет действия | «зритель: …» (`canChooseNext:false` в `toStrictEqual`) |
+| там же: «выпускник другого потока…» | Б-6 | чтение по потоку карточки | вход `getStudentInStream {streamId}` в «зритель: …» |
+| там же: it.each «выпускник (advanced/not_advanced)/ушедший (abandoned): кнопки нет» — две из трёх строк | Б-6 | `inProgress=false` | строка `advanced`, J |
+| там же: it.each «(enrolled/active) groupInviteUrl» — строка `enrolled` | Б-6 | живая запись | строка `active` |
+| там же: «живая запись в другом потоке: кнопки нет», «ментор потока: кнопки нет», «организатор школы: кнопки нет» | Б-6 | нет записи этого потока → нет ссылки | «гость без записи: кнопки нет даже при пришедшей ссылке» (тот же класс входа) |
+| там же: it.each «зритель / студент этого потока без права» — строка «студент» | Б-6 | флаги правки false → query слова не зван | «без права править: query не зван…» (по `canSeeKey`, роль не различается) |
+| там же: «без права правки кнопки нет», «архив: кнопки нет» | Б-6 | `canEdit*=false` → «Изменить» скрыта | «зритель: …» (список без `edit`); L |
+| там же: it.each «набор, правится всё» | Б-6 | кнопка при обоих правах | заменена строкой «правится только набор» (L) |
+| там же: «N — длина списка без потолка: заявок 12» | Б-6 | `requestsCount = length` | «ментор, заявок 3…» |
+| там же: it.each «зритель / студент: список заявок не читается» | Б-6 | `canDecideRequests=false` | «админ (canManage true, canDecideRequests false): список не читается» |
+| `logic/view-stream/stream-details.scode.test.ts`: «поток не найден — экран закрыт отказом с кодом потока» | Б-9 | транзит `getStream` | V (типом) |
+| `logic/view-stream/stream-edit.scode.test.ts`: «подписи и подсказки форм: тексты дословно» | Б-20 / урок 7 | подписи форм из манифеста | снимки `streamEdit …` (подписи кнопок) |
+| там же: «поток идёт, слово задано: доступно» («Убрать слово») | Б-6 | `canEditEnrollment` → доступно | «набор, слово задано: доступно» |
+| там же: «права правки нет: скрыто» («Убрать слово») | Б-6 | скрыто без слова | «право есть, слова нет: скрыто» (без права слово не читается — ветка недостижима; Y2 роняет только оставленный) |
+| там же: it.each «кодовое слово, поток идёт» — строка `поток идёт` | Б-6 | слово как есть, версия | строка «набор» (переписана в одиночный) |
+| там же: строки `ARCHIVED_READONLY` (editStart, editKey) it.each «отказ статуса» | Б-6 | `caught: stay` | `ENROLLMENT_FIELDS_LOCKED` (editStart), `ENROLLMENT_KEY_CLOSED` (editKey), Y; список ошибок — `catches` в Def |
+| `logic/view-stream-students/stream-students.scode.test.ts`: «студент из адреса — он и показан, позиция «i из N»» | Б-6 / Б-3 | выбор по адресу, позиция | «адрес держит студента при смене состава», `list-place.test.ts` |
+| там же: «единственный студент — листания нет» | Б-6 | нет `prevId/nextId` | «у первого скрыта «◀️ Пред.», «След. ▶️» есть; у последнего наоборот; у среднего обе», U2 |
+| там же: «запись другого потока — тот же отказ» | Б-6 | студент вне потока | «записи нет в потоке — отказ «студент не найден»» |
+| там же: «showLeft — выбывшие в листании вместе со всеми» | Б-6 | фильтр | «выбывшие скрыты — листание их пропускает; показаны — …» |
+| там же: «все выбыли, показаны — карточка первого», «потока нет», «отказ чтения прогресса потока», «отказ чтения прогресса студента» | Б-6 / Б-9 | транзит отказов чтений | V (типом); «все выбыли и скрыты…», «выбывшие скрыты…» |
+| там же: «заявок здесь нет» | Б-15 | UC заявок не зван, в данных нет поля | нет требования: объявленное (`reads`, Def) |
+| там же: it.each «canManage × положение × признаки» — 7 из 10 строк | Б-6 / урок 16 | `state !== 'left'` | оставлены 3: `canManage` false, true/non-left, true/left (M) |
+| там же: it.each «canReinstate true, положение» — 4 из 6 строк, «зачисленный до старта (enrolled)» | Б-6 | `state === 'left'` | оставлены `left`, `on_track`; N |
+| там же: it.each «число чтений» `2, 5` | Б-6 | чтений по одному | строка `25` (переписана в одиночный) |
+| там же: it.each «NOT_ABANDONED / NOT_FOUND перехвачен» — строка NOT_FOUND | Б-6 | `caught: shownCard` | NOT_ABANDONED; перечень — `catches` в Def |
+| там же: it.each «RETURN_CLOSED / ACCESS_DENIED не перехвачен» — строка ACCESS_DENIED | Б-9 / урок 7 | умолчание рантайма; `denyMessage` Policy | RETURN_CLOSED (одна проводка refused) |
+| там же: «листание рядом с кнопкой не затронуто» | Б-6 | `prev` + `reinstate` | «у первого скрыта…», N |
+| `logic/view-stream-students/stream-compare.scode.test.ts`: «страница — часть отсортированного списка» | Б-6 | сорт до страниц | «сортировка — по всему показанному списку…», T4 |
+| там же: it.each «заметки нет» — строки `passed`, `not_mastered`, `unfinished`, `left` | Б-6 | вне трёх условий `noteOf` | строки `lagging/pace`, `on_track` |
+| там же: «◀️ Пред.… одна страница — листания нет», средняя страница | Б-6 | видимость кнопок | ««◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней», T3 |
+| там же: «только значки показанной страницы» | Б-6 | легенда по показанным | «легенда следует за страницей», T, T5 |
+| там же: «потока нет», «отказ чтения прогресса потока» | Б-9 | транзит | V |
+| там же: it.each «число чтений» `2, 5` | Б-6 | чтений по одному | строка `25` |
+| `logic/view-stream-students/…` «студентов нет — таблица пуста, листания…» | Б-12 | `map` по пустому, `page/pages`, `summary` | переписан под свои ветки: имена не читаются, сортировок нет |
+| `logic/new-stream/stream-create.scode.test.ts`: «модуль не найден — экран закрыт отказом», «ошибка getNextStreamNumber — экран закрыт отказом», «модуль снят с публикации: MODULE_NOT_FOUND» | Б-9 | транзит отказов `getModule`/`getNextStreamNumber`; не перехваченный отказ UC | V (типом); «STREAM_START_IN_PAST ложится на поле startDate» (проводка refused на действие) |
+| там же: «действия: «Создать поток», «Другой модуль», «Мои потоки»» | Def / урок 7 | подписи и состав действий | объявленное: Def + снимок `streamCreate`; `tsc` |
+| `logic/new-stream/stream-module-pick.scode.test.ts`: «отказ чтения модулей закрывает экран отказом» | Б-9 | транзит | V |
+| там же: проверки `refresh`/`myStreams` available, подписи кнопок из Def | Б-9 / урок 7 | умолчание рантайма, Def | снимок `streamModulePick modules` |
+| `logic/browse-streams/stream-catalog.scode.test.ts`: «отказ чтения потоков закрывает экран отказом» | Б-9 | транзит | V |
+| там же: «каталог пуст — данные без строк и переключателей» | Б-6 / Б-12 | нет `completed/archived` | «завершённых и архивных нет вовсе — переключателей нет» |
+
+### Ф6 · `frontend/streams/{logic,chat}/src/` прочие сторис (Sonnet): 468 → 244
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f6/decisions-streams-b.md`.
+
+#### `choose-next`
+| Тест | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `study-outcome.view.test.ts`: 5 `it` (advanced; последний модуль; not_advanced; unfinished; «три исхода — три разных текста») | Б-20, Б-15 | тексты четырёх исходов и поздравление «Курс пройден»; «три разных» — следствие | снимки `studyOutcome advanced`, `advancedLastModule`, `notAdvanced`, `unfinished`; мутации O1 |
+| `study-outcome-changed.view.test.ts`: 3 `it` (заголовок и «было → стало»; `it.each` смысл по исходу ×3; «в конце — куда идти») | Б-20 | тексты смены итога | снимки `studyOutcomeChanged advanced`, `notAdvanced`, `unfinished`, `long`, `markdown`; O2 |
+| `stream-next-chosen.view.test.ts`: 5 текстов (`next`, `lastModule`, `repeat`, `undecided`, `noChoice`) + 2 `it.each` кнопок («кнопки-ссылки нет», «Назад погашен, К потоку остаётся») | Б-20, Б-15 | текст итога выбора и набор кнопок | снимки `streamNextChosen next`…`noChoice` (кнопки `[📋 К потоку]` в снимке); L |
+| `stream-next.view.test.ts`: «выпускник с выбором…» | Б-20 | полный текст экрана | снимки `streamNext advanced`, `advancedChosen`; O21 |
+| там же: `it.each` «строка выбора: Твой выбор: «%s».» (3) | Б-20, Б-6 | подпись выбора печатается как есть | снимки `advanced`, `advancedChosen`; `stream-next.scode.test.ts`: `it.each` «выбор %s — подпись выбора из таблицы текстов» |
+| там же: «без подписи выбора строки «Твой выбор» нет»; «не прошёл: строки «дальше» нет…»; «ещё учится: последствий нет» | Б-15, Б-20 | отрицания | снимки `notAdvanced`, `unfinished`, `studying` |
+| там же: `it.each` «строка-причина … напечатана как есть» (3); `it.each` «исход «%s»: своя подпись…» (2) | Б-20 | тексты строк-причин и исходов | снимки `studying`, `abandoned`, `notEnrolled`, `notAdvanced`, `unfinished` |
+| `stream-next.scode.test.ts`: «запись в другом потоке не в счёт…» | Б-6 | `getStudentInStream` по `streamId` адреса | тот же файл: «прошёл (advanced), выбора не делал…» (вход чтения) |
+| там же: «потока нет — экран закрыт отказом с кодом потока» | Б-9 | отказ `getStream`, код только возвращает `stream` | платформенный транзит, своей ветки нет |
+| там же: `it.each` «исход %s, выбор %s: ссылки нет и она не читается» (4) | Б-15, Б-22 | экран не читает `getGroupInvite` | код его не читает; отрицание без требования |
+| там же: «повторное нажатие того же выбора…»; «смена выбора: «повторить», затем «не решил»…» | Б-6 | проверяли `StreamsWorld`, а не код | `it.each` «`%s` — setNextPreference с потоком и литералом…» |
+| там же: «исход %s: «повторить» записано, «дальше» остаётся отключённым» (2) | Б-6 | `wantsRepeat` доступно у непрошедшего | `it.each` доступности «не прошёл: «дальше» отключено…» + вход команды в `it.each` выбора |
+| там же: «NEXT_NOT_ALLOWED перехвачен: исход сменился на «не пройден»…»; «NOT_COMPLETED перехвачен…» | Б-6 | тот же `caught: stay` | «NEXT_NOT_ALLOWED перехвачен…»; A |
+| там же: ряды `it.each` (`unfinished` в доступности; `enrolled`, `abandoned`, `учится`, `зачислен`, `ушёл` в «действия скрыты») | Б-6 | код различает только флаги `canChooseNext`/`canChooseRepeat` | оставлены `not_advanced`, `записи нет`, `active`, `abandoned` в данных (там класс «причина» различается) |
+| `stream-next-chosen.scode.test.ts`: «после последнего модуля курса…», «место модуля неизвестно…» | Б-3/Б-6 | ветки `NextChoiceReads.nextModule` | `stream-next.scode.test.ts`: «прошёл (advanced), выбора не делал» (isLast), «место модуля неизвестно (ok(undefined))…»; B, C |
+| там же: ряд «записи нет» в `it.each` «только название» | Б-6 | `preference === undefined` | «выбора нет (запись идёт)…» |
+| `study-outcome.ncode.test.ts`: `it.each` «исход %s из payload — в data.outcome» (3); `it.each` ссылок (3→1) | Б-6 | данные исходов и ссылка | «advanced, следующий модуль есть…» (теперь с чтением `getStream`), `it.each` «not_advanced/unfinished — место модуля не читается», одна ссылка; J |
+
+#### `decide-enrollment-request`
+| Тест | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `enrollment-approved.view.test.ts`, `enrollment-requested.view.test.ts`, `student-enrolled.view.test.ts` (по 1–2 `it`) | Б-20 | тексты уведомлений | снимки `enrollmentApproved approved`, `enrollmentRequested request`/`noName`, `studentEnrolled enrolled`/`noName`; M, N, O14, O15 |
+| `enrollment-declined.view.test.ts`: 3 `it` (текст; «куда писать… нет «контакт»»; причина с разметкой и 500 символов) | Б-20, Б-15 | текст и причина как есть | снимки `enrollmentDeclined declined`, `long`, `markdown`; M |
+| `enrollment-requests.view.test.ts`: 5 `it` «заявки — текст» (заголовок, «Страница i из N», нет «Страница», «Заявок нет», «нет слов «Заявок нет»») | Б-20, Б-15 | текст экрана | снимки `enrollmentRequests page1`, `last`, `single`, `empty`; O22 |
+| `enrollment-declined.ncode.test.ts`: «причина с разметкой и длинная приходят как есть» | Б-6 | `reason` без обрезки | «название потока — из getStream, причина — из payload без изменений»; P |
+| `enrollment-request.scode.test.ts`: «не-ментор: отказ чтения заявок…» | Б-9, Б-1 | отказ `listEnrollmentRequests` | `backend/stream/src/student/uc/list-enrollment-requests.uc.test.ts`: «не ментор потока (пользователь без роли) — ACCESS_DENIED…» (проверка — открыт названный `it`; вызов UC в тесте `frontend` — заглушка) |
+| там же: «потока нет — экран закрыт отказом…» | Б-9 | отказ `getStream` | транзит |
+| там же: ««Отклонить» — форма с одним полем `reason`» | урок 7, TST-09 | подпись и подсказка из `F.meaning` домена | `Def` + снимок состояния; `backend/stream/src/student/uc/decline-enrollment-request.uc.test.ts` (вход) |
+| там же: «сначала подтверждение («Студент получит сообщение»)» | урок 7, TST-09 | текст `confirm` из `Def` | объявление действия в манифесте |
+| там же: «пустая причина — отказ схемы домена на поле reason» | Б-1 | валидация входа | `backend/stream/src/student/uc/decline-enrollment-request.uc.test.ts`: «без причины — отказ валидации входа» |
+| там же: `it.each` перехвата approve (NOT_FOUND-ряд) и decline (NOT_FOUND-ряд); `it.each` не перехвачен approve (NO_STEPS-ряд) | Б-6 | один `caught: stay` / один не перехваченный отказ | оставлены по одному на действие; E |
+| `enrollment-requests.scode.test.ts`: `it.each` «заявок %i — страниц %i» (5), «страница за концом — последняя» | Б-3 | граница страниц | `frontend/app/src/page-window.test.ts` (помощник); G |
+| там же: «одно чтение getUsersByIds на страницу» | Б-6 | выбор id для чтения | «имена последней страницы — одним чтением…» (id среза `rows`) |
+| там же: «отказ чтения заявок закрывает экран», «админ, не ментор…», «потока нет» | Б-9, Б-1 | транзит отказов | `list-enrollment-requests.uc.test.ts`: «не ментор потока…»; `platform/domain/src/stream/stream/stream.policy.test.ts`: `describe` `StreamPolicy.canDecideRequests` (в т. ч. админ) |
+
+#### `decide-group-join`
+| Тест | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `group-request.view.test.ts`: «ждёт решения, имя и ник…», «профиля нет…», `it.each` «заявка %s: вместо причины…» (2), `not.toContain(REASON)` | Б-20, Б-15 | текст экрана | снимки `groupRequest pending`, `noProfile`, `approved`, `declined`; O20 |
+| `group-request.scode.test.ts`: «строки итога в данных нет» | Б-15 | нет `decisionLabel` у `pending` | `toStrictEqual` в «заявка ждёт решения: имя, ник…» |
+| там же: «заявки с таким адресом нет…», «отказ домена на чтении заявки…» | Б-9, Б-1 | транзит отказов | `backend/stream` `get-group-join-request` (код отказа `NOT_FOUND` — домен); транзит |
+| там же: «NOT_FOUND перехвачен (участник исчез)»; «REQUEST_NOT_PENDING перехвачен (…принял раньше)» у `decline` | Б-6 | один `decide()` на оба действия | «REQUEST_NOT_PENDING перехвачен (…отклонил раньше)»; D |
+| там же: «сначала подтверждение с текстами ux» | урок 7, TST-09 | текст `confirm` | `Def` + снимок состояния |
+| там же: `it.each` «действий нет» (2→1); строки `toBe('✅ Принять')` у подписей; `APPROVED_LABEL`/`DECLINED_LABEL` — литералы → `GROUP_REQUEST_TEXTS` | Б-6, урок 7 | код различает `status === 'pending'` | `approved`; таблица статус → `decisionLabel` сохранена |
+
+#### `enroll-in-stream`
+| Тест | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `stream-enroll.view.test.ts`: 21 `it` (запрос слова и предел; остаток 2 и 1; срок блокировки и без запроса; «уже записан»; без слова/закрыт; идущий поток ×4; заявка подана; отклонена и 500 символов; `abandoned`/`completed`; blockReason ×3 + нет ×3; строка ментора с ником; нет ментора; 4 строки «строка есть») | Б-20, Б-15 | все тексты состояний | снимки `streamEnroll openKey`, `openJoin`, `wrongOnce`, `wrongTwice`, `exhausted`, `withMentor`, `withMentorNoNick`, `runningKey`, `runningJoin`, `requested`, `declined`, `declinedLong`, `declinedMarkdown`, `left`, `finished`, `closed`, `enrolledHere`; O18 |
+| `stream-enrolled.view.test.ts`: 11 `it` | Б-20, Б-15, TST-09 | текст «Вы записаны», «Войти в группу», состояния; `StreamEnrolledScreenDef.label` toBe | снимки `streamEnrolled withGroup`, `withoutGroup`, `accepted`, `requested`, `notEnrolled`; O16 |
+| `stream-enroll.scode.test.ts`: «потока нет…» | Б-9 | транзит | — |
+| там же: «выбыл из этого потока при живой записи в другом» | Б-6 | другие записи экран не читает | «живая запись в другом потоке не мешает…» |
+| там же: `mentor в данных есть: %s` (2) | Б-6 | `mentor` не зависит от статуса | «профиль ментора с ником…» |
+| там же: ««Записаться» без слова: исход requested…», «верное слово: исход requested…» | Б-6 | `done` ведёт на `streamEnrolled` для любого исхода кроме `wrong_key` | ««Записаться» — enrollStudent без слова…», «верное слово — enrollStudent с этим словом…» |
+| там же: «данные открытого экрана слова не содержат» | Б-6 | слово не в данных | `toStrictEqual` без `enrollmentKey` в «поток со словом, в серии…» |
+| там же: «ментор открывает экран записи своего потока…»; 3 из 4 рядов `refusals` | Б-6 | `caught` не задан | оставлен `STUDENT_ENROLLMENT_CLOSED` на `join` и «те же отказы на слове» |
+| там же: сокращены ряды `it.each` (`archived`; `not_advanced`/`unfinished`; `enrolled`; 4 из 5 рядов категории) | Б-6 | код видит `acceptsEntry`, `ownCategory`, `inProgress` | оставлены по одному ряду класса; H, I |
+| `stream-enrolled.scode.test.ts`: «отклонённая заявка — данных нет», «запись в другом потоке…», «чужая запись…», `it.each` статусов (4→1) | Б-6 | ветка `status not in (enrolled, active, requested)` | «запись abandoned (ушёл) — данных нет», «записи нет…» |
+| там же: «записался в наборе… создана запись», «подал заявку в идущий поток…» | Б-6 (тест `EnrollWorld`, не кода) | цепочка экран → экран на фейке | данные — «запись enrolled…», «заявка requested…»; переход — `stream-enroll.scode.test.ts` ««Записаться» без слова…» |
+
+#### `manage-stream`, `reinstate-student`, `student-group`, `review-alumni`, `review-outsiders`
+| Тест | Признак | Что защищал | Где покрыто |
+|---|---|---|---|
+| `manage-stream/*.view.test.ts` — файлы целиком: `topic-removal-soon` (`it.each` ×3), `student-removed` (2), `program-finished` (2), `stream-topic-finished` (1), `stream-topic-welcome` (2), `study-stalled` (1), `stream-completed` (3) | Б-20, Б-15, Б-3 | тексты уведомлений; `WITH_TOPIC`/`NO_TOPIC` = снимки `streamCompleted withTopic`/`noTopic`; «выбора и приглашения нет» — отрицание; склонение дней — помощник | снимки `topicRemovalSoon advanced`/`notAdvanced`/`noDay`, `studentRemoved removed`/`otherStream`/`byMentor`, `programFinished finished`/`noName`, `streamTopicFinished finished`, `streamTopicWelcome welcome`/`noVenue`, `studyStalled first`/`repeat`, `streamCompleted withTopic`/`noTopic`; помощник — `manage-stream/inactivity-texts.test.ts` (оставлен); K, O3–O8 |
+| `reinstate-student/student-reinstated.view.test.ts` (2) | Б-20, Б-15 | прогресс «0 из 12», «нет фразы» | снимки `studentReinstated reinstated`, `noProgress`; O9 |
+| `student-group/student-group-outsider.view.test.ts` (4), `student-group-setup.view.test.ts` (2), `group-join-request.view.test.ts` (3) | Б-20, Б-15 | тексты | снимки `studentGroupOutsider outsider`/`noNick`/`noProfile`, `studentGroupSetup history`/`both`, `groupJoinRequest request`/`noNick`/`noProfile`; O10–O12 |
+| `review-alumni/alumni-review-due.view.test.ts` (1) | Б-20 | текст | снимки `alumniReviewDue review`/`one`/`many`; O13 |
+| `review-alumni/alumni-review.view.test.ts`: «две строки…», «выбор «пока не решил»», «отмеченные … «✅ »», «список пуст…» | Б-20 | текст списка | снимки `alumniReview list`, `selected`, `empty`; O19 |
+| `review-outsiders/group-outsiders.view.test.ts`: «две строки…», «список пуст…» | Б-20 | текст списка | снимки `groupOutsiders list`, `empty`; O17 |
+| `manage-stream/topic-removal-soon.ncode.test.ts`: `it.each` «отказ %s — отказ загрузки» (2) | Б-9 | транзит `GraduateChoice.load` | транзит, ветки нет |
+| `manage-stream/program-finished.ncode.test.ts`, `candidate-notice.ncode.test.ts`: «вызовы — ровно getStream и getUsersByIds» | слияние | входы чтений | слит в первый `it` файла («имя … из чтений; вызовы — …»); S |
+| `reinstate-student/student-reinstated.ncode.test.ts`: `it.each` «число — как отдал домен…» (0 из 12, 12 из 12) | Б-6 | `percent` не в данных | «название потока и прогресс «пройдено из»…» (`toStrictEqual`); Q |
+| `review-alumni/alumni-review-due.ncode.test.ts` (2 `it`, файл целиком), `student-group/student-group-setup.ncode.test.ts` (1, файл целиком) | Б-9 | проводка `count` / `problems` из payload без ветвления, ссылка `at({})` без параметров | типы данных; **ничего не ловит** (см. «Сомнения») |
+| `student-group/student-group-outsider.ncode.test.ts`: «одна ссылка — экран «Участники без основания» без параметров» | Б-22 | дверь без параметров | — |
+| `manage-stream/remove-candidate.scode.test.ts`: «записи студента нет в потоке (NOT_FOUND)…», «сначала подтверждение с текстами старого экрана»; `callsOf(markAbandoned) == []` в «К потоку» | Б-9, урок 7, Б-15 | транзит; текст `confirm` | транзит; `Def` |
+| `review-alumni/alumni-review.scode.test.ts`: «отказ домена на чтении списка…» | Б-9, Б-1 | транзит | `backend/stream/src/student/uc/list-alumni-review.uc.test.ts`: «ментор вне организаторов — ACCESS_DENIED…» |
+| там же: «полная пачка: selectAll отмечает все ALUMNI_REVIEW_BATCH…» | Б-6 | `selectAll`, `dismiss` без предела | `selectAll`-тест и «с подтверждением: dismissAlumni…» (код не знает про пачку) |
+| там же: «сначала подтверждение с текстами ux» | урок 7 | `confirm` | `Def` |
+| там же: «отмеченный уже решён другим организатором…» | Б-1 | идемпотентность `keepAlumni` — свойство UC | `backend/stream/src/student/uc/keep-alumni.uc.test.ts`: «повтор нажатия — не ошибка…», «у человека нет записей-выпускников (записей нет вовсе или он учится) — тишина, не ошибка» |
+| там же: `expect(kit.ucs.names()).toEqual(before)` в `toggle` | Б-22 | «сервер не зовётся» у локального действия | свойство рантайма локальных действий |
+| `review-outsiders/group-outsiders.scode.test.ts`: «описание действия (UI-38)»; «сначала подтверждение»; «отказ домена на чтении списка»; «исключили последнего»; ряды `HAS_BASIS`, `NOT_FOUND`; `rows` из «действие одно, доступно» | TST-09, урок 7, Б-9, Б-6 | объявление, `confirm`, транзит, `caught` | `Def`; `list-group-outsiders` UC; «NOT_OUTSIDER перехвачен…»; «список пуст…»; F |
+
+### Ф6 · `frontend/learning` (Sonnet): 511 → 308
+
+Мутации (буквы в «где покрыто») и переписанные — `inventory/f6/decisions-learning.md`.
+
+| Тест (файл: `it`) | Признак | Что защищал | Где покрыто (файл: `it` / снимок, буква мутации) / почему не нужно |
+|---|---|---|---|
+| `chat/my-study/session-reminder.view.test.ts` (файл целиком): `it.each` «за %i минут…» (20, 10) | Б-20 | текст напоминания: «через N минут», призыв «Продолжаю» | снимки sessionReminder at20, at10 (M1) |
+| то же: «число минут — из данных, константа таймера не печатается» | Б-15 | отсутствие «20»/«60» | снимок sessionReminder at10 (M1): жёстко зашитое число роняет его |
+| `chat/my-study/session-timed-out.view.test.ts`: «три предложения: закрыто после часа…» | Б-20 | три фразы текста | снимок sessionTimedOut default (M2, M3) |
+| то же: «предложения идут в этом порядке» | Б-20 | порядок фраз | тот же снимок целиком (M3) |
+| `chat/my-study/step-done.view.test.ts`: «занятие закрыл конец программы: «⏱ Занятие закрыто…» — после итога программы» | Б-20 | литерал блока и его место | снимок stepDone programClosed (M4) |
+| то же: «урок и проект: строки про занятие нет» | Б-15 | данные без `closed` — утверждение нельзя нарушить | снимки stepDone lessonInSession, projectInSession, lessonNoSession |
+| `chat/my-study/study-step.view.test.ts`: «корень крошек — «🎓 Занятие», а не «Программа модуля» (P1)» | Б-20 + Б-15 | корень крошек шага занятия | снимки studyStep inSession, noSession (M6) |
+| то же: «пример noSession: строка «Занятие не начато» с подсказкой» | Б-20 | строка без занятия | снимок studyStep noSession (M6) |
+| то же: «занятие идёт: строки «Занятие не начато» нет» | Б-15 | отрицание | снимок studyStep inSession (M6) |
+| то же: «closedElsewhere в данных: строка о завершённом занятии стоит над карточкой» | Б-20 | литерал и позиция | снимок studyStep afterSwitch (M8) |
+| то же: «closedElsewhere нет: строки о завершённом занятии нет» | Б-15 | отрицание | снимки studyStep inSession/noSession (без строки) |
+| `chat/shared/program-step.view.test.ts`: «запись не учится… (stopped): «⏸ Остановился здесь» вместо «▶️ В процессе»» | Б-20 + Б-3 | подпись статуса остановки | снимок programStep stopped (M5); `step-status.test.ts` «текущий шаг не учащейся записи…» |
+| то же: «текущий шаг без занятия: строки «Занятие не начато» нет» | Б-15 | отрицание | снимки programStep student, completed (без строки; см. M16 для структуры карточки) |
+| то же: «корень крошек — «📖 Программа модуля»» | Б-20 | корень крошек | снимки programStep mentor, student… (M7) |
+| то же: «крошки и «Статус:» разделены пустой строкой» | Б-20 | абзац между крошками и статусом | снимки programStep student, completed, finished, stopped (M16) |
+| `chat/my-study/study-hub.view.test.ts`: «заголовок, название потока, состояние, «завершён» и прогресс — именно в этом порядке» | Б-20 | порядок блоков записи | снимок studyHub streamEnded (M9, M10) |
+| то же: `it.each` «состояние %s — строка «%s»», строки studying, waiting, programDone, advanced, notAdvanced, unfinished, left | Б-20 | словарь состояний | снимки studyHub sessionNone, waiting, programDone, advanced, notAdvanced, unfinished, left (M10); строки requested, declined оставлены — примера нет |
+| то же: «в одном режиме печатается одна строка состояния» | Б-11 | «есть одна из перечисленных» после явно переданного состояния | не нужно (тавтология) |
+| то же: «поток завершён (streamEnded): строка «🏁 Поток завершён.»; не завершён — строки нет» | Б-20 + Б-15 | ветка `streamEnded` | снимок studyHub streamEnded + остальные примеры записи без строки (M9: падают 12 снимков) |
+| то же: «прогресс модуля — «📊 Прогресс: …»; без module строки нет» (положительная половина) | Б-20 | полоса прогресса | снимки studyHub sessionNone…; отрицательная половина оставлена отдельным `it` — «module нет — строки прогресса нет» (примера нет) |
+| то же: «заголовок и приглашение выбрать поток; строки идут кнопками…» | Б-20 | режим списка | снимки studyHub all, twoLive (M12) |
+| то же: ««не записан» и абзац про каталог…» | Б-20 | режим «записей нет» | снимок studyHub empty |
+| то же: «блока занятия нет (запись не учится или шага нет): строк занятия нет» | Б-15 | отрицание | снимки studyHub advanced, left, waiting (без блока); данные без `session` задаёт код (`study-hub.scode` «блока занятия нет…») |
+| то же: «занятия нет: группа занятия «Сейчас: ⏸ Занятие не начато» — отдельным абзацем» | Б-20 | группа занятия при `session: {}` | снимок studyHub sessionNone |
+| то же: «занятие идёт: «Сейчас: ▶️ Занятие идёт с 19:40 (UTC+5)»…» | Б-20 + Б-15 | время начала по зоне места, без даты | снимок studyHub sessionOpen (M11); граница суток остаётся отдельным `it` |
+| то же: «закрыто по таймеру, окно возврата открыто: итог занятия и срок «до 22:40 (UTC+5)»» | Б-20 | строка «Последнее занятие» с возвратом | снимок studyHub sessionTimedOut |
+| то же: `it.each` «последнее занятие закрыто (%s)…» (self, program_end) | Б-20 + Б-6 | «Последнее занятие: 04.12.2026, 1 ч 25 мин…»; код различает только `timeout`/`reconstructed` — `self` и `program_end` один класс | снимок studyHub sessionLast (self) |
+| то же: «восстановленное занятие «последним» не показывается» | Б-20 + Б-15 | ветка `reconstructed` | снимок studyHub sessionReconstructed |
+| `chat/shared/study-progress.view.test.ts`: «пример full: …именно в этом порядке» | Б-20 | раскладка прогресса | снимок studyProgress full (M13, M15) |
+| то же: «категории времени — отдельная группа «Шаги по времени:» через абзац» | Б-20 | абзац перед группой | снимки studyProgress full и др. (M15) |
+| то же: «пример noCurrent: …блока «Прогресс по проекту» нет» | Б-20 + Б-15 | пройденная программа | снимок studyProgress noCurrent |
+| то же: «пример noTime: медианы нет…» | Б-20 + Б-15 | нет медианы | снимок studyProgress noTime |
+| то же: «пример withSessions: …», «пример noClosed: …», «пример noSessions: …» | Б-20 + Б-15 | блок занятий в темпе | снимки studyProgress withSessions, noClosed, noSessions |
+| то же: «подпись времени на шаг — без уточнения «(по занятиям)»» | Б-20 | подпись | снимки studyProgress full, withSessions |
+| то же: «студент: «📊 Мой прогресс — {поток}» первой строкой, без имени» | Б-20 | заголовок студента | снимки studyProgress full… (M13) |
+| то же: `it.each` «%s: «📊 Прогресс — {имя}» первой строкой…» (mentor, guest) | Б-20 + Б-6 | заголовок ментора и гостя: одна ветка `audience !== 'student'` | снимки studyProgress mentorStudying, guestStudying |
+| то же: «студент, ментор и гость: те же строки прогресса…» | Б-4 | раскладка не зависит от аудитории | снимки studyProgress full/mentorStudying/guestStudying (одинаковая раскладка видна в трёх) |
+| то же: «пример mentorStudying — та же раскладка, что у full» | Б-4 | то же | то же |
+| то же: «строки статуса и последнего занятия выведены по данным — слова в `StudyStatusLines`» | Б-20 + Б-3 | проводка статуса | снимки studyProgress withSessions/guestStudying (пауза, долгая пауза); слова — `frontend/app/src/study-status-lines.test.ts` |
+| то же: «строки статуса одни и те же у студента, ментора и гостя» | Б-4 | свойство вида | снимки studyProgress (три аудитории) |
+| то же: `it.each` ««%s»: одна подпись по словарю домена сверх раскладки, статуса нет» (advanced, notAdvanced, unfinished, left) | Б-3 | слова итога | `frontend/app/src/study-status-lines.test.ts`; проводка — снимки studyProgress mentorOutcome, guestLeft, mentorLeft (M14) |
+| то же: «ушёл: признаки исхода переданы…» | Б-20 | причина ухода | снимки studyProgress guestLeft «Ушёл сам», mentorLeft «Снят ментором» (M14) |
+| то же: «ждёт старта потока (`waiting`): строк статуса нет» | Б-15 | отрицание | не нужно; `study-status.test.ts` (`NO_STATUS`) |
+| `chat/shared/session-plural.test.ts`: `hours` 25; `minutes` 11, 21, 22, 25 | Б-6 | тот же закрытый `form` | оставлены часы 1, 2, 5, 11, 21, 22 и минуты 1, 2, 5 (формы слов минут) |
+| `chat/shared/session-texts.test.ts`: «итог одной формулировкой» | Б-20 | «Занятие 1 ч 25 мин, пройдено шагов: 4» | снимок sessionTimedOut default (M3) |
+| то же: «блок конца программы — тот же итог с заголовком» | Б-20 | «⏱ Занятие закрыто: …» | снимок stepDone programClosed (M4) |
+| то же: «окно кратно часу — часы со склонением» | Б-20 | «в течение 3 часов» | снимок sessionTimedOut default (M2); ветка «не кратно» остаётся |
+| то же: `duration` 0, 120 | Б-6 | границы часов | оставлены 45 (нет часов), 60 (ровно час), 85 (час и минуты) |
+| `chat/shared/step-status.test.ts`: «stopped не задан или false: «▶️ В процессе»» | Б-6 | дубль строки `current` таблицы | «%s — «%s»» (`current`), параметр по умолчанию |
+| `chat/shared/step-body.test.ts`: «текст в 10000 знаков…» | Б-6 | тот же путь `take`, что 3101 | «3101 знак — обрезка до 3100 и пометка…» |
+| то же: «шаг с кодом без языка — тоже блок кода» | Б-6 | `language` не используется | «шаг с кодом — один блок кода…» |
+| то же: «код короче 3100 — пометки нет» | Б-15 | отрицание | «шаг с кодом — один блок кода…» (`toEqual` без пометки), «ровно 3100 знаков — без пометки» |
+| `logic/my-study/session-reminder.ncode.test.ts`: «примеры — at20 и at10; получатель…» | Б-7 | состав манифеста | не нужно (TST-09: тип и снимок состояния) |
+| то же: «действия — «Продолжаю» и «Завершить занятие», в этом порядке» | Б-7 | то же | то же |
+| то же: «continue: «▶️ Продолжаю»…», «end: «⏹ Завершить занятие»…» | Б-7 | подписи, `uc`, `input`, `reply`, `catches` манифеста | то же; `reply` ≤ 200 знаков держит страж `LimitedMessenger` пакета |
+| то же: «ответы на нажатие — тост до 200 знаков, без «60»» | Б-7/Б-15 | то же | то же |
+| то же: `it.each` `[20, 10]` «данные — minutesLeft…» + `stub.calls == []` | Б-6/Б-22 | сквозной `minutesLeft` | переписан в одну проверку со значением 10 (без «чтений нет») |
+| `logic/my-study/session-timed-out.ncode.test.ts`: «пример один — default; получатель…» | Б-7 | состав манифеста | не нужно (TST-09) |
+| то же: «одно действие return: «↩️ Я занимался — вернуть»…» | Б-7 | манифест | не нужно |
+| то же: «другой таймер занятия: returnMinutes не зависит от idleMinutes» | Б-6 | подмена полей | первый `it` (idle 60, window 180 — разные значения, подмена видна) |
+| `logic/my-study/study-hub.scode.test.ts`: «единственная запись — заявка (%s)» (requested, declined) | Б-1/Б-3 | отображение статуса в состояние | `frontend/app/src/study-record-states.test.ts` «закрытая запись %s — состояние %s» |
+| то же: «живая «учится» и живая «зачислен» — тоже две живые: список» | Б-6 | `live.length > 1` | пример twoLive; «зачисленная, но не начавшая запись — тоже живая» (M24) |
+| то же: «all: true, записей нет — «записей нет», а не пустой список» | Б-6 | all при пустом ответе | пример empty (та же ветка `chosen === undefined`, `lines.length === 0`) |
+| то же: «streamId не из записей…, живой нет и записей несколько: как без адреса — список» | Б-6 | возврат к правилу при чужом `streamId` | «две живые и streamId не из записей…» и «streamId не из записей человека (чужой, старый): как без адреса — живая запись…» |
+| то же: «streamId при пустых записях: «записей нет»» | Б-6 | то же | пример empty |
+| то же: «повторная запись при живой в том же потоке…» | Б-6 | `lines()` берёт первую | «повторная запись в тот же поток: в списке одна строка…», «…хаб открывает самую новую…» |
+| то же: «брошенные и снятые записи — в списке, не отфильтрованы» | Б-6 | нет фильтра | пример all (запись `left` в списке), M23 |
+| то же: «живая запись, пройдены не все шаги: учится, есть текущий шаг» | Б-6 | `currentStep`, `module` | примеры sessionNone, sessionOpen (`toStrictEqual`) |
+| то же: «живая запись, пройдены все шаги: программа пройдена — module полный, текущего шага нет» | Б-6 | то же | пример programDone (M17) |
+| то же: ««ждёт итога» — признак домена, а не счёт шагов на экране» | Б-1 | `awaitsOutcome` из ответа UC | пример programDone (M17); домен: `platform/domain/src/stream/stream-progress.dqs.test.ts` (`awaitsOutcome`); `study-record-states.test.ts` «учится, признак домена %s» |
+| то же: «в дереве нет шагов (total 0): не «программа пройдена»» | Б-1 | `awaitsOutcome` пустого снимка | домен `stream-progress.dqs.test.ts` (пустой снимок не ждёт); экран признак не считает |
+| то же: «исход, потока в ответе нет: streamEnded false» | Б-6 | `stream` undefined | слит в «названия потока в ответе нет…» (добавлено `streamEnded: false`) |
+| то же: «учится, поток завершён: streamEnded false» | Б-6 | то же ветка `state`, что у «ушёл» | «ушёл, поток завершён: streamEnded false» |
+| то же: «studentId — запись студента… у записи любого состояния» | Б-6 | `studentId` | примеры sessionNone, advanced, left (`toStrictEqual` с `studentId`) |
+| то же: «живая запись со шагом, занятия нет: блок есть и пуст» | Б-6 | `session: {}` | пример sessionNone (M22) |
+| то же: `it.each` «блок %s переносится… как есть» ×4 | Б-6 | перенос блока | примеры sessionOpen, sessionTimedOut, sessionLast, sessionReconstructed (M22) |
+| то же: `it.each` «%s: блока занятия нет, даже если ответ его прислал» — строки «программа пройдена», «итог пройден», «пройден, но не освоен», «не пройден», «учится, прогресс не прочитан» | Б-6 | `current === undefined` | оставлены строки «ушёл» (ветка `state`) и «текущего шага нет»; «прогресс не прочитан» — «ответ getStudentProgress без progress…» (нет кнопок занятия) |
+| то же: «режим списка: у строк блока занятия нет» | Б-6 | строки списка | примеры all, twoLive (`toStrictEqual`) |
+| то же: `it.each` «занятие %s: «Начать занятие» без «Вернуть»» (self, reconstructed) | Б-6 | `returnableUntil` | «закрыто таймером, а срока возврата в ответе нет…» (тот же класс: блок без `returnableUntil`) |
+| то же: «учится без текущего шага: «Программа модуля» остаётся» | Б-6 | `toProgram` при записи | «ответ getStudentProgress без progress…», «закрытая запись…» |
+| то же: «две записи одного потока: поток один — кнопки нет» («Мои потоки») | Б-6 | `hasMany` | «hasMany считается по потокам, а не по записям», «поток один: кнопки нет» |
+| то же: `it.each` «статус %s: состояние строки %s, подпись…» ×8 | Б-3 | состояние строки и подпись | `study-record-states.test.ts`; `study-record-marks.test.ts`; проводка — примеры all, twoLive (M21, M23) |
+| то же: «записей нет: «Потоки» есть, переход — каталог потоков без параметров» | Б-22 | дверь без параметров | видимость «Потоков» — «записей нет: ни «Программы», ни «Моего потока»»; переход — тип `movedTo` |
+| то же: «запись выбрана адресом среди нескольких: прогресс — выбранной записи» | Б-6 | `recordAt(data)` | выбор записи — «streamId из записей выбирает её…»; `studentId` из данных — «кнопка есть и ведёт на прогресс записи…» |
+| то же: «запись выбрана адресом среди нескольких: вход действия — запись и поток выбранной записи» | Б-6 | то же | то же; входы действий — ««Начать занятие» — StartSession с записью и потоком…», ««Завершить занятие» — EndSession с записью и потоком…», ««Вернуть занятие» — ReturnSession с записью и потоком…» |
+| то же: `it.each` «запись «%s»: кнопка есть и ведёт на прогресс» (учится, ушёл) | Б-6 | один класс | оставлена одна проверка (учится) |
+| то же: «записей нет: прогресс не читается» | Б-6 | `chosen === undefined` | «прогресс в режиме списка не читается…» (та же ветка) |
+| то же: «primary ни у одного действия» | Б-7 | объявление Def | не нужно (TST-09) |
+| то же: `it.each` «порядок кнопок учащегося при нескольких потоках, %s» ×3 | Б-7 | порядок = Def | наборы — «занятие: доступные кнопки» (own availability) |
+| то же: «кнопки записей нет: «Потоки», меню» | Б-7/Б-9 | порядок и доступность меню | «записей нет: ни «Программы», ни «Моего потока»» (`toStreams`) |
+| то же: «отказ listOwnStudents пробрасывается» | Б-9 | `return own` | остаётся «отказ чтения записей по-прежнему закрывает экран; кампании при этом не читаются» (порядок чтений) |
+| `logic/my-study/study-record-marks.test.ts`: «таблица покрывает все статусы домена» | Б-7 | состав таблицы теста | не нужно (`Record<StudentStatus, …>` в коде держит тип) |
+| то же: `it.each` «очень длинное название, статус %s» ×8 | Б-6 | усечение независимо от статуса | «название точно по остатку…», «название на знак длиннее остатка…» |
+| `logic/my-study/step-done.scode.test.ts`: `it.each` «закрыто иначе (%s)» (self, timeout, reconstructed) | Б-6 | `closedBy !== 'program_end'` | оставлена строка timeout |
+| то же: «блока closed нет у урока и проекта, даже если…» | Б-15 | отрицание, ветки по `level` раздельны | примеры lessonInSession, projectInSession (`toStrictEqual` без `closed`) |
+| то же: «повторное открытие тем же адресом — те же данные» | Б-11 | детерминизм чтения | не нужно |
+| то же: `it.each` «%s: не студент потока…» (outsider, mentor) | Б-6 | `audience !== 'student'` | оставлена строка guest; аудитории — `program-step.scode` «посторонний…», «ментор…» |
+| то же: «🎓 Моя учёба — … UC занятия не вызываются» (часть «UC не вызываются») | Б-22 | отрицание вызовов | переписан: оставлен переход с `streamId` из адреса |
+| `logic/my-study/study-step.scode.test.ts`: `it.each` «пример noSession — текущий шаг, %s» (закрыто самим) | Б-6 | `completion.sessionOpen === false` | оставлен «пример noSession — текущий шаг, занятия нет: только «Начать занятие»» |
+| то же: `it.each` «пример notCurrent … %s» (занятия нет) | Б-6 | `toCurrent` | оставлена строка «занятие идёт» |
+| то же: `it.each` «%s: исход refused с caught…» — коды STEP_NOT_CURRENT, SESSION_REQUIRED | Б-7 | состав `catches` экрана | оставлен STUDY_CLOSED (проводка «отказ UC → refused»); `catches` — Def |
+| то же: «прочие отказы домена не перехвачены: caught false» | Б-9 | платформа решает по `catches` | не нужно |
+| то же: «🎓 Моя учёба — UC занятия не вызываются» (часть «UC не вызываются») | Б-22 | отрицание | переписан (см. «Переписанные») |
+| `logic/shared/program-lesson.scode.test.ts`: «метки статуса контента…» (черновик и архив у ментора) | Б-15 | отсутствие 🚧/🗄 | данные ментора — «ментор: заголовки шагов…» (`toStrictEqual`) |
+| то же: «урок найден — «К программе» скрыт» | Б-15 | отрицание | «последний урок проекта…» (`toEqual(['openStep','prev'])`) |
+| то же: «отказ чтения заголовков шагов у ментора — экран закрыт отказом» | Б-9 | `return list` | не нужно (проброс); см. «Сомнения» |
+| `logic/shared/program-project.scode.test.ts`: «проекта нет в снимке (устаревший адрес) — карточка открыта, данных нет» | Б-6 | `at === undefined` | «проекта нет в снимке — остаётся «📖 К программе»…» (`data == {}`) |
+| то же: «проект найден — «К программе» скрыт» | Б-15 | отрицание | «первый проект…» (`toEqual(['openLesson','next'])`) |
+| `logic/shared/program-step.scode.test.ts`: «отказ getStreamStep после найденного шага» | Б-9 | `if (!step.ok) return step` | не нужно (проброс); см. «Сомнения» |
+| то же: «архивный шаг открывается без метки 🗄 и «В архиве»» | Б-15 | отрицание | «шаг с кодом…», пример mentor |
+| то же: «статус публикации draft не виден студенту…» | Б-15 | тело file у студента | «шаг-файл: тело file с именем файла» (ментор); статус — пример completed |
+| то же: «статус публикации archived не виден студенту…» | Б-15 | то же | примеры student, completed |
+| то же: «запись закрыта, а в ответе осталось занятие: completion нет» | Б-6 | `student.inProgress` | «шаг, текущий в дереве: completion нет — запись не учится» |
+| то же: «пройденный шаг при закрытой записи: stopped нет» | Б-6 | `stopped` только у `current` | пример closed (`toStrictEqual` без `stopped`) |
+| то же: «текущий шаг живой записи: stopped нет» | Б-6 | то же | примеры student, noSession (`toStrictEqual` без `stopped`) |
+| то же: «ментор: «Моей учёбы» нет, completion в данных нет» | Б-15 | отрицание | «шаг с кодом…» (`toEqual(['prev','next','toLesson'])`) |
+| то же: «единственный шаг урока — листания нет, место 1 из 1» | Б-6 | `prevId`/`nextId` | пример completed (нет `prev`), «текущий шаг перед закрытым» (нет `next`) |
+| то же: «студент: «Пред.» ведёт на пройденный шаг без проверки доступа» | Б-6 | `prev.done` | ««След.» и «Пред.» — тот же экран с соседним шагом» |
+| то же: «студент вне текущего шага: переход — на текущий шаг дерева» | Б-6 | `toCurrent.done` | ««К текущему шагу» на другом уроке и проекте: адрес целиком из дерева» (различает все три id) |
+| то же: «студент: «📖 К уроку» есть на любом шаге с данными» | Б-6 | `toLesson` при `step` | `toEqual` наборов в примерах student, completed, finished, closed |
+| то же: `it.each` «текущий шаг, %s: листание и «К уроку»» ×3 | Б-6 | кнопки не зависят от занятия | примеры student, noSession-состояние: «текущий шаг, занятия нет…» |
+| то же: `it.each` «не текущий (пройденный) шаг, %s» ×2 | Б-6 | то же | пример completed |
+| то же: ««К программе» студенту — только когда шага нет» | Б-6 | `toProgram` | «пример missing: закрытый шаг студента…» (`['toCurrent','toProgram']`) |
+| то же: ««К программе» при данных шага не показывается» | Б-15 | отрицание | `toEqual` наборов в примерах |
+| то же: ««🎓 Моя учёба» — у студента, когда текущего шага нет…» | Б-6 | `toStudy` | примеры finished, closed; «шаг, текущий в дереве, при закрытой записи…» |
+| то же: ««🎓 Моя учёба» нет на текущем шаге живой записи…» | Б-15 | отрицание | `toEqual` наборов |
+| то же: «🎓 Моя учёба — UC занятия не вызываются» (часть) | Б-22 | отрицание | переписан |
+| `logic/shared/stream-program.scode.test.ts`: «поток не найден — экран закрыт отказом с кодом потока» | Б-9 | `return err` чтения | не нужно (проброс) |
+| то же: «отказ getStudentProgress у студента потока — STUDENT_NOT_FOUND» | Б-9 | то же | не нужно |
+| то же: «действия: открыть проект и «К потоку»» | Б-7 | состав действий | не нужно (TST-09) |
+| `logic/shared/study-progress.scode.test.ts`: «каждому примеру экрана соответствует тест загрузки и наоборот» | Б-7 | состав примеров | не нужно (TST-09) |
+| то же: `it.each` «%s: профиля студента нет» (guest) | Б-6 | `nameOf` | оставлена строка mentor |
+| то же: «ждёт итога — признак домена…» | Б-1 | `awaitsOutcome` | примеры noCurrent, guestProgramDone, mentorProgramDone (M18); домен `stream-progress.dqs.test.ts` |
+| то же: «учится: статус и последнее занятие выбирает по карточке — правила в `StudyStatus`» | Б-1 | `StudyStatus.of` | примеры (все с `status`/`lastActivity`, `toStrictEqual`; M19); `frontend/app/src/study-status.test.ts` |
+| то же: «закрытая запись (ушёл): прогресс виден, как у живой» | Б-6 | прогресс не зависит от состояния | примеры guestLeft, mentorLeft (`toStrictEqual`, весь `progress`) |
+| то же: «ушёл: признаки исхода записи переданы в данные как есть» | Б-6 | `signs` | примеры guestLeft («Ушёл сам»), mentorLeft («Снят ментором») (M20) |
+| то же: «записи нет: отказ домена «студент не найден», остальное не читается» | Б-9 | `return progress` | не нужно (проброс) |
+| то же: «потока записи нет: отказ «поток не найден»» | Б-9 | `return stream` | не нужно |
+| то же: `SETS` — студент programDone, advanced, left; ментор programDone, advanced, notAdvanced, unfinished; гость programDone, advanced, left | Б-6 | `availability` зависит от `audience` и `state === 'left'` | оставлены студент studying, ментор studying, ментор left, гость studying |
+| то же: «основное действие ментора — «🎯 Итог»» | Б-7 | `primary` из Def | не нужно (TST-09) |
+| то же: `it.each` «%s, запись «%s»: скрытое «%s» не исполняется» ×3 | Б-9 | платформа (`unavailable`) | наборы кнопок в `SETS` (скрытого действия в наборе нет) |
+| то же: `it.each` «История шагов» ×4 (ментор, ментор закрыта, студент, гость) | Б-6 | `history.done` | оставлена строка «гость»; доступность — по умолчанию (платформа) |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1232,6 +1537,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф5 · правки по ревью (`dmg-test-designer`) | Sonnet | 9 `it` возвращены и 1 новая строка «ментор школы, не потока» (stream +8, course +2), литерал `error.kind` ×3, smoke questionnaire — одна команда; урок 16 — 1,5 мин, 63k |
 | Ф6 · разметка `frontend/` (`dmg-test-designer`, pi) | flash | 151 файл, 2017 тестов; массовый список шире § 6.3 в третий раз (Б-20 литералы снимков, Б-15 и Б-11 на условных строках вида, двери с вычисленным адресом) — сужен оркестратором 129 → 54 (`inventory/f6/prompt-mass.md`) — $0.19, 70 ходов |
 | Ф6 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2017 → 1958 — $0.05, 49 ходов |
+| Ф6 · `streams` A, `streams` B, `learning` ×3 параллельно (`dmg-test-designer`) | Sonnet | streams A 329 → 216 (≈264k, 16 мин), streams B 468 → 244 (≈309k, 17 мин, 22 файла удалены — тексты видов держат снимки, мутации текста O1–O22), learning 511 → 308 (≈346k, 17 мин); эскалаций нет; сверка ссылок `links.ts` — 9 неточных имён поправлены оркестратором, 2 ложных «удалено» (строка сама называет удалённое) |
 
 ## Якоря
 
@@ -1374,6 +1680,28 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `platform/domain/src/questionnaire/questionnaire/question.test.ts`: `describe` «QuestionnairePoolSchema — пороги длины», строка «пустой список вопросов» | Ф5 `backend/questionnaire`: `start-questionnaire` «пустой пул» (M7) |
 | `backend/questionnaire/src/questionnaire/uc/answer.uc.test.ts`: «повтор ответа после принятия — отказ Ar QUESTION_NOT_CURRENT проходит наружу, второй ответ не записан»; «администратор — ACCESS_DENIED…» в `answer`, `go-back`, `keep-answer`, `skip-clarification` | Ф5 `backend/questionnaire`: проводка отказа Ar (M6), урок 13 (M5) |
 | `backend/questionnaire/src/questionnaire.module.test.ts`: «dispatch: startQuestionnaire пишет анкету на диск…», «runJob: анкета, простаивающая 9 ч, закрыта…»; `backend/questionnaire/src/questionnaire/job/sweep-abandoned-questionnaires.job.test.ts`: «повторный прогон на той же ступени — события нет, запись не пишется» | Ф5 `backend/questionnaire`: сценарии модуля (Б-5), Job (M10) |
+| `frontend/streams/logic/src/view-stream/stream-card.scode.test.ts`: «вправе править, слова нет: ключа в данных нет, признак false» | Ф6 streams-a: удалён view «вправе править, слова нет» (B, снимки `organizer`/`mentorRequests`) |
+| там же: «без права править: query не зван, в данных признак, а слова нет» | Ф6 streams-a: сокрытие `enrollmentKey` (см. «Сомнения») |
+| там же: «запись без живой (выпускник): кнопки нет…», «заявка в идущем потоке…» | Ф6 streams-a: удалённые «запись без живой …» (J) |
+| там же: «правится только набор: кнопка «✏️ Изменить»» | Ф6 streams-a: L |
+| `frontend/streams/logic/src/view-stream/stream-edit.scode.test.ts`: «отказ статуса ENROLLMENT_KEY_CLOSED (форма editKey…)» | Ф6 streams-a: удалённые строки ARCHIVED_READONLY (Y) |
+| `frontend/streams/logic/src/view-stream-students/stream-compare.scode.test.ts`: «легенда следует за страницей», «сортировка — по всему показанному списку» | Ф6 streams-a: удалённые «только значки…», «страница — часть списка» (T, T5, T4) |
+| `frontend/streams/logic/src/view-stream-students/stream-students.scode.test.ts`: «canManage false/true …» (3 строки), «canReinstate true, положение %s» (2 строки) | Ф6 streams-a: удалённые строки матриц (M, N) |
+| `frontend/streams/chat/src/view-stream/stream-card.view.test.ts`: «места нет…», «вправе править только набор…», «не вправе править, слово у потока есть…» | Ф6 streams-a: единственные у `view` ветки без примера (E, E2) |
+| `frontend/app/src/page-window.test.ts`: «номер за концом — последняя страница и её окно» | Ф6 streams-b: G (`enrollment-requests.scode`: страница за концом, границы страниц) — шаг `frontend/app` |
+| `backend/stream/src/student/uc/list-enrollment-requests.uc.test.ts`: «не ментор потока (пользователь без роли) — ACCESS_DENIED…» | Ф6 streams-b: `enrollment-request.scode`, `enrollment-requests.scode` |
+| `backend/stream/src/student/uc/decline-enrollment-request.uc.test.ts`: «без причины — отказ валидации входа» | Ф6 streams-b: `enrollment-request.scode`: пустая причина |
+| `backend/stream/src/student/uc/list-alumni-review.uc.test.ts`: «ментор вне организаторов — ACCESS_DENIED…» | Ф6 streams-b: `alumni-review.scode` |
+| `backend/stream/src/student/uc/keep-alumni.uc.test.ts`: «повтор нажатия — не ошибка…», «у человека нет записей-выпускников…» | Ф6 streams-b: `alumni-review.scode`: «отмеченный уже решён другим» |
+| `platform/domain/src/stream/stream/stream.policy.test.ts`: `describe` `StreamPolicy.canDecideRequests` | Ф6 streams-b: `enrollment-requests.scode`: «админ, не ментор» |
+| `frontend/streams/logic/src/choose-next/stream-next.scode.test.ts`: «прошёл (advanced), выбора не делал…», «место модуля неизвестно (ok(undefined))…» | Ф6 streams-b: `stream-next-chosen.scode` (ветки `NextChoiceReads`) |
+| `frontend/streams/logic/src/decide-group-join/group-request.scode.test.ts`: «REQUEST_NOT_PENDING перехвачен (другой организатор отклонил раньше)…» | Ф6 streams-b: `decide()` у `decline` |
+| Снимки превью (не правились): `streamNext *`, `streamNextChosen *`, `streamEnroll *`, `streamEnrolled *`, `enrollmentRequests *`, `groupRequest *`, `alumniReview *`, `groupOutsiders *`, `studyOutcome *`, `studyOutcomeChanged *`, `topicRemovalSoon *`, `streamCompleted *`, `studentRemoved *`, `programFinished *`, `streamTopicFinished *`, `streamTopicWelcome *`, `studyStalled *`, `studentReinstated *`, `studentGroupOutsider *`, `studentGroupSetup *`, `groupJoinRequest *`, `alumniReviewDue *`, `enrollmentApproved/Declined/Requested *`, `studentEnrolled *` | Ф6 streams-b: все удалённые `view`-тесты |
+| `open-school-bot.preview.test.ts`: снимки `sessionReminder at20/at10`, `sessionTimedOut default`, `stepDone programClosed/lessonInSession/projectInSession/lessonNoSession`, `studyStep inSession/noSession/notCurrent/finished/afterSwitch`, `programStep student/completed/finished/stopped`, `studyHub` (sessionNone … withReviews, all, twoLive, empty), `studyProgress` (full … mentorLeft) | Ф6 learning: удалённые `it` view (Б-20) |
+| `learning/logic/src/my-study/study-hub.scode.test.ts`: примеры programDone, sessionOpen/TimedOut/Last/Reconstructed, all, twoLive | Ф6 learning: удалённые `it` scode хаба (M17, M21, M22, M23) |
+| `learning/logic/src/shared/study-progress.scode.test.ts`: примеры noCurrent, guestProgramDone, mentorProgramDone, guestLeft, mentorLeft, mentorOutcome | Ф6 learning: удалённые «ждёт итога», статус, признаки исхода (M18, M19, M20) |
+| `frontend/app/src/study-record-states.test.ts`, `study-status.test.ts`, `study-status-lines.test.ts` | Ф6 learning: состояния записи и слова статуса (хаб, прогресс) |
+| `platform/domain/src/stream/stream-progress.dqs.test.ts` | Ф6 learning: `awaitsOutcome` (вниз остаётся) |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 

@@ -1,8 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ALUMNI_REVIEW_BATCH,
-  ListAlumniReviewUcDef,
-} from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { AlumniReviewScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -157,37 +153,15 @@ describe('«Пересмотр выпускников» — данные', () =>
     });
     expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
-
-  test('отказ домена на чтении списка (нет права решать) закрывает экран его же кодом', async () => {
-    const kit = world().kit();
-    kit.ucs.answer(
-      ListAlumniReviewUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'canDecide',
-          denyMessage: 'Решают организаторы школы',
-        }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
 });
 
 describe('«Пересмотр выпускников» — выбор (локальные действия)', () => {
-  test('toggle: сервер не зовётся, человек в состоянии; повтор — снимает отметку', async () => {
+  test('toggle: человек в состоянии; повтор — снимает отметку', async () => {
     const kit = world().kit();
     const screen = await open(kit);
-    const before = kit.ucs.names();
 
     await mark(screen, ALUMNI_TWO.userId);
 
-    expect(kit.ucs.names()).toEqual(before);
     expect(selectedOf(screen)).toEqual([ALUMNI_TWO.userId]);
 
     await mark(screen, ALUMNI_TWO.userId);
@@ -251,29 +225,6 @@ describe('«Пересмотр выпускников» — выбор (лока
 
     expect(selectedOf(screen).toSorted()).toEqual(everyone.toSorted());
   });
-
-  test('полная пачка: selectAll отмечает все ALUMNI_REVIEW_BATCH строк, «Убрать» несёт их одной командой', async () => {
-    const rows = Array.from({ length: ALUMNI_REVIEW_BATCH }, (_, index) => ({
-      ...ALUMNI_ONE,
-      userId: `00000000-0000-4000-8000-0000000a01${String(index).padStart(2, '0')}`,
-    }));
-    const kit = new AlumniWorld().withAlumni(...rows).kit();
-    const screen = await open(kit);
-
-    expect(choicesOf(screen)).toHaveLength(ALUMNI_REVIEW_BATCH);
-
-    await screen.local({ name: 'selectAll' });
-    await screen.act({
-      action: 'dismiss',
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(callsOf(kit, 'dismissAlumni').map((call) => call.input)).toEqual([
-      { userIds: rows.map((row) => row.userId) },
-    ]);
-  });
 });
 
 describe('«Пересмотр выпускников» — доступность', () => {
@@ -327,26 +278,6 @@ describe('«Пересмотр выпускников» — доступност
 });
 
 describe('«Пересмотр выпускников» — «Убрать выбранных»', () => {
-  test('сначала подтверждение с текстами ux, UC не вызван', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
-    await mark(screen, ALUMNI_ONE.userId);
-
-    const asked = await screen.act({
-      action: 'dismiss',
-      revision: 1,
-      trace,
-    });
-
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Убрать выбранных из группы студентов?',
-      description:
-        'Если других оснований остаться нет, бот исключит их из группы: вернуться они смогут по ссылке с заявкой.',
-    });
-    expect(callsOf(kit, 'dismissAlumni')).toEqual([]);
-  });
-
   test('с подтверждением: dismissAlumni с отмеченными по порядку списка; экран перечитан — их нет, неотмеченный на месте', async () => {
     const kit = world().kit();
     const screen = await open(kit);
@@ -430,24 +361,6 @@ describe('«Пересмотр выпускников» — «Оставить �
       { userIds: [ALUMNI_ONE.userId, ALUMNI_TWO.userId] },
     ]);
     expect(callsOf(kit, 'dismissAlumni')).toEqual([]);
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(rowsOf(screen).map((row) => row.userId)).toEqual([
-      ALUMNI_THREE.userId,
-    ]);
-  });
-
-  test('отмеченный уже решён другим организатором (его нет в свежем списке): команда с ним идемпотентна, ошибки нет, список перечитан', async () => {
-    const group = world();
-    const kit = group.kit();
-    const screen = await open(kit);
-    await mark(screen, ALUMNI_ONE.userId, ALUMNI_TWO.userId);
-    group.decideElsewhere(ALUMNI_TWO.userId);
-
-    const outcome = await screen.act({ action: 'keep', revision: 1, trace });
-
-    expect(callsOf(kit, 'keepAlumni').map((call) => call.input)).toEqual([
-      { userIds: [ALUMNI_ONE.userId, ALUMNI_TWO.userId] },
-    ]);
     expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
     expect(rowsOf(screen).map((row) => row.userId)).toEqual([
       ALUMNI_THREE.userId,

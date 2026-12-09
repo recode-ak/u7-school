@@ -70,25 +70,6 @@ describe('studentReinstated — данные', () => {
   });
 
   test.each([
-    ['0 из 12', 0, 12],
-    ['12 из 12', 12, 12],
-  ] as const)(
-    'число — как отдал домен, процент в данные не попадает (%s)',
-    async (_, completed, total) => {
-      const stub = stubOf().answer(
-        GetStudentProgressUcDef,
-        progressOk(completed, total),
-      );
-
-      const result = await code.load({ payload, read: stub.read });
-
-      expect(result).toStrictEqual(
-        ok({ streamTitle: 'Поток 1', progress: { completed, total } }),
-      );
-    },
-  );
-
-  test.each([
     ['отказ чтения прогресса', err(StudentErrors.NOT_FOUND.make())],
     [
       'ответ без расчётов (progress нет)',

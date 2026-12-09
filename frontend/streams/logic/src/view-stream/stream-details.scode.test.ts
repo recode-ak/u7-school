@@ -11,11 +11,11 @@ import {
 // Код деталей потока: в данных — название и только заполненные поля;
 // заглушку «пока не добавлено» рисует представление по их отсутствию.
 
-const open = (world: StreamsWorld, id = streamId(1)) =>
+const open = (world: StreamsWorld) =>
   world
     .kit()
     .runtime.open(
-      StreamDetailsScreenDef.at({ streamId: id }),
+      StreamDetailsScreenDef.at({ streamId: streamId(1) }),
       RuntimeKit.options(subjectContext()),
     );
 
@@ -61,17 +61,5 @@ describe('детали потока', () => {
     const screen = await open(new StreamsWorld().withStream(streamOf(1)));
 
     expect(screen.view().data).toStrictEqual({ title: 'Поток 1' });
-  });
-
-  test('поток не найден — экран закрыт отказом с кодом потока', async () => {
-    const screen = await open(
-      new StreamsWorld().withStream(streamOf(1)),
-      streamId(9),
-    );
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
   });
 });

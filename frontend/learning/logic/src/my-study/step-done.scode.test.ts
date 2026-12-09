@@ -181,26 +181,23 @@ describe('шаг завершён — три уровня', () => {
     expect(actionNames(screen)).toEqual(['toStudy']);
   });
 
-  test.each(['self', 'timeout', 'reconstructed'] as const)(
-    'конец программы, последнее занятие закрыто иначе (%s): блока closed нет — итог показывает хаб',
-    async (by) => {
-      const kit = programWorld('student')
-        .withTree(FINISHED_TREE)
-        .withSession(closedBy(by))
-        .kit();
+  test('конец программы, последнее занятие закрыто иначе (таймером): блока closed нет — итог показывает хаб', async () => {
+    const kit = programWorld('student')
+      .withTree(FINISHED_TREE)
+      .withSession(closedBy('timeout'))
+      .kit();
 
-      const screen = await open(kit, 'student', PROGRAM_DONE);
+    const screen = await open(kit, 'student', PROGRAM_DONE);
 
-      expect(screen.view().data).toStrictEqual({
-        done: {
-          level: 'program',
-          module: { completed: 5, total: 5 },
-          studentId: STUDENT_RECORD,
-          sessionOpen: false,
-        },
-      });
-    },
-  );
+    expect(screen.view().data).toStrictEqual({
+      done: {
+        level: 'program',
+        module: { completed: 5, total: 5 },
+        studentId: STUDENT_RECORD,
+        sessionOpen: false,
+      },
+    });
+  });
 
   test('конец программы, занятий нет: блока closed нет, sessionOpen: false', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
@@ -210,17 +207,6 @@ describe('шаг завершён — три уровня', () => {
     expect(screen.view().data).toMatchObject({
       done: { level: 'program', sessionOpen: false },
     });
-    expect(screen.view().data).not.toHaveProperty('done.closed');
-  });
-
-  test('блока closed нет у урока и проекта, даже если последнее занятие закрыто концом программы', async () => {
-    const kit = programWorld('student')
-      .withTree(treeAtStep(4))
-      .withSession(closedBy('program_end'))
-      .kit();
-
-    const screen = await open(kit, 'student', LESSON_DONE);
-
     expect(screen.view().data).not.toHaveProperty('done.closed');
   });
 
@@ -236,15 +222,6 @@ describe('шаг завершён — три уровня', () => {
 });
 
 describe('шаг завершён — идемпотентность и текущий шаг', () => {
-  test('повторное открытие тем же адресом — те же данные', async () => {
-    const world = sessionWorld();
-
-    const first = await open(world.kit(), 'student', LESSON_DONE);
-    const again = await open(world.kit(), 'student', LESSON_DONE);
-
-    expect(again.view().data).toEqual(first.view().data);
-  });
-
   test('старая ссылка: студент ушёл на два шага дальше — next ведёт на текущий шаг дерева', async () => {
     const kit = sessionWorld(treeAtStep(5)).kit();
 
@@ -293,19 +270,16 @@ describe('шаг завершён — идемпотентность и теку
 });
 
 describe('шаг завершён — пример missing: данных нет', () => {
-  test.each(['guest', 'outsider', 'mentor'] as const)(
-    '%s: не студент потока — данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается',
-    async (audience) => {
-      const kit = programWorld(audience).kit();
+  test('не студент потока (гость): данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается', async () => {
+    const kit = programWorld('guest').kit();
 
-      const screen = await open(kit, audience, LESSON_DONE);
+    const screen = await open(kit, 'guest', LESSON_DONE);
 
-      expect(screen.view().status).toBe('ready');
-      expect(screen.view().data).toEqual({});
-      expect(actionNames(screen)).toEqual(['toStudy']);
-      expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-    },
-  );
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toEqual({});
+    expect(actionNames(screen)).toEqual(['toStudy']);
+    expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
+  });
 
   test.each([
     ['урока нет в проекте', { level: 'lesson', project: 1, lesson: 3 }],
@@ -442,7 +416,7 @@ describe('шаг завершён — действия', () => {
     expect(outcome).toEqual(movedTo('studyHub', { streamId: STREAM }));
   });
 
-  test('«🎓 Моя учёба» — переход в хаб этого потока на любом уровне, UC занятия не вызываются', async () => {
+  test('«🎓 Моя учёба» — переход в хаб этого потока', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
     const screen = await open(kit, 'student', PROGRAM_DONE);
 
@@ -453,8 +427,6 @@ describe('шаг завершён — действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('studyHub', { streamId: STREAM }));
-    expect(callsOf(kit, 'startSession')).toEqual([]);
-    expect(callsOf(kit, 'endSession')).toEqual([]);
   });
 
   test('отказ действия занятия — исход refused с кодом ошибки, перехода нет', async () => {

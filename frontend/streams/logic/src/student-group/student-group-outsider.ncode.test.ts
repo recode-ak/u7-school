@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { GroupOutsidersScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
@@ -76,10 +75,4 @@ describe('studentGroupOutsider — данные', () => {
   });
 });
 
-describe('studentGroupOutsider — ссылка', () => {
-  test('одна ссылка — экран «Участники без основания» без параметров', () => {
-    expect(code.links(undefined, payload)).toEqual([
-      GroupOutsidersScreenDef.at({}),
-    ]);
-  });
-});
+describe('studentGroupOutsider — ссылка', () => {});
