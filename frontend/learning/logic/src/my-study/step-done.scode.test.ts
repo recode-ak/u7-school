@@ -181,23 +181,26 @@ describe('шаг завершён — три уровня', () => {
     expect(actionNames(screen)).toEqual(['toStudy']);
   });
 
-  test('конец программы, последнее занятие закрыто иначе (таймером): блока closed нет — итог показывает хаб', async () => {
-    const kit = programWorld('student')
-      .withTree(FINISHED_TREE)
-      .withSession(closedBy('timeout'))
-      .kit();
+  test.each(['self', 'timeout', 'reconstructed'] as const)(
+    'конец программы, последнее занятие закрыто иначе (%s): блока closed нет — итог показывает хаб',
+    async (by) => {
+      const kit = programWorld('student')
+        .withTree(FINISHED_TREE)
+        .withSession(closedBy(by))
+        .kit();
 
-    const screen = await open(kit, 'student', PROGRAM_DONE);
+      const screen = await open(kit, 'student', PROGRAM_DONE);
 
-    expect(screen.view().data).toStrictEqual({
-      done: {
-        level: 'program',
-        module: { completed: 5, total: 5 },
-        studentId: STUDENT_RECORD,
-        sessionOpen: false,
-      },
-    });
-  });
+      expect(screen.view().data).toStrictEqual({
+        done: {
+          level: 'program',
+          module: { completed: 5, total: 5 },
+          studentId: STUDENT_RECORD,
+          sessionOpen: false,
+        },
+      });
+    },
+  );
 
   test('конец программы, занятий нет: блока closed нет, sessionOpen: false', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
@@ -270,16 +273,19 @@ describe('шаг завершён — идемпотентность и теку
 });
 
 describe('шаг завершён — пример missing: данных нет', () => {
-  test('не студент потока (гость): данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается', async () => {
-    const kit = programWorld('guest').kit();
+  test.each(['guest', 'mentor'] as const)(
+    'не студент потока (%s): данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается',
+    async (audience) => {
+      const kit = programWorld(audience).kit();
 
-    const screen = await open(kit, 'guest', LESSON_DONE);
+      const screen = await open(kit, audience, LESSON_DONE);
 
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toEqual({});
-    expect(actionNames(screen)).toEqual(['toStudy']);
-    expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-  });
+      expect(screen.view().status).toBe('ready');
+      expect(screen.view().data).toEqual({});
+      expect(actionNames(screen)).toEqual(['toStudy']);
+      expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
+    },
+  );
 
   test.each([
     ['урока нет в проекте', { level: 'lesson', project: 1, lesson: 3 }],

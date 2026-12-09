@@ -114,11 +114,23 @@ describe('«Вы записаны» — данные', () => {
     expect(screen.view().data).toStrictEqual({});
   });
 
-  test('запись abandoned (ушёл) — данных нет', async () => {
-    const screen = await open(world().withRecord(STREAM, 'abandoned').kit());
+  test.each([
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+    'declined',
+  ] as const)(
+    'запись %s (ушёл, завершил или отклонена) — данных нет, ссылка школы не раскрыта',
+    async (status) => {
+      const kit = world().withRecord(STREAM, status).kit();
 
-    expect(screen.view().data).toStrictEqual({});
-  });
+      const screen = await open(kit);
+
+      expect(screen.view().data).toStrictEqual({});
+      expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
+    },
+  );
 
   test('отказ чтения своей записи — данных нет, экран открыт', async () => {
     const kit = world().withRecord(STREAM, 'active').kit();

@@ -109,6 +109,19 @@ describe('хаб учёбы — строка занятия', () => {
     expect(line).toContain('23:10 (UTC+5)');
   });
 
+  test.each(['self', 'program_end'] as const)(
+    'последнее занятие закрыто (%s): «Последнее занятие: 04.12.2026, 1 ч 25 мин, пройдено шагов: 4», возврата нет',
+    (closedBy) => {
+      const lines = withSession({ last: { ...SECOND_DAY_LAST, closedBy } });
+
+      expect(lines.slice(-2)).toEqual([
+        'Сейчас: ⏸ Занятие не начато',
+        'Последнее занятие: 04.12.2026, 1 ч 25 мин, пройдено шагов: 4',
+      ]);
+      expect(lines.join('\n')).not.toContain('закрыто —');
+    },
+  );
+
   test('закрыто по таймеру, окна возврата уже нет (его отсёк UC): «Последнее занятие:» без срока возврата', () => {
     const lines = withSession({
       last: {

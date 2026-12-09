@@ -1,6 +1,7 @@
 // Дифференциальные мутации прод-кода модулей фазы: мутант, которого тесты HEAD не роняют, прогоняется на тестах базы фазы.
 // Убит на базе — потерянная защита (удалённый или ослабленный в фазе тест её давал). Жив и там — дыра, которая была и до фазы.
 // Выживший на тестах head сперва сверяется со снимком (`docs:gen --check`): расхождение — его держит снимок (Б-7), базу не гоняет.
+// Снятая проверка результата (`if (!x.ok) return x;`) — ещё `tsc` пакета файла: ошибка типов — его держит тип.
 //
 // bun conductor/tracks/test-audit-u7_20261209/tools/diff-mutants.ts --base <sha начала фазы> \
 //   --modules stream,course,user,peer-review,questionnaire,wish,dossier [--layers backend/{m}/src,platform/domain/src/{m}] \
@@ -17,7 +18,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Glob } from 'bun';
 import { Args, repoRoot, run, ScratchTree, TestRun, workDir } from './lib';
 
@@ -32,7 +33,7 @@ type Mutant = {
   next: string;
 };
 type Verdict = Mutant & {
-  base: 'убит' | 'жив' | 'нет строки' | 'снимок';
+  base: 'убит' | 'жив' | 'нет строки' | 'снимок' | 'тип';
   fails: string[];
 };
 
@@ -319,6 +320,9 @@ const OPS = ALL_OPS.filter(
   (op) => !opFilter.length || opFilter.some((o) => op.name.includes(o)),
 );
 
+/** Проверка результата чтения или вызова: её снятие держит сужение типа `Result`. */
+const RESULT_GUARD = /^\s*if \(!(\w+)\.ok\) return \1;$/;
+
 /** Строки без поведения: комментарии, импорты, типы, тексты Def. */
 const inert = (line: string) => {
   const t = line.trim();
@@ -388,7 +392,7 @@ class Bench {
   async try(
     mut: Mutant,
     lineIndex: number,
-  ): Promise<TestRun | 'нет строки' | 'снимок'> {
+  ): Promise<TestRun | 'нет строки' | 'снимок' | 'тип'> {
     const file = this.tree.file(mut.rel);
     if (!existsSync(file)) return 'нет строки';
     const original = readFileSync(file, 'utf8');
@@ -408,13 +412,30 @@ class Bench {
         dirs.map((d) => `./${d}`),
       );
       if (tests.killed || !this.snapshot) return tests;
-      return run(['bun', 'run', 'docs:gen', '--check'], this.tree.root, 60_000)
-        .code === 0
-        ? tests
-        : 'снимок';
+      if (
+        run(['bun', 'run', 'docs:gen', '--check'], this.tree.root, 60_000)
+          .code !== 0
+      )
+        return 'снимок';
+      return RESULT_GUARD.test(mut.src) && this.typeFails(mut.rel)
+        ? 'тип'
+        : tests;
     } finally {
       writeFileSync(file, original);
     }
+  }
+
+  /** `tsc --noEmit` ближайшего пакета файла (каталог с `package.json`) не сходится. */
+  private typeFails(rel: string): boolean {
+    let dir = dirname(rel);
+    while (
+      dir !== '.' &&
+      !existsSync(this.tree.file(join(dir, 'package.json')))
+    )
+      dir = dirname(dir);
+    return (
+      run(['bunx', 'tsc', '--noEmit'], this.tree.file(dir), 120_000).code !== 0
+    );
   }
 
   /** Та же строка в файле базы: совпадение соседей решает между повторами, затем — ближайшая по номеру. */
@@ -462,10 +483,11 @@ const worker = async (k: number) => {
   for (let mut = queue.shift(); mut; mut = queue.shift()) {
     const now = await head.try(mut, mut.line - 1);
     if (++done % 100 === 0) console.log(`… ${done}/${all.length}`);
-    if (now === 'нет строки' || (now !== 'снимок' && now.killed)) continue;
-    const was = now === 'снимок' ? now : await old.try(mut, -1);
+    if (now === 'нет строки' || (typeof now !== 'string' && now.killed))
+      continue;
+    const was = typeof now === 'string' ? now : await old.try(mut, -1);
     const v: Verdict =
-      was === 'нет строки' || was === 'снимок'
+      typeof was === 'string'
         ? { ...mut, base: was, fails: [] }
         : {
             ...mut,
@@ -481,7 +503,7 @@ await Promise.all(Array.from({ length: jobs }, (_, k) => worker(k)));
 
 const lost = verdicts.filter((v) => v.base === 'убит');
 console.log(
-  `\nвыжили на HEAD: ${verdicts.length}; из них убиты на базе (потерянная защита): ${lost.length}; живы и на базе: ${verdicts.filter((v) => v.base === 'жив').length}; строки нет на базе: ${verdicts.filter((v) => v.base === 'нет строки').length}; держит снимок: ${verdicts.filter((v) => v.base === 'снимок').length}`,
+  `\nвыжили на HEAD: ${verdicts.length}; из них убиты на базе (потерянная защита): ${lost.length}; живы и на базе: ${verdicts.filter((v) => v.base === 'жив').length}; строки нет на базе: ${verdicts.filter((v) => v.base === 'нет строки').length}; держит снимок: ${verdicts.filter((v) => v.base === 'снимок').length}; держит тип: ${verdicts.filter((v) => v.base === 'тип').length}`,
 );
 for (const v of lost)
   console.log(
