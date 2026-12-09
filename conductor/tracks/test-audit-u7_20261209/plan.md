@@ -156,7 +156,7 @@
 
 **Приёмка Ф6:** как Ф4; `grep -rn "function movedTo\|function campaignOf\|function foreign\|const movedTo\|const campaignOf\|const foreign" frontend/*/logic/src` пуст; подписи исходов — в одном месте; тексты экранов не изменились (снимки).
 
-## Фаза 7: аудит `runners/assembly`, `scripts/`, `authoring/`
+## Фаза 7: аудит `runners/assembly`, `scripts/`, `authoring/` [checkpoint: b7efa103e]
 
 - [x] Task: Разметка (flash) `a1bc0867f` `4097f7dd8`
     - разметка — `inventory/f7/markup.md` (flash, $0.26, 132 хода): 49 файлов, 466 тестов; массовый список почти точен — 41 → 40 (`inventory/f7/prompt-mass.md`); массовый проход (flash, $0.02): вердикты Ф1 § 3.3 и D-OS-17 — `scripts/` 318 → 278 (`graph-diff.ts` удалён); суждение — `runners/assembly` (78 `it` к суждению), прочие `scripts/`, `authoring/`
