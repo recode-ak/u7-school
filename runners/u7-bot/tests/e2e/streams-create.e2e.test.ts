@@ -1,23 +1,18 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  EditStreamUcDef,
-  StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
-import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
-// Мастер «Новый поток» и правка потока на карточке: «🛠️ Менторинг → ➕ Создать
-// поток» → выбор модуля → форма из четырёх шагов → карточка. Экраны, поля и
-// вызовы UC проверены в `frontend/streams`; здесь — путь человека: отказ на
-// поле даты, отказ UC администратору вне списка школы, «Ничего не изменилось»
-// и конфликт версии формы.
-// Даты — только далёкого будущего (2099) и заведомо прошлого (2000): часы
-// мира настоящие; время вводится по зоне школы (UTC+5). Номер потока: первый
-// шаг предлагает «<модуль> - <номер школы>»; основание тестовой школы 9,
-// поэтому первый поток — 10.
+// Мастер «Новый поток». Пути: ментор — «🛠️ Менторинг → ➕ Создать поток» →
+// модуль → форма из четырёх шагов → «✅ Отправить» → карточка; старт вводится
+// и показывается по зоне школы (UTC+5) (П). Номер потока из основания школы
+// (`streamNumberBase` = 9, якорь Ф7, M33) и нумератор в данных: первый поток —
+// «<модуль> - 10», своё название тоже тратит номер (С).
+// Граница: тексты — снимки, ветки — код экрана. Выбор модуля и переходы
+// формы, отказ поля даты, отказ UC не ментору школы — `frontend/streams`
+// (`stream-create`, `stream-module-pick`), политика и UC создания; «Ничего не
+// изменилось» и конфликт версии при правке — пакет `dmg-ui` (мастер беседы).
+// Даты — только далёкого будущего (2099): часы мира настоящие.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
-const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
 
 const MODULE_TITLE = 'JavaScript Основы';
 const MENTORING = '🛠️ Менторинг';
@@ -27,20 +22,9 @@ const OTHER_MODULE = '⬅️ Другой модуль';
 const MY_STREAMS = '📋 Мои потоки';
 const SEND = '✅ Отправить';
 const NEXT = 'След. ▶️';
-const PICK_TEXT = 'Выбери модуль курса — поток пойдёт по нему.';
 const STREAM_TITLE = 'E2E Поток';
 const FORM_NOTE =
   'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату и время старта, место и кодовое слово.';
-const PAST_REFUSAL =
-  'Время старта уже прошло — укажи дату и время позже текущих';
-const ADMIN_REFUSAL = 'Создать поток может ментор школы';
-const UNCHANGED = 'Ничего не изменилось';
-const CONFLICT =
-  'Данные изменились — свежие значения подставлены, введённое осталось';
-
-/** «JS Core — Поток 1»: набор, ментор — Алексей. */
-const PLAIN_ROW = '🟡 JS Core — Поток 1';
-const PLAIN_STREAM = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
 
 /** Подписи кнопок последнего сообщения человека. */
 const labelsOfLast = (person: BotPerson) =>
@@ -84,17 +68,6 @@ describe('E2E: мастер «Новый поток»', () => {
 
   afterEach(async () => {
     await world.cleanup();
-  });
-
-  test('«🛠️ Менторинг» → «➕ Создать поток» → список опубликованных модулей с обновлением и выходом', async () => {
-    await mentor.say('/start');
-    await mentor.press(MENTORING);
-    await mentor.press(CREATE_BUTTON);
-
-    expect(mentor.last().text).toContain(PICK_TEXT);
-    expect(labelsOfLast(mentor)).toEqual(
-      expect.arrayContaining([MODULE_TITLE, '🔄 Обновить список', MY_STREAMS]),
-    );
   });
 
   test('модуль → форма → название, старт, места и слова нет → итог → «✅ Отправить» → карточка со временем старта по зоне школы', async () => {
@@ -147,140 +120,5 @@ describe('E2E: мастер «Новый поток»', () => {
     await toForm(mentor);
     await mentor.press(CREATE_ACTION);
     expect(mentor.last().text).toContain(offered(12));
-  });
-
-  test('место и слово при создании видны ментору на карточке', async () => {
-    await toForm(mentor);
-    await mentor.press(CREATE_ACTION);
-    await mentor.say(STREAM_TITLE);
-    await mentor.say('01.01.2099 19:00');
-    await mentor.say('ул. Щукина, 5');
-    await mentor.say('зимний-набор');
-    await mentor.press(SEND);
-
-    expect(mentor.last().text).toContain('📍 Место: ул. Щукина, 5');
-    expect(mentor.last().text).toContain('🔑 Кодовое слово: «зимний-набор»');
-  });
-
-  test('прошедшая дата — отказ на поле «Дата и время старта»: шаг тот же, замечание первой строкой, введённое цело, потока нет', async () => {
-    await toForm(mentor);
-    await fill(mentor, '01.01.2000 19:00');
-
-    await mentor.press(SEND);
-
-    expect(mentor.last().text).toContain(PAST_REFUSAL);
-    expect(mentor.last().text).toContain('Шаг 2/4: Дата и время старта');
-    expect(mentor.last().text).toContain(
-      'Формат: ДД.ММ.ГГГГ ЧЧ:ММ по времени UTC+5',
-    );
-    expect(mentor.last().text).not.toContain('📋 «');
-  });
-
-  test('«⬅️ Другой модуль» — назад на выбор модуля', async () => {
-    await toForm(mentor);
-
-    await mentor.press(OTHER_MODULE);
-
-    expect(mentor.last().text).toContain(PICK_TEXT);
-  });
-
-  test('«📋 Мои потоки» с формы — экран «Мои потоки» беседы: потоки ментора и «➕ Создать поток»', async () => {
-    await toForm(mentor);
-
-    await mentor.press(MY_STREAMS);
-
-    expect(mentor.last().text).toContain('Мои потоки');
-    expect(labelsOfLast(mentor)).toEqual(
-      expect.arrayContaining([PLAIN_ROW, CREATE_BUTTON]),
-    );
-  });
-
-  // Двери «➕ Создать поток» у админа нет (право создания — только у ментора
-  // школы), но ссылка на экран выбора модуля открывает мастер и ему: защита —
-  // политика UC.
-  test('админ вне списка школы по ссылке на мастер проходит его и получает отказ UC на отправке', async () => {
-    await mentor.say('/start');
-    await mentor.press(MENTORING);
-    await mentor.press(CREATE_BUTTON);
-    await mentor.say('/link');
-    const raw = mentor.last().text.split('start=')[1] ?? '';
-    const code = raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
-    const admin = world.person(ADMIN_TG);
-    await admin.say(`/start ${code}`);
-    expect(admin.last().text).toContain(PICK_TEXT);
-    await admin.press(MODULE_TITLE);
-    await fill(admin, '01.01.2099 19:00');
-
-    await admin.press(SEND);
-
-    const shown = [admin.last().text, world.lastAnswer() ?? ''].join('\n');
-    expect(shown).toContain(ADMIN_REFUSAL);
-    expect(admin.last().text).not.toContain('📋 «');
-  });
-});
-
-describe('E2E: правка потока — экран «✏️ Изменить поток»', () => {
-  let world: BotWorld;
-  let mentor: BotPerson;
-
-  beforeEach(async () => {
-    world = await BotWorld.create('streams-edit-e2e');
-    mentor = world.person(MENTOR_TG);
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  /** Правка потока набора ментора: «🛠️ Менторинг» → строка потока → «✏️ Изменить». */
-  const openEdit = async () => {
-    await mentor.say('/start');
-    await mentor.press(MENTORING);
-    await mentor.press(PLAIN_ROW);
-    await mentor.press('✏️ Изменить');
-  };
-
-  test('«✏️ Дата старта» нетронутая: итог без изменений — «Ничего не изменилось», экран прежний', async () => {
-    await openEdit();
-    await mentor.press('✏️ Дата старта');
-    const before = mentor.last().text;
-    await mentor.press(NEXT);
-
-    const shown = [mentor.last().text, world.lastAnswer() ?? ''].join('\n');
-    expect(shown).toContain(UNCHANGED);
-    expect(mentor.last().text).toBe(before);
-  });
-
-  test('устаревшая форма: поток изменили, пока форма открыта — «Данные изменились…», введённое цело, повтор проходит', async () => {
-    await openEdit();
-    await mentor.press('✏️ Дата старта');
-    const actor = await world.app.userByTelegramId(MENTOR_TG);
-    expectOk(
-      await world.app.apiApp.dispatch(
-        StreamModuleDef,
-        EditStreamUcDef.command({
-          streamId: PLAIN_STREAM,
-          description: 'Описание поправили в другом окне',
-        }),
-        actor,
-        testTrace(),
-      ),
-    );
-
-    await mentor.say('02.01.2099 19:00');
-
-    // Заметка — отдельное сообщение перед повторным вопросом шага.
-    const shown = [
-      mentor.lines().at(-2)?.text ?? '',
-      mentor.last().text,
-      world.lastAnswer() ?? '',
-    ].join('\n');
-    expect(shown).toContain(CONFLICT);
-
-    await mentor.press(NEXT);
-
-    expect(mentor.last().text).toContain(
-      '📅 Старт: 02.01.2099 в 19:00 (UTC+5)',
-    );
   });
 });

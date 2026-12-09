@@ -23,26 +23,26 @@ import {
 } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 
-// Тема потока в группе студентов: новый поток → тема с названием потока и
-// приветствием (старт и место); завершение → тема переименована с «🏁 » в начале, в неё — одно
-// сообщение без ссылок, личное предупреждение — только тем выпускникам, у кого
-// не останется основания остаться, с темой и без неё; после срока Job
-// удаляет тему и исключает этих выпускников, остаются выбравшие «дальше» или
-// «повторить» и менторы; при удалении темы никому ничего не пишется; повторный
-// прогон пуст. За двое суток до удаления Job напоминает тем же выпускникам
-// один раз — с днём удаления и кнопкой «Что дальше?» (в сообщении «Поток
-// завершён» кнопки нет, Д-4: итог и выбор — отдельное сообщение `studyOutcome`).
-// Только свои темы: чужая (после смены группы) не тронута, привязка
-// снимается без удаления и исключения. Ветки текстов и оснований — в тестах
-// видов, DQS и UC; здесь — цепочка событие → тема → сообщения → Job → исключение.
-// «Ничего не придёт» — по тишине `QUIET_MS`. Группа студентов — `TEST_SCHOOL`;
-// тема потока мира создаётся в Bot API до теста: первая тема группы — номер 2.
+// Тема потока в группе студентов. Эффекты сборки и пути, которых нет ниже:
+// - новый поток → в группе создана тема с названием потока, ссылка записана в
+//   поток, в теме одно приветствие со стартом по зоне школы и местом (С);
+// - завершение → тема переименована с «🏁 », в неё одно сообщение с днём
+//   удаления; тема, созданная человеком, не тронута (С);
+// - срок жизни темы школы (`topicLifetimeDays`, 7 дней; якорь Ф7, M33): Job в
+//   начале дня из сообщения удаляет тему и исключает выпускников без выбора,
+//   за минуту до — не трогает; повторный прогон пуст (С, часы и задания);
+// - за двое суток до удаления Job напоминает выпускникам без выбора одним
+//   личным с днём и «Что дальше?», кнопка открывает выбор (Д).
+// Каждый сценарий ждёт личные «Поток завершён» выпускникам без основания:
+// доставка по событию завершения (Д). Граница: тексты — снимки, ветки — код
+// экрана. Кому личное (выбравший «дальше», менторы), поток без темы, тема
+// прежней группы — `StreamTopicLeaversDqs`, коды уведомлений, Job и ER темы.
+// Группа студентов — `TEST_SCHOOL`; тема потока мира создаётся в Bot API до
+// теста: первая тема группы — номер 2. «Ничего не придёт» — по тишине `QUIET_MS`.
 
 const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
 /** Ссылка на тему, которую тест создаёт в группе первой: номера тем в `MemoryBotApi` идут с 2. */
 const OWN_TOPIC = `${STUDENT_GROUP}:2`;
-/** Тема другой группы — после смены группы окружения такие ссылки остаются в потоках. */
-const FOREIGN_TOPIC = '-1009999999999:5';
 const QUIET_MS = 200;
 
 const MENTOR_TG = 1004; // «Алексей» — ментор потоков мира
@@ -50,14 +50,10 @@ const MENTOR2_TG = 1009; // «Виктор» — ментор школы, у н�
 const ADV_TG = 1041; // «Айгуль» — прошла модуль, выбора нет
 const NOT_TG = 1042; // «Бауржан» — не прошёл модуль, выбора нет
 const STAYER_TG = 1043; // «Диана» — прошла модуль, выбрала «дальше»
-const BARE_TG = 1044; // «Фариза» — выпускница потока без темы
-const FOREIGN_TG = 1045; // «Галия» — выпускница потока с чужой темой
 
 const id = (prefix: string, key: string) =>
   deterministicUuid(`${prefix}:${key}`);
 const STREAM_TOPIC = id('stream', 'stream-topic');
-const STREAM_BARE = id('stream', 'stream-bare');
-const STREAM_FOREIGN = id('stream', 'stream-foreign');
 
 const TOPIC_TITLE = 'JS Core — Поток с темой';
 /** Завершение на якоре мира (2026-09-23) + срок жизни темы школы, 7 дней. */
@@ -70,9 +66,6 @@ const ANNOUNCE_OPENS = REMOVAL_START - 2 * 24 * 60 * 60 * 1000;
 const ANNOUNCE_RUN = Date.UTC(2026, 8, 28, 4);
 
 const WHAT_NEXT = '🤔 Что дальше?';
-/** Строка «Поток завершён» про карточку: кнопки у сообщения нет (Д-4). */
-const CARD_LINE =
-  'Решить, что дальше, можно кнопкой «🤔 Что дальше?» на карточке потока.';
 const WANTS_NEXT = '🎯 Хочу учиться дальше';
 const WANTS_REPEAT = '🔁 Хочу повторить';
 const MANUAL_TOPIC = 'Общий разговор';
@@ -113,8 +106,8 @@ const graduate = (
 });
 
 /**
- * Мир `core-education` плюс поток с темой (идёт, тема создана ботом), поток без
- * темы и выпускники: Айгуль и Бауржан без выбора, Диана — с выбором «дальше»
+ * Мир `core-education` плюс поток с темой (идёт, тема создана ботом) и его
+ * выпускники: Айгуль и Бауржан без выбора, Диана — с выбором «дальше»
  * (его делает тест), Виктор — ментор школы с записью выпускника.
  */
 const TOPIC_WORLD: WorldDefinition = {
@@ -126,7 +119,6 @@ const TOPIC_WORLD: WorldDefinition = {
     learner('adv', 'Айгуль', ADV_TG),
     learner('not', 'Бауржан', NOT_TG),
     learner('stayer', 'Диана', STAYER_TG),
-    learner('bare', 'Фариза', BARE_TG),
   ],
   streams: [
     ...(CORE_EDUCATION_WORLD.streams ?? []),
@@ -135,11 +127,6 @@ const TOPIC_WORLD: WorldDefinition = {
       uuid: STREAM_TOPIC,
       topic: { handle: OWN_TOPIC },
     }),
-    stream({
-      key: 'stream-bare',
-      uuid: STREAM_BARE,
-      title: 'JS Core — Поток без темы',
-    }),
   ],
   students: [
     ...(CORE_EDUCATION_WORLD.students ?? []),
@@ -147,32 +134,6 @@ const TOPIC_WORLD: WorldDefinition = {
     graduate('not-topic', 'not', 'stream-topic', 'not_advanced'),
     graduate('stayer-topic', 'stayer', 'stream-topic', 'advanced'),
     graduate('mentor2-topic', 'mentor2', 'stream-topic', 'advanced'),
-    graduate('bare-bare', 'bare', 'stream-bare', 'advanced'),
-  ],
-};
-
-/** Мир со сменой группы: поток уже завершён и его срок вышел, а тема — другой группы. */
-const FOREIGN_WORLD: WorldDefinition = {
-  ...CORE_EDUCATION_WORLD,
-  name: 'core-education-stream-topic-foreign',
-  description: 'Мир с потоком, чья тема осталась в прежней группе',
-  persons: [
-    ...(CORE_EDUCATION_WORLD.persons ?? []),
-    learner('foreign', 'Галия', FOREIGN_TG),
-  ],
-  streams: [
-    ...(CORE_EDUCATION_WORLD.streams ?? []),
-    stream({
-      key: 'stream-foreign',
-      uuid: STREAM_FOREIGN,
-      status: 'completed',
-      startedAt: 'T-40d',
-      topic: { handle: FOREIGN_TOPIC, removeAt: 'T-1d' },
-    }),
-  ],
-  students: [
-    ...(CORE_EDUCATION_WORLD.students ?? []),
-    graduate('foreign-foreign', 'foreign', 'stream-foreign', 'advanced'),
   ],
 };
 
@@ -336,25 +297,6 @@ describe('E2E: тема потока в группе студентов', () => 
     );
   });
 
-  test('завершение потока с темой: личное — только выпускникам без основания, с датой и строкой про карточку, без кнопки; выбравший «дальше», ментор школы и ментор потока не получают ничего', async () => {
-    await completeTopicStream();
-
-    expect(adv().lines()).toHaveLength(1);
-    expect(adv().last().text).toContain(
-      `${REMOVAL_DAY} тема потока удалится, и бот исключит тебя из группы студентов.`,
-    );
-    expect(adv().last().text).toContain(CARD_LINE);
-    expect(adv().last().text).not.toContain('Чтобы остаться');
-    expect(labelsOf(adv().last())).toEqual([]);
-    expect(not().lines()).toHaveLength(1);
-    expect(not().last().text).toContain(CARD_LINE);
-    expect(not().last().text).not.toContain('Чтобы остаться');
-    expect(labelsOf(not().last())).toEqual([]);
-    for (const tg of [STAYER_TG, MENTOR2_TG, MENTOR_TG]) {
-      expect(world.person(tg).lines()).toEqual([]);
-    }
-  });
-
   test('срок темы — день из сообщения: за минуту до его начала Job тему не трогает, в начале дня удаляет; исключены выпускники без выбора, остались выбравший и ментор; никому ничего не пишут; повторный прогон пуст', async () => {
     await completeTopicStream();
     const warned = [adv().lines().length, not().lines().length];
@@ -444,76 +386,4 @@ describe('E2E: тема потока в группе студентов', () => 
       expect.arrayContaining([WANTS_NEXT, WANTS_REPEAT]),
     );
   }, 15_000);
-
-  test('поток без темы: выпускнице — личное «темы нет, останешься до пересмотра», в группу ничего; Job её не исключает', async () => {
-    const bare = world.person(BARE_TG);
-
-    await completeStream(STREAM_BARE);
-    await waitUntil(() => bare.lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(bare.lines()).toHaveLength(1);
-    expect(bare.last().text).toContain(
-      'Темы потока в группе нет — в группе студентов ты останешься до пересмотра выпускников.',
-    );
-    expect(bare.last().text).toContain(CARD_LINE);
-    expect(labelsOf(bare.last())).toEqual([]);
-    expect(topics()).toEqual([]);
-    expect(world.api.chat(STUDENT_GROUP)).toEqual([]);
-
-    clock().set(REMOVAL_START + 24 * 60 * 60 * 1000);
-    await runRemoval();
-    await Bun.sleep(QUIET_MS);
-
-    expect(callsOf('deleteForumTopic')).toEqual([]);
-    expect(callsOf('banChatMember')).toEqual([]);
-  });
-});
-
-describe('E2E: тема потока — смена группы', () => {
-  let world: BotWorld;
-
-  beforeEach(async () => {
-    world = await BotWorld.create('streams-topic-foreign-e2e', {
-      world: FOREIGN_WORLD,
-      clock: {},
-    });
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('тема прежней группы с вышедшим сроком: бот её не удаляет и никого не исключает, привязка снята; тема текущей группы не тронута; повторный прогон пуст', async () => {
-    const manual = await world.api.createForumTopic({
-      chat_id: STUDENT_GROUP,
-      name: MANUAL_TOPIC,
-    });
-    expect(manual.ok).toBe(true);
-
-    expectOk(await world.app.runJob(StreamModuleDef, RemoveStreamTopicsJobDef));
-    await Bun.sleep(QUIET_MS);
-
-    const methods = world.api.journal.map((call) => call.method);
-    expect(methods).not.toContain('deleteForumTopic');
-    expect(methods).not.toContain('banChatMember');
-    expect(world.api.topics(STUDENT_GROUP).map((one) => one.name)).toEqual([
-      MANUAL_TOPIC,
-    ]);
-    const row = (
-      JSON.parse(
-        await readFile(join(world.dbDir, 'streams', 'streams.json'), 'utf8'),
-      ) as Array<{ uuid: string; topic?: unknown; topicRemovedAt?: unknown }>
-    ).find((one) => one.uuid === STREAM_FOREIGN);
-    expect(row).toBeDefined();
-    expect(row).not.toHaveProperty('topic');
-    expect(row).not.toHaveProperty('topicRemovedAt');
-
-    const journal = world.api.journal.length;
-    expectOk(await world.app.runJob(StreamModuleDef, RemoveStreamTopicsJobDef));
-    await Bun.sleep(QUIET_MS);
-
-    expect(world.api.journal).toHaveLength(journal);
-    expect(world.person(FOREIGN_TG).lines()).toEqual([]);
-  });
 });
