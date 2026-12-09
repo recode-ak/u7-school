@@ -1,0 +1,278 @@
+frontend/app/src/study-status-lines.test.ts:32: 🏃 Учёба идёт в темпе
+frontend/app/src/study-status-lines.test.ts:39: 🟡 Модуль пройден, но не освоен
+frontend/app/src/study-status-lines.test.ts:57: 🏃 Учёба идёт в темпе
+frontend/app/src/study-status-lines.test.ts:58: ⚠️ Пауза в учёбе: 5 дн.
+frontend/app/src/study-status-lines.test.ts:60: 🛑 Долгая пауза: 9 дн.
+frontend/app/src/study-status-lines.test.ts:61: ⏳ Программа пройдена, ждёт итога
+frontend/app/src/study-status-lines.test.ts:98: 🏃 Учёба идёт в темпе
+frontend/app/src/study-status-lines.test.ts:98: 📅 Последнее занятие: 3 дн. назад
+frontend/app/src/study-status-lines.test.ts:104: 🏃 Учёба идёт в темпе
+frontend/courses/chat/src/answer-invite/stream-invite.view.test.ts:39: Поток уже идёт — запись по заявке, решит ментор
+frontend/courses/chat/src/answer-invite/stream-invite.view.test.ts:50: Поток уже идёт — запись по заявке, решит ментор
+frontend/courses/chat/src/answer-invite/stream-invite.view.test.ts:61: 🔒 Набор на поток закрыт.
+frontend/courses/logic/src/answer-invite/stream-invite.scode.test.ts:253: Набор на поток закрыт
+frontend/courses/logic/src/answer-invite/stream-invite.scode.test.ts:271: Набор на поток закрыт
+frontend/courses/logic/src/shared/catalog-title.test.ts:9: Модуль: JavaScript Основы
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:38: Здесь — школа, курсы и учёба. Выбери раздел.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:55: Как со мной работать:
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:56: • Кнопки под сообщением ведут по разделам, «🏠 Меню» вернёт сюда.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:57: • Прошу ввести — отвечай сообщением; «След.» — дальше, «❌ Отмена» или /cancel — прервать. Уйдёшь посреди ввода — потом предложу продолжить.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:58: • Уведомления приходят сами, кнопка в них открывает нужный экран.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:59: • /start — это меню, /link — ссылка на экран, где ты сейчас.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:60: • Кнопки старых сообщений тоже работают — ведут к ближайшему разделу.
+frontend/home/chat/src/open-menu/home-menu.view.test.ts:67: Как со мной работать:
+frontend/learning/chat/src/my-study/session-reminder.view.test.ts:17: Если ещё занимаешься — нажми «Продолжаю».
+frontend/learning/chat/src/my-study/session-timed-out.view.test.ts:21: ⏹ Занятие закрыто: 60 минут без действий.
+frontend/learning/chat/src/my-study/session-timed-out.view.test.ts:22: Занятие 1 ч 25 мин, пройдено шагов: 4.
+frontend/learning/chat/src/my-study/session-timed-out.view.test.ts:24: Если ты занимался, его можно вернуть — в течение 3 часов.
+frontend/learning/chat/src/my-study/step-done.view.test.ts:40: ⏱ Занятие закрыто: 1 ч 25 мин, пройдено шагов: 4
+frontend/learning/chat/src/my-study/step-done.view.test.ts:41: 🏆 Программа модуля пройдена!
+frontend/learning/chat/src/my-study/step-done.view.test.ts:43: ⏱ Занятие закрыто: 1 ч 25 мин, пройдено шагов: 4
+frontend/learning/chat/src/my-study/step-done.view.test.ts:44: 🏆 Программа модуля пройдена!
+frontend/learning/chat/src/my-study/step-done.view.test.ts:51: 🏆 Программа модуля пройдена!
+frontend/learning/chat/src/my-study/step-done.view.test.ts:52: Итог поставит ментор.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:41: Fullstack JavaScript — осень
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:61: Поток: Fullstack JavaScript — осень
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:62: Учёба: ✅ Модуль пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:64: 📊 Прогресс: [██████████] 5/5
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:72: Учёба: ⏳ Поток ещё не начался — занятия откроются со стартом.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:76: Учёба: 🏆 Программа модуля пройдена. Итог поставит ментор.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:78: Учёба: ✅ Модуль пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:79: Учёба: 🟡 Модуль пройден, но не освоен.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:80: Учёба: ❌ Модуль не пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:81: Учёба: 🚪 Ты ушёл из этого потока.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:93: Учёба: 🏆 Программа модуля пройдена. Итог поставит ментор.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:94: Учёба: ✅ Модуль пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:95: Учёба: 🟡 Модуль пройден, но не освоен.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:96: Учёба: ❌ Модуль не пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:97: Учёба: 🚪 Ты ушёл из этого потока.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:103: Учёба: ❌ Модуль не пройден.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:127: 📊 Прогресс: [██████░░░░] 3/5
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:140: ▶️ Fullstack JavaScript — осень · Учится
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:153: Выбери поток, чтобы открыть:
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:161: 📖 Вы не записаны ни на один поток
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:162: Выбери поток в каталоге.
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:209: Поток: Fullstack JavaScript — осень
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:211: 📊 Прогресс: [██████░░░░] 3/5
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:212: Сейчас: ⏸ Занятие не начато
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:228: Сейчас: ▶️ Занятие идёт с 19:40 (UTC+5)
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:243: Сейчас: ▶️ Занятие идёт с 
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:255: Сейчас: ⏸ Занятие не начато
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:257: Последнее занятие: ⏹ закрыто — 60 минут без действий; 1 ч 25 мин, пройдено шагов: 4. Если ты занимался, его можно вернуть до 22:40 (UTC+5).
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:267: Сейчас: ⏸ Занятие не начато
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:268: Последнее занятие: 04.12.2026, 1 ч 25 мин, пройдено шагов: 4
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:284: Последнее занятие: 04.12.2026, 1 ч 25 мин, пройдено шагов: 4
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:294: Сейчас: ⏸ Занятие не начато
+frontend/learning/chat/src/my-study/study-hub.view.test.ts:308: Сейчас: ▶️ Занятие идёт с 19:40 (UTC+5)
+frontend/learning/chat/src/my-study/study-step.view.test.ts:14: ⏸ Занятие не начато — чтобы отметить шаг, начни занятие
+frontend/learning/chat/src/my-study/study-step.view.test.ts:46: Занятие в потоке «Основы JavaScript — лето» завершено
+frontend/learning/chat/src/my-study/study-step.view.test.ts:51: Основы JavaScript — лето
+frontend/learning/chat/src/shared/program-marks.test.ts:31: 2. ▶️ Контракт модуля
+frontend/learning/chat/src/shared/program-step.view.test.ts:36: Статус: ⏸ Остановился здесь
+frontend/learning/chat/src/shared/program-step.view.test.ts:37: Статус: ▶️ В процессе
+frontend/learning/chat/src/shared/program-step.view.test.ts:41: ⏸ Занятие не начато — чтобы отметить шаг, начни занятие
+frontend/learning/chat/src/shared/session-texts.test.ts:22: Занятие 1 ч 25 мин, пройдено шагов: 4
+frontend/learning/chat/src/shared/step-body.test.ts:16: ⚠️ Контент сокращён: полный текст доступен на платформе
+frontend/learning/chat/src/shared/study-progress.view.test.ts:111: 📊 Мой прогресс — Fullstack JavaScript — осень
+frontend/learning/chat/src/shared/study-progress.view.test.ts:113: 📁 Проекты модуля: 0 из 2 пройдено
+frontend/learning/chat/src/shared/study-progress.view.test.ts:114: 📊 Пройдено шагов: [██████░░░░] 3/5 | 60%
+frontend/learning/chat/src/shared/study-progress.view.test.ts:115: Прогресс по проекту:
+frontend/learning/chat/src/shared/study-progress.view.test.ts:116: 📁 Проект: «Основы JavaScript»
+frontend/learning/chat/src/shared/study-progress.view.test.ts:118: 📊 Пройдено шагов: [████████░░] 3/4 | 75%
+frontend/learning/chat/src/shared/study-progress.view.test.ts:121: ⏱ Типичное время на шаг: 4 мин.
+frontend/learning/chat/src/shared/study-progress.view.test.ts:123: 🏃 Бегун (< 1 мин.): 1 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:124: ⚡ Спринтер (< 5 мин.): 2 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:125: 🐢 Вдумчивый (< 15 мин.): 0 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:126: 📚 Исследователь (> 15 мин.): 0 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:127: 📅 В обучении: с 26.08.2026
+frontend/learning/chat/src/shared/study-progress.view.test.ts:148: Прогресс по проекту:
+frontend/learning/chat/src/shared/study-progress.view.test.ts:151: 📊 Пройдено шагов: [██████████] 5/5 | 100%
+frontend/learning/chat/src/shared/study-progress.view.test.ts:152: 📁 Проекты модуля: 2 из 2 пройдено
+frontend/learning/chat/src/shared/study-progress.view.test.ts:161: 🏃 Бегун (< 1 мин.): 0 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:162: 📚 Исследователь (> 15 мин.): 0 шаг(ов)
+frontend/learning/chat/src/shared/study-progress.view.test.ts:163: 📊 Пройдено шагов: [░░░░░░░░░░] 0/5 | 0%
+frontend/learning/chat/src/shared/study-progress.view.test.ts:164: 📊 Пройдено шагов: [░░░░░░░░░░] 0/4 | 0%
+frontend/learning/chat/src/shared/study-progress.view.test.ts:175: 📁 Проект: «Основы JavaScript»
+frontend/learning/chat/src/shared/study-progress.view.test.ts:201: 📅 В обучении: с 26.08.2026
+frontend/learning/chat/src/shared/study-progress.view.test.ts:204: ⏱ Закрыто таймером: 25% занятий
+frontend/learning/chat/src/shared/study-progress.view.test.ts:218: ⏱ Типичное время на шаг: 4 мин.
+frontend/learning/chat/src/shared/study-progress.view.test.ts:226: ⏱ Закрыто таймером: пока не считается
+frontend/learning/chat/src/shared/study-progress.view.test.ts:248: ⏱ Типичное время на шаг: 4 мин.
+frontend/learning/chat/src/shared/study-progress.view.test.ts:253: Fullstack JavaScript — осень
+frontend/learning/chat/src/shared/study-progress.view.test.ts:266: 📊 Прогресс — Алия Сеитова
+frontend/learning/chat/src/shared/study-progress.view.test.ts:313: ⚠️ Пауза в учёбе: 5 дн.
+frontend/learning/chat/src/shared/study-progress.view.test.ts:314: 📅 Последнее занятие: 5 дн. назад
+frontend/learning/logic/src/my-study/study-hub.scode.test.ts:73: Fullstack JavaScript — осень
+frontend/learning/logic/src/my-study/study-hub.scode.test.ts:74: Основы JavaScript — лето
+frontend/learning/logic/src/my-study/study-record-marks.test.ts:17: Пройден, но не освоен
+frontend/learning/logic/src/my-study/study-step.scode.test.ts:505: Основы JavaScript — лето
+frontend/learning/logic/src/shared/study-progress.scode.test.ts:40: Fullstack JavaScript — осень
+frontend/mentoring/chat/src/my-streams/mentor-streams.view.test.ts:31: Показаны: набор и идущие
+frontend/mentoring/chat/src/my-streams/mentor-streams.view.test.ts:50: Потоков, которые ты ведёшь, пока нет
+frontend/mentoring/chat/src/my-streams/mentor-streams.view.test.ts:51: Потоков, которые ты ведёшь, пока нет
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:10: Fullstack JavaScript — осень
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:35: Студент: Алия Сеитова
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:36: Поток: «Fullstack JavaScript — осень»
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:42: 🟡 Пройден, но не освоен
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:59: Студент ещё не начал учиться: итог поставить нельзя, снять с учёбы можно.
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:65: Студент ушёл с учёбы: итог и снятие не нужны.
+frontend/mentoring/chat/src/set-student-outcome/student-outcome.view.test.ts:71: Итог ставит ментор потока.
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:18: Fullstack JavaScript — осень
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:44: 📜 История шагов — Алия Сеитова
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:45: Поток: «Fullstack JavaScript — осень»
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:52: 📜 История шагов — студент
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:57: Шагов пока не выдавали
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:64: Основы JavaScript · Переменные — шаг 2/3
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:73: Основы JavaScript · Переменные — шаг 2/3
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:77: На шаг ушло: 20 мин.
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:103: ☑️ зачтён синхронизацией
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:119: Шаг убран из программы
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:163: День: вт, 01.12.2026
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:194: Неделя: 30.11.2026 – 06.12.2026
+frontend/mentoring/chat/src/view-student-history/student-history.view.test.ts:202: Шагов пока не выдавали
+frontend/mentoring/logic/src/set-student-outcome/student-outcome.scode.test.ts:48: 🟡 Пройден, но не освоен
+frontend/mentoring/logic/src/view-student-history/student-history.scode.test.ts:108: Fullstack JavaScript — осень
+frontend/mentoring/logic/src/view-student-history/student-history.scode.test.ts:165: Fullstack JavaScript — осень
+frontend/mentoring/logic/src/view-student-history/student-history.scode.test.ts:418: Fullstack JavaScript — осень
+frontend/peer-review/logic/src/write-reviews/review-input.scode.test.ts:36: ⌛ Возможность написать отзыв уже закрыта.
+frontend/peer-review/logic/src/write-reviews/review-input.scode.test.ts:37: Помогал разбираться с асинхронностью, спасибо за терпение.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:129: Одиночный выбор — нажми номер.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:142: Полностью не согласен
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:155: 1. ( ) Полностью не согласен
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:157: Одиночный выбор — нажми номер.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:172: Можно несколько — отметь номера и нажми «След.».
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:192: Напиши ответ сообщением.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:240: 4. [x] Другое: «Rust»
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:278: Ты выбрал «Другое». Уточни, что именно, — напиши сообщением.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:297: Ты выбрал «Другое». Уточни, что именно, — напиши сообщением.
+frontend/questionnaire/chat/src/fill-questionnaire/questionnaire.view.test.ts:315: Напиши ответ сообщением.
+frontend/questionnaire/logic/src/fill-questionnaire/questionnaire.scode.test.ts:216: Оцени работу коллеги, пожалуйста
+frontend/questionnaire/logic/src/fill-questionnaire/questionnaire.scode.test.ts:217: Это помогает ему расти
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:51: Поток: «Fullstack JavaScript — осень»
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:52: Твой выбор: «Хочу учиться дальше»
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:53: Что дальше: останешься в группе студентов; когда откроется набор на модуль «React и SPA», бот пришлёт приглашение
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:59: Что дальше: курс пройден: останешься в группе студентов, новый курс выбери в каталоге
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:65: Что дальше: останешься в группе студентов; когда откроется набор на этот модуль, бот пришлёт приглашение
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:72: Твой выбор: «Пока не решил»
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:78: Поток: «Fullstack JavaScript — осень»
+frontend/streams/chat/src/choose-next/stream-next-chosen.view.test.ts:79: Выбор не найден — сделать его можно в «🤔 Что дальше?» на карточке потока.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:13: Fullstack JavaScript — осень
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:17: 🎯 Хочу учиться дальше — останешься в группе студентов; когда откроется набор на модуль «React и SPA», бот пришлёт приглашение
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:19: 🔁 Хочу повторить — останешься в группе студентов; когда откроется набор на этот модуль, бот пришлёт приглашение
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:21: 🤔 Пока не решил — в группе до 11.12.2026, потом тема потока удалится и бот тебя исключит; приглашений не будет — решить можно и позже — кнопкой «🤔 Что дальше?» в сообщении об итоге модуля или на карточке потока
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:23: Модуль пройден, но не освоен — «дальше» откроется после повторного прохождения.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:25: Модуль не пройден — «дальше» откроется после повторного прохождения.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:27: Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:61: Твой выбор: «Хочу повторить».
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:91: Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:92: Ты больше не учишься в этом потоке — выбирать нечего.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:93: Ты не записан на этот поток — выбирать нечего.
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:141: пройден, но не освоен
+frontend/streams/chat/src/choose-next/stream-next.view.test.ts:189: 🎯 Хочу учиться дальше
+frontend/streams/chat/src/choose-next/study-outcome-changed.view.test.ts:12: Fullstack JavaScript — осень
+frontend/streams/chat/src/choose-next/study-outcome-changed.view.test.ts:37: Модуль засчитан. Что делать дальше, реши кнопкой «🤔 Что дальше?».
+frontend/streams/chat/src/choose-next/study-outcome-changed.view.test.ts:42: Модуль закрыт, но материал стоит закрепить. Повторить модуль можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».
+frontend/streams/chat/src/choose-next/study-outcome-changed.view.test.ts:47: Модуль не засчитан. Пройти его заново можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».
+frontend/streams/chat/src/choose-next/study-outcome-changed.view.test.ts:59: Если есть вопросы по итогу — напиши ментору потока.
+frontend/streams/chat/src/choose-next/study-outcome.view.test.ts:13: Fullstack JavaScript — осень
+frontend/streams/chat/src/choose-next/study-outcome.view.test.ts:40: пройден, но не освоен
+frontend/streams/chat/src/decide-enrollment-request/enrollment-approved.view.test.ts:13: Ментор принял тебя в поток
+frontend/streams/chat/src/decide-enrollment-request/enrollment-declined.view.test.ts:15: 🚫 Ментор отклонил заявку в поток
+frontend/streams/chat/src/decide-enrollment-request/enrollment-declined.view.test.ts:18: Можно подать заявку снова
+frontend/streams/chat/src/decide-enrollment-request/enrollment-declined.view.test.ts:27: Вопросы по записи — на экране записи
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:15: 🙋 Заявка в группу студентов
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:16: Подана: 02.12.2026, 14:35
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:17: Основания войти нет.
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:18: ✅ Заявка принята: человек в группе студентов.
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:19: ❌ Заявка отклонена: в группу человек не войдёт.
+frontend/streams/chat/src/decide-group-join/group-request.view.test.ts:94: Заявка в группу студентов
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:55: 3 неверных слова закроют запись на 15 минут.
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:59: ❌ Неверное кодовое слово. Осталось попыток: 2
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:60: ❌ Неверное кодовое слово. Осталось попыток: 1
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:127: Поток уже идёт — запись по заявке, решит ментор
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:135: Поток уже идёт — запись по заявке, решит ментор
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:141: Поток уже идёт — запись по заявке, решит ментор
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:152: Заявка подана — ждёт решения
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:226: Вопросы по записи — ментору: Алия Нурланова (t.me/aliya_mentor)
+frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.test.ts:246: Вопросы по записи — в сообществе школы
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:15: Заявку в группу студентов бот одобрит сам — ждать не придётся.
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:62: 🎉 Запись на поток прошла!
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:72: 🎉 Запись на поток прошла!
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:75: 📍 Место: ул. Щукина, 5
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:86: ⚠️ Запись не найдена или недоступна
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:137: 📨 Заявка отправлена ментору — бот напишет, когда он решит
+frontend/streams/chat/src/enroll-in-stream/stream-enrolled.view.test.ts:140: Запись на поток прошла
+frontend/streams/chat/src/manage-stream/program-finished.view.test.ts:10: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/stream-completed.view.test.ts:12: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/stream-completed.view.test.ts:15: Поток «Fullstack JavaScript — осень» завершён. 09.12.2026 тема потока удалится, и бот исключит тебя из группы студентов.
+frontend/streams/chat/src/manage-stream/stream-completed.view.test.ts:17: Поток «Fullstack JavaScript — осень» завершён. Темы потока в группе нет — в группе студентов ты останешься до пересмотра выпускников.
+frontend/streams/chat/src/manage-stream/stream-completed.view.test.ts:19: Решить, что дальше, можно кнопкой «🤔 Что дальше?» на карточке потока.
+frontend/streams/chat/src/manage-stream/stream-topic-finished.view.test.ts:13: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/stream-topic-finished.view.test.ts:18: 🏁 Поток «Fullstack JavaScript — осень» завершён.
+frontend/streams/chat/src/manage-stream/stream-topic-finished.view.test.ts:19: 09.12.2026 тема потока удалится. Остаться в группе после этого смогут те, кто выбрал «учиться дальше» или «повторить».
+frontend/streams/chat/src/manage-stream/stream-topic-finished.view.test.ts:20: Выбрать можно в боте: вопрос «Что дальше?» бот задаёт лично.
+frontend/streams/chat/src/manage-stream/stream-topic-welcome.view.test.ts:22: Здесь — объявления ментора и общение потока. Уроки и задания — в боте.
+frontend/streams/chat/src/manage-stream/student-removed.view.test.ts:9: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/study-stalled.view.test.ts:8: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/topic-removal-soon.view.test.ts:10: Fullstack JavaScript — осень
+frontend/streams/chat/src/manage-stream/topic-removal-soon.view.test.ts:11: ⏳ Тема потока скоро удалится
+frontend/streams/chat/src/manage-stream/topic-removal-soon.view.test.ts:15: Тема потока «Fullstack JavaScript — осень» скоро удалится, и бот исключит тебя из группы студентов.
+frontend/streams/chat/src/manage-stream/topic-removal-soon.view.test.ts:17: Чтобы остаться и получить приглашение на следующий поток, выбери «Хочу учиться дальше» или «Хочу повторить».
+frontend/streams/chat/src/manage-stream/topic-removal-soon.view.test.ts:19: Чтобы остаться и получить приглашение на следующий поток, выбери «Хочу повторить» — «дальше» доступно только при итоге «Пройден».
+frontend/streams/chat/src/review-alumni/alumni-review-due.view.test.ts:10: 🎓 Пора пересмотреть выпускников
+frontend/streams/chat/src/review-alumni/alumni-review-due.view.test.ts:11: Реши, кто остаётся в группе студентов.
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:13: 🎓 Пересмотр выпускников
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:14: ✅ Выпускников для пересмотра нет.
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:51: Fullstack JavaScript — осень
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:58: Fullstack JavaScript — весна
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:67: — Аскар Жумабаев, «Fullstack JavaScript — осень», выпуск 02.06.2026, выбор: «Хочу учиться дальше»
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:68: — Иван Петров, «Fullstack JavaScript — весна», выпуск 15.03.2026, выбор: «Хочу повторить»
+frontend/streams/chat/src/review-alumni/alumni-review.view.test.ts:171: Пересмотр выпускников
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:11: 🚪 Участники без основания
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:13: Исключение выводит из группы: вернуться человек сможет по ссылке с заявкой.
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:14: ✅ Участников без основания нет.
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:41: 🚪 Исключить: Аскар Жумабаев
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:48: 🚪 Исключить: Иван Петров
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:57: — Аскар Жумабаев (@askar_zh), вошёл 02.12.2026, 14:35
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:58: — Иван Петров, вошёл 03.12.2026, 09:10
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:76: вошёл 02.12.2026, 14:35
+frontend/streams/chat/src/review-outsiders/group-outsiders.view.test.ts:87: Участники без основания
+frontend/streams/chat/src/student-group/group-join-request.view.test.ts:10: Основания войти нет — нужно решение.
+frontend/streams/chat/src/student-group/student-group-outsider.view.test.ts:10: Оснований остаться в группе нет.
+frontend/streams/chat/src/student-group/student-group-setup.view.test.ts:13: ⚠️ Группу студентов нужно настроить
+frontend/streams/chat/src/student-group/student-group-setup.view.test.ts:15: • Включи «Темы» в настройках группы — без них у потоков не будет тем.
+frontend/streams/chat/src/student-group/student-group-setup.view.test.ts:16: • Включи «История чата для новых участников: видна» — иначе новичок не увидит приветствие и прошлые сообщения темы.
+frontend/streams/chat/src/student-group/student-group-setup.view.test.ts:18: Бот сам этого сделать не может. Пока не поправишь, напомню при каждом запуске и раз в сутки.
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:32: 🏃 Алия Сеитова — 70%
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:66: 🛑 Берик Студентов — 12%
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:67: 🏃 Алия Сеитова — 70%
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:74: Берик Студентов — 12%
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:75: Берик Студентов — 12%
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:123: ⏳ программа пройдена, ждёт итога
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:124: ⚠️ пауза или темп ниже, чем у группы
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:127: 🟡 пройден, но не освоен
+frontend/streams/chat/src/view-stream-students/stream-compare.view.test.ts:137: 🏃 учится в темпе · 🚫 выбыл
+frontend/streams/chat/src/view-stream-students/stream-students.view.test.ts:104: 🟡 пройден, но не освоен
+frontend/streams/chat/src/view-stream-students/stream-students.view.test.ts:119: 🟡 пройден, но не освоен
+frontend/streams/chat/src/view-stream-students/stream-students.view.test.ts:148: 🏃 Учёба идёт в темпе
+frontend/streams/chat/src/view-stream-students/stream-students.view.test.ts:149: 📅 Последнее занятие: 5 ч. назад
+frontend/streams/chat/src/view-stream-students/stream-students.view.test.ts:177: ⏱ Типичное время на шаг: 7 мин.
+frontend/streams/chat/src/view-stream/stream-card.view.test.ts:69: 🔑 Кодовое слово: не задано
+frontend/streams/chat/src/view-stream/stream-card.view.test.ts:89: Заявку в группу студентов бот одобрит сам — ждать не придётся.
+frontend/streams/chat/src/view-stream/stream-edit.view.test.ts:25: ✏️ Изменить поток «Fullstack JavaScript — осень»
+frontend/streams/chat/src/view-stream/stream-edit.view.test.ts:26: Описание: название, место, описание, цель, результат, правила, аудитория и «Дополнительно».
+frontend/streams/chat/src/view-stream/stream-edit.view.test.ts:27: Дата старта: пока идёт набор.
+frontend/streams/chat/src/view-stream/stream-edit.view.test.ts:28: Кодовое слово: пока поток идёт.
+frontend/streams/logic/src/browse-streams/stream-catalog.scode.test.ts:23: 🟡 — идёт набор   🔵 — идёт обучение   🟢 — завершён   ⚫ — в архиве
+frontend/streams/logic/src/choose-next/stream-next.scode.test.ts:35: Модуль пройден, но не освоен — «дальше» откроется после повторного прохождения.
+frontend/streams/logic/src/choose-next/stream-next.scode.test.ts:37: Модуль не пройден — «дальше» откроется после повторного прохождения.
+frontend/streams/logic/src/choose-next/stream-next.scode.test.ts:39: Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.
+frontend/streams/logic/src/choose-next/stream-next.scode.test.ts:40: Ты больше не учишься в этом потоке — выбирать нечего.
+frontend/streams/logic/src/choose-next/stream-next.scode.test.ts:41: Ты не записан на этот поток — выбирать нечего.
+frontend/streams/logic/src/decide-group-join/group-request.scode.test.ts:34: ✅ Заявка принята: человек в группе студентов.
+frontend/streams/logic/src/decide-group-join/group-request.scode.test.ts:35: ❌ Заявка отклонена: в группу человек не войдёт.
+frontend/streams/logic/src/enroll-in-stream/stream-enroll.scode.test.ts:361: Слишком много неверных слов — запись закрыта на 15 минут.
+frontend/streams/logic/src/new-stream/stream-create.scode.test.ts:168: Fullstack JavaScript — зима
+frontend/streams/logic/src/new-stream/stream-module-pick.scode.test.ts:63: Продвинутый JavaScript
+frontend/streams/logic/src/new-stream/stream-module-pick.scode.test.ts:71: Продвинутый JavaScript
+frontend/streams/logic/src/view-stream/stream-edit.scode.test.ts:243: Fullstack JavaScript — зима

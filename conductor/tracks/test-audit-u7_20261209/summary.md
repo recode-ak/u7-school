@@ -1216,6 +1216,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф4 · повторное ревью правок | Opus high | без error; урок 15 неверен для единственного вложенного `F.service` — метки решать мутацией с `docs:gen --check` — 4 мин, 111k |
 | Ф5 · ревью (`dmg-reviewer`) | Opus high, скрипты до ревью | 3 blocker, 3 major, 8 minor (`inventory/f5/review-opus-high.md`); все blocker — «добавить ветку» или подмена правила, которых нет у операторов `diff-mutants.ts`; выборка ≈ 24 %, мутаций 45 — 17 мин, 242k |
 | Ф5 · правки по ревью (`dmg-test-designer`) | Sonnet | 9 `it` возвращены и 1 новая строка «ментор школы, не потока» (stream +8, course +2), литерал `error.kind` ×3, smoke questionnaire — одна команда; урок 16 — 1,5 мин, 63k |
+| Ф6 · разметка `frontend/` (`dmg-test-designer`, pi) | flash | 151 файл, 2017 тестов; массовый список шире § 6.3 в третий раз (Б-20 литералы снимков, Б-15 и Б-11 на условных строках вида, двери с вычисленным адресом) — сужен оркестратором 129 → 54 (`inventory/f6/prompt-mass.md`) — $0.19, 70 ходов |
 
 ## Якоря
 
