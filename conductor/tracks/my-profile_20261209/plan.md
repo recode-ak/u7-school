@@ -95,12 +95,12 @@
 
 **Приёмка Ф5:** критерии 3, 4 и 5б (признак личного канала) в раннере; решение 13 spec (регистрация только из лички, сообщество без сигналов, отказ в заявке); `grep -rn TELEGRAM_GUEST_DEFAULT_NAME runners` пусто; `bun run check` зелёный.
 
-## Фаза 6: D-DEBT-13 — дни в обучении на экране прогресса
+## Фаза 6: D-DEBT-13 — дни в обучении на экране прогресса [checkpoint: 40a54ac]
 
 - [x] Task: Red — `dmg-test-designer`: строка дней в обучении на экране прогресса (код и вид) `3e1424b` (6 сценариев: вид — дата и дни, без дней, без даты; код — перенос, нет у домена; мир `withDays`)
 - [x] Task: Green — flash: `days` в `platform/ui/src/learning/shared/study-progress.screen.ts`, `frontend/learning/logic/src/shared/study-progress.scode.ts`, вид `chat`; `bun run check` `3e1424b` (flash $0.036, 1 эскалация — тест зоны зависел от дней, поправил тестировщик; снимки превью, `docs/state`)
 - [x] Task: Долг — снять D-DEBT-13 в `roadmap/debt/product.md`, ссылки; ревью — Sonnet `6f6f241` (warn — JSDoc зоны, info — 3 дубля тестов удалены; ссылки в `roadmap/` по месту)
-- [ ] Task: Conductor - User Manual Verification 'D-DEBT-13' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'D-DEBT-13' (Protocol in workflow.md) `40a54ac`
 
 **Приёмка Ф6:** критерий 9; записи D-DEBT-13 нет; `bun run check` зелёный.
 
