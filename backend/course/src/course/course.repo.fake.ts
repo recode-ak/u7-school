@@ -3,8 +3,10 @@ import { MemoryRepo } from 'dmg-core/testing';
 import type { CourseFilter, CourseRepo } from './course.repo';
 
 /**
- * Фейк порта `CourseRepo` для тестов UC: запись — память базы, `findById` —
- * по uuid из памяти, выборки — ответ, который задаёт тест присваиванием поля.
+ * Фейк порта `CourseRepo` для тестов UC: запись — память базы, выборки
+ * `findById`/`findByIds` — `where` по uuid (порядок вставки, как порядок файла
+ * у настоящего, сверяет `RepoContract`, D-128); `findAll` — ответ задаёт тест
+ * присваиванием: сортировка и `limit` не выражаются `where`.
  */
 export class CourseRepoFake
   extends MemoryRepo<CourseAr, CourseState>
@@ -15,8 +17,7 @@ export class CourseRepoFake
   }
 
   findById = async (uuid: string) => this.restored(uuid);
-  findByIds = this.unanswered<[uuids: readonly string[]], CourseAr[]>(
-    'findByIds',
-  );
+  findByIds = async (ids: readonly string[]) =>
+    this.where((s) => ids.includes(s.uuid));
   findAll = this.unanswered<[filter?: CourseFilter], CourseAr[]>('findAll');
 }

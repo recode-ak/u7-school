@@ -3,9 +3,9 @@ import { MemoryRepo } from 'dmg-core/testing';
 import type { LessonRepo } from './lesson.repo';
 
 /**
- * Фейк порта `LessonRepo` для тестов UC: запись — память базы, выборка по
- * списку — в порядке переданных uuid (порядок файла у настоящего репозитория
- * проверяет его тест); тест может подменить `findByIds` присваиванием.
+ * Фейк порта `LessonRepo` для тестов UC: запись — память базы, `findByIds` —
+ * `where` по uuid: порядок вставки, как порядок файла у настоящего (сверяет
+ * `RepoContract`, D-128). Тест может подменить `findByIds` присваиванием.
  */
 export class LessonRepoFake
   extends MemoryRepo<LessonAr, LessonState>
@@ -17,8 +17,5 @@ export class LessonRepoFake
 
   findById = async (uuid: string) => this.restored(uuid);
   findByIds = async (ids: readonly string[]) =>
-    ids.flatMap((id) => {
-      const ar = this.restored(id);
-      return ar ? [ar] : [];
-    });
+    this.where((s) => ids.includes(s.uuid));
 }

@@ -110,6 +110,12 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Файл | Тестов до → после | Фейк: выборки на `where` / `on: 'real'` | Особое |
 |---|---|---|---|
 | `wish/…/wish.json-repo.test.ts` | 16 → 14 | `findAllByUserAndTarget` (`isFor`) переведён с `unanswered`; `findByUser`, `findAllByKind` уже были; `on: 'real'` нет | «module не смешивается с course» → сценарий `findAllByUserAndTarget: module`; проверено мутацией `isSameTarget` и фейка |
+| `course/…/course.json-repo.test.ts` | 35 → 34 | `findByIds` на `where`; `findAll` — `on: 'real'` (сортировка, `limit`) | «строгий формат», «инварианты программы (Р2)» ×8 → `platform/domain/src/course/course/course.state.test.ts` «CourseState — прежний формат записи», «CourseProgramInvariant — инварианты программы и меток»; `findAll` разложен на сценарии по случаям; «пустой список» → ранний `return []`, С-1 |
+| `course/…/lesson.json-repo.test.ts` | 16 → 14 | `findByIds` на `where` (был порядок запроса — расходился с портом, поймал набор) | — |
+| `course/…/module.json-repo.test.ts` | 22 → 28 | `findAll` — `on: 'real'` | рост: `findAll` — сценарий на случай (был `it` с 3–4 `expect`), в том числе 5 случаев `tags` |
+| `course/…/step.json-repo.test.ts` | 18 → 14 | `findByIds` на `where` (как `lesson`) | «виды шага» → `platform/domain/src/course/step/step.state.test.ts` «StepState — виды шага»: «принимает code-шаг без content», «принимает file-шаг» |
+
+У контентных Ar `course` нет `create`: `sample` — подклассом `Aggregate` через `newState` (бриф Ф3, «Агрегат без `create`»).
 
 ## Пилот ролей
 
@@ -135,6 +141,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф2 · ревью `dmg-core` (`dmg-reviewer`) | Opus, по умолчанию | 0 error, 4 warning (устаревшие описания `gen`, шаблон фейка против D-128), 7 nit, 2 вопроса; перепроверено 14 из 24 строк «где покрыто» — 7 мин, 219k |
 | Ф2 · ревью `dmg-ui` (`dmg-reviewer`) | Opus, по умолчанию | 0 error, 1 warning вне границ (→ DEBT-UI-71), 2 nit; 4 из 4 строк подтверждены — 2 мин, 72k |
 | Ф3 · образец `wish` (`dmg-api-author`) | Sonnet, по умолчанию | 16 → 14, фейк по `isFor`, отклонений нет; проверка оркестратором (Opus) — 2 мутации пойманы |
+| Ф3 · `course` (`dmg-api-author`, pi) | flash | эскалация «нет `create`» (верная; оркестратор — `newState` вместо правки пакета), второй заход — 4 файла, 91 → 90, мутация `limit` — $0.13, 49 ходов |
 
 ## Якоря
 
@@ -151,4 +158,5 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | перенос в polis по `kinship.md`: каталог Б-n (Б-7 — «один тест состава», снимка нет), «Новая проверка проекта», скил `architecture`, строка `AGENTS.md`, якоря в `.agents-core/common.md` | правки проекта Ф1 | конец трека, чек-лист `kinship.md` polis |
 | строка UC `testing.md` `dmg-core`: «порядок отказов — где он требование постановки» без указателя | свежий читатель Ф1 | закрыто: `dmg-core` `03bed7f` |
 | `gen module` не кладёт тест состава, а проект без снимка по правилу его должен иметь | автор образца Ф2 | долг `dmg-core`: `docs gen` в каркас `init` или заготовка теста состава |
+| `RepoContract.sample` требует незаписанный агрегат, а у контентных Ar (`course`, `lesson`, `module`, `step`) нет `create` — тест строит его подклассом `Aggregate` через защищённый `newState` | flash Ф3 (`course`) | `discussion.md` `dmg-core`: помощник «новый агрегат» в `dmg-core/testing` или `sample` по `restore` |
 | помощника субъекта (`testUser(uuid, { admin })`) в `dmg-core/testing` нет — каждый тест собирает субъект сам | автор образца Ф2 | `discussion.md` `dmg-core` |
