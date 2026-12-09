@@ -75,7 +75,7 @@
 
 ## Фаза 4: модуль `messages` — сообщения через бота (домен и API)
 
-- [ ] Task: Бриф `slices/messages.md` — `dmg-tech-lead` (скил `dmg-architecture`, `dmg-core gen`): модуль `messages` (`dependsOn: user`), агрегат `message` (от, кому, текст `F.sensitive`, когда, `replyTo?`), UC `sendMessage { toUserId, text, replyTo? }` по субъекту, правило достижимости адресата (`directChannel: blocked` → `RECIPIENT_UNREACHABLE`; нет поля — достижим), себе нельзя, лимит длины текста; событие отправки; чтение для уведомления (`getMessage`, только отправитель и адресат); модуль в `AppDef`
+- [x] Task: Бриф `slices/messages.md` — `dmg-tech-lead` (скил `dmg-architecture`, `dmg-core gen`): модуль `messages` (`dependsOn: user`), агрегат `message` (от, кому, текст `F.sensitive`, когда, `replyTo?`), UC `sendMessage { toUserId, text, replyTo? }` по субъекту, правило достижимости адресата (`directChannel: blocked` → `RECIPIENT_UNREACHABLE`; нет поля — достижим), себе нельзя, лимит длины текста; событие отправки; чтение для уведомления (`getMessage`, только отправитель и адресат); модуль в `AppDef` `8b05f3c` (Q-1 срок хранения текста — по таймауту А: без срока, долг в Ф12; `open-school.app.test.ts` — удалить, Q-6)
 - [ ] Task: Red — `dmg-test-designer`: отправка, ответ, недостижимый адресат (`blocked`), неизвестный признак — отправка проходит, себе — отказ, длина; чтение сообщения чужим — отказ
 - [ ] Task: Green — `dmg-domain-author` (Opus), `dmg-api-author` (json-репозиторий, сборка в `runners/assembly`); состав приложения (`open-school.app.test.ts`, граф); `bun run check`
 - [ ] Task: Аудит — `dmg-security-auditor`: текст `F.sensitive` не уходит во внешний контур, чтение — только участники, подмена отправителя невозможна
