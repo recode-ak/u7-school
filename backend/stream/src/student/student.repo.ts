@@ -9,6 +9,9 @@ export type StudentRepo = Repository<StudentAr> & {
   /** Все записи студентов потока (любого статуса). */
   findByStream(streamId: string): Promise<StudentAr[]>;
 
+  /** Все записи студентов указанных потоков (любого статуса), один проход по хранилищу. */
+  findByStreams(streamIds: readonly string[]): Promise<StudentAr[]>;
+
   /** Все записи пользователя (любого статуса). */
   findByUser(userId: string): Promise<StudentAr[]>;
 

@@ -14,7 +14,7 @@ import type { StreamDeps, StreamUser } from '../../stream.module';
 type Input = ParsedInputOf<typeof GetUserMentoringUcDef>;
 
 /**
- * Сводка «Менторство» человека из входа: его потоки и записи каждого потока,
+ * Сводка «Менторство» человека из входа: его потоки и записи этих потоков одной выборкой,
  * сборка `UserMentoringDqs`. Ничего не пишет.
  */
 export class GetUserMentoringUc extends UseCaseFromDef<
@@ -34,9 +34,9 @@ export class GetUserMentoringUc extends UseCaseFromDef<
   protected async execute({ userId }: Input, _: undefined, __: UnitOfWork) {
     const { students, streams } = this.resolve;
     const own = await streams.findAll({ mentorId: userId });
-    const records = (
-      await Promise.all(own.map((stream) => students.findByStream(stream.uuid)))
-    ).flat();
+    const records = await students.findByStreams(
+      own.map((stream) => stream.uuid),
+    );
     return ok(new UserMentoringDqs(own, records).build());
   }
 }

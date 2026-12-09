@@ -39,6 +39,11 @@ export class StudentJsonRepo
     return this.select((r) => r.streamId === streamId);
   }
 
+  async findByStreams(streamIds: readonly string[]): Promise<StudentAr[]> {
+    const wanted = new Set(streamIds);
+    return this.select((r) => wanted.has(r.streamId));
+  }
+
   async findByUser(userId: string): Promise<StudentAr[]> {
     return this.select((r) => r.userId === userId);
   }

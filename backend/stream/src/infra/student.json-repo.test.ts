@@ -297,6 +297,29 @@ describe('StudentJsonRepo — выборки', () => {
     expect(await repo.findByStream(crypto.randomUUID())).toEqual([]);
   });
 
+  test('findByStreams: записи нескольких потоков одним вызовом, запись чужого потока не попадает', async () => {
+    const [a, b, c, d] = ids();
+    const THIRD_STREAM = crypto.randomUUID();
+    const repo = await repoWith('students-find-streams.json', [
+      makeState({ uuid: a }),
+      makeState({ uuid: b, streamId: OTHER_STREAM }),
+      makeState({ uuid: c, streamId: THIRD_STREAM }),
+      makeState({ uuid: d, streamId: STREAM, userId: OTHER_USER }),
+    ]);
+
+    const found = await repo.findByStreams([STREAM, OTHER_STREAM]);
+
+    expect(found.map((s) => s.uuid).sort()).toEqual([a, b, d].sort());
+  });
+
+  test('findByStreams: пустой список потоков — пустой ответ', async () => {
+    const repo = await repoWith('students-find-streams-empty.json', [
+      makeState(),
+    ]);
+
+    expect(await repo.findByStreams([])).toEqual([]);
+  });
+
   test.each([
     {
       title: 'active и enrolled возвращаются, терминальные — нет',

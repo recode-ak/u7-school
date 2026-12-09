@@ -61,6 +61,15 @@ beforeEach(() => {
       streamId: FOREIGN_STREAM,
     }),
   );
+  // Участники — одним чтением по всем потокам (`findByStreams`); ответ по
+  // набору id, поэтому чужой поток попадёт, только если UC передаст его id.
+  env.students.findByStreams = async (streamIds) =>
+    env.rows().filter((s) => streamIds.some((id) => s.belongsToStream(id)));
+  env.students.findByStream = async () => {
+    throw new Error(
+      'findByStream не должен звониться: участники — findByStreams',
+    );
+  };
 });
 
 describe('GetUserMentoringUc', () => {

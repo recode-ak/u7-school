@@ -22,6 +22,9 @@ export class StudentRepoFake
   findByStream = this.unanswered<[streamId: string], StudentAr[]>(
     'findByStream',
   );
+  findByStreams = this.unanswered<[streamIds: readonly string[]], StudentAr[]>(
+    'findByStreams',
+  );
   findByUser = this.unanswered<[userId: string], StudentAr[]>('findByUser');
   findStudying = this.unanswered<[], StudentAr[]>('findStudying');
   findWithOpenSession = this.unanswered<[], StudentAr[]>('findWithOpenSession');
