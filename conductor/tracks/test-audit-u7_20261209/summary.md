@@ -79,6 +79,30 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 Оставлены по мутации: `ссылка не по шаблону` (единственный владелец подключения `Ref` к `disabled`), `нет name` и `нет screen` (различимы).
 
+### Ф2 · `dmg-core` `75a6267` (образец пакета, В-6; учебный модуль 253 → 161)
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| `task.ar`: round trip `snapshot` | круг снимка | П6; фреймворк (D-46) |
+| `task.ar`: `complete` архивной, `archive` из `done`, `assign` архивной | таблица статусов | `rejects`/`from` в Def (MAN-12, `arch:check`); один отказ на метод остаётся (D-127) |
+| `task.ar`: вопросы `isAssignedTo`, `isOwnedBy`, `isOpen`, `isActive`, `ownerId` | вопросы Ar | через потребителей: `task-release.dcs`, `task.policy`, `task.rules`, сценарии выборок `task.json-repo`; `ownerId` — геттер |
+| `task.errors`, `task.events`, `task.state` (файлы) | коды, FQN, payload, `F.*`, `picklist` | П2, П7, Б-7, Б-8 — объявление; описания полей — MAN-01/02 (`arch-checker.test`: «учебный пример… без нарушений»), `make` — тесты `ErrorDef` |
+| Def-тесты UC/ER в домене, оба `*.module.test.ts` домена | паспорт, `normalize`, `ArchChecker` | П5, Б-7, Б-18 — `arch-checker.test`, `state-docs.test` (`EXPECTED_PATHS`), `domain-provider.test`, `fields.test` |
+| Policy «без субъекта» ×3 | правило без субъекта | `use-case-from-def.test`: «без человека (ER, Job) — … ACCESS_DENIED» |
+| `user.ar`: `isActive` | вопрос Ar | `get-user.uc`: «активная — true», «удалённая — false» |
+| UC `complete-task(s)`: администратор, чужая; «в архиве — TASK_ARCHIVED» | матрица ролей, статусов | `task.policy`: «администратор — allowed…»; П8 — `rejects` в Def, `task-completion.dcs` |
+| UC: `UNAUTHORIZED` (6 файлов) | `callers` | `use-case-from-def.test`: «вид вызывающего не в callers → UNAUTHORIZED» |
+| `complete-task`: версия «совпала» / «не прислана», `INPUT_VALIDATION` по `expectedVersion` | сверка версии, разбор входа | `use-case-from-def.test`; `fields.test` |
+| `complete-tasks`: «пустой набор», «id не uuid» | разбор входа | `v.minLength(1)`, `task.policy`: «пустой набор — denied…»; `F.uuid` |
+| `assign-task`: «тот же / другой исполнитель», «правило раньше перехода»; «не владелец» слит с D-58 | решения Ar, порядок | одноимённые в `task.ar`; `use-case-from-def.test`: «правило отказало → … execute не вызван»; «не владелец — ACCESS_DENIED, users не спрошен (D-58)» |
+| `get-task`: «system без человека»; `list-*`: «порт спрошен по вызывающему» (слит), «задач нет» | Policy, выборка | тест фреймворка о правиле без субъекта; первый тест (чужая задача не в выходе); Б-12 |
+| `get-user`: system ×2, о себе, администратор, без роли об удалённом, `USER_NOT_FOUND` до Policy, делегат ×2, гость, «query не пишет» | Policy, порядок, `callers` | «удалённая… системный вызов о другом — без Policy»; `user.policy`; `use-case-from-def.test` (порядок, заместитель); § 5.1 |
+| ER: «своя и назначена себе», «задач нет», «чужая не изменена» | ветки DCS, поведение фейка | `task-release.dcs`; Б-12; Б-10 |
+| Фасад: «Policy по исходному вызывающему», «ошибка UC как есть» | проводка фасада | `get-task.uc`: «по просьбе чужого — ACCESS_DENIED», «нет задачи — TASK_NOT_FOUND»; `module-facade.test`: «handle — … как есть» |
+| Модуль: «собирает по карте», длинный smoke, `listTasks`/`listAssignedTasks` на реальном | состав, цепочка | `satisfies ModuleMap`; тесты UC; сценарии выборок `task.json-repo` |
+| Сборка: «исполнитель не из users — через фасад», «getUser человеком» | цепочка дважды, UC одного модуля | «todo вызывает users через фасад…», `assign-task.uc`: «USER_NOT_FOUND от users как есть»; `user.policy`, `get-user.uc` |
+| Шаблоны `gen`: «паспорт нормализуется», «собирает модуль», «создаётся», «привязана к своему Def», «пустой прогон», «нормализуется»; тесты шаблонов ×3 | заготовки-тавтологии | П13; тесты удалённых заготовок не нужны |
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -99,6 +123,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф2 · red набора (`dmg-test-designer`) | Sonnet, high | 17 тестов, 12 мутантов, красные по существу, типы чистые — 2 мин, 60k |
 | Ф2 · green набора (`dmg-api-author`) | Opus, по умолчанию | все сценарии, мутанты пойманы, D-128, лист, шаблон `gen`; red не менял; одно исключение DOM-17 — 9 мин, 151k |
 | Ф2 · T-DEBT-24 (`dmg-test-designer`) | Sonnet, по умолчанию | 4 теста и 1 строка удалены по мутациям, 3 кандидата брифа оставлены как единственные владельцы — 3 мин, 63k |
+| Ф2 · образец пакета (`dmg-api-author`) | Opus, high | учебный модуль 253 → 161, `gen` 371 → 368, 13 гайдов; 5 сомнений, 2 — в хвосты — 15 мин, 308k |
 
 ## Якоря
 
@@ -114,3 +139,5 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `process/test-worlds.md` § 1, § 5 частично устарел (каталог `tests/fixtures/templates`, фазы миграции миров как будущие) | свежий читатель Ф1 | мелкая правка или п. 25 очереди |
 | перенос в polis по `kinship.md`: каталог Б-n (Б-7 — «один тест состава», снимка нет), «Новая проверка проекта», скил `architecture`, строка `AGENTS.md`, якоря в `.agents-core/common.md` | правки проекта Ф1 | конец трека, чек-лист `kinship.md` polis |
 | строка UC `testing.md` `dmg-core`: «порядок отказов — где он требование постановки» без указателя | свежий читатель Ф1 | закрыто: `dmg-core` `03bed7f` |
+| `gen module` не кладёт тест состава, а проект без снимка по правилу его должен иметь | автор образца Ф2 | долг `dmg-core`: `docs gen` в каркас `init` или заготовка теста состава |
+| помощника субъекта (`testUser(uuid, { admin })`) в `dmg-core/testing` нет — каждый тест собирает субъект сам | автор образца Ф2 | `discussion.md` `dmg-core` |

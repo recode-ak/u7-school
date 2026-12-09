@@ -37,3 +37,18 @@
 ## Отчёты
 
 (ниже — отчёт автора)
+
+## Отчёт автора (`dmg-api-author`, Opus, high) — `dmg-core` `75a6267` (+ `d0213e4` verified)
+
+- Числа: учебный модуль 253 теста / 40 файлов → 161 / 30; `src/gen/**` 371 → 368. `check` 3248 pass, `e2e` ok (проверено оркестратором).
+- Удалены целиком: `task.errors`, `task.events`, `task.state`, Def-тесты UC/ER в домене (`assign-task`, `list-tasks`, `list-assigned-tasks`, `release-removed-user-tasks`, `get-user`), `todo.module.test.ts` и `users.module.test.ts` домена.
+- Изменены: `task.ar` 22→14, `task.policy` 9→7 (субъект — `ExampleUser`, отказ по `rule`), UC `complete-task` 12→6, `assign-task` 11→7, `complete-tasks` 12→7, `create-task` переписан (2), `get-task` 5→3, `get-task-assignee` 4→3, `list-tasks` 4→1, `list-assigned-tasks` 3→1, `get-user` 14→4, ER 4→2, фасад 4→2, smoke модуля `todo.module.test.ts` 6→3 (D-127: одна команда, одна доставка, один `runJob`; `AwaitingBus`, `useTempDir`), сборка 13→11.
+- Шаблоны `gen`: `module`, `app-module`, `service`, ER, Job, контракт — без теста; `aggregate` — тест `create` (статус, событие); UC создания — «создаёт и сохраняет», прочий UC — «нет агрегата — `<A>_NOT_FOUND`, ничего не записано».
+- Гайды: `gen.md`, `aggregate`, `policy`, `module`, `job`, `facade`, `event-reaction`, `use-case` § 8, `app`, ссылки в `errors`, `events`, `state` (сверх брифа — иначе ссылки на удалённое).
+- Строки удалений — `summary.md` § «Удалённые и слитые тесты», Ф2 `75a6267`.
+- Сомнения (решения оркестратора):
+  - `complete-tasks` «ровно предел» / «больше предела» оставлены — у примера нет снимка, граница `TASK_BATCH_LIMIT` больше нигде не держится. Принято.
+  - `task.ar` `unassign` для `open` и `done` — граница своего стража. Принято.
+  - Job «сбой одной записи» против § 1.9 «изоляцию сбоя фреймворком не повторять» — не противоречие: тест держит свой отбор записей Job, а не изоляцию. Принято.
+  - `gen module` без теста состава, а проект без снимка по правилу должен его иметь → хвост (долг `dmg-core`: `docs gen` в каркас `init` или заготовка теста состава).
+  - Помощника субъекта в `dmg-core/testing` нет → хвост (`discussion.md` `dmg-core`).
