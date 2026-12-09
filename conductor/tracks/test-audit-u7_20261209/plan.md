@@ -91,14 +91,14 @@
 - вне ФР-3 и ФР-4 тесты пакетов не тронуты (`git diff --stat` против базы ветки);
 - теги пакетов есть, версии в `package.json` u7-school подняты, `bun run check` зелёный.
 
-## Фаза 3: u7-school — json-репозитории на контрактный набор (ФР-3)
+## Фаза 3: u7-school — json-репозитории на контрактный набор (ФР-3) [checkpoint: 23de439]
 
 Объём расширен по Ф1: вместе с переводом на набор — «битая запись», фолбэки, «невалидный JSON», «корень не массив», повтор инвариантов state удаляются (`test-strategy.md` § 6.2 п. 4); выборки `find*` — сценарии один раз, прогон на фейке и на json-repo («фейк ≡ настоящий», В-5).
 
 - [x] Task: Образец — `backend/wish/src/infra/wish.json-repo.test.ts` на набор (Sonnet, проверка Opus) `2ed17d8`: копии проверок версий удалены, своё поведение репозитория осталось; строки «что защищал → где покрыто»
 - [x] Task: Остальные 14 `backend/*/src/infra/*.json-repo.test.ts` и новый `group-setup.json-repo.test.ts` по образцу (flash) `774a719` `5e5eb91` `00d172e`; `bun run check` (`sync-stream-content.uc.test.ts` — в Ф5 как UC: `expectedVersion` вне набора, бриф Ф2, Р-1)
 - [x] Task: Ревью — `dmg-reviewer` (Sonnet)
-- [ ] Task: Conductor - User Manual Verification 'json-репозитории на набор' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'json-репозитории на набор' (Protocol in workflow.md)
 
 **Приёмка Ф3:**
 - `grep -rn "VersionConflict\|VERSION_CONFLICT" backend/*/src/infra/*.json-repo.test.ts` — только вызов набора и своё поведение (по строкам `summary.md`);
