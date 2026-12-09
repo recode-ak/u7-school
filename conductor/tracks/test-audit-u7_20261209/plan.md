@@ -115,7 +115,7 @@
     - Sonnet ×5 в две волны; `platform/domain` 2078 → 1134, `platform/kernel` 49 → 22; T-DEBT-15 случаи `platform/` разобраны; Б-18 — `get-review-occasions.uc` (домен) удалён; дыры — T-DEBT-27
 - [x] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1 `a12f4b1b3` `6f410e26c` `55ff49939`
     - три ревьюера параллельно (Opus xhigh — основное, Opus high и Fable high — замер), сводка `inventory/f4/review-merged.md`: ≈30 верных находок, 5 blocker — правки Sonnet, повторное ревью Opus high без `error`; уроки брифа 12–15
-- [ ] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу `6f410e26c` polis `ccb935c`
+- [x] Task: Замер усилия и модели — то же ревью того же diff суждений (без массового коммита) на Opus high и Fable high (только чтение, без правок): находки (совпали / только у одного / ложные), токены, время; вывод — в § 3 `process/token-economy.md` (и polis по `kinship.md`), усилие ревью Ф5–Ф8 — по итогу `6f410e26c` polis `ccb935c`
     - Opus xhigh 8 находок ≈ $20, Opus high 10 (3 blocker) ≈ $13, Fable high 18 (2 blocker) ≈ $43; пересечение ≈ пусто; Ф5–Ф8 — Opus high и скрипты оркестратора до ревью (сверка ссылок, дифференциальные мутации, метки с `docs:gen --check`)
 - [x] Task: Conductor - User Manual Verification 'Аудит platform' (Protocol in workflow.md)
 
@@ -123,7 +123,8 @@
 
 ## Фаза 5: аудит `backend/` (151 файл)
 
-- [ ] Task: Разметка `backend/*` (flash)
+- [x] Task: Разметка `backend/*` (flash)
+    - разметка — `inventory/f5/markup.md` (flash, $0.21, 77 ходов): 152 файла, 865 `it`; из 72 «массовых» сверкой оркестратора оставлено 50 (`inventory/f5/prompt-mass.md`), 22 — к суждению (`fetch`, `Err` чужого UC, ветка Job, своя схема); бриф суждения — `slices/audit-backend.md`
 - [ ] Task: `backend/stream`, `backend/course`, `backend/user` (Sonnet); smoke модуля по строке «Модуль» (решение пакета о пирамиде): `stream` — переездом теста T-DEBT-25 (ФР-5), `course` — новый, `wish` и `peer-review` — на настоящий репозиторий; отступление от «новых тестов нет» — в `summary.md`: Б-1 — матрица Policy и решения Ar в UC; у UC остаётся своя ответственность (загрузка, Policy, ошибки, `callers`, вход, запись в UoW)
 - [ ] Task: `backend/peer-review`, `backend/questionnaire`, `backend/wish` (в том числе `cancel-wish.uc.test.ts`), `backend/dossier` (Sonnet)
 - [ ] Task: Скрипты оркестратора до ревью (по замеру Ф4): черновики `tools/*.draft.txt` → параметризованные скрипты трека (база фазы, каталоги) — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации прод-кода модулей фазы, снятие меток с `docs:gen --check`; прогон на Ф5, находки — авторам до ревью
