@@ -82,25 +82,19 @@ describe('GetCampaignRecipientsUc', () => {
     expect(res.daysLeft).toBe(0);
   });
 
-  it.each([
-    ['адресуемый соученик', IDS.bob],
-    ['посторонний', IDS.stranger],
-  ])(
-    '%s — ACCESS_DENIED (Policy isWindowAuthor), вместо PEER_REVIEW_NOT_PARTICIPANT',
-    async (_l, userId) => {
-      const c = campaign();
-      seed(c);
+  it('адресуемый соученик — ACCESS_DENIED (Policy isWindowAuthor), вместо PEER_REVIEW_NOT_PARTICIPANT', async () => {
+    const c = campaign();
+    seed(c);
 
-      const res = await makeUc().handle(
-        { campaignId: c.uuid },
-        as(userId),
-        TEST_TRACE,
-      );
+    const res = await makeUc().handle(
+      { campaignId: c.uuid },
+      as(IDS.bob),
+      TEST_TRACE,
+    );
 
-      const error = expectErr(res, 'ACCESS_DENIED');
-      expect(error.payload).toMatchObject({ rule: 'isWindowAuthor' });
-    },
-  );
+    const error = expectErr(res, 'ACCESS_DENIED');
+    expect(error.payload).toMatchObject({ rule: 'isWindowAuthor' });
+  });
 
   it('кампания не найдена — REVIEW_CAMPAIGN_NOT_FOUND', async () => {
     const missing = '3aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

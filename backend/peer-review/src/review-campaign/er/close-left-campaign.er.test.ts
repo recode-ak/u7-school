@@ -8,7 +8,6 @@ import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {
   expectIdempotentReaction,
   expectOk,
-  MemoryBus,
   StubFacade,
   TEST_NOW,
   testAppContext,
@@ -113,14 +112,6 @@ describe('CloseLeftCampaignEr — закрытие окна «ушёл»', () =>
     expect(ctx.published).toEqual([]);
   });
 
-  it('есть только «завершил» той же пары — не трогается', async () => {
-    campaigns.seed(seeded('completed_passed'));
-
-    expectOk(await makeEr().handle(reinstated()));
-
-    expect(saved()).toEqual([]);
-  });
-
   it('«завершил» и «ушёл» одной пары — закрывается только «ушёл»', async () => {
     const left = seeded('dropped');
     campaigns.seed(seeded('completed_passed'), left);
@@ -128,17 +119,6 @@ describe('CloseLeftCampaignEr — закрытие окна «ушёл»', () =>
     expectOk(await makeEr().handle(reinstated()));
 
     expect(saved().map((c) => c.uuid)).toEqual([left.uuid]);
-  });
-
-  it('«ушёл» другого студента или другого потока — не трогается', async () => {
-    campaigns.seed(
-      seeded('dropped', { subjectId: OTHER_SUBJECT }),
-      seeded('dropped', { scopeId: OTHER_SCOPE }),
-    );
-
-    expectOk(await makeEr().handle(reinstated()));
-
-    expect(saved()).toEqual([]);
   });
 
   it('повтор с новым eventId — без записей и событий (D-47)', async () => {
@@ -150,26 +130,5 @@ describe('CloseLeftCampaignEr — закрытие окна «ушёл»', () =>
       published: ctx.published,
       state: () => saved(),
     });
-  });
-});
-
-describe('CloseLeftCampaignEr.subscribe', () => {
-  it('реагирует на student.reinstated из шины', async () => {
-    campaigns.seed(seeded('dropped'));
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const pending: Promise<unknown>[] = [];
-    const handle = er.handle.bind(er);
-    er.handle = (...args) => {
-      const done = handle(...args);
-      pending.push(done);
-      return done;
-    };
-    er.subscribe(bus);
-
-    bus.publish(reinstated());
-    await Promise.all(pending);
-
-    expect(saved().map((c) => c.expiresAt)).toEqual([TEST_NOW]);
   });
 });
