@@ -344,7 +344,7 @@ const prodFiles = (m: string) =>
     .flatMap((dir) => [...new Glob(`${dir}/**/*.ts`).scanSync(headRoot)])
     .filter(
       (f) =>
-        !/\.test\.ts$|fixture|\/testing\//.test(f) &&
+        !/\.test\.ts$|\.test-kit\.ts$|fixture|\/testing\//.test(f) &&
         (!only.length || only.some((o) => f.includes(o))),
     );
 
