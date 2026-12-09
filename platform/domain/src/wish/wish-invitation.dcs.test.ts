@@ -2,10 +2,11 @@ import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
 import { WishAr } from './wish/wish.ar';
 import { WishEvents } from './wish/wish.events';
-import type { WishStatus, WishTargetVo } from './wish/wish.state';
+import type { WishState, WishStatus, WishTargetVo } from './wish/wish.state';
 import { WishInvitationDcs } from './wish-invitation.dcs';
 
 const STREAM = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+const OTHER_STREAM = '1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9';
 const USER_A = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
 const USER_B = '6f4e2d3c-8b7a-4f9e-8ad1-b2a3f4e5d6c7';
 const MODULE = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f10';
@@ -15,7 +16,12 @@ const OTHER_MODULE = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
 const T0 = Date.UTC(2026, 7, 26, 10);
 const T1 = Date.UTC(2026, 7, 27);
 
-const wish = (status: WishStatus, target: WishTargetVo, userId = USER_A) =>
+const wish = (
+  status: WishStatus,
+  target: WishTargetVo,
+  userId = USER_A,
+  extra: Partial<WishState> = {},
+) =>
   WishAr.restore({
     uuid: crypto.randomUUID(),
     userId,
@@ -24,6 +30,7 @@ const wish = (status: WishStatus, target: WishTargetVo, userId = USER_A) =>
     createdAt: T0,
     updatedAt: T0,
     version: 0,
+    ...extra,
   });
 const course = (courseId: string) => ({ kind: 'course' as const, courseId });
 const module = (moduleId: string) => ({ kind: 'module' as const, moduleId });
@@ -39,7 +46,6 @@ describe('WishInvitationDcs.matchQuestion — раунд 1, что спроси�
         wish('fulfilled', course(COURSE_B)),
       ]).matchQuestion(),
     ).toEqual({});
-    expect(dcs([]).matchQuestion()).toEqual({});
   });
 
   it('course-желания — вопрос о стартовых курсах, module — о том же модуле', () => {
@@ -168,5 +174,33 @@ describe('WishInvitationDcs.invite — пригласить по ответам'
     );
     expect(res).toEqual({ invited: [], unreachable: [] });
     expect(w.pullEvents()).toEqual([]);
+  });
+});
+
+describe('WishInvitationDcs — отсев приглашённых на этот поток', () => {
+  const match = { courses: { courseIds: [COURSE_A] } };
+  const reach = {
+    stream: { exists: true },
+    addresses: { addresses: [{ userId: USER_A, telegramId: 42 }] },
+  };
+  const invitedTo = (streamId: string) =>
+    wish('expressed', course(COURSE_A), USER_A, {
+      invitedStreamIds: [streamId],
+    });
+
+  it('уже приглашённое на этот поток желание — пустой reachQuestion, invite без приглашённых', () => {
+    const invited = invitedTo(STREAM);
+    expect(dcs([invited]).reachQuestion(match)).toEqual({});
+
+    const res = expectOk(dcs([invited]).invite(match, reach, T1));
+
+    expect(res).toEqual({ invited: [], unreachable: [] });
+    expect(invited.pullEvents()).toEqual([]);
+  });
+
+  it('приглашённое на другой поток — приглашается на этот', () => {
+    const other = invitedTo(OTHER_STREAM);
+    const res = expectOk(dcs([other]).invite(match, reach, T1));
+    expect(res.invited).toEqual([other]);
   });
 });

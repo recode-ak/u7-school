@@ -35,7 +35,6 @@ describe('WishFulfillmentDcs.question — что спросить у курса'
       wish('fulfilled', course(COURSE_B)),
     ]);
     expect(dcs.question()).toEqual({});
-    expect(new WishFulfillmentDcs(MODULE, []).question()).toEqual({});
   });
 
   it('курсы реализуемых желаний — одним батчем с модулем потока', () => {

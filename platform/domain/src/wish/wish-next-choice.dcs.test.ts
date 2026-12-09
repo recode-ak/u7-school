@@ -125,8 +125,10 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
     expect(apply(dcs, undefined)).toEqual([]);
   });
 
-  it('«не решил» без прежних желаний — ничего', () => {
-    expect(apply(new WishNextChoiceDcs(choice('undecided'), []))).toEqual([]);
+  it('«не решил» — желания нет, даже если место модуля известно', () => {
+    expect(
+      apply(new WishNextChoiceDcs(choice('undecided'), []), IN_COURSE),
+    ).toEqual([]);
   });
 
   it('активное желание на модуль уже есть (выражено самим) — второе не создаётся', () => {

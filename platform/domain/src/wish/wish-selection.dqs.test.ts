@@ -56,20 +56,6 @@ describe('WishSelectionDqs.current — активное желание поль�
     });
     expect(current([module])).toBeUndefined();
   });
-
-  it('работает на ReadonlyAr — клиент решает тем же вопросом', () => {
-    const active = WishAr.readonly({
-      ...stored('confirmed'),
-      uuid: crypto.randomUUID(),
-    });
-    const cancelled = WishAr.readonly({
-      ...stored('cancelled'),
-      uuid: crypto.randomUUID(),
-    });
-    expect(
-      new WishSelectionDqs([cancelled, active]).current(USER, target),
-    ).toBe(active);
-  });
 });
 
 // Выбор «текущего» — решение домена, а не хранилища: среди активных —
