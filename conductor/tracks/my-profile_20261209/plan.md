@@ -35,7 +35,7 @@
 
 ## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник
 
-- [ ] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator)
+- [x] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator) `1d05eba`
 - [ ] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: VO `UserName` (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `NAME_INVALID` с причиной (`too_short`, `too_long`)
 - [ ] Task: Red — `dmg-test-designer`
     - [ ] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
