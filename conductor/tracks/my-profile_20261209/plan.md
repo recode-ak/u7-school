@@ -127,7 +127,7 @@
 
 ## Фаза 9: окна достижений и «Отзывы»
 
-- [ ] Task: Бриф `slices/achievements.md` — `dmg-tech-lead`: набор достижений (студент — записи, ментор — `getUserMentoring`, автор — `listCourses`/`listModules` с `authorId` и `status`), открытый для нового (капитан), окна «🎓 Учёба», «🧑‍🏫 Менторство», «✍️ Авторство»; экран `reviewsAbout` (свой — `listMyReviews`, чужой — `listReviewsAbout`; `ReviewCardText` из `fe-peer-review-chat/public`)
+- [x] Task: Бриф `slices/achievements.md` — `dmg-tech-lead` `2fd9f93` (Sonnet, 238k, 15 мин; стратегических вопросов нет, Q-1 и Q-2 → А; экраны `profileStudy`, `profileMentoring`, `profileAuthoring`, `profileReviews` в `viewProfile`; ряды кнопок — в Ф9; C-DEBT-80 — правка до `visible` не нужна): набор достижений (студент — записи, ментор — `getUserMentoring`, автор — `listCourses`/`listModules` с `authorId` и `status`), открытый для нового (капитан), окна «🎓 Учёба», «🧑‍🏫 Менторство», «✍️ Авторство»; экран `reviewsAbout` (свой — `listMyReviews`, чужой — `listReviewsAbout`; `ReviewCardText` из `fe-peer-review-chat/public`)
 - [ ] Task: Red — `dmg-test-designer`: нет данных — нет достижения; человек со всеми тремя — три окна; окна — только факты, строка без данных скрыта; отзывы — листание, пусто свой и чужой
 - [ ] Task: Green — `dmg-ui-author` Sonnet; `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`
