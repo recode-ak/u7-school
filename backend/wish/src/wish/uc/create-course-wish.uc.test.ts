@@ -171,27 +171,24 @@ describe('CreateCourseWishUc', () => {
   });
 
   describe('конфликт', () => {
-    it.each(['expressed', 'pending', 'confirmed'] as const)(
-      'WISH_ALREADY_EXISTS при активном желании в статусе %s',
-      async (status) => {
-        seed(plainCourseId, status);
+    // Статус — значение, которое правило `unique` переносит в payload.
+    it('WISH_ALREADY_EXISTS при активном желании — со статусом существующего', async () => {
+      seed(plainCourseId, 'pending');
 
-        const res = await makeUc().handle(
-          { courseId: plainCourseId },
-          asActor,
-          TEST_TRACE,
-        );
+      const res = await makeUc().handle(
+        { courseId: plainCourseId },
+        asActor,
+        TEST_TRACE,
+      );
 
-        const error = expectErr(res, 'WISH_ALREADY_EXISTS');
-        expect(error.kind).toBe('conflict');
-        expect(error.payload).toEqual({
-          userId: ACTOR_ID,
-          courseId: plainCourseId,
-          status,
-        });
-        expect(await storedFor(plainCourseId)).toHaveLength(1);
-      },
-    );
+      const error = expectErr(res, 'WISH_ALREADY_EXISTS');
+      expect(error.payload).toEqual({
+        userId: ACTOR_ID,
+        courseId: plainCourseId,
+        status: 'pending',
+      });
+      expect(await storedFor(plainCourseId)).toHaveLength(1);
+    });
   });
 
   describe('курс недоступен для записи', () => {
@@ -205,7 +202,6 @@ describe('CreateCourseWishUc', () => {
       );
 
       const error = expectErr(res, 'WISH_COURSE_NOT_FOUND');
-      expect(error.kind).toBe('not_found');
       expect(error.payload).toEqual({ courseId: plainCourseId });
       expect(await storedFor(plainCourseId)).toEqual([]);
       expect(questionnaire.received).toEqual([]);

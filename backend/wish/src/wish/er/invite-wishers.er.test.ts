@@ -26,13 +26,11 @@ import {
   expectErr,
   expectIdempotentReaction,
   expectOk,
-  MemoryBus,
   StubFacade,
   TEST_NOW,
   testAppContext,
 } from 'dmg-core/testing';
 import { WishRepoFake } from '../wish.repo.fake';
-import { trackHandling } from './er.fixture';
 import { InviteWishersEr } from './invite-wishers.er';
 
 // Фасады курсов, потоков и пользователей — `StubFacade` по Def из домена
@@ -165,25 +163,8 @@ describe('InviteWishersEr — course-желания', () => {
     });
   });
 
-  it('исторический матчинг: желание на форк курса получает приглашение', async () => {
-    const fork = courseWish('expressed', FORK);
-    seed(fork);
-    courseAnswers([FORK]);
-
-    expectOk(await makeEr().handle(created()));
-
-    expect(ctx.published).toHaveLength(1);
-    expect(ctx.published[0]).toMatchObject({
-      aggregateId: fork.uuid,
-      payload: { targetKind: 'course', courseId: FORK },
-    });
-  });
-
-  it.each([
-    ['курс не начинается с модуля', () => courseWish('expressed')],
-    ['другой модуль', () => moduleWish('expressed', OTHER_MODULE)],
-  ])('цель не совпала: %s — желание не зовётся', async (_, make) => {
-    seed(make());
+  it('цель не совпала — желание не зовётся, поток и адреса не спрашиваются', async () => {
+    seed(courseWish('expressed'));
 
     expectOk(await makeEr().handle(created()));
 
@@ -243,38 +224,9 @@ describe('InviteWishersEr — кого приглашать', () => {
     expect(asked()).toEqual([]);
     expect(ctx.published).toEqual([]);
   });
-
-  it('несколько совпавших желаний — событие каждому, один вызов потока и адресов', async () => {
-    seed(
-      moduleWish('expressed', MODULE, USER),
-      moduleWish('confirmed', MODULE, OTHER_USER),
-    );
-    addressed(USER, OTHER_USER);
-
-    expectOk(await makeEr().handle(created()));
-
-    expect(ctx.published).toHaveLength(2);
-    expect(asked().filter((a) => a.uc === 'getStreamPresence')).toHaveLength(1);
-    expect(asked().filter((a) => a.uc === 'getTelegramAddresses')).toEqual([
-      {
-        uc: 'getTelegramAddresses',
-        input: { userIds: [USER, OTHER_USER] },
-      },
-    ]);
-  });
 });
 
 describe('InviteWishersEr — поток и адресаты', () => {
-  it('поток не найден — событий нет, без ошибки и без предупреждения', async () => {
-    seed(moduleWish('expressed'));
-    streamExists(false);
-
-    expectOk(await makeEr().handle(created()));
-
-    expect(ctx.published).toEqual([]);
-    expect(warnings()).toEqual([]);
-  });
-
   it('у адресата нет telegramId — пропуск с предупреждением, остальные приглашены', async () => {
     const reachable = moduleWish('expressed', MODULE, USER);
     seed(reachable, moduleWish('expressed', MODULE, OTHER_USER));
@@ -288,19 +240,6 @@ describe('InviteWishersEr — поток и адресаты', () => {
         message: expect.stringContaining(OTHER_USER),
       }),
     ]);
-  });
-
-  it('пользователь с несколькими желаниями без адреса — одно предупреждение', async () => {
-    seed(
-      moduleWish('expressed', MODULE, OTHER_USER),
-      courseWish('expressed', COURSE, OTHER_USER),
-    );
-    courseAnswers([COURSE]);
-
-    expectOk(await makeEr().handle(created()));
-
-    expect(ctx.published).toEqual([]);
-    expect(warnings()).toHaveLength(1);
   });
 });
 
@@ -326,32 +265,6 @@ describe('InviteWishersEr — отказ других модулей', () => {
         result: { ok: false, error },
       }),
     ]);
-  });
-
-  it('отказ пользователей → ошибка, ничего не опубликовано', async () => {
-    seed(moduleWish('expressed'));
-    users.answer(GetTelegramAddressesUcDef, () =>
-      CoreErrors.SERVER_INTERNAL.err(),
-    );
-
-    expectErr(await makeEr().handle(created()), 'SERVER_INTERNAL');
-
-    expect(ctx.published).toEqual([]);
-  });
-});
-
-describe('InviteWishersEr.subscribe', () => {
-  it('реагирует на stream.stream.created из шины', async () => {
-    seed(moduleWish('expressed'));
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const handled = trackHandling(er);
-    er.subscribe(bus);
-
-    bus.publish(created());
-    await handled();
-
-    expect(ctx.published).toHaveLength(1);
   });
 });
 

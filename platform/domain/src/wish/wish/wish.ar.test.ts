@@ -15,23 +15,6 @@ import type { WishStatus, WishTargetVo } from './wish.state';
 
 const restore = (status: WishStatus) => WishAr.restore(stored(status));
 
-describe('WishAr.create', () => {
-  it('новое желание в статусе из входа, без событий', () => {
-    const ar = expectOk(
-      WishAr.create(
-        { uuid: WISH, userId: USER, target, status: 'pending' },
-        T1,
-      ),
-    );
-    expect(ar.snapshot()).toEqual({
-      ...stored('pending'),
-      createdAt: T1,
-      updatedAt: T1,
-    });
-    expect(ar.pullEvents()).toEqual([]);
-  });
-});
-
 const POOLED = Object.keys(coursePools)[0] as string;
 
 describe('WishAr.createForCourse', () => {

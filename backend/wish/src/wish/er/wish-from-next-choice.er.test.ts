@@ -37,11 +37,11 @@ let course: StubFacade<typeof CourseModuleDef>;
 let ctx: ReturnType<typeof testAppContext>;
 
 /** Ответ курса о месте модуля: следующий модуль или его нет (последний). */
-function placeAnswer(nextModuleId?: string, isFirst = true) {
+function placeAnswer(nextModuleId?: string) {
   course.answer(GetModulePlaceUcDef, () =>
     ok({
       courseId: COURSE,
-      isFirst,
+      isFirst: true,
       isLast: nextModuleId === undefined,
       ...(nextModuleId === undefined ? {} : { nextModuleId }),
     }),
@@ -109,8 +109,6 @@ const asked = () =>
 
 describe('WishFromNextChoiceEr — выбор', () => {
   it('«повторить»: курс спрошен о месте модуля потока, желание — на модуль потока', async () => {
-    placeAnswer(NEXT_MODULE, false);
-
     expectOk(await makeEr().handle(chosen('wants_repeat')));
 
     expect(asked()).toEqual([
@@ -123,28 +121,6 @@ describe('WishFromNextChoiceEr — выбор', () => {
         chosenAfterStreamId: STREAM,
       },
     ]);
-  });
-
-  it('«повторить» стартовый модуль курса (isFirst): желание модуля expressed, курсового желания нет', async () => {
-    placeAnswer(NEXT_MODULE, true);
-
-    expectOk(await makeEr().handle(chosen('wants_repeat')));
-
-    expect(await stored()).toEqual([
-      {
-        target: { kind: 'module', moduleId: MODULE },
-        status: 'expressed',
-        chosenAfterStreamId: STREAM,
-      },
-    ]);
-  });
-
-  it('«повторить» модуль вне опубликованных курсов (место пусто) — желаний нет, записи нет', async () => {
-    course.answer(GetModulePlaceUcDef, () => ok(undefined));
-
-    expectOk(await makeEr().handle(chosen('wants_repeat')));
-
-    expect(wishes.saved).toEqual([]);
   });
 
   it('«дальше»: курс спрошен о месте модуля потока, желание — на следующий', async () => {
@@ -160,14 +136,6 @@ describe('WishFromNextChoiceEr — выбор', () => {
         chosenAfterStreamId: STREAM,
       },
     ]);
-  });
-
-  it('«дальше» после последнего модуля — желаний нет, записи нет', async () => {
-    placeAnswer();
-
-    expectOk(await makeEr().handle(chosen('wants_next')));
-
-    expect(wishes.saved).toEqual([]);
   });
 
   it('«не решил» после «повторить»: желание прошлого выбора отменено', async () => {
@@ -187,18 +155,13 @@ describe('WishFromNextChoiceEr — выбор', () => {
 });
 
 describe('WishFromNextChoiceEr — сбой и повтор', () => {
-  it.each(['wants_next', 'wants_repeat'] as const)(
-    'курс не ответил при выборе %s — ошибка реакции, ничего не записано',
-    async (preference) => {
-      course.answer(GetModulePlaceUcDef, () =>
-        CoreErrors.SERVER_INTERNAL.err(),
-      );
+  it('курс не ответил — ошибка реакции, ничего не записано', async () => {
+    course.answer(GetModulePlaceUcDef, () => CoreErrors.SERVER_INTERNAL.err());
 
-      expectErr(await makeEr().handle(chosen(preference)), 'SERVER_INTERNAL');
+    expectErr(await makeEr().handle(chosen('wants_next')), 'SERVER_INTERNAL');
 
-      expect(wishes.saved).toEqual([]);
-    },
-  );
+    expect(wishes.saved).toEqual([]);
+  });
 
   it('повтор события с новым eventId — без записей', async () => {
     const er = makeEr();

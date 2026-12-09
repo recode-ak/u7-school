@@ -46,15 +46,7 @@ new RepoContract<WishAr, WishState, WishRepo>({
   fake: () => new WishRepoFake(),
   sample: (uuid) =>
     expectOk(
-      WishAr.create(
-        {
-          uuid,
-          userId: USER,
-          target: courseTarget(COURSE),
-          status: 'expressed',
-        },
-        T0,
-      ),
+      WishAr.createForModule({ uuid, userId: USER, moduleId: COURSE }, T0),
     ),
   restore: WishAr.restore,
   queries: [

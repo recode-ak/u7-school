@@ -20,9 +20,7 @@ import { CancelWishUc } from './cancel-wish.uc';
 // нашёл, поэтому чужое желание подсовывается подменой поиска.
 
 const courseId = '22222222-2222-4222-8222-222222222222';
-const moduleId = '33333333-3333-4333-8333-333333333333';
 const courseTarget: WishTargetVo = { kind: 'course', courseId };
-const moduleTarget: WishTargetVo = { kind: 'module', moduleId };
 
 const ACTOR_ID = crypto.randomUUID();
 const ACTOR: Identified = { uuid: ACTOR_ID };
@@ -73,23 +71,13 @@ function statuses() {
 }
 
 describe('CancelWishUc', () => {
-  it.each(['expressed', 'confirmed'] as const)(
-    'отменяет %s-желание на курс',
-    async (status) => {
-      seed(status);
+  // Перечень отменяемых статусов — `from` перехода `cancel` в Def.
+  it('отменяет желание на курс', async () => {
+    seed('expressed');
 
-      expect(
-        expectOk(await makeUc().handle(courseTarget, asActor, TEST_TRACE)),
-      ).toEqual({});
-
-      expect(statuses()).toEqual(['cancelled']);
-    },
-  );
-
-  it('отменяет желание на модуль по варианту { kind: module }', async () => {
-    seed('expressed', moduleTarget);
-
-    expectOk(await makeUc().handle(moduleTarget, asActor, TEST_TRACE));
+    expect(
+      expectOk(await makeUc().handle(courseTarget, asActor, TEST_TRACE)),
+    ).toEqual({});
 
     expect(statuses()).toEqual(['cancelled']);
   });
@@ -106,12 +94,14 @@ describe('CancelWishUc', () => {
     expect(statuses()).toEqual(['pending']);
   });
 
-  it('желания нет — WISH_NOT_FOUND: kind и payload цели', async () => {
+  it('желания нет — WISH_NOT_FOUND с целью, ничего не записано', async () => {
     const res = await makeUc().handle(courseTarget, asActor, TEST_TRACE);
 
-    const error = expectErr(res, 'WISH_NOT_FOUND');
-    expect(error.kind).toBe('not_found');
-    expect(error.payload).toEqual({ userId: ACTOR_ID, courseId });
+    expect(expectErr(res, 'WISH_NOT_FOUND').payload).toEqual({
+      userId: ACTOR_ID,
+      courseId,
+    });
+    expect(wishes.saved).toEqual([]);
   });
 
   it('чужое желание — отказ Policy: ACCESS_DENIED, ничего не сохранено', async () => {

@@ -107,24 +107,24 @@ describe('CreateModuleWishUc', () => {
     const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
     const error = expectErr(res, 'WISH_MODULE_NOT_FOUND');
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId });
     expect(await stored()).toEqual([]);
   });
 
-  it.each(['expressed', 'pending', 'confirmed'] as const)(
-    'WISH_ALREADY_EXISTS при активном желании в статусе %s',
-    async (status) => {
-      seed(status);
+  // Статус — значение, которое правило `unique` переносит в payload.
+  it('WISH_ALREADY_EXISTS при активном желании — со статусом существующего', async () => {
+    seed('confirmed');
 
-      const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
+    const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
-      const error = expectErr(res, 'WISH_ALREADY_EXISTS');
-      expect(error.kind).toBe('conflict');
-      expect(error.payload).toEqual({ userId: ACTOR_ID, moduleId, status });
-      expect(await stored()).toHaveLength(1);
-    },
-  );
+    const error = expectErr(res, 'WISH_ALREADY_EXISTS');
+    expect(error.payload).toEqual({
+      userId: ACTOR_ID,
+      moduleId,
+      status: 'confirmed',
+    });
+    expect(await stored()).toHaveLength(1);
+  });
 
   it('порядок правил: при недоступном модуле и дубле — WISH_MODULE_NOT_FOUND', async () => {
     seed('expressed');

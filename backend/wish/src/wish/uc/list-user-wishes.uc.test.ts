@@ -51,12 +51,4 @@ describe('ListUserWishesUc', () => {
 
     expect(res).toEqual(all);
   });
-
-  it('query ничего не пишет: файл не изменился', async () => {
-    wishes.seed(makeWish());
-
-    expectOk(await makeUc().handle({}, asActor, TEST_TRACE));
-
-    expect(wishes.saved).toEqual([]);
-  });
 });

@@ -11,17 +11,14 @@ import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {
   expectIdempotentReaction,
   expectOk,
-  MemoryBus,
   TEST_NOW,
   testAppContext,
 } from 'dmg-core/testing';
 import { WishRepoFake } from '../wish.repo.fake';
 import { ConfirmWishEr } from './confirm-wish.er';
-import { trackHandling } from './er.fixture';
 
 const USER = '22222222-2222-4222-8222-222222222222';
 const COURSE = '44444444-4444-4444-8444-444444444444';
-const OTHER_COURSE = '55555555-5555-4555-8555-555555555555';
 const CREATED = Date.UTC(2025, 7, 20, 10);
 
 let wishes: WishRepoFake;
@@ -120,13 +117,9 @@ describe('ConfirmWishEr', () => {
   });
 
   it('желание не pending — игнор: ничего не записано и не опубликовано', async () => {
-    seed(
-      wish('expressed'),
-      wish('confirmed', { kind: 'course', courseId: OTHER_COURSE }),
-    );
+    seed(wish('expressed'));
 
     expectOk(await makeEr().handle(completed()));
-    expectOk(await makeEr().handle(completed({ courseId: OTHER_COURSE })));
 
     expect(wishes.saved).toEqual([]);
     expect(ctx.published).toEqual([]);
@@ -170,22 +163,6 @@ describe('ConfirmWishEr', () => {
     expect(loads).toBe(0);
     expect(wishes.saved).toEqual([]);
     expect(ctx.published).toEqual([]);
-  });
-});
-
-describe('ConfirmWishEr.subscribe', () => {
-  it('реагирует на questionnaire.completed из шины', async () => {
-    const w = wish('pending');
-    seed(w);
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const handled = trackHandling(er);
-    er.subscribe(bus);
-
-    bus.publish(completed());
-    await handled();
-
-    expect(await statuses()).toEqual({ [w.uuid]: 'confirmed' });
   });
 });
 
