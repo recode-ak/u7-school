@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
+import {
+  SetDirectChannelUcDef,
+  UserModuleDef,
+} from '@u7-scl/domain/user/contract';
+import { expectOk, testTrace } from 'dmg-core/testing';
 import { UiChatWorld } from '../helpers/ui-chat-world';
 
 // Кнопки старого механизма в сообщениях прошлых версий бота: любой код с
@@ -91,6 +96,16 @@ describe('старая кнопка в личном чате: «Кнопка у�
     '%s: один ответ, меню новым сообщением, домен не тронут, лог без данных',
     async (code, tg, menu) => {
       const person = world.person(tg);
+      // Первое личное обращение знакомого пишет признак `open` один раз;
+      // здесь он уже стоит, чтобы сравнение данных домена оставалось строгим.
+      expectOk(
+        await world.app.apiApp.dispatch(
+          UserModuleDef,
+          SetDirectChannelUcDef.command({ directChannel: 'open' }),
+          await world.app.userByTelegramId(tg),
+          testTrace(),
+        ),
+      );
       const old = await plant(tg, code);
       const domain = await domainFiles(world.app.fixtures.dbDir);
 

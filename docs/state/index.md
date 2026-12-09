@@ -72,7 +72,7 @@
 | Мессенджер приложения | 1 |
 | Вход беседы | 4 |
 | Точка входа | 5 |
-| Сигнал сообщества | 7 |
+| Сигнал сообщества | 4 |
 | Реакция сообщества | 7 |
 
 ### Мессенджер приложения
@@ -104,9 +104,6 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/signal-botAdded"></a>Бота добавили в сообщество `openSchoolBot/signal-botAdded` | Добавивший бота в группу сообщества получает роль подписчика. | signal: added | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
-| <a id="openSchoolBot/signal-joined"></a>Участник вступил в сообщество `openSchoolBot/signal-joined` | Вступивший в группу сообщества получает роль подписчика. | signal: joined | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
-| <a id="openSchoolBot/signal-left"></a>Участник вышел из сообщества `openSchoolBot/signal-left` | Вышедший из группы сообщества теряет роль подписчика. | signal: left | → Вызывает UC: [Выйти из сообщества](open-school/user/leaveCommunity.md) |
 | <a id="openSchoolBot/signal-studentJoinRequested"></a>Заявка на вступление в группу студентов `openSchoolBot/signal-studentJoinRequested` | Заявка в группу студентов: с основанием бот одобряет её сам, без основания — организаторам уходит заявка на решение. | signal: requested | → Вызывает UC: [Заявка на вход в группу студентов](open-school/stream/requestGroupJoin.md) |
 | <a id="openSchoolBot/signal-studentJoined"></a>Участник вступил в группу студентов `openSchoolBot/signal-studentJoined` | Вступление в группу студентов: с основанием — тишина, без основания и без решения организатора — уведомление организаторам об участнике без основания. | signal: joined | → Вызывает UC: [Принять вступление в группу студентов](open-school/stream/acceptGroupJoin.md) |
 | <a id="openSchoolBot/signal-studentLeft"></a>Участник вышел из группы студентов `openSchoolBot/signal-studentLeft` | Уход из группы студентов: у живой записи студента публикуется событие для ментора его потока. | signal: left | → Вызывает UC: [Принять уход из группы студентов](open-school/stream/acceptGroupLeave.md) |

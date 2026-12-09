@@ -24,7 +24,6 @@ import {
 import { GroupCommunity } from './group-community';
 import { GroupStreamTopics } from './group-stream-topics';
 import { LoggedUiObserver } from './logged-ui-observer';
-import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
   OPEN_SCHOOL_BOT_LOCALE,
@@ -37,7 +36,10 @@ import { OpenSchoolBotCodes } from './open-school-bot-codes';
 import { OpenSchoolBotViews } from './open-school-bot-views';
 import { OpenSchoolCommunities } from './open-school-communities';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
+import { SchoolOrganizers } from './school-organizers';
+import { SchoolPersonPlaces } from './school-person-places';
 import { StaleButtons } from './stale-buttons';
+import { StudentGroupGuard } from './student-group-guard';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
 
@@ -63,6 +65,7 @@ export class OpenSchoolBot {
   private readonly conversations: Conversations<Identified>;
   private readonly telegram: TelegramUpdates;
   private readonly guests: TelegramGuests;
+  private readonly guard: StudentGroupGuard;
   private readonly stale: StaleButtons;
   private readonly notifier: UiNotifier<Identified>;
   private readonly communities: OpenSchoolCommunities;
@@ -88,12 +91,11 @@ export class OpenSchoolBot {
       dispatch,
       context,
     });
-    const places: PersonPlaces = {
-      place: async () => ({
-        locale: OPEN_SCHOOL_BOT_LOCALE,
-        timeZone: school.timeZone,
-      }),
-    };
+    const places: PersonPlaces = new SchoolPersonPlaces({
+      callers: app.callers,
+      timeZone: school.timeZone,
+      locale: OPEN_SCHOOL_BOT_LOCALE,
+    });
     const messenger = new TelegramMessenger({ api, logger });
     const codes = OpenSchoolBotCodes.of(school);
     const views = OpenSchoolBotViews.of();
@@ -129,7 +131,6 @@ export class OpenSchoolBot {
         'OpenSchoolBot: группа сообщества школы и группа студентов — один и тот же чат',
       );
     }
-    const group = new GroupCommunity(handle, 'school', people);
     const students = new GroupCommunity(
       studentGroup,
       STUDENT_GROUP_KEY,
@@ -159,7 +160,6 @@ export class OpenSchoolBot {
     });
     this.communityBase = { messenger, dispatch, context };
     this.communities = new OpenSchoolCommunities({
-      school: this.communityOf(OPEN_SCHOOL_COMMUNITY, group),
       students: this.communityOf(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY, students),
       studentGroup,
     });
@@ -178,9 +178,15 @@ export class OpenSchoolBot {
       botAdminUuid: spec.botAdminUuid,
       channel,
       logger,
-      community: handle,
+      bot: spec.bot,
+    });
+    this.guard = new StudentGroupGuard({
+      callers: app.callers,
+      messenger,
+      organizers: new SchoolOrganizers({ api: app.apiApp, people, channel }),
       studentGroup,
       bot: spec.bot,
+      logger,
     });
   }
 
@@ -223,13 +229,15 @@ export class OpenSchoolBot {
   }
 
   /**
-   * Один апдейт Telegram: заглушка кнопок прежнего механизма, регистрация
-   * гостя, затем приём; не бросает, сбой — запись без данных.
+   * Один апдейт Telegram: заглушка кнопок прежнего механизма, личное
+   * обращение человека (регистрация, сверка), сторож группы студентов, затем
+   * приём; не бросает, сбой — запись без данных.
    */
   async receive(update: unknown): Promise<void> {
     try {
       const seen = await this.stale.intercept(update);
       await this.guests.register(seen);
+      if (!(await this.guard.admits(seen))) return;
       await this.telegram.receive(seen);
     } catch (error) {
       this.logger.error('OpenSchoolBot', 'сбой приёма апдейта', {

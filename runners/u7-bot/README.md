@@ -23,8 +23,12 @@ runners/u7-bot/
       update-keys.ts              # UpdateKeys — ключ очереди и признак личного апдейта
       chat-queues.ts              # ChatQueues — порядок апдейтов одного чата
       stale-buttons.ts            # StaleButtons — заглушка кнопок прошлых версий: ответ и вход /start
-      telegram-guests.ts          # TelegramGuests — регистрация гостя до приёма апдейта
-      open-school-communities.ts  # сообщество школы и студенческая группа: события групп
+      telegram-guests.ts          # TelegramGuests — личное обращение: регистрация, сверка ника и признака личного канала
+      student-group-guard.ts      # StudentGroupGuard — «в группе студентов нужен аккаунт»: заявка и прямое вступление
+      school-organizers.ts        # SchoolOrganizers — организаторы школы как адресаты Telegram
+      student-group-notices.ts    # StudentGroupNotices — тексты сторожа (D-DEBT-21)
+      school-person-places.ts     # SchoolPersonPlaces — зона и язык человека на показ экрана
+      open-school-communities.ts  # группа студентов: события группы
       group-community.ts          # привязка группы школы к сообществу
       group-stream-topics.ts      # темы потоков в группе
       telegram-people.ts          # человек Telegram по апдейту

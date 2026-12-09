@@ -13,7 +13,6 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 // Порядок апдейтов одного чата сохраняется.
 
 const DEV_TG = 999_111;
-const COMMUNITY = TEST_SCHOOL.communityGroup.id;
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
 const CHANGED = '✅ Уровень логирования изменён на: debug';
@@ -92,17 +91,6 @@ describe('dev-чат: подмена личности и команды пане
     expect(textsOf(dev)).toHaveLength(1);
     expect(dev.last().text).toContain('Текущая роль: ');
     expect(dev.last().text).toContain('/persona marina');
-  });
-
-  test('вступление dev в группу сообщества — без подмены: реальный аккаунт стал подписчиком, роли персоны не тронуты', async () => {
-    await world.receive(world.updates.joined(COMMUNITY, DEV_TG, DEV_TG));
-
-    const real = (await world.app.userByTelegramId(DEV_TG)).user.view();
-    expect(real.roles).toEqual(['GUEST', 'SUBSCRIBER']);
-    const persona = (
-      await world.app.userByTelegramId(personaOf('dev'))
-    ).user.view();
-    expect(persona.roles).not.toContain('SUBSCRIBER');
   });
 
   test('порядок: /persona ждёт, пока беседа того же чата ответит на нажатие', async () => {

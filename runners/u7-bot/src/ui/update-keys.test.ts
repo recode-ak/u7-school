@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import { privateBotStatus } from '../../tests/helpers/private-bot-status';
 import { UpdateKeys } from './update-keys';
 
 // Ключи приёма апдейта: чат — ключ очереди (`UpdateKeys.chat`), личный ли
@@ -80,6 +81,13 @@ describe('UpdateKeys.chat: ключ очереди', () => {
     expect(chatOf(make())).toBe(STUDENT_GROUP);
   });
 
+  test.each([['kicked'], ['member']] as const)(
+    'личный my_chat_member (%s) — ключ chat.id человека: блокировка и разблокировка не обгоняют друг друга',
+    (status) => {
+      expect(chatOf(privateBotStatus(PERSON, status))).toBe(PERSON);
+    },
+  );
+
   test.each([
     ['chat_member', () => updates.joined(FOREIGN, PERSON, PERSON)],
     ['my_chat_member', () => updates.botAdded(FOREIGN, PERSON)],
@@ -145,6 +153,12 @@ describe('UpdateKeys.isPrivate: личный апдейт', () => {
     ];
 
     expect(flags).toEqual([false, false, false]);
+  });
+
+  test('личный my_chat_member — не личный апдейт: подмена dev его не трогает', () => {
+    expect(UpdateKeys.isPrivate(privateBotStatus(PERSON, 'kicked'))).toBe(
+      false,
+    );
   });
 
   test('не апдейт и непригодная форма — не личный, не бросает', () => {

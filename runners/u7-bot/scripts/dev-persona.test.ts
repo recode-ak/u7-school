@@ -182,6 +182,29 @@ describe('DevPersonaSwitch.substitute (половина dmg-ui)', () => {
     expect(press.callback_query.message.chat.id).toBe(PERSONA_TG);
   });
 
+  test('подмена убирает ник автора: ник dev-аккаунта не должен попасть в запись персоны', () => {
+    const sw = new DevPersonaSwitch(DEV_TG);
+    const updates = new TestUpdates();
+    const dev = updates.text(DEV_TG, '/start');
+    const press = updates.press(DEV_TG, 'ab12', 3);
+    const withNick = <T extends { from: object }>(source: T) => ({
+      ...source,
+      from: { ...source.from, username: 'dev_account' },
+    });
+
+    const text = sw.substitute({
+      ...dev,
+      message: withNick(dev.message),
+    }) as ReturnType<TestUpdates['text']>;
+    const pressed = sw.substitute({
+      ...press,
+      callback_query: withNick(press.callback_query),
+    }) as ReturnType<TestUpdates['press']>;
+
+    expect(text.message.from).not.toHaveProperty('username');
+    expect(pressed.callback_query.from).not.toHaveProperty('username');
+  });
+
   test('чужой отправитель — без изменений, исходный апдейт не изменён', () => {
     const sw = new DevPersonaSwitch(DEV_TG);
     const updates = new TestUpdates();

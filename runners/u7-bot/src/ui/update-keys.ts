@@ -19,6 +19,8 @@ export const UpdateKeys = {
    * Ключ общей очереди: чат сообщения или нажатия, у нажатия без сообщения —
    * отправитель; у апдейта участников группы школы — `chat.id` своей группы
    * (очереди групп сообщества и студентов независимы); прочие группы — без ключа.
+   * Личный `my_chat_member` (блокировка и разблокировка бота) — ключ `chat.id`
+   * человека: события одного человека идут по порядку.
    */
   chat(
     update: unknown,
@@ -27,6 +29,8 @@ export const UpdateKeys = {
   ): number | undefined {
     const parsed = UpdateKeys.parse(update);
     if (parsed === undefined) return undefined;
+    const own = parsed.my_chat_member?.chat;
+    if (own?.type === 'private') return own.id;
     const member =
       parsed.chat_member?.chat.id ??
       parsed.my_chat_member?.chat.id ??

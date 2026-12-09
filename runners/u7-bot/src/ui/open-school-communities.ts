@@ -3,11 +3,9 @@ import type { OpenSchoolCommunitiesSpec } from './open-school-communities.types'
 import { RepeatSignals } from './repeat-signals';
 
 /**
- * Приём сигналов двух сообществ школы — отклонение от D-UI-59 («один
- * исполнитель на приложение»): `Communities` выбирает манифест только по виду
- * сигнала, поэтому у группы студентов своя. Сигнал группы студентов идёт
- * своему исполнителю (с отсевом повторов ухода), остальное, в том
- * числе чужие группы, — школьному; реакции подписывает `start`.
+ * Приём сигналов сообщества школы: сигнал группы студентов идёт её
+ * исполнителю (с отсевом повторов ухода), остальное — группа сообщества,
+ * чужие группы — тишина; реакции подписывает `start`.
  *
  * @see node_modules/dmg-ui/docs/decisions.md — D-UI-59, D-UI-60
  */
@@ -21,15 +19,12 @@ export class OpenSchoolCommunities {
   }
 
   /**
-   * Сигнал — исполнителю своей группы; повтор ухода в группе студентов
+   * Сигнал группы студентов — её исполнителю; повтор ухода в группе студентов
    * отсеян, повтор вступления — нет (домен идемпотентен, эхо исключения пакет
    * глушит). Бросок исполнителя — `error` узла бесед.
    */
   async receive(signal: CommunitySignal): Promise<void> {
-    if (signal.community !== this.spec.studentGroup) {
-      await this.spec.school.receive(signal);
-      return;
-    }
+    if (signal.community !== this.spec.studentGroup) return;
     if (!this.repeats.accept(signal)) return;
     await this.spec.students.receive(signal);
   }

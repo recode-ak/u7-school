@@ -6,6 +6,12 @@ import {
   StreamModuleDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
+import {
+  SetDirectChannelUcDef,
+  SetTimeZoneUcDef,
+  UserModuleDef,
+} from '@u7-scl/domain/user/contract';
+import { UserCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { BotWorld } from '../helpers/bot-world';
@@ -16,8 +22,11 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 // Группа студентов школы на `dmg-ui`: вступление постороннего — уведомление только
 // организаторам школы (менторы потоков его не получают), посторонний —
-// человек без любого основания остаться в группе (запись студента, выбор
-// «дальше», выпускник, роль школы); заявка на вход: с основанием бот
+// зарегистрированный человек без любого основания остаться в группе (запись
+// студента, выбор «дальше», выпускник, роль школы); человек без аккаунта
+// группой не регистрируется: вступившего напрямую бот убирает и сообщает
+// организатору, заявку отклоняет и просит сначала открыть бота, заблокировавшему
+// бота отклоняет молча; заявка зарегистрированного: с основанием бот
 // одобряет сам и организаторам тишина, без основания — одно сообщение со ссылкой
 // на экран заявки, «Принять» и «Отклонить» (с подтверждением) исполняет Telegram,
 // человеку бот не пишет; вошедшего в обход организатор исключает с экрана
@@ -50,9 +59,9 @@ const ROOKIE_TG = 1020; // «Новобранец» — зачислен (`enrol
 const QUITTER_TG = 1021; // «Бросивший» — запись `abandoned` в потоке 2
 const OLD_MENTOR_TG = 1022; // «Старый Ментор» — ведёт только завершённый поток
 const ORGANIZER_TG = 1030; // «Организатор» — организатор школы мира, не ментор
-const STRANGER_TG = 999_001; // профиля нет и не будет (не вступал)
-const NEWCOMER_TG = 424_242; // посторонний с именем и ником из Telegram
-const CONTROL_TG = 424_243; // контрольный посторонний: без ника
+const STRANGER_TG = 999_001; // аккаунта нет и не будет: бот его не регистрирует
+const NEWCOMER_TG = 424_242; // «Аскар», ник askar_zh: зарегистрирован, оснований в группе нет
+const CONTROL_TG = 424_243; // «Контроль», без ника: зарегистрирован, оснований в группе нет
 
 const ANDREY_USER_ID = '33333333-3333-3333-3333-333333333333';
 const ANDREY_RECORD = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
@@ -121,6 +130,21 @@ const GROUP_WORLD: WorldDefinition = {
       roles: ['GUEST'],
       registeredAt: 'T-90d',
     },
+    {
+      key: 'askar',
+      name: 'Аскар',
+      telegramId: NEWCOMER_TG,
+      roles: ['GUEST'],
+      registeredAt: 'T-3d',
+      nick: 'askar_zh',
+    },
+    {
+      key: 'control',
+      name: 'Контроль',
+      telegramId: CONTROL_TG,
+      roles: ['GUEST'],
+      registeredAt: 'T-3d',
+    },
   ],
   streams: [
     ...(CORE_EDUCATION_WORLD.streams ?? []),
@@ -186,43 +210,6 @@ const withText = (lines: readonly BotChatLine[], text: string) =>
 const labelsOf = (line: BotChatLine): string[] =>
   line.keyboard.flat().map((button) => button.text);
 
-/** Вступление `user` в группу `chat` с именем и ником из Telegram (профиль заведёт регистрация гостя). */
-const joinedAs = (
-  world: BotWorld,
-  chat: number,
-  user: number,
-  profile: { readonly first_name: string; readonly username?: string },
-) => {
-  const update = world.updates.joined(chat, user, user);
-  const member = { ...update.chat_member.new_chat_member.user, ...profile };
-  return {
-    ...update,
-    chat_member: {
-      ...update.chat_member,
-      from: member,
-      old_chat_member: { ...update.chat_member.old_chat_member, user: member },
-      new_chat_member: { ...update.chat_member.new_chat_member, user: member },
-    },
-  };
-};
-
-/** Заявка `user` в группу `chat` с именем и ником из Telegram (профиль заведёт регистрация гостя). */
-const requestedAs = (
-  world: BotWorld,
-  chat: number,
-  user: number,
-  profile: { readonly first_name: string; readonly username?: string },
-) => {
-  const update = world.updates.joinRequest(chat, user);
-  return {
-    ...update,
-    chat_join_request: {
-      ...update.chat_join_request,
-      from: { ...update.chat_join_request.from, ...profile },
-    },
-  };
-};
-
 /** Журнал ответов на заявку (`approve`/`decline`) человеку `tg` в группе `chat`. */
 const decisionsOf = (
   world: BotWorld,
@@ -281,7 +268,7 @@ describe('группа студентов: вступление и уход (Bot
   /** Контроль: посторонний вступил — Организатору одно сообщение. */
   const controlOutsider = async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Контроль' }),
+      world.updates.joined(STUDENT_GROUP, CONTROL_TG, CONTROL_TG),
     );
     await waitUntil(() => organizer().lines().length > 0);
     await Bun.sleep(QUIET_MS);
@@ -308,10 +295,7 @@ describe('группа студентов: вступление и уход (Bot
 
   test('посторонний вступил: организатору школы — ровно одно сообщение с именем и ником из профиля; менторам и прочим тишина', async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(() => organizer().lines().length > 0);
     await Bun.sleep(QUIET_MS);
@@ -366,9 +350,11 @@ describe('группа студентов: вступление и уход (Bot
   });
 
   test('повтор того же апдейта вступления — одно сообщение организатору', async () => {
-    const update = joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-      first_name: 'Аскар',
-    });
+    const update = world.updates.joined(
+      STUDENT_GROUP,
+      NEWCOMER_TG,
+      NEWCOMER_TG,
+    );
 
     await world.receive(update);
     await world.receive(update);
@@ -381,10 +367,7 @@ describe('группа студентов: вступление и уход (Bot
   test('вошёл, вышел и вошёл тем же аккаунтом: повторный вход после выхода — новый факт, два сообщения о постороннем, а в списке одна строка', async () => {
     const join = () =>
       world.receive(
-        joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-          first_name: 'Аскар',
-          username: 'askar_zh',
-        }),
+        world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
       );
 
     await join();
@@ -413,7 +396,7 @@ describe('группа студентов: вступление и уход (Bot
 
   test('вошёл и вышел: вышедшего в списке «Участники без основания» нет', async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(() => organizer().lines().length > 0);
     await world.receive(
@@ -621,7 +604,7 @@ describe('группа студентов: получатель без собе�
 
   test('организатор школы без Telegram: доставки ему нет, в логе warn; настоящему организатору уведомление доходит', async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(
       () =>
@@ -655,18 +638,11 @@ describe('группа студентов: заявки на вход (BotWorld)
 
   /** Заявка Аскара без основания: профиль заведёт регистрация гостя по заявке. */
   const askarRequests = () =>
-    world.receive(
-      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
-    );
+    world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
 
   /** Контроль: заявка постороннего без основания — Организатору одно сообщение. */
   const controlRequest = async () => {
-    await world.receive(
-      requestedAs(world, STUDENT_GROUP, CONTROL_TG, { first_name: 'Контроль' }),
-    );
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, CONTROL_TG));
     await waitUntil(() => organizer().lines().length > 0);
     await Bun.sleep(QUIET_MS);
   };
@@ -742,21 +718,8 @@ describe('группа студентов: заявки на вход (BotWorld)
     }
   });
 
-  test('заявка знакомого человека без основания (профиль уже есть): в уведомлении его имя из профиля', async () => {
-    await world.receive(world.updates.joinRequest(STUDENT_GROUP, GUEST_TG));
-    await waitUntil(() => organizer().lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(organizer().lines()).toHaveLength(1);
-    expect(organizer().last().text).toContain(
-      'Заявка в группу студентов: Гость.',
-    );
-  });
-
   test('повтор того же апдейта заявки — одно сообщение организатору', async () => {
-    const update = requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-      first_name: 'Аскар',
-    });
+    const update = world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG);
 
     await world.receive(update);
     await world.receive(update);
@@ -904,9 +867,7 @@ describe('группа студентов: два организатора и р
   });
 
   test('заявка без основания: Алексей — и ментор, и организатор — получает ровно одно сообщение, Организатор — одно, второй ментор — ничего', async () => {
-    await world.receive(
-      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
-    );
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
     await waitUntil(
       () =>
         world.person(MENTOR_TG).lines().length > 0 &&
@@ -921,7 +882,7 @@ describe('группа студентов: два организатора и р
 
   test('вошёл в обход: Алексей с двумя ролями — одно сообщение, Организатор — одно', async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(
       () =>
@@ -944,10 +905,7 @@ describe('группа студентов: исключение посторон
   /** Аскар вошёл в обход; организатор открыл «Участники без основания» по ссылке уведомления. */
   const openOutsiders = async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(() => organizer().lines().length > 0);
     await organizer().press(OUTSIDERS_LINK);
@@ -1017,10 +975,7 @@ describe('группа студентов: исключение посторон
     expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(1);
 
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(() => withText(organizer().lines(), OUTSIDER).length > 1);
     await Bun.sleep(QUIET_MS);
@@ -1053,19 +1008,14 @@ describe('группа студентов: ошибка Telegram не ломае
   const organizer = () => world.person(ORGANIZER_TG);
 
   const requestAndOpen = async () => {
-    await world.receive(
-      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
-    );
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
     await waitUntil(() => organizer().lines().length > 0);
     await organizer().press(REQUEST_LINK);
   };
 
   const joinAndOpen = async () => {
     await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+      world.updates.joined(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await waitUntil(() => organizer().lines().length > 0);
     await organizer().press(OUTSIDERS_LINK);
@@ -1162,5 +1112,175 @@ describe('группа студентов: ошибка Telegram не ломае
     ).toEqual([]);
     expect(organizer().last().text).toContain(NO_OUTSIDERS);
     expectOnlyWarn();
+  });
+});
+
+describe('группа студентов: человек без аккаунта (BotWorld)', () => {
+  let world: BotWorld;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+
+  /** Человек с аккаунтом: бот его создаёт только по личному обращению. */
+  const hasAccount = async (tg: number) =>
+    (await world.app.callers.resolveByTelegramId(tg, testTrace())) instanceof
+    UserCaller;
+
+  /** Контроль: зарегистрированный посторонний вступил — организатору прежнее «вошёл без основания». */
+  const controlOutsider = async () => {
+    const before = withText(organizer().lines(), OUTSIDER).length;
+    await world.receive(
+      world.updates.joined(STUDENT_GROUP, CONTROL_TG, CONTROL_TG),
+    );
+    await waitUntil(
+      () => withText(organizer().lines(), OUTSIDER).length > before,
+    );
+    await Bun.sleep(QUIET_MS);
+  };
+
+  /** Контроль: заявка зарегистрированного постороннего — организатору одно сообщение. */
+  const controlRequest = async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, CONTROL_TG));
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+  };
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-group-stranger-e2e', {
+      world: GROUP_WORLD,
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('вошёл по ссылке без аккаунта: бан и сразу разбан, организатору одно сообщение без «вошёл без основания», записи нет', async () => {
+    await world.receive(
+      world.updates.joined(STUDENT_GROUP, STRANGER_TG, STRANGER_TG),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      exclusionsOf(world, 'banChatMember', STUDENT_GROUP, STRANGER_TG),
+    ).toHaveLength(1);
+    expect(
+      exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, STRANGER_TG),
+    ).toHaveLength(1);
+    const methods = world.api.journal.map((call) => call.method);
+    expect(methods.indexOf('banChatMember')).toBeLessThan(
+      methods.indexOf('unbanChatMember'),
+    );
+    expect(organizer().lines()).toHaveLength(1);
+    const notice = organizer().last();
+    expect(notice.text).toMatch(/аккаунт/);
+    expect(notice.text).toContain('/start');
+    expect(notice.text).not.toContain(OUTSIDER);
+    for (const tg of [
+      MENTOR_TG,
+      MENTOR2_TG,
+      ANDREY_TG,
+      GUEST_TG,
+      STRANGER_TG,
+    ]) {
+      expect(world.person(tg).lines()).toEqual([]);
+    }
+    expect(await hasAccount(STRANGER_TG)).toBe(false);
+
+    await controlOutsider();
+
+    expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(1);
+    expect(organizer().last().text).toContain('Контроль');
+  });
+
+  test('заявка без аккаунта: отклонена, человеку одно сообщение «сначала открой бота», организатору тишина, записи нет', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, STRANGER_TG));
+    await waitUntil(() => world.person(STRANGER_TG).lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      decisionsOf(world, 'declineChatJoinRequest', STRANGER_TG),
+    ).toHaveLength(1);
+    expect(decisionsOf(world, 'approveChatJoinRequest', STRANGER_TG)).toEqual(
+      [],
+    );
+    expect(world.person(STRANGER_TG).lines()).toHaveLength(1);
+    const notice = world.person(STRANGER_TG).last();
+    expect(notice.text).toContain('/start');
+    expect(notice.text).toMatch(/заявк/);
+    expect(organizer().lines()).toEqual([]);
+    expect(await hasAccount(STRANGER_TG)).toBe(false);
+
+    await controlRequest();
+
+    expect(organizer().lines()).toHaveLength(1);
+    expect(organizer().last().text).toContain('Контроль');
+  });
+
+  test('заявка того, кто заблокировал бота: отклонена, ни одного сообщения, организатору тишина', async () => {
+    expectOk(
+      await world.app.apiApp.dispatch(
+        UserModuleDef,
+        SetDirectChannelUcDef.command({ directChannel: 'blocked' }),
+        await world.app.userByTelegramId(NEWCOMER_TG),
+        testTrace(),
+      ),
+    );
+
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(world.api.journal.filter((c) => c.method === 'sendMessage')).toEqual(
+      [],
+    );
+    expect(organizer().lines()).toEqual([]);
+
+    await controlRequest();
+
+    expect(organizer().lines()).toHaveLength(1);
+    expect(organizer().last().text).toContain('Контроль');
+  });
+});
+
+describe('группа студентов: время на экране в зоне человека (BotWorld)', () => {
+  let world: BotWorld;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+
+  beforeEach(async () => {
+    // Часы стоят на якоре мира: 2026-09-23 12:00 UTC.
+    world = await BotWorld.create('streams-group-zone-e2e', {
+      world: GROUP_WORLD,
+      clock: {},
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('экран заявки: зона не задана — время школы (Уральск), зона задана — время в зоне организатора', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
+    await waitUntil(() => organizer().lines().length > 0);
+    await organizer().press(REQUEST_LINK);
+
+    expect(organizer().last().text).toContain('Подана: 23.09.2026, 17:00');
+
+    expectOk(
+      await world.app.apiApp.dispatch(
+        UserModuleDef,
+        SetTimeZoneUcDef.command({ timeZone: 'Asia/Tokyo' }),
+        await world.app.userByTelegramId(ORGANIZER_TG),
+        testTrace(),
+      ),
+    );
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, CONTROL_TG));
+    await waitUntil(() => withText(organizer().lines(), 'Контроль').length > 0);
+    await organizer().press(REQUEST_LINK);
+
+    expect(organizer().last().text).toContain('Подана: 23.09.2026, 21:00');
   });
 });

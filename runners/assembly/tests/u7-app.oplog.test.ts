@@ -26,6 +26,8 @@ import {
 import {
   ListUsersUcDef,
   RegisterGuestUcDef,
+  SetDirectChannelUcDef,
+  SyncNickUcDef,
   UserModuleDef,
 } from '@u7-scl/domain/user/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
@@ -275,6 +277,22 @@ describe('U7App: лог операций — кодовое слово и отв
       admin,
       testTrace(),
     );
+    // Сверка ника и признака личного канала — от имени самого человека.
+    const person = new UserCaller(
+      userSubject({ uuid: registered.value.uuid, roles: ['GUEST'] }),
+    );
+    await app.apiApp.dispatch(
+      UserModuleDef,
+      SyncNickUcDef.command({ nick: OPEN.nick }),
+      person,
+      testTrace(),
+    );
+    await app.apiApp.dispatch(
+      UserModuleDef,
+      SetDirectChannelUcDef.command({ directChannel: 'open' }),
+      person,
+      testTrace(),
+    );
     await app.apiApp.dispatch(
       UserModuleDef,
       ListUsersUcDef.command({ name: OPEN.name }),
@@ -429,6 +447,8 @@ describe('U7App: лог операций — кодовое слово и отв
     const ops = parsed(lines).map((r) => `${r.module}.${r.op}`);
     for (const op of [
       'user.registerGuest',
+      'user.syncNick',
+      'user.setDirectChannel',
       'user.listUsers',
       'questionnaire.startQuestionnaire',
       'questionnaire.answer',
@@ -490,6 +510,7 @@ describe('U7App: лог операций — кодовое слово и отв
   test.each([
     { what: 'имя гостя', op: 'registerGuest', value: OPEN.name },
     { what: 'ник гостя', op: 'registerGuest', value: OPEN.nick },
+    { what: 'ник в syncNick', op: 'syncNick', value: OPEN.nick },
     {
       what: 'telegramId',
       op: 'registerGuest',

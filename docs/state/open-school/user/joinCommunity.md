@@ -12,7 +12,6 @@
 
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
-- ← Вызывает UC: [Бота добавили в сообщество](../../index.md#openSchoolBot/signal-botAdded), [Участник вступил в сообщество](../../index.md#openSchoolBot/signal-joined)
 
 ## Свойства
 

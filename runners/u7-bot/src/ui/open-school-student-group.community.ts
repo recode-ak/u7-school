@@ -15,14 +15,13 @@ import {
 import type { ChatCommunitySpec } from 'dmg-ui/chat-ui';
 
 /**
- * Манифест сообщества «группа студентов школы», отдельный от школьного: сигнал
- * `joined`/`left`/`requested` вызывает все манифесты своего вида с одним
- * ключом, а ключ `students` школьным UC не подходит. Объект один — для
- * `Communities` и графа (D-UI-60). Человека до сигнала регистрирует
- * `TelegramGuests` (вступившего и подавшего заявку), поэтому `strangers` у
- * сигналов нет.
+ * Манифест сообщества «группа студентов школы» — единственный у приложения:
+ * сообщество школы без манифеста, бот в его группе ничего не делает. Объект
+ * один — для `Communities` и графа (D-UI-60). Человека без аккаунта до сигнала
+ * отсекает `StudentGroupGuard` (заявку и прямое вступление), поэтому `strangers`
+ * у сигналов нет; зарегистрированного — пропускает.
  *
- * @see open-school-communities.ts — почему исполнителей два (D-UI-59)
+ * @see student-group-guard.ts
  */
 export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
   signals: [

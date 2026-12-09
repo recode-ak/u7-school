@@ -356,3 +356,155 @@
 Сомнение: правило «CODE-05» в каталоге `rules.md` отсутствует (есть CODE-01…04) → в брифе ссылаюсь на требование проекта «классы с зоной ответственности»; в первой редакции брифа ID CODE-05 указан ошибочно (исправлено здесь).
 Сомнение: `OpenSchoolCommunities` после снятия школы — прослойка над одним исполнителем и `RepeatSignals` → альтернатива: слить в `Communities` группы студентов → выгода: меньше классов; цена: перестройка сборки вне среза — оставлено.
 Навигация: «§ 5.1 process/agents.md» — не нашёл; § 5.1 — это `node_modules/dmg-core/docs/reference/testing.md` (TST-09), по нему и сверено.
+
+## Отчёт dmg-test-designer (Red)
+
+Статус: готово (Red-шаг среза runner-identity)
+
+Сделано: тесты по таблицам брифа написаны, затронутые файлы пересмотрены целиком. Прод-код не менял (`git status` по `platform/backend/frontend/runners/assembly/data/conductor` пуст). Не коммитил.
+
+Ожидаемые спеки, которые закрепили тесты (автору Green соблюдать или править тест):
+- `TelegramGuestsSpec` = `{ api, callers: { resolve, resolveByTelegramId }, botAdminUuid, channel, logger, bot }`, без `community` и `studentGroup`.
+- `StudentGroupGuardSpec` = `{ callers: Pick<…,'resolveByTelegramId'>, messenger, organizers: Pick<SchoolOrganizers,'peers'>, studentGroup: string, bot: number, logger }`.
+  - В тесте `messenger` — настоящий `TelegramMessenger` над `MemoryBotApi`.
+  - Сторож не должен звать `callers.resolve`.
+  - `StudentGroupNotices` в спеку не входит, тесты строят его не через неё.
+  - Метод: `admits(update: unknown): Promise<boolean>`.
+- `SchoolOrganizersSpec` = `{ api, people, channel }`, метод `peers(): Promise<string[]>`.
+- `SchoolPersonPlacesSpec` = `{ callers: Pick<…,'resolve'>, timeZone, locale }`, метод `place(uuid, trace)`.
+- `OpenSchoolCommunitiesSpec` = `{ students, studentGroup }`.
+
+Проверка тестов на пробной реализации: на временных заглушках гость, сторож, организаторы, `places`, сборка бота, `update-keys` и `dev-persona` дали 204 pass / 0 fail по всем 11 затронутым файлам. Заглушки удалены, исходные файлы возвращены `cp` из копий. `git status` показывает в прод-коде только удаления тестов и мои тесты.
+
+| Сценарий | Вид | Файл | Статус |
+|---|---|---|---|
+| Имя «как есть»: пробелы и отсутствие → «Без имени» + `'default'` (2) | red | `src/ui/telegram-guests.test.ts` | red по утверждению (сейчас «друг») |
+| Пригодное имя, ник из `username`, регистрация по тексту и нажатию, TAKEN, иной отказ, сбой поиска, бот-отправитель, чат ≠ `from.id`, не по схеме | характеризация | то же | green |
+| Из групп (5 форм × незнакомый и знакомый): ни регистрации, ни чтения, ни вызовов UC | red по Def | то же | green: в спеке нет групп, старый код их не знает |
+| Ник: смена → один `syncNick` от человека, админ не тронут; ник снят; отказ сверки → `warn` с кодом, второй UC выполнен | red | то же | red по утверждению (3). «Без смены» (2) — green |
+| Признак `open`: первое обращение, одно чтение на обращение, повтор без вызовов, разблокировка по сообщению и нажатию, отказ UC → `warn` | red | то же | red по утверждению (6) |
+| Личный `my_chat_member`: `kicked`, `member`, повтор | red | то же | red по утверждению (3). Незнакомый (2) и не про бота / чат ≠ `from` / `left` (3) — green |
+| Заявка и прямое вступление (47 тестов) | red по Def | `src/ui/student-group-guard.test.ts` | red по импорту |
+| Организаторы как адресаты (4: с профилем, без профиля, пусто, запрос отклонён) | red по Def | `src/ui/school-organizers.test.ts` | red по импорту |
+| Зона человека (4: задана, не задана, гость, сбой резолвера вверх) | red по Def | `src/ui/school-person-places.test.ts` | red по импорту |
+| Сообщество: вступил, вышел, бота добавили, заявка → роли и версия те же, бот молчит | red | `src/ui/open-school-bot-community.test.ts` (один `test.each`) | red по утверждению (3); «заявка» green |
+| Своя группа → исполнителю; не своя (5 вариантов) → тишина; повтор ухода отсеян, повтор вступления проходит; `start`/`stop` | red | `src/ui/open-school-communities.test.ts` | red по утверждению (5 «тишина»), остальные 7 green |
+| Ключ очереди личного `my_chat_member`; `isPrivate` его не считает личным | red + характеризация | `src/ui/update-keys.test.ts` | red по утверждению (2); `isPrivate` green |
+| Подмена автора убирает `username` | red | `scripts/dev-persona.test.ts` | red по утверждению (1) |
+| Незарегистрированный вступил по ссылке; заявка без аккаунта; заявка заблокировавшего бота; экран заявки в зоне организатора | red | `tests/e2e/streams-group.e2e.test.ts` | red по утверждению (4) |
+| Поведение зарегистрированных на персонах мира | характеризация | то же | green (38) |
+| `ключ школы` у `GroupCommunity` убран | — | `src/ui/group-community.test.ts` | green (8) |
+
+Что красное:
+- По импорту: `student-group-guard.test.ts`, `school-organizers.test.ts`, `school-person-places.test.ts`. В полном прогоне раннера они дают 3 `error`.
+- По утверждению: 29 тестов, все новые или переписанные по брифу: гость 14, communities 5, community-бот 3, `update-keys` 2, `dev-persona` 1, e2e 4.
+- Остальное зелёное: `bun test runners/u7-bot` = 1142 pass / 32 fail (29 по утверждению + 3 по импорту).
+
+Судьба тестов затронутого модуля:
+
+| Файл → тест | Решение | Что защищал → где покрыто / почему не нужно |
+|---|---|---|
+| `telegram-guests.test.ts` (9) | переписан (35 тестов) | личный текст, нажатие, знакомый, TAKEN, иной отказ, сбой поиска, бот, чат ≠ `from` остались; «группа, `from.id` ≠ `chat.id` и бот» разделён: группа ушла в `test.each` «из групп»; «пустой first_name → друг» → «Без имени» |
+| `telegram-guests.community.test.ts` (25) | удалён | регистрация вступившего и добавившего бота, разбор статусов группы, бот-участник, чужая группа — отменённое поведение; отрицательное → `test.each` «из групп»; TAKEN и иной отказ — личные тесты; `my_chat_member` не про бота → сценарий признака; «не по схеме» → тест «не по схеме»; разбор статусов группы → `student-group-guard.test.ts` (вступление, переходы) |
+| `telegram-guests.student-group.test.ts` (11) | удалён | регистрация по вступлению и заявке, имя и ник из `from` заявки, бот-заявка — отменено; заявка в иную группу, точное сравнение id → `student-group-guard.test.ts` («апдейты мимо правила»); бота добавили в группу студентов → «из групп» |
+| `open-school-bot-community.test.ts` (14) | сведён к одному `test.each` (4) | роли подписчика, регистрация гостя, повтор на новой сборке, отказ UC, лог группы — UC и манифест сняты; новый тест «ничего не меняется» |
+| `open-school-communities.test.ts` (13) | переписан (12) | школьный исполнитель и его тесты убраны; чужая группа теперь тишина; повторы и `start`/`stop` остались |
+| `open-school-communities.community.test.ts` (16) | удалён | декларации манифеста и объединения — TST-09, состав держат `docs/state` и `arch:check`; поведение → `streams-group.e2e.test.ts` |
+| `group-community.test.ts` (18) | половина убрана (8) | строки школьного ключа; оставлена группа студентов |
+| `tests/e2e/community-groups.e2e.test.ts` (3) | файл удалён | сообщество → `open-school-bot-community.test.ts`; незнакомый в группе студентов → e2e сторожа |
+| `tests/e2e/dev-persona.e2e.test.ts` | удалён тест «вступление dev в группу сообщества» (+ неиспользуемая константа) | группы не подменяются — `update-dispatcher.test.ts:239-248`; роль `SUBSCRIBER` отменена |
+| `streams-group.e2e.test.ts` | адаптирован, −1 дубль, +4 новых | `NEWCOMER_TG`, `CONTROL_TG` стали персонами `GROUP_WORLD`; `joinedAs`/`requestedAs` убраны. Удалён «заявка знакомого человека без основания (профиль уже есть)»: «имя из профиля, а не из Telegram» теперь проверяет основной тест заявки (в апдейте «Тест», в уведомлении «Аскар»); формат без ника держат снимки видов |
+
+Новый файл: `tests/helpers/private-bot-status.ts` (`privateBotStatus(user, 'kicked' | 'member')`, константа `PRIVATE_STATUS_BOT`).
+
+Сценарии, которые должны пережить перенос: заявка зарегистрированного (одобрение, решения организатора), вступление, уход, исключение зарегистрированного и ошибки Telegram в `streams-group.e2e.test.ts` (38 green); `repeat-signals`, `telegram-people`, `update-dispatcher`, `open-school-bot.student-group` без правок.
+
+Расхождений с эталоном поведения нет.
+
+Дубль вне границ: `update-keys.test.ts` — «события участников групп — не личные» и новый тест «личный `my_chat_member` — не личный апдейт» оба держат `isPrivate`. Оставил отдельным (Р-12 требует закрепить), объединить можно.
+
+Проверки:
+- `bunx biome check runners/u7-bot` — чисто (169 файлов).
+- `tsc --noEmit` в `runners/u7-bot` — ошибки только от ещё не сделанной реализации:
+  - нет модулей `school-organizers`, `school-organizers.types`, `school-person-places`, `school-person-places.types`, `student-group-guard`, `student-group-guard.types`;
+  - обязательное `school` в `OpenSchoolCommunitiesSpec`;
+  - обязательное `community` в `TelegramGuestsSpec`;
+  - два следствия отсутствующего модуля: `implicit any` в `student-group-guard.test.ts:171`.
+- `bun test scripts/ui-file-names.test.ts` (NM-01) красный, пока нет `student-group-guard.ts`, `school-organizers.ts`, `school-person-places.ts` — уйдёт на Green.
+- Отдельные прогоны по файлам: `telegram-guests` 21 pass / 14 fail; `open-school-bot-community` 1 / 3; `open-school-communities` 7 / 5; `group-community` 8 / 0; `update-keys` 20 / 2; `dev-persona.test` 19 / 1; `dev-persona.e2e` 6 / 0; `streams-group.e2e` 38 / 4.
+
+Отклонения:
+- Два файла удалил `git rm` (`telegram-guests.community.test.ts`, `telegram-guests.student-group.test.ts`), поэтому удаление уже в индексе. Остальное удалено обычным `rm`.
+- Добавил сверх таблицы брифа: тест «запрос списка отклонён → пусто» у `SchoolOrganizers` (из Р-6) и тест «сбой резолвера идёт вверх» у `SchoolPersonPlaces` (из Р-10).
+
+Эскалации: нет.
+
+Сомнение:
+- Р-3 и Р-2 → сверка ника на личном `my_chat_member` не определена: в этом апдейте `from` несёт `username`, и если сверять ник и там, у человека с ником он снимется при пустом `username` → альтернатива: сверять ник только по сообщению и нажатию (я так и предполагаю) → выгода: нет побочной записи при блокировке бота; тесты `my_chat_member` взяли человека без ника, так что обе реализации проходят. Решение за автором Green.
+- Р-14, e2e с зоной → тест «экран в зоне человека» опирается на часы мира (`clock: {}` = якорь 2026-09-23 12:00 UTC, Уральск 17:00, Токио 21:00) и на экран «Заявка в группу студентов» → альтернатива: другой экран с моментом времени, если автор поменяет формат `GroupMoment`.
+
+Навигация: нет (все файлы найдены по пути «бриф → код»).
+
+## Отчёт dmg-api-author (Green, первый прогон)
+
+Статус: эскалация. Код готов, но гейт и `bun run check` красные: падают 4 теста вне моих границ. Тест `telegram-guests.test.ts:180` с `string | undefined` против `'default' | 'given'` у меня не воспроизвёлся: `tsc` чистый.
+
+## Эскалация для dmg-test-designer
+Файл `runners/u7-bot/tests/e2e/stale-buttons.e2e.test.ts`, тест `старая кнопка в личном чате: «Кнопка устарела.» и меню > <код>: один ответ, меню новым сообщением, домен не тронут, лог без данных`.
+- Красных 4: `school:hub:open:~1`, `app:main-menu`, `stream:inactivity:drop-student-confirm:…`, `questionnaire:fill:resume:…`.
+- Падает проверка `expect(await domainFiles(dbDir)).toEqual(domain)` (строка ~106).
+- Причина: `StaleButtons.intercept` превращает нажатие в личное обращение. `TelegramGuests` по брифу пишет `directChannel: 'open'` один раз на человека, у которого признака ещё нет. В `users.json` появляется версия 1 и поле `directChannel`.
+- Это ожидаемое новое поведение (бриф, «Изменения видимого поведения»), а не дефект кода. Тест его не учитывает.
+- Предлагаю: перед снимком `domain` дать человеку один раз обратиться, чтобы признак уже стоял. Либо исключить из сравнения `users.json`, либо ждать от домена только «ничего сверх признака».
+- Я этот тест не правил: он вне моих границ.
+
+Других красных нет: `bun test` целиком даёт 1222 pass, 4 fail (те самые) из 1226.
+
+## Сделано
+Код, `runners/u7-bot/src/ui`:
+- `telegram-guests.ts` и `.types.ts` переписаны (типы `KnownPerson`, `PrivateContact`, `DirectChannelTarget`).
+  - Личное обращение: сообщение или нажатие регистрирует незнакомого с сырым `first_name` (ключ `name` только если он задан).
+  - Личный `my_chat_member` про бота (`kicked` → `blocked`, `member` → `open`) незнакомого не регистрирует.
+  - Для знакомого одно чтение. Ник сверяется на любом личном обращении, в том числе на `my_chat_member` (`syncNick` при расхождении), затем признак канала. Оба вызова идут от имени `known`.
+  - Отказ сверки даёт `warn` с кодом и именем UC, без данных человека.
+  - Групп класс не знает.
+- Новые файлы:
+  - `student-group-guard.ts` и `.types.ts`: заявка и прямое вступление, `admits(update)`.
+  - `student-group-notices.ts`: тексты 1–4 по брифу, `TextBuilder`, без `MdText`.
+  - `school-organizers.ts` и `.types.ts`: `SystemCaller` с ref `openSchoolBot/studentGroupGuard`, `ListSchoolOrganizersUcDef` через `StreamModuleDef`, дальше `TelegramPeople.peerOf`. Повторы убираются, отказ запроса даёт `[]`.
+  - `school-person-places.ts` и `.types.ts`: `implements PersonPlaces`, зона человека или зона школы.
+- `open-school-bot.ts`: убрано школьное сообщество (`group`, `OPEN_SCHOOL_COMMUNITY`), `places` теперь `SchoolPersonPlaces`, добавлен `guard`. Порядок в `receive`: stale → guests → `guard.admits` (при `false` выход) → telegram.
+- Удалены `open-school-bot.community.ts` и `open-school-communities.community.ts`. Граф берёт `OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY`.
+- `open-school-communities.ts` и `.types.ts`: поле `school` убрано, чужая или сообщественная группа ведёт к тишине.
+- `group-community.types.ts`: `CommunityKey = StudentGroupKey`.
+- `open-school-bot.const.ts`: `TELEGRAM_GUEST_DEFAULT_NAME` убрана.
+- `open-school-student-group.community.ts`: изменена только шапка.
+- `update-keys.ts`: личный `my_chat_member` получает ключ `chat.id`.
+- `scripts/dev-persona.ts`: `substitute` убирает `from.username`.
+- Тест сборки: `runners/assembly/tests/u7-app.oplog.test.ts` (Р-17).
+  - Добавлены `syncNick` и `setDirectChannel` от `UserCaller` между регистрацией и `ListUsers`, обе операции в список «лог не пуст» и строка «ник в syncNick» в таблицу.
+  - Отступление от брифа: `setDirectChannel` вызван со значением `'open'`, а не `'blocked'`. С `blocked` падал `sendMessage` соседнего блока, потому что адресат стал недостижим.
+  - Результат: 23 pass.
+- Документы: `runners/u7-bot/README.md`, `docs/architecture/frontend.md` (порядок `receive`, фраза про D-DEBT-21, «группы студентов»), `docs/architecture/ui-module.md`.
+- Долг: D-DEBT-20, D-DEBT-21, D-DEBT-22 добавлены в `roadmap/debt/product.md`, «Последний выданный ID» теперь D-DEBT-22. `platform/domain/docs/school.md` не правил.
+- Выполнено `bun run graph && bun run docs:gen`. Изменены `docs/state/index.md`, `joinCommunity.md`, `leaveCommunity.md`.
+
+## Отклонения
+- Бриф называет в документах `frontend.md:34` («группы студентов») и `ui-module.md:59`. Фактически строка про две `Communities` была в `ui-module.md`, а в `frontend.md` правился только пункт события групп. Правки сделаны по месту.
+- В индекс git попали две удалённые мной реализации (`git rm --cached` по ошибке, показаны как `D ` в статусе). Файлы с диска удалены. Коммитов и сбросов не делал.
+
+## Проверки
+- `bunx tsc --noEmit`: чисто.
+- `bunx biome check`: ошибок нет. 4 предупреждения `noUnusedImports` в `platform/**`; я эти файлы не трогал.
+- `arch:check`: нарушений 0.
+- `docs:check`, `docs:links`, `docs:gen --check`, `tslint`, `dmg:check`, `agents:check`, `gen:e2e`: зелёные.
+- `bun test runners/u7-bot`: 1222 pass, 4 fail (эскалация выше). Было 32 красных, теперь 4, все вне Green.
+- `u7-app.oplog.test.ts`: 23 pass.
+- `bun run scripts/agent-gate.ts` и `bun run check`: красные только из-за этих 4 тестов.
+- Критерии 2, 7, 8 по `grep`: `TELEGRAM_GUEST_DEFAULT_NAME`, `'друг'`, `OPEN_SCHOOL_COMMUNITY(IES)`, `JoinCommunityUcDef`, `LeaveCommunityUcDef` и `place: async () =>` в `runners` не найдены.
+- `git diff --stat -- platform backend frontend runners/assembly/src`: пуст. `data/` не трогал.
+
+## Сомнения
+- `open-school-bot.ts` → `StudentGroupGuard` импортирует `OpenSchoolBotUiAppDef` ради имени канала для `Trace`. В спеке сторожа канала нет. Альтернатива: добавить `channel` в `StudentGroupGuardSpec`, но тесты спеку закрепили без него. Выгода и цена: связь с ui-app слабая, менять не стал.
+- Если чтение добавившего падает уже после удаления вошедшего, внешний `catch` пишет «сбой чтения человека» и возвращает `false`. Организаторам при этом не сообщается. Тесты этот случай не покрывают, поведение осталось по Р-4/Р-8.
+- Текст 3 («кто добавил, не знаю») уходит организаторам и тогда, когда добавивший известен, но недостижим или сообщение ему не дошло. Тест требует лишь «сообщения организаторам». Текст в такой ситуации чуть неточен. Это решение автора текстов по `docs/ux.md`.

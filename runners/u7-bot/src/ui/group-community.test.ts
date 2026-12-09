@@ -1,35 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
 import { GroupCommunity } from './group-community';
-import type { CommunityKey } from './group-community.types';
 
-// Порты перевода `Communities`: ключ домена у группы сообщества, личность
-// Telegram ↔ uuid делегирует `TelegramPeople`. Ключ приходит параметром —
-// школа и группа студентов школы отличаются только им.
+// Порты перевода `Communities`: ключ домена у группы студентов, личность
+// Telegram ↔ uuid делегирует `TelegramPeople`. Ключ приходит параметром.
 
 const HANDLE = '-100987654321';
 const OTHER = '-100123456789';
 const UUID = '00000000-0000-4000-8000-0000000a0001';
 const MEMBER = '1003';
 
-/** Ключи двух групп: школы (`user`) и группы студентов школы (`stream`). */
-const KEYS: readonly [CommunityKey, string][] = [
-  ['school', 'ключ школы'],
-  [STUDENT_GROUP_KEY, 'ключ группы студентов'],
-];
-
 /** Группы, которые ключа этой группы не получают. */
 const FOREIGN_HANDLES: readonly [string, string][] = [
-  ['другая группа (ключ школы или соседней группы)', OTHER],
+  ['другая группа', OTHER],
   ['пустой handle', ''],
 ];
 
-/** Ключи, которые группы этой группы не получают: в том числе ключ соседней. */
-const foreignKeys = (key: CommunityKey): readonly [string, string][] => [
-  [
-    key === 'school' ? 'ключ группы студентов' : 'ключ школы',
-    key === 'school' ? STUDENT_GROUP_KEY : 'school',
-  ],
+/** Ключи, которые группы этой группы не получают. */
+const FOREIGN_KEYS: readonly [string, string][] = [
   ['прочий ключ', 'streams'],
   ['пустой ключ', ''],
 ];
@@ -50,35 +38,32 @@ const peopleStub = () => {
   };
 };
 
-const communityWith = (key: CommunityKey, telegram = peopleStub()) =>
-  new GroupCommunity(HANDLE, key, telegram);
+const communityWith = (telegram = peopleStub()) =>
+  new GroupCommunity(HANDLE, STUDENT_GROUP_KEY, telegram);
 
-describe.each(KEYS)('GroupCommunity: %s (%s)', (key) => {
+describe('GroupCommunity: группа студентов', () => {
   describe('ключ и группа', () => {
     test('keyOf: своя группа → ключ домена', async () => {
-      expect(await communityWith(key).keyOf(HANDLE)).toBe(key);
+      expect(await communityWith().keyOf(HANDLE)).toBe(STUDENT_GROUP_KEY);
     });
 
     test.each(FOREIGN_HANDLES)('keyOf: %s — ключа нет', async (_, handle) => {
-      expect(await communityWith(key).keyOf(handle)).toBeUndefined();
+      expect(await communityWith().keyOf(handle)).toBeUndefined();
     });
 
     test('handleOf: свой ключ → группа', async () => {
-      expect(await communityWith(key).handleOf(key)).toBe(HANDLE);
+      expect(await communityWith().handleOf(STUDENT_GROUP_KEY)).toBe(HANDLE);
     });
 
-    test.each(foreignKeys(key))(
-      'handleOf: %s — группы нет',
-      async (_, foreign) => {
-        expect(await communityWith(key).handleOf(foreign)).toBeUndefined();
-      },
-    );
+    test.each(FOREIGN_KEYS)('handleOf: %s — группы нет', async (_, foreign) => {
+      expect(await communityWith().handleOf(foreign)).toBeUndefined();
+    });
   });
 
   describe('личность Telegram ↔ uuid', () => {
     test('people делегирует uuidOf: известный — uuid, неизвестный — undefined', async () => {
       const telegram = peopleStub();
-      const community = communityWith(key, telegram);
+      const community = communityWith(telegram);
 
       expect(await community.people(MEMBER)).toBe(UUID);
       expect(await community.people('424242')).toBeUndefined();
@@ -87,7 +72,7 @@ describe.each(KEYS)('GroupCommunity: %s (%s)', (key) => {
 
     test('members делегирует peerOf: известный — личный чат, неизвестный — undefined', async () => {
       const telegram = peopleStub();
-      const community = communityWith(key, telegram);
+      const community = communityWith(telegram);
 
       expect(await community.members(UUID)).toBe(MEMBER);
       expect(

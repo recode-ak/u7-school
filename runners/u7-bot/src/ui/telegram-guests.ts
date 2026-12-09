@@ -1,13 +1,19 @@
 import {
   RegisterGuestUcDef,
+  SetDirectChannelUcDef,
+  SyncNickUcDef,
   UserErrors,
   UserModuleDef,
 } from '@u7-scl/domain/user/contract';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import * as v from 'valibot';
-import { TELEGRAM_GUEST_DEFAULT_NAME } from './open-school-bot.const';
-import type { GuestSender, TelegramGuestsSpec } from './telegram-guests.types';
+import type {
+  GuestSender,
+  KnownPerson,
+  PrivateContact,
+  TelegramGuestsSpec,
+} from './telegram-guests.types';
 
 const SenderSchema = v.looseObject({
   id: v.pipe(v.number(), v.integer()),
@@ -23,27 +29,17 @@ const SourceSchema = v.looseObject({
   chat: ChatSchema,
 });
 
-const MemberSchema = v.looseObject({
-  user: SenderSchema,
-  status: v.string(),
-  is_member: v.optional(v.boolean()),
-});
-
-const MemberUpdateSchema = v.looseObject({
+const BotStatusSchema = v.looseObject({
   chat: ChatSchema,
   from: SenderSchema,
-  new_chat_member: MemberSchema,
-});
-
-const JoinRequestSchema = v.looseObject({
-  chat: ChatSchema,
-  from: SenderSchema,
+  new_chat_member: v.looseObject({
+    user: SenderSchema,
+    status: v.string(),
+  }),
 });
 
 const UpdateSchema = v.looseObject({
-  chat_member: v.optional(MemberUpdateSchema),
-  my_chat_member: v.optional(MemberUpdateSchema),
-  chat_join_request: v.optional(JoinRequestSchema),
+  my_chat_member: v.optional(BotStatusSchema),
   message: v.optional(SourceSchema),
   callback_query: v.optional(
     v.looseObject({
@@ -53,29 +49,25 @@ const UpdateSchema = v.looseObject({
   ),
 });
 
-/** Статусы «в группе»; `restricted` — только с `is_member`. */
-const IN_GROUP = ['member', 'administrator', 'creator'];
-
 type ParsedUpdate = v.InferOutput<typeof UpdateSchema>;
 type ParsedSender = v.InferOutput<typeof SenderSchema>;
-type ParsedMember = v.InferOutput<typeof MemberSchema>;
 
 /**
- * Регистрация гостя до приёма апдейта: личный чат (`from.id === chat.id`),
- * вступивший (`chat_member`) в группу сообщества или студентов, подавший
- * заявку (`chat_join_request`) в группу студентов и добавивший бота
- * (`my_chat_member`) в группу сообщества; бот-участник не регистрируется.
- * Сырой апдейт разбирается схемой, типам транспорта класс не верит.
- * Не бросает: отказ или сбой — запись без данных человека. Единственная копия
- * правил регистрации гостя.
+ * Личное обращение человека к боту до приёма апдейта: регистрация
+ * незнакомого (от имени админа бота, имя и ник как в Telegram), сверка ника и
+ * признака личного канала знакомого (от его имени). Обращение — сообщение или
+ * нажатие в личном чате и личный `my_chat_member` про бота проекта; группы
+ * класс не знает. Сырой апдейт разбирается схемой, типам транспорта класс не
+ * верит. Не бросает: отказ или сбой — запись без данных человека. Правила имени,
+ * ника и признака — в домене `user`.
  */
 export class TelegramGuests {
   constructor(private readonly spec: TelegramGuestsSpec) {}
 
   async register(update: unknown): Promise<void> {
     try {
-      const sender = this.senderOf(update);
-      if (sender !== undefined) await this.ensure(sender);
+      const contact = this.contactOf(update);
+      if (contact !== undefined) await this.ensure(contact);
     } catch (error) {
       this.spec.logger.error('TelegramGuests', 'сбой регистрации гостя', {
         error: error instanceof Error ? error.name : typeof error,
@@ -83,102 +75,136 @@ export class TelegramGuests {
     }
   }
 
-  private senderOf(update: unknown): GuestSender | undefined {
+  private contactOf(update: unknown): PrivateContact | undefined {
     const parsed = v.safeParse(UpdateSchema, update);
     if (!parsed.success) return undefined;
-    return this.privateSender(parsed.output) ?? this.groupSender(parsed.output);
+    return this.speech(parsed.output) ?? this.botStatus(parsed.output);
   }
 
-  private privateSender(update: ParsedUpdate): GuestSender | undefined {
+  /** Сообщение или нажатие в личном чате: человек пишет боту сам. */
+  private speech(update: ParsedUpdate): PrivateContact | undefined {
     const { message, callback_query: press } = update;
     const from = message?.from ?? press?.from;
     const chat = message?.chat ?? press?.message?.chat;
     if (from === undefined || chat === undefined) return undefined;
     if (chat.type !== 'private' || from.id !== chat.id) return undefined;
-    return TelegramGuests.guest(from);
-  }
-
-  /**
-   * Группы школы: вступивший (`chat_member`) — в обеих, подавший заявку
-   * (`chat_join_request`) — в группе студентов, добавивший бота
-   * (`my_chat_member`) — в сообществе.
-   */
-  private groupSender(update: ParsedUpdate): GuestSender | undefined {
-    const {
-      chat_member: joined,
-      my_chat_member: own,
-      chat_join_request: request,
-    } = update;
-    if (request !== undefined && this.inStudentGroup(request.chat.id)) {
-      return TelegramGuests.guest(request.from);
-    }
-    if (joined !== undefined && this.inSchool(joined.chat.id)) {
-      if (!TelegramGuests.isIn(joined.new_chat_member)) return undefined;
-      return TelegramGuests.guest(joined.new_chat_member.user);
-    }
-    if (own !== undefined && this.inCommunity(own.chat.id)) {
-      if (own.new_chat_member.user.id !== this.spec.bot) return undefined;
-      if (!TelegramGuests.isIn(own.new_chat_member)) return undefined;
-      return TelegramGuests.guest(own.from);
-    }
-    return undefined;
-  }
-
-  private inCommunity(chat: number): boolean {
-    return String(chat) === this.spec.community;
-  }
-
-  private inStudentGroup(chat: number): boolean {
-    return String(chat) === this.spec.studentGroup;
-  }
-
-  /** Группа сообщества или студентов: сравнение точное, `String(id)`. */
-  private inSchool(chat: number): boolean {
-    return this.inCommunity(chat) || this.inStudentGroup(chat);
-  }
-
-  private static isIn(member: ParsedMember): boolean {
-    return (
-      IN_GROUP.includes(member.status) ||
-      (member.status === 'restricted' && member.is_member === true)
-    );
-  }
-
-  /** Гость из отправителя; бот — никто. */
-  private static guest(sender: ParsedSender): GuestSender | undefined {
-    if (sender.is_bot === true) return undefined;
+    if (from.is_bot === true) return undefined;
     return {
-      id: sender.id,
-      name: sender.first_name?.trim() || TELEGRAM_GUEST_DEFAULT_NAME,
-      ...(sender.username !== undefined ? { username: sender.username } : {}),
+      sender: TelegramGuests.senderOf(from),
+      directChannel: 'open',
+      registers: true,
     };
   }
 
-  private async ensure(sender: GuestSender): Promise<void> {
-    const { api, callers, botAdminUuid, channel, logger } = this.spec;
-    const trace = () =>
-      Trace.fromRequest({
-        requestId: crypto.randomUUID(),
-        channel: { name: channel },
-      });
-    const known = await callers.resolveByTelegramId(sender.id, trace());
-    if (known instanceof UserCaller) return;
+  /** Личный `my_chat_member` про бота проекта: заблокировал или разблокировал. */
+  private botStatus(update: ParsedUpdate): PrivateContact | undefined {
+    const own = update.my_chat_member;
+    if (own === undefined) return undefined;
+    if (own.chat.type !== 'private' || own.from.id !== own.chat.id) {
+      return undefined;
+    }
+    if (own.from.is_bot === true) return undefined;
+    if (own.new_chat_member.user.id !== this.spec.bot) return undefined;
+    const { status } = own.new_chat_member;
+    if (status !== 'kicked' && status !== 'member') return undefined;
+    return {
+      sender: TelegramGuests.senderOf(own.from),
+      directChannel: status === 'kicked' ? 'blocked' : 'open',
+      registers: false,
+    };
+  }
 
-    const admin = await callers.resolve(botAdminUuid, trace());
+  private static senderOf(sender: ParsedSender): GuestSender {
+    return {
+      id: sender.id,
+      ...(sender.first_name !== undefined
+        ? { firstName: sender.first_name }
+        : {}),
+      ...(sender.username !== undefined && sender.username !== ''
+        ? { username: sender.username }
+        : {}),
+    };
+  }
+
+  private trace(): Trace {
+    return Trace.fromRequest({
+      requestId: crypto.randomUUID(),
+      channel: { name: this.spec.channel },
+    });
+  }
+
+  private async ensure(contact: PrivateContact): Promise<void> {
+    const { sender } = contact;
+    const known = await this.spec.callers.resolveByTelegramId(
+      sender.id,
+      this.trace(),
+    );
+    if (known instanceof UserCaller) {
+      await this.reconcile(known, contact);
+      return;
+    }
+    if (contact.registers) await this.registerGuest(sender);
+  }
+
+  /** Незнакомый: регистрация от админа; `TELEGRAM_ID_TAKEN` (гонка) — успех. */
+  private async registerGuest(sender: GuestSender): Promise<void> {
+    const { api, callers, botAdminUuid, logger } = this.spec;
+    const admin = await callers.resolve(botAdminUuid, this.trace());
     const result = await api.dispatch(
       UserModuleDef,
       RegisterGuestUcDef.command({
         telegramId: sender.id,
-        name: sender.name,
+        ...(sender.firstName !== undefined ? { name: sender.firstName } : {}),
         ...(sender.username !== undefined ? { nick: sender.username } : {}),
       }),
       admin,
-      trace(),
+      this.trace(),
     );
     if (result.ok) return;
     if (result.error.code === UserErrors.TELEGRAM_ID_TAKEN.code) return;
     logger.error('TelegramGuests', 'регистрация гостя отклонена', {
       code: result.error.code,
     });
+  }
+
+  /**
+   * Знакомый: ник, затем признак канала — каждый только при расхождении, от
+   * имени самого человека. Отказ одного не мешает другому.
+   */
+  private async reconcile(
+    known: KnownPerson,
+    contact: PrivateContact,
+  ): Promise<void> {
+    const view = known.user.view();
+    const { api, logger } = this.spec;
+    const warn = (uc: string, code: string) =>
+      logger.warn('TelegramGuests', 'сверка данных человека отклонена', {
+        uc,
+        code,
+      });
+    if (contact.sender.username !== view.nick) {
+      const result = await api.dispatch(
+        UserModuleDef,
+        SyncNickUcDef.command({
+          ...(contact.sender.username !== undefined
+            ? { nick: contact.sender.username }
+            : {}),
+        }),
+        known,
+        this.trace(),
+      );
+      if (!result.ok) warn(SyncNickUcDef.name, result.error.code);
+    }
+    if (view.directChannel !== contact.directChannel) {
+      const result = await api.dispatch(
+        UserModuleDef,
+        SetDirectChannelUcDef.command({
+          directChannel: contact.directChannel,
+        }),
+        known,
+        this.trace(),
+      );
+      if (!result.ok) warn(SetDirectChannelUcDef.name, result.error.code);
+    }
   }
 }

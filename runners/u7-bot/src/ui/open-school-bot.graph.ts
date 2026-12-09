@@ -14,7 +14,7 @@ import {
   OPEN_SCHOOL_CHANNELS,
 } from './open-school-bot.const';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
-import { OPEN_SCHOOL_COMMUNITIES } from './open-school-communities.community';
+import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
 
 /** Сборка поставщиков; точки входа подменяет сцена правил в тестах. */
 type OpenSchoolBotGraphSpec = {
@@ -25,7 +25,7 @@ type OpenSchoolBotGraphSpec = {
 export class OpenSchoolBotGraph {
   private constructor() {}
 
-  /** Ядро UI (со слоями фронта), общая часть мессенджеров (с сообществами школы и группы студентов) и Telegram. */
+  /** Ядро UI (со слоями фронта), общая часть мессенджеров (с сообществом группы студентов) и Telegram. */
   static providers({
     entryPoints = OPEN_SCHOOL_BOT_ENTRY_POINTS,
   }: OpenSchoolBotGraphSpec = {}): GraphProvider[] {
@@ -41,7 +41,7 @@ export class OpenSchoolBotGraph {
             app: OpenSchoolBotUiAppDef,
             capabilities: TELEGRAM_CAPABILITIES,
             entryPoints,
-            community: OPEN_SCHOOL_COMMUNITIES,
+            community: OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY,
           },
         ],
       }),

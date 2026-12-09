@@ -48,9 +48,6 @@ export const OPEN_SCHOOL_BOT_CONVERSATIONS = 'conversations/open-school-bot';
 /** Каталог ссылок на экраны относительно каталога данных (`DB_DIR`): файл на код. */
 export const OPEN_SCHOOL_BOT_LINKS = 'links/open-school-bot';
 
-/** Имя гостя, когда Telegram не дал пригодного (`first_name` пуст или из пробелов). */
-export const TELEGRAM_GUEST_DEFAULT_NAME = 'друг';
-
 /** Ответ на кнопку ушедшего экрана: `/start` открывает главное меню. */
 const STALE_BUTTON =
   'Эта кнопка устарела. Наберите /start — откроется главное меню.';

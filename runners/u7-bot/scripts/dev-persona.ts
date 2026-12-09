@@ -104,7 +104,7 @@ export class DevPersonaSwitch {
 
   /**
    * Копия сырого апдейта для половины `dmg-ui`: у апдейта от dev-чата
-   * автор и чат — текущая персона. Чужие апдейты и исходный объект не меняются.
+   * автор и чат — текущая персона, ника автора нет. Чужие апдейты и исходный объект не меняются.
    */
   substitute(update: unknown): unknown {
     const copy = structuredClone(update) as DevPersonaUpdate;
@@ -112,6 +112,8 @@ export class DevPersonaSwitch {
     const from = copy.message?.from ?? copy.callback_query?.from;
     if (from?.id !== this.devTelegramId) return update;
     from.id = this.#current.telegramId;
+    // Ник у персоны мира не бывает: ник dev-аккаунта не должен попасть в её запись.
+    delete from.username;
     if (message?.chat) message.chat.id = this.#current.telegramId;
     return copy;
   }
@@ -119,9 +121,9 @@ export class DevPersonaSwitch {
 
 /** Часть сырого апдейта Telegram, которую подменяет `substitute`. */
 type DevPersonaUpdate = {
-  message?: { from?: { id: number }; chat?: { id: number } };
+  message?: { from?: { id: number; username?: string }; chat?: { id: number } };
   callback_query?: {
-    from?: { id: number };
+    from?: { id: number; username?: string };
     message?: { chat?: { id: number } };
   };
 };
