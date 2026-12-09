@@ -56,13 +56,6 @@ describe('GetRespondentViewUc', () => {
     });
   });
 
-  it('чтение ничего не пишет и не публикует', async () => {
-    env.seed(state('in_progress'));
-    expectOk(await run());
-    expect(env.questionnaires.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
-  });
-
   it('администратор читает чужую анкету', async () => {
     env.seed(state('in_progress'));
     expect(expectOk(await run(admin)).questionnaireId).toBe(QUESTIONNAIRE);

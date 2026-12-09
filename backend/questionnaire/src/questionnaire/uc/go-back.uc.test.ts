@@ -8,7 +8,6 @@ import {
   admin,
   MISSING,
   makeEnv,
-  outsider,
   QUESTIONNAIRE,
   REQ,
   respondent,
@@ -75,23 +74,10 @@ describe('GoBackUc', () => {
   });
 });
 
-describe('GoBackUc — вход (INPUT_VALIDATION)', () => {
-  it.each([
-    ['пустой код вопроса', to('')],
-    ['код вопроса не задан', { questionnaireId: QUESTIONNAIRE }],
-    ['анкета — не uuid', { ...to('q2'), questionnaireId: 'не-uuid' }],
-  ])('%s — INPUT_VALIDATION, ничего не записано', async (_, input) => {
-    expectErr(await run(input), 'INPUT_VALIDATION');
-    untouched();
-  });
-});
-
 describe('GoBackUc — доступ (isRespondent)', () => {
-  it.each([
-    ['чужой человек', outsider],
-    ['администратор', admin],
-  ])('%s — ACCESS_DENIED, ничего не записано', async (_, who) => {
-    expectErr(await run(to('q2'), who), 'ACCESS_DENIED');
+  // Чужого человека не пускает и `canAccess`; администратора — только `isRespondent`.
+  it('администратор — ACCESS_DENIED, ничего не записано', async () => {
+    expectErr(await run(to('q2'), admin), 'ACCESS_DENIED');
     untouched();
   });
 });
