@@ -148,7 +148,7 @@
 ## Фаза 11: входы из других модулей, общий фрагмент связи
 
 - [x] Task: Проверить соседа (`git log main`, `herald inbox`), при слиянии его фаз аудита `frontend/` — `git merge main` — main не сдвинулся с базы `47d0354`, merge не нужен
-- [ ] Task: Бриф `slices/profile-entries.md` — `dmg-tech-lead`: `userId`/`mentorId`/`nick` в данные экранов `enrollment-request`, `group-request`, `student-history`, `stream-students`, `stream-card`; действия «👤 Профиль» (`at({userId})`); ник ментора в `stream-enroll.view.ts` и `stream-invite.view.ts` — через кирпич связи; зависимости `fe-streams-chat`, `fe-courses-chat`, `fe-mentoring-chat` на `fe-profile-chat`
+- [x] Task: Бриф `slices/profile-entries.md` — `dmg-tech-lead`: `userId`/`mentorId`/`nick` в данные экранов `enrollment-request`, `group-request`, `student-history`, `stream-students`, `stream-card`; действия «👤 Профиль» (`at({userId})`); ник ментора в `stream-enroll.view.ts` и `stream-invite.view.ts` — через кирпич связи; зависимости `fe-streams-chat`, `fe-courses-chat`, `fe-mentoring-chat` на `fe-profile-chat` (Sonnet, 265k, 12 мин; стратегических вопросов нет; `ProfilePerson` → `fe-app` (UI-30), `PersonContactVo`, `fe-mentoring-chat` на `fe-profile-chat` не нужна, `ContactLinks` — на заявках, карточке, записи и приглашении; `mondayOf` и общий класс источников достижений — отложены, Р-8)
 - [ ] Task: Red — `dmg-test-designer`: кнопка профиля на пяти входах, ник ментора — ссылка
 - [ ] Task: Green — flash; пересмотр тестов видов и кодов этих экранов — Sonnet; `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`
