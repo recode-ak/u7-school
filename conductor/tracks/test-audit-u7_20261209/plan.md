@@ -160,7 +160,8 @@
 
 - [x] Task: Разметка (flash) `a1bc0867f` `4097f7dd8`
     - разметка — `inventory/f7/markup.md` (flash, $0.26, 132 хода): 49 файлов, 466 тестов; массовый список почти точен — 41 → 40 (`inventory/f7/prompt-mass.md`); массовый проход (flash, $0.02): вердикты Ф1 § 3.3 и D-OS-17 — `scripts/` 318 → 278 (`graph-diff.ts` удалён); суждение — `runners/assembly` (78 `it` к суждению), прочие `scripts/`, `authoring/`
-- [ ] Task: Первой задачей — `UiAppTestScanner` на `*.scode.test.ts`/`*.ncode.test.ts` (TST-09) и `arch:check` в режим пакета `scripts/agent-gate.ts` (`test-strategy.md` § 3.3)
+- [x] Task: Первой задачей — `UiAppTestScanner` на `*.scode.test.ts`/`*.ncode.test.ts` (TST-09) и `arch:check` в режим пакета `scripts/agent-gate.ts` (`test-strategy.md` § 3.3) `b7b70b8a9`
+    - TDD: red — 2 сцены сканера, 5 тестов гейта; на дереве 79 тестов `scode`/`ncode` без нарушений; `Runner` гейта получает `GateJob` (каталог и скрипт); DISC-OS-31 снят, TST-09 в `process/rules.md`, гейт — `environments.md`, `deepseek.md`; `scripts/` 278 → 281
 - [ ] Task: `runners/assembly` — все файлы (`u7-app*.test.ts`, `u7-caller-resolver*.test.ts` и прочие): дубль соседнего или дымового (Sonnet)
 - [ ] Task: `scripts/*.test.ts` (27) — по вердиктам инвентаризации C Ф1: проверки архитектуры и тесты скриптов; `authoring/w3school` (6) (Sonnet)
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
