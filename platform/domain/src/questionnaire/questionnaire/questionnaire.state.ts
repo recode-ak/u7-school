@@ -15,13 +15,37 @@ export const AbandonReason = F.picklist(
   'Причина прерывания анкеты',
 );
 
-/** Ответ на вопрос анкеты: коды через запятую для multiple-вопроса. */
-export const AnswerVo = v.object({
+/** Ответ на вопрос с флагом `sensitive`: значение под `F.sensitive`. */
+const SensitiveAnswerVo = v.object({
+  questionCode: F.string('Код вопроса'),
+  answerCode: F.sensitive(F.string('Код ответа')),
+  answerText: v.optional(F.sensitive(F.string('Текст свободного ответа'))),
+  answeredAt: F.timestamp('ответа'),
+  sensitive: v.pipe(
+    v.literal(true),
+    v.description('Вопрос помечен `sensitive`: значение ответа скрыто в логе'),
+  ),
+});
+
+/** Ответ на вопрос без флага: значение открыто; ключа `sensitive` нет или `false`. */
+const OpenAnswerVo = v.object({
   questionCode: F.string('Код вопроса'),
   answerCode: F.string('Код ответа'),
   answerText: v.optional(F.string('Текст свободного ответа')),
   answeredAt: F.timestamp('ответа'),
+  sensitive: v.optional(
+    v.pipe(v.literal(false), v.description('Вопрос не помечен `sensitive`')),
+  ),
 });
+
+/**
+ * Ответ на вопрос анкеты: коды через запятую для multiple-вопроса. Ветка — по
+ * флагу `sensitive` вопроса; запись без ключа читается открытой веткой.
+ */
+export const AnswerVo = v.variant('sensitive', [
+  SensitiveAnswerVo,
+  OpenAnswerVo,
+]);
 
 export type AnswerVo = v.InferOutput<typeof AnswerVo>;
 
@@ -35,27 +59,27 @@ const baseEntries = {
       'Код текущего вопроса; null — вопроса нет (приглашение или завершение)',
     ),
   ),
-  answers: F.sensitive(
-    v.pipe(v.array(AnswerVo), v.description('Полученные ответы')),
+  answers: v.pipe(v.array(AnswerVo), v.description('Полученные ответы')),
+  ownerInfo: v.pipe(
+    v.record(v.string(), v.unknown()),
+    v.description(
+      'Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть',
+    ),
   ),
-  ownerInfo: F.sensitive(
-    v.pipe(
-      v.record(v.string(), v.unknown()),
-      v.description(
-        'Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть',
+  warnedAt: F.service(
+    v.optional(
+      v.pipe(
+        F.timestamp('предупреждения о простое'),
+        v.description('Когда отправлено предупреждение о простое'),
       ),
     ),
   ),
-  warnedAt: v.optional(
-    v.pipe(
-      F.timestamp('предупреждения о простое'),
-      v.description('Когда отправлено предупреждение о простое'),
-    ),
-  ),
-  continueInvitedAt: v.optional(
-    v.pipe(
-      F.timestamp('приглашения продолжить'),
-      v.description('Когда отправлено приглашение продолжить анкету'),
+  continueInvitedAt: F.service(
+    v.optional(
+      v.pipe(
+        F.timestamp('приглашения продолжить'),
+        v.description('Когда отправлено приглашение продолжить анкету'),
+      ),
     ),
   ),
   awaitingClarification: v.optional(

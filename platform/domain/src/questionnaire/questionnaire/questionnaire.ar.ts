@@ -391,21 +391,16 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     const parsed = v.safeParse(this.engine.buildValidationSchema(code), raw);
     if (!parsed.success) return INVALID_ANSWER.err();
 
-    const entry: AnswerVo =
+    const entry =
       question.type === 'text'
-        ? {
-            questionCode: code,
-            answerCode: 'text',
-            answerText: String(parsed.output),
-            answeredAt: at,
-          }
-        : {
-            questionCode: code,
-            answerCode: multiple
+        ? this.entry(question, at, 'text', String(parsed.output))
+        : this.entry(
+            question,
+            at,
+            multiple
               ? (parsed.output as string[]).join(',')
               : String(parsed.output),
-            answeredAt: at,
-          };
+          );
     const answers = this.engine.retainOnRoute(this.withEntry(entry));
     if (this.needsClarification(question, entry)) {
       return this.change(at, (draft) => {
@@ -550,6 +545,25 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
       emit(this.completedEvent(answers));
       return ok();
     });
+  }
+
+  /**
+   * Запись ответа на вопрос. Ключ `sensitive: true` — только у помеченного
+   * вопроса; у открытого ключа нет (форма лежащих записей та же).
+   */
+  private entry(
+    question: Question,
+    at: Timestamp,
+    answerCode: string,
+    answerText?: string,
+  ): AnswerVo {
+    const base = {
+      questionCode: question.questionCode,
+      answerCode,
+      ...(answerText !== undefined && { answerText }),
+      answeredAt: at,
+    };
+    return question.sensitive === true ? { ...base, sensitive: true } : base;
   }
 
   /** Ответы с записью `entry`: замена на месте или добавление в конец. */
@@ -707,5 +721,6 @@ function toChoiceQuestion(question: LikertQuestion): ChoiceQuestion {
     type: 'choice',
     multiple: false,
     answers: [...LIKERT_SCALE],
+    ...(question.sensitive === true && { sensitive: true }),
   };
 }

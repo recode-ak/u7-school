@@ -113,3 +113,28 @@ describe('QuestionnaireState — старая запись с черновико
     },
   );
 });
+
+describe('QuestionnaireState — ответ с флагом sensitive', () => {
+  const closedAnswer = {
+    questionCode: 'q0',
+    answerCode: 'a',
+    answerText: 'личное',
+    answeredAt: T,
+    sensitive: true,
+  };
+
+  it('ответ без ключа sensitive (legacyStandard) читается, ключ в выходе не появляется', () => {
+    const res = parse(legacyStandard);
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.output.answers).toEqual(legacyStandard.answers);
+      expect(res.output.answers[0]).not.toHaveProperty('sensitive');
+    }
+  });
+
+  it('ответ с sensitive: true читается, флаг и значения сохранены', () => {
+    const res = parse({ ...legacyStandard, answers: [closedAnswer] });
+    expect(res.success).toBe(true);
+    if (res.success) expect(res.output.answers).toEqual([closedAnswer]);
+  });
+});

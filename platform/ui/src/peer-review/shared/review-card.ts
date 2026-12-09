@@ -68,7 +68,7 @@ export const ReviewCard = v.object({
   writtenAt: moment('Время отзыва'),
   author: person('автора'),
   recipient: person('адресата'),
-  text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),
+  text: v.pipe(v.string(), v.description('Текст отзыва')),
 });
 
 export type ReviewCard = v.InferOutput<typeof ReviewCard>;

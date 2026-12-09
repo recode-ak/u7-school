@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { SensitiveMask } from 'dmg-core';
 import * as v from 'valibot';
 import { UserArDef } from './user.ar';
 import { USER } from './user.fixture';
-import { UserState } from './user.state';
 
 // Проверки схемы состояния пользователя (TST-09: логика модуля, не поля).
 const record = {
@@ -59,9 +57,5 @@ describe('UserState — часовая зона', () => {
   it('с timeZone Europe/Berlin принимается', () => {
     const res = parse({ ...record, timeZone: 'Europe/Berlin' });
     expect(res.success && res.output.timeZone).toBe('Europe/Berlin');
-  });
-
-  it('поле не F.sensitive: зона не входит в список чувствительных', () => {
-    expect(new SensitiveMask().isSensitive(UserState, 'timeZone')).toBe(false);
   });
 });

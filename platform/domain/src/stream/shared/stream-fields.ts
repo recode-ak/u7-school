@@ -34,8 +34,8 @@ export const ENROLLMENT_KEY_MEANING = {
 
 /**
  * Кодовое слово потока: пустая строка — не «слова нет», а ошибка (иначе
- * зачисление по `''` ведёт себя как слово). Поле секретное — в журналах и
- * ответах его не видно (`F.sensitive`).
+ * зачисление по `''` ведёт себя как слово). В логе операций скрыто
+ * (`F.sensitive`); читает только вправе править (`getStreamEnrollmentKey`).
  */
 export const EnrollmentKeyVo = v.pipe(
   F.meaning(v.string(), ENROLLMENT_KEY_MEANING),

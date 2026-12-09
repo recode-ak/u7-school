@@ -80,6 +80,12 @@ export const LikertQuestionSchema = v.object({
     LikertMappingSchema,
     v.description('Маппинг вопроса на метрику'),
   ),
+  sensitive: v.optional(
+    v.pipe(
+      v.boolean(),
+      v.description('Ответ на вопрос в логе операций скрыт; пул открыт'),
+    ),
+  ),
 });
 export type LikertQuestion = v.InferOutput<typeof LikertQuestionSchema>;
 

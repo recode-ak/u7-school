@@ -49,24 +49,20 @@ export const RespondentQuestionSchema = v.object({
     v.description('Длина маршрута анкеты'),
   ),
   answer: v.optional(
-    F.sensitive(
-      v.pipe(
-        v.object({
-          codes: v.pipe(
-            v.array(v.string()),
-            v.description(
-              'Коды выбранных вариантов; у текстового вопроса пусто',
-            ),
+    v.pipe(
+      v.object({
+        codes: v.pipe(
+          v.array(v.string()),
+          v.description('Коды выбранных вариантов; у текстового вопроса пусто'),
+        ),
+        text: v.optional(
+          v.pipe(
+            v.string(),
+            v.description('Уточнение к выбору или ответ на текстовый вопрос'),
           ),
-          text: v.optional(
-            v.pipe(
-              v.string(),
-              v.description('Уточнение к выбору или ответ на текстовый вопрос'),
-            ),
-          ),
-        }),
-        v.description('Прежний ответ респондента на этот вопрос'),
-      ),
+        ),
+      }),
+      v.description('Прежний ответ респондента на этот вопрос'),
     ),
   ),
   clarifying: v.optional(

@@ -8,8 +8,8 @@ import {
 
 /**
  * Текст отзыва со смыслом для человека (D-119) и человеческими сообщениями
- * проверок. Метки `F.sensitive` нет: маску oplog ставит поле state, а форма
- * без метки показывает человеку тексты замечаний.
+ * проверок. Метки нет: форма показывает тексты замечаний; текст отзыва открыт
+ * во внутренних логах (D-124 dmg-core).
  */
 export const ReviewTextSchema = v.pipe(
   F.meaning(v.string(), {
@@ -53,12 +53,10 @@ export const ReviewState = v.object({
     v.description('Снимок исхода автора-студента; у ментора его нет'),
   ),
   recipientId: F.uuid('адресата отзыва'),
-  text: F.sensitive(
-    v.pipe(
-      ReviewTextSchema,
-      v.description(
-        `Текст отзыва (${REVIEW_TEXT_MIN_LENGTH}–${REVIEW_TEXT_MAX_LENGTH} символов)`,
-      ),
+  text: v.pipe(
+    ReviewTextSchema,
+    v.description(
+      `Текст отзыва (${REVIEW_TEXT_MIN_LENGTH}–${REVIEW_TEXT_MAX_LENGTH} символов)`,
     ),
   ),
 });

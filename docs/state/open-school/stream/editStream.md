@@ -23,20 +23,20 @@
 
 ### `input`
 
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `streamId` | string (uuid) | да | Идентификатор сущности |
-| `title` | string | нет | Заголовок потока |
-| `description` | string | нет | Описание потока |
-| `goal` | string \| null | нет | Цель обучения; null — очистить |
-| `result` | string \| null | нет | Результат обучения; null — очистить |
-| `rules` | string \| null | нет | Правила прохождения; null — очистить |
-| `targetAudience` | string \| null | нет | Целевая аудитория; null — очистить |
-| `additional` | string \| null | нет | Дополнительные материалы; null — очистить |
-| `venue` | string \| null | нет | Место встречи потока; null — убрать |
-| `startDate` | integer | нет | Время начала потока |
-| `enrollmentKey` | string \| null | нет | Кодовое слово для зачисления; null — убрать |
-| `expectedVersion` | integer | нет | Версия потока, которую видел клиент |
+| Поле | Тип | Обязательное | Описание | Метка |
+|---|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор сущности |  |
+| `title` | string | нет | Заголовок потока |  |
+| `description` | string | нет | Описание потока |  |
+| `goal` | string \| null | нет | Цель обучения; null — очистить |  |
+| `result` | string \| null | нет | Результат обучения; null — очистить |  |
+| `rules` | string \| null | нет | Правила прохождения; null — очистить |  |
+| `targetAudience` | string \| null | нет | Целевая аудитория; null — очистить |  |
+| `additional` | string \| null | нет | Дополнительные материалы; null — очистить |  |
+| `venue` | string \| null | нет | Место встречи потока; null — убрать |  |
+| `startDate` | integer | нет | Время начала потока |  |
+| `enrollmentKey` | string \| null | нет | Кодовое слово для зачисления; null — убрать | чувствительное |
+| `expectedVersion` | integer | нет | Версия потока, которую видел клиент |  |
 
 ### `output`
 

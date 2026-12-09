@@ -32,9 +32,7 @@ export const ListUsersUcDef = UseCaseDef.define({
       20,
     ),
     role: v.optional(UserRoleName),
-    name: v.optional(
-      F.sensitive(v.pipe(v.string(), v.description('Подстрока имени'))),
-    ),
+    name: v.optional(v.pipe(v.string(), v.description('Подстрока имени'))),
     telegramId: v.optional(UserState.entries.telegramId),
     sort: v.optional(
       v.pipe(UserSort, v.description('Поле и направление сортировки')),

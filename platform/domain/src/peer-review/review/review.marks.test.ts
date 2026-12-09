@@ -5,9 +5,10 @@ import { ReviewSnapshotSchema } from './review.types';
 import { CreateReviewUcDef } from './uc/create-review.uc';
 import { GetMyReviewUcDef } from './uc/get-my-review.uc';
 
+// Принцип открытых данных (D-124 dmg-core): текст отзыва открыт в логах.
 const mask = new SensitiveMask();
 
-describe('peer-review: места с персональными данными помечены F.sensitive', () => {
+describe('peer-review: текст отзыва без метки F.sensitive', () => {
   test.each([
     { place: 'state: text', schema: ReviewState, path: 'text' },
     {
@@ -26,10 +27,10 @@ describe('peer-review: места с персональными данными �
       path: 'text',
     },
   ])('$place', ({ schema, path }) => {
-    expect(mask.isSensitive(schema, path)).toBe(true);
+    expect(mask.isSensitive(schema, path)).toBe(false);
   });
 
-  test('ReviewTextSchema не помечена: пометка стоит на поле state', () => {
+  test('ReviewTextSchema без меток', () => {
     expect(mask.containsSensitive(ReviewTextSchema)).toBe(false);
   });
 });
