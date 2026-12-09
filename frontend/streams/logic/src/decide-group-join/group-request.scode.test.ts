@@ -20,7 +20,6 @@ import {
   REQUESTED_AT,
   type RequestStatus,
 } from '../streams-group-world.test-kit';
-import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import { movedTo, refuse, subjectContext } from '../streams-world.test-kit';
 
 // Экран заявки в группу студентов: данные — заявка из
@@ -61,18 +60,15 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('экран заявки — данные', () => {
-  test('заявка ждёт решения: человек с адресом сообщества, момент подачи и статус; чтения — заявка по участнику и профиль подавшего', async () => {
+  test('заявка ждёт решения: человек, момент подачи и статус; чтения — заявка по участнику и профиль подавшего', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({
-      applicant: {
-        person: ProfilePerson.of(
-          profileOf(APPLICANT, { name: APPLICANT_NAME, nick: APPLICANT_NICK }),
-        ),
-        communityUrl: COMMUNITY_URL,
-      },
+      applicant: ProfilePerson.of(
+        profileOf(APPLICANT, { name: APPLICANT_NAME, nick: APPLICANT_NICK }),
+      ),
       requestedAt: REQUESTED_AT,
       status: 'pending',
     });

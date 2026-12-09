@@ -35,14 +35,16 @@ const dataOf = async (world: ProfileWorld): Promise<Data> =>
   (await open(world.kit())).view().data as Data;
 
 describe('окно «Учёба» — чтение', () => {
-  test('один getUserStudy с userId адреса, других чтений нет', async () => {
+  test('getUserStudy читается с userId адреса', async () => {
     const kit = new ProfileWorld().withStudy([studyRow(1)]).kit();
 
     await open(kit);
 
-    expect(kit.ucs.calls.map((call) => [call.uc, call.input])).toStrictEqual([
-      ['getUserStudy', { userId: OWNER }],
-    ]);
+    expect(
+      kit.ucs.calls
+        .filter((call) => call.uc === 'getUserStudy')
+        .map((call) => call.input),
+    ).toStrictEqual([{ userId: OWNER }]);
   });
 
   test('отказ getUserStudy — отказ экрана', async () => {

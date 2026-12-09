@@ -9,7 +9,6 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { PersonContactExample } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import {
   ENROLLMENT_REQUEST_EXAMPLE,
@@ -40,7 +39,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
   name: 'enrollmentRequest',
   label: '📨 Заявка в поток',
   description:
-    'Заявка человека в идущий поток: название потока, имя подавшего с ником или подсказкой связи, момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.',
+    'Заявка человека в идущий поток: название потока, имя подавшего с ником-ссылкой (без ника — только имя), момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.',
   hint: 'Реши, принять ли заявку в идущий поток',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -89,7 +88,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: PersonContactExample.of(APPLICANT),
+        applicant: APPLICANT,
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },
@@ -97,15 +96,15 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
     noNick: {
       label: 'Без ника',
       description:
-        'У подавшего нет ника: вместо ссылки — подсказка и кнопка группы сообщества.',
+        'У подавшего нет ника: строки со ссылкой нет, связаться — через «Профиль».',
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: PersonContactExample.of({
+        applicant: {
           uuid: APPLICANT.uuid,
           name: APPLICANT.name,
           nameSource: 'given',
-        }),
+        },
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },
@@ -113,15 +112,15 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
     temporary: {
       label: 'Временное имя',
       description:
-        'Подавший ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+        'Подавший ещё не указал имя: показано как есть — «Без имени».',
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: PersonContactExample.of({
+        applicant: {
           ...APPLICANT,
           name: 'Алия',
           nameSource: 'default',
-        }),
+        },
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },
@@ -154,10 +153,10 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        applicant: PersonContactExample.of({
+        applicant: {
           ...APPLICANT,
           name: LONG_STUDENT_NAME,
-        }),
+        },
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },

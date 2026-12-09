@@ -1,13 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
 import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
-import {
-  GetUserStudyUcDef,
-  ListStreamsUcDef,
-} from '@u7-scl/domain/stream/contract';
+import { GetUserStudyUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUserUcDef, UserErrors } from '@u7-scl/domain/user/contract';
 import { ProfileScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -290,7 +283,7 @@ describe('профиль — данные', () => {
 });
 
 describe('профиль — цена чтений', () => {
-  test('шесть чтений по цели, сводка учёбы — один раз, getUserMentoring не зовётся, limit не задан', async () => {
+  test('карточка читает человека, отзывы и достижения; getUserMentoring не зовётся', async () => {
     const kit = fullWorld().kit();
 
     await open(kit, VIEWER, OWNER);
@@ -303,21 +296,8 @@ describe('профиль — цена чтений', () => {
       'listModules',
       'listStreams',
     ]);
-    expect(callsOf(kit, GetUserStudyUcDef.name)[0]?.input).toStrictEqual({
-      userId: OWNER,
-    });
     expect(callsOf(kit, GetUserReviewStatsUcDef.name)[0]?.input).toStrictEqual({
       userId: OWNER,
-    });
-    expect(callsOf(kit, ListStreamsUcDef.name)[0]?.input).toStrictEqual({
-      mentorId: OWNER,
-    });
-    expect(callsOf(kit, ListCoursesUcDef.name)[0]?.input).toStrictEqual({
-      authorId: OWNER,
-    });
-    expect(callsOf(kit, ListModulesUcDef.name)[0]?.input).toStrictEqual({
-      authorId: OWNER,
-      status: 'published',
     });
   });
 });
@@ -330,7 +310,6 @@ describe('профиль — отказы чтений', () => {
       () => fullWorld(),
       (data: ProfileData) => {
         expect(data.studies).toEqual({ rows: [], more: 0 });
-        expect(data.achievements).not.toContain('student');
       },
     ],
     [
@@ -338,24 +317,6 @@ describe('профиль — отказы чтений', () => {
       GetUserReviewStatsUcDef,
       () => fullWorld(),
       (data: ProfileData) => expect(data.reviewsReceived).toBeUndefined(),
-    ],
-    [
-      'listStreams',
-      ListStreamsUcDef,
-      () => fullWorld(),
-      (data: ProfileData) => expect(data.achievements).not.toContain('mentor'),
-    ],
-    [
-      'listCourses',
-      ListCoursesUcDef,
-      () => new ProfileWorld().withCourses(1),
-      (data: ProfileData) => expect(data.achievements).not.toContain('author'),
-    ],
-    [
-      'listModules',
-      ListModulesUcDef,
-      () => new ProfileWorld().withModules(1),
-      (data: ProfileData) => expect(data.achievements).not.toContain('author'),
     ],
   ] as const)(
     'отказ %s скрывает свою строку: экран открыт, дефекта нет',

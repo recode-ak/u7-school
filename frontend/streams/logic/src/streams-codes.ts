@@ -63,7 +63,7 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
       async () =>
         new (
           await import('./view-stream/stream-card.scode')
-        ).StreamCardScreenCode(facts.communityUrl),
+        ).StreamCardScreenCode(),
     ),
     CodeLoader.screen(
       StreamDetailsScreenDef,
@@ -175,7 +175,7 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
       async () =>
         new (
           await import('./decide-group-join/group-request.scode')
-        ).GroupRequestScreenCode(facts.communityUrl),
+        ).GroupRequestScreenCode(),
     ),
     CodeLoader.screen(
       GroupOutsidersScreenDef,
@@ -287,7 +287,7 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
       async () =>
         new (
           await import('./decide-enrollment-request/enrollment-request.scode')
-        ).EnrollmentRequestScreenCode(facts.communityUrl),
+        ).EnrollmentRequestScreenCode(),
     ),
     CodeLoader.notification(
       StudentEnrolledNotificationDef,

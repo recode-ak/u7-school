@@ -84,7 +84,8 @@ export const ProfileMessageReceivedNotificationDef = NotificationDef.define({
     },
     temporary: {
       label: 'Имя ещё не указано',
-      description: 'Временное имя: пометка и ник.',
+      description:
+        'Временное имя: «Без имени», ник — строкой для личного чата.',
       data: {
         person: {
           uuid: MARINA,

@@ -17,13 +17,16 @@
 - Действие [👤 Профиль](profileMessageSent.md#profile) на экране [✅ Сообщение отправлено](profileMessageSent.md) → [👤 Профиль](profile.md)
 - Действие [👤 Профиль](../streams/enrollmentRequest.md#profile) на экране [📨 Заявка в поток](../streams/enrollmentRequest.md) → [👤 Профиль](profile.md)
 - Действие [👤 Профиль](../streams/groupRequest.md#profile) на экране [Заявка в группу студентов](../streams/groupRequest.md) → [👤 Профиль](profile.md)
-- Действие [👤 Профиль](../streams/streamCard.md#profile) на экране [Карточка потока](../streams/streamCard.md) → [👤 Профиль](profile.md)
+- Действие [👤 Ментор](../streams/streamCard.md#profile) на экране [Карточка потока](../streams/streamCard.md) → [👤 Профиль](profile.md)
 - Действие [👤 Профиль](../streams/streamStudents.md#profile) на экране [👥 Студенты](../streams/streamStudents.md) → [👤 Профиль](profile.md)
 
 ## Переходы
 
 - [👤 Профиль](profile.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство), [✉️ Написать](profileMessage.md) (✉️ Написать), [📥 Отзывы](profileReviews.md) (📥 Отзывы мне, 📥 Отзывы), [⚙️ Настройки](profileSettings.md) (⚙️ Настройки), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
+- [✍️ Авторство](profileAuthoring.md) → [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
+- [🧑‍🏫 Менторство](profileMentoring.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
 - [📥 Отзывы](profileReviews.md) → [📥 Отзывы](profileReviews.md) (След. ▶️, ◀️ Пред.)
+- [🎓 Учёба](profileStudy.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство)
 
 ## Связи
 

@@ -28,8 +28,7 @@ import { ProfileMessageReceivedNotificationCode } from './profile-message-receiv
 // Код уведомления адресату «Тебе написали»: события несут только
 // идентификаторы, текст читается как участник (`getMessage`, обязательное
 // чтение). Имя и достижения отправителя — декоративные чтения: отказ скрывает
-// имя или достижение, уведомление уходит. Достижения — тем же классом и теми
-// же источниками, что у карточки. Тексты — снимки примеров.
+// имя или достижение, уведомление уходит. Достижения — через `ProfileAchievements` (чтения и отказы — его тест). Тексты — снимки примеров.
 
 const payload = {
   messageId: MESSAGE_ID,
@@ -71,57 +70,18 @@ describe('profileMessageReceived — данные', () => {
     );
   });
 
-  test.each([
-    [
-      'имя (getUsersByIds)',
-      GetUsersByIdsUcDef,
-      fullStub(),
-      false,
-      ['student', 'mentor', 'author'],
-    ],
-    [
-      'учёба (getUserStudy)',
-      GetUserStudyUcDef,
-      fullStub(),
-      true,
-      ['mentor', 'author'],
-    ],
-    [
-      'потоки ментора (listStreams)',
-      ListStreamsUcDef,
-      fullStub(),
-      true,
-      ['student', 'author'],
-    ],
-    [
-      'курсы (listCourses)',
-      ListCoursesUcDef,
-      fullStub().answer(ListModulesUcDef, ok([])),
-      true,
-      ['student', 'mentor'],
-    ],
-    [
-      'модули (listModules)',
-      ListModulesUcDef,
-      fullStub().answer(ListCoursesUcDef, ok([])),
-      true,
-      ['student', 'mentor'],
-    ],
-  ] as const)(
-    'отказ чтения: %s — уведомление готово без этого, текст на месте',
-    async (_title, failed, stub, hasPerson, achievements) => {
-      const result = await code.load({
-        payload,
-        read: stub.answer(failed, refused).read,
-      });
+  test('отказ чтения имени (getUsersByIds) — уведомление готово без человека, достижения и текст на месте', async () => {
+    const result = await code.load({
+      payload,
+      read: fullStub().answer(GetUsersByIdsUcDef, refused).read,
+    });
 
-      expect(result.ok).toBe(true);
-      if (!result.ok) return;
-      expect(result.value.person !== undefined).toBe(hasPerson);
-      expect(result.value.achievements).toEqual([...achievements]);
-      expect(result.value.text).toBe('Привет! Можно вопрос по заданию?');
-    },
-  );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.person).toBeUndefined();
+    expect(result.value.achievements).toEqual(['student', 'mentor', 'author']);
+    expect(result.value.text).toBe('Привет! Можно вопрос по заданию?');
+  });
 
   test('отказ getMessage — отказ загрузки, уведомления нет', async () => {
     const denied = MessageErrors.NOT_FOUND.make({ messageId: MESSAGE_ID });
@@ -134,7 +94,7 @@ describe('profileMessageReceived — данные', () => {
 });
 
 describe('profileMessageReceived — чтения', () => {
-  test('getMessage по messageId; остальное — по fromUserId; getUserStudy один раз; модули опубликованные; без limit', async () => {
+  test('getMessage по messageId, имя — по fromUserId', async () => {
     const stub = fullStub();
 
     await code.load({ payload, read: stub.read });
@@ -143,13 +103,6 @@ describe('profileMessageReceived — чтения', () => {
       stub.calls.filter((call) => call.uc === uc).map((call) => call.input);
     expect(callOf('getMessage')).toStrictEqual([{ messageId: MESSAGE_ID }]);
     expect(callOf('getUsersByIds')).toStrictEqual([{ userIds: [OWNER] }]);
-    expect(callOf('getUserStudy')).toStrictEqual([{ userId: OWNER }]);
-    expect(callOf('listStreams')).toStrictEqual([{ mentorId: OWNER }]);
-    expect(callOf('listCourses')).toStrictEqual([{ authorId: OWNER }]);
-    expect(callOf('listModules')).toStrictEqual([
-      { authorId: OWNER, status: 'published' },
-    ]);
-    expect(stub.calls).toHaveLength(6);
   });
 });
 

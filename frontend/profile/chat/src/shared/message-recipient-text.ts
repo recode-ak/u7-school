@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import type { ProfileMessageScreenDef } from '@u7-scl/ui';
 import type { ActionView, DataOf } from 'dmg-ui';
 import {
@@ -51,9 +50,7 @@ export class MessageRecipientText {
 
   /** Текст формы: шапка `title` с именем адресата и просьба либо причина отказа. */
   text(title: string): TextBuilder {
-    const text = new TextBuilder().bold(
-      `${title} ${PersonLabel.of(this.data.person)}`,
-    );
+    const text = new TextBuilder().bold(`${title} ${this.data.person.name}`);
     if (!this.hint.active) return text.paragraph().text(ASK_TEXT);
     this.hint.appendTo(text);
     text.paragraph();

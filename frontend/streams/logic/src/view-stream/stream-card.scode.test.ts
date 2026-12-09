@@ -15,7 +15,6 @@ import { ProfilePerson } from '@u7-scl/fe-app';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   MENTOR,
   MODULE,
@@ -86,7 +85,7 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('карточка потока — данные', () => {
-  test('зритель: название, описание, ментор с адресом сообщества, старт, студенты, статус, модуль, отзывы и признаки из ответов чтений', async () => {
+  test('зритель: название, описание, ментор, старт, студенты, статус, модуль, отзывы и признаки из ответов чтений', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
@@ -94,10 +93,7 @@ describe('карточка потока — данные', () => {
     expect(screen.view().data).toStrictEqual({
       title: 'Поток 1',
       description: 'Описание потока 1',
-      mentor: {
-        person: ProfilePerson.of(world().mentorView()),
-        communityUrl: COMMUNITY_URL,
-      },
+      mentor: ProfilePerson.of(world().mentorView()),
       startDate: START,
       studentsCount: 3,
       statusLabel: '🟡 Набор открыт',

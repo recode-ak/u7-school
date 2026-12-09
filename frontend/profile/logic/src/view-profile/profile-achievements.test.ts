@@ -1,11 +1,23 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  ListCoursesUcDef,
+  ListModulesUcDef,
+} from '@u7-scl/domain/course/contract';
+import {
+  GetUserStudyUcDef,
+  ListStreamsUcDef,
+} from '@u7-scl/domain/stream/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
+import { CoreErrors, err, ok } from 'dmg-core';
+import { OWNER, studyRow } from '../profile-world.test-kit';
 import { ProfileAchievements } from './profile-achievements';
 
-// Достижения карточки: какие виды показать по источникам и в каком порядке.
-// Порядок набора фиксирован (студент, ментор, автор) и не зависит от того,
-// что нашлось первым; автором делает любой из двух источников — курсы или
-// модули. Откуда источники читаются и что при отказе чтения — код экрана
-// (`profile.scode.test.ts`).
+// Достижения человека — единственный владелец правил: какие виды по каким
+// источникам и в каком порядке (студент, ментор, автор — не порядок нахождения;
+// автором делает курсы или модули), какие чтения и с какими входами идут,
+// что при отказе источника (вида нет, а не отказ узла) и что значит `skip`
+// (источники пропущенного вида не читаются). Карточка, окна и уведомление
+// проверяют только, что берут достижения отсюда.
 
 const NONE = { student: false, mentor: false, courses: false, modules: false };
 
@@ -36,4 +48,108 @@ describe('ProfileAchievements — набор по источникам', () => {
       ...expected,
     ]);
   });
+});
+
+const STUDY = { streams: [studyRow(1)] };
+
+/** Все источники отвечают: студент, ментор и автор. */
+const fullStub = () =>
+  new ReadStub()
+    .answer(GetUserStudyUcDef, ok(STUDY))
+    .answer(ListStreamsUcDef, ok([{ uuid: 'stream-1' }]))
+    .answer(ListCoursesUcDef, ok([{ uuid: 'course-1', title: 'Курс 1' }]))
+    .answer(ListModulesUcDef, ok([{ uuid: 'module-1', title: 'Модуль 1' }]));
+
+const refused = err(CoreErrors.SERVER_INTERNAL.make());
+
+const callsOf = (stub: ReadStub, uc: string) =>
+  stub.calls.filter((call) => call.uc === uc).map((call) => call.input);
+
+describe('ProfileAchievements.load — чтения', () => {
+  test('входы источников по userId; getUserStudy один раз; модули опубликованные; без limit; всего четыре чтения', async () => {
+    const stub = fullStub();
+
+    await ProfileAchievements.load(stub.read, OWNER);
+
+    expect(callsOf(stub, 'getUserStudy')).toStrictEqual([{ userId: OWNER }]);
+    expect(callsOf(stub, 'listStreams')).toStrictEqual([{ mentorId: OWNER }]);
+    expect(callsOf(stub, 'listCourses')).toStrictEqual([{ authorId: OWNER }]);
+    expect(callsOf(stub, 'listModules')).toStrictEqual([
+      { authorId: OWNER, status: 'published' },
+    ]);
+    expect(stub.calls).toHaveLength(4);
+  });
+
+  test('все источники есть — виды в порядке набора, участия отдаются', async () => {
+    const loaded = await ProfileAchievements.load(fullStub().read, OWNER);
+
+    expect(loaded).toEqual({
+      kinds: ['student', 'mentor', 'author'],
+      study: STUDY,
+    });
+  });
+});
+
+describe('ProfileAchievements.load — отказ источника: вида нет, узел не отказывает', () => {
+  test.each([
+    [
+      'учёба (getUserStudy)',
+      GetUserStudyUcDef,
+      fullStub(),
+      { kinds: ['mentor', 'author'] },
+    ],
+    [
+      'потоки ментора (listStreams)',
+      ListStreamsUcDef,
+      fullStub(),
+      { kinds: ['student', 'author'], study: STUDY },
+    ],
+    [
+      'курсы (listCourses), модулей нет',
+      ListCoursesUcDef,
+      fullStub().answer(ListModulesUcDef, ok([])),
+      { kinds: ['student', 'mentor'], study: STUDY },
+    ],
+    [
+      'модули (listModules), курсов нет',
+      ListModulesUcDef,
+      fullStub().answer(ListCoursesUcDef, ok([])),
+      { kinds: ['student', 'mentor'], study: STUDY },
+    ],
+  ] as const)('%s', async (_title, failed, stub, expected) => {
+    const loaded = await ProfileAchievements.load(
+      stub.answer(failed, refused).read,
+      OWNER,
+    );
+
+    expect(loaded).toEqual(expected as never);
+  });
+
+  test('отказал один из двух источников автора, второй дал — автор остаётся', async () => {
+    const stub = fullStub().answer(ListCoursesUcDef, refused);
+
+    const loaded = await ProfileAchievements.load(stub.read, OWNER);
+
+    expect(loaded.kinds).toContain('author');
+  });
+});
+
+describe('ProfileAchievements.load — skip', () => {
+  test.each([
+    ['student', ['getUserStudy'], ['mentor', 'author'], false],
+    ['mentor', ['listStreams'], ['student', 'author'], true],
+    ['author', ['listCourses', 'listModules'], ['student', 'mentor'], true],
+  ] as const)(
+    'skip %s: его источники не читаются, вида в ответе нет',
+    async (skip, notRead, kinds, hasStudy) => {
+      const stub = fullStub();
+
+      const loaded = await ProfileAchievements.load(stub.read, OWNER, skip);
+
+      for (const uc of notRead) expect(callsOf(stub, uc)).toEqual([]);
+      expect(stub.calls).toHaveLength(4 - notRead.length);
+      expect(loaded.kinds).toEqual([...kinds]);
+      expect(loaded.study !== undefined).toBe(hasStudy);
+    },
+  );
 });

@@ -29,11 +29,14 @@ export class ContactLinks {
   private constructor(
     /** Ник допустимого вида; иначе — как ника нет. */
     private readonly nick: string | undefined,
-    private readonly communityUrl: string,
+    private readonly communityUrl: string | undefined,
   ) {}
 
-  /** Связь с человеком `person`; без ника ведёт в сообщество `communityUrl`. */
-  static of(person: PersonVo, communityUrl: string): ContactLinks {
+  /**
+   * Связь с человеком `person`; без ника ведёт в сообщество `communityUrl`.
+   * Без адреса сообщества кнопки группы нет — остаются ник и подсказка.
+   */
+  static of(person: PersonVo, communityUrl?: string): ContactLinks {
     return new ContactLinks(ContactLinks.validNick(person), communityUrl);
   }
 
@@ -73,7 +76,7 @@ export class ContactLinks {
 
   /** Кнопка-ссылка: ник — ссылка в тексте, кнопки нет; без ника — группа сообщества. */
   links(kit: Pick<ViewKit, 'link'>): MessageLink[] {
-    return this.nick === undefined
+    return this.nick === undefined && this.communityUrl !== undefined
       ? [kit.link(CONTACT_TEXTS.community, this.communityUrl)]
       : [];
   }

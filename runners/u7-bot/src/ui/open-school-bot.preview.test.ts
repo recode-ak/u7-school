@@ -439,6 +439,7 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [ProfileStudyScreenDef, 'full'],
   [ProfileStudyScreenDef, 'minimal'],
   [ProfileStudyScreenDef, 'empty'],
+  [ProfileStudyScreenDef, 'switches'],
   [ProfileMentoringScreenDef, 'full'],
   [ProfileMentoringScreenDef, 'oneStream'],
   [ProfileMentoringScreenDef, 'noReviews'],
@@ -1517,7 +1518,7 @@ describe('ряды однотипных кнопок — ставит предс
     expect(layoutOf(await composed(StreamCardScreenDef, 'mentor'))).toEqual([
       ['📖 Программа модуля'],
       ['📋 Детали', '👥 Студенты', '💬 Отзывы'],
-      ['👤 Профиль'],
+      ['👤 Ментор'],
       ['🚀 Запустить', '✏️ Изменить'],
       ['📋 Мои потоки', '↩️ Главное меню'],
       ['Назад'],

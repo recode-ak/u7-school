@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/profile/profile`
 
-Карточка человека: имя (временное — с пометкой и опознавателем), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы», «Написать» (сообщение через бота; отключена, если человек остановил бота, — с подсказкой написать по нику или в группе сообщества) и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.
+Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы», «Написать» (сообщение через бота; отключена, если человек остановил бота, — с подсказкой написать по нику или в группе сообщества) и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.
 
 Код: `platform/ui/src/profile/view-profile/profile.screen.ts`, `frontend/profile/logic/src/view-profile/profile.scode.ts`, `frontend/profile/chat/src/view-profile/profile.view.ts`
 
@@ -12,7 +12,7 @@
 
 - → Читает UC: [Курсы](../../open-school/course/listCourses.md), [Модули](../../open-school/course/listModules.md), [Счётчики отзывов о человеке](../../open-school/peer-review/getUserReviewStats.md), [Учёба человека](../../open-school/stream/getUserStudy.md), [Потоки](../../open-school/stream/listStreams.md), [Получить пользователя](../../open-school/user/getUser.md)
 - ← Включает: [Профиль](viewProfile.md)
-- ← Ведёт на экран: [👤 Профиль](../home/homeMenu.md#profile), [👤 Профиль](../mentoring/studentHistory.md#profile), [👤 Профиль](profileMessageSent.md#profile), [👤 Профиль](../streams/enrollmentRequest.md#profile), [👤 Профиль](../streams/groupRequest.md#profile), [👤 Профиль](../streams/streamCard.md#profile), [👤 Профиль](../streams/streamStudents.md#profile)
+- ← Ведёт на экран: [👤 Профиль](../home/homeMenu.md#profile), [👤 Профиль](../mentoring/studentHistory.md#profile), [👤 Профиль](profileMessageSent.md#profile), [👤 Профиль](../streams/enrollmentRequest.md#profile), [👤 Профиль](../streams/groupRequest.md#profile), [👤 Ментор](../streams/streamCard.md#profile), [👤 Профиль](../streams/streamStudents.md#profile)
 - ← Ведёт на экран: [Тебе написали](profileMessageReceived.md)
 - ← Направляет исход: [Профиль](viewProfile.md)
 

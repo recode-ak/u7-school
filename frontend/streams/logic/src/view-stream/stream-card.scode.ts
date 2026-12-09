@@ -57,18 +57,12 @@ const stay = ({
  * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
  * Недоступное человеку скрыто; правка потока — отдельный экран `streamEdit`.
  * Заявки читаются только при `canDecideRequests`: их число — на кнопке
- * «📨 Заявки», отказ чтения прячет только её. Ментор идёт в данные вместе с
- * адресом сообщества (связь с ним строит вид); «Профиль» открывает профиль
+ * «📨 Заявки», отказ чтения прячет только её. «Ментор» открывает профиль
  * ментора и скрыт, пока тот не прочитан.
  *
  * @see ./stream-card.scode.test.ts
  */
 export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
-  /** @param communityUrl Группа сообщества школы: связь с ментором без ника. */
-  constructor(private readonly communityUrl: string) {
-    super();
-  }
-
   override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
     program: {
       done: ({ params }) =>
@@ -89,8 +83,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     profile: {
       done: ({ data }) =>
         ProfileScreenDef.at({
-          userId: CardGuard.required(data.mentor, 'streamCard', 'ментора')
-            .person.uuid,
+          userId: CardGuard.required(data.mentor, 'streamCard', 'ментора').uuid,
         }),
     },
     reviews: {
@@ -232,10 +225,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(mentorUser === undefined
         ? {}
         : {
-            mentor: {
-              person: ProfilePerson.of(mentorUser),
-              communityUrl: this.communityUrl,
-            },
+            mentor: ProfilePerson.of(mentorUser),
           }),
       startDate: value.startDate,
       ...(value.venue === undefined ? {} : { venue: value.venue }),

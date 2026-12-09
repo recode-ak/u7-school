@@ -1,6 +1,6 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { PersonContactVo } from '../../profile/shared/person-data';
+import { PersonVo } from '../../profile/shared/person-data';
 import { GroupInviteUrlField } from './group-invite-data';
 
 /**
@@ -28,7 +28,7 @@ export const StreamCardFields = {
     v.description('Описание потока; обрезку по лимиту делает представление'),
   ),
   mentor: v.pipe(
-    v.optional(PersonContactVo),
+    v.optional(PersonVo),
     v.description('Ментор потока; профиль не найден — строки нет'),
   ),
   startDate: v.pipe(

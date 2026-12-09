@@ -40,20 +40,14 @@ const decide = () => ({
 
 /**
  * Код экрана заявки в группу студентов: заявка — из `GetGroupJoinRequestUcDef`
- * по участнику, подавший — из `GetUsersByIdsUcDef`, вместе с адресом
- * сообщества для связи с ним (нет профиля или чтение отказало — данные без
- * подавшего). Решённая заявка получает строку итога, решения скрыты; «Профиль»
+ * по участнику, подавший — из `GetUsersByIdsUcDef` (нет профиля или чтение
+ * отказало — данные без подавшего). Решённая заявка получает строку итога, решения скрыты; «Профиль»
  * открывает профиль подавшего и скрыт, пока профиль не прочитан. Право решать и статус заявки проверяет домен; его отказы
  * `REQUEST_NOT_PENDING` и `NOT_FOUND` перехвачены — экран перечитывается.
  *
  * @see ./group-request.scode.test.ts
  */
 export class GroupRequestScreenCode extends ScreenCode<Request> {
-  /** @param communityUrl Группа сообщества школы: связь с подавшим без ника. */
-  constructor(private readonly communityUrl: string) {
-    super();
-  }
-
   override readonly actions: Partial<ActionSteps<Request>> = {
     approve: decide(),
     decline: decide(),
@@ -64,7 +58,7 @@ export class GroupRequestScreenCode extends ScreenCode<Request> {
             data.applicant,
             'groupRequest',
             'подавшего',
-          ).person.uuid,
+          ).uuid,
         }),
     },
   };
@@ -92,10 +86,7 @@ export class GroupRequestScreenCode extends ScreenCode<Request> {
       ...(user === undefined
         ? {}
         : {
-            applicant: {
-              person: ProfilePerson.of(user),
-              communityUrl: this.communityUrl,
-            },
+            applicant: ProfilePerson.of(user),
           }),
       requestedAt,
       status,

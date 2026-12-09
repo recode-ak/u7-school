@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/groupRequest`
 
-Заявка человека без основания войти в группу студентов: имя с ником или подсказкой связи, момент подачи, причина и действия «Принять», «Отклонить» с подтверждением отказа и «Профиль» подавшего; решённая заявка показывает итог.
+Заявка человека без основания войти в группу студентов: имя с ником-ссылкой (без ника — только имя), момент подачи, причина и действия «Принять», «Отклонить» с подтверждением отказа и «Профиль» подавшего; решённая заявка показывает итог.
 
 Код: `platform/ui/src/streams/decide-group-join/group-request.screen.ts`, `frontend/streams/logic/src/decide-group-join/group-request.scode.ts`, `frontend/streams/chat/src/decide-group-join/group-request.view.ts`
 

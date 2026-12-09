@@ -6,10 +6,20 @@ import {
 import {
   MENTORING_ROWS_SHOWN,
   MENTORING_STATUSES,
+  ProfileAuthoringScreenDef,
   type ProfileMentoringScreenDef,
+  ProfileStudyScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
-import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
+import {
+  type ActionSteps,
+  type AvailabilityFns,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
+import { ProfileAchievements } from './profile-achievements';
+import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileMentoringScreenDef;
 type Data = DataOf<Screen>;
@@ -25,14 +35,28 @@ type Row = Data['streams']['rows'][number];
  * @see ./profile-mentoring.scode.test.ts
  */
 export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
+  override readonly actions: Partial<ActionSteps<Screen>> = {
+    study: {
+      done: ({ params }) => ProfileStudyScreenDef.at({ userId: params.userId }),
+    },
+    authoring: {
+      done: ({ params }) =>
+        ProfileAuthoringScreenDef.at({ userId: params.userId }),
+    },
+  };
+
+  override readonly availability: Partial<AvailabilityFns<Screen>> =
+    ProfileWindows.switches('mentor');
+
   override async load({
     params,
     read,
   }: LoadContext<Screen>): Promise<Result<Data, DomainError>> {
     const userId = params.userId;
-    const [mentoring, about] = await Promise.all([
+    const [mentoring, about, others] = await Promise.all([
       read(GetUserMentoringUcDef, { userId }),
       read(ListReviewsAboutUcDef, { userId }),
+      ProfileAchievements.load(read, userId, 'mentor'),
     ]);
     if (!mentoring.ok) return mentoring;
 
@@ -45,6 +69,7 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
     const since = ProfileMentoringScreenCode.since(streams);
     const until = ProfileMentoringScreenCode.until(streams);
     return ok({
+      ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
       total: streams.length,
       byStatus: MENTORING_STATUSES.map((status) => ({
         status,

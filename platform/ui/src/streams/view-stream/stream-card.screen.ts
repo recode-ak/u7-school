@@ -20,7 +20,6 @@ import * as v from 'valibot';
 import { StreamProgramScreenDef } from '../../learning/shared/stream-program.screen';
 import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
-import { PersonContactExample } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enrollment-requests.screen';
@@ -52,7 +51,7 @@ const CARD = {
   title: 'Fullstack JavaScript — осень',
   description:
     'Девять недель практики: от синтаксиса до первого проекта в команде.',
-  mentor: PersonContactExample.of(MENTOR),
+  mentor: MENTOR,
   startDate: START,
   venue: 'ул. Щукина, 5',
   studentsCount: 8,
@@ -85,7 +84,7 @@ export const StreamCardScreenDef = ScreenDef.define({
   name: 'streamCard',
   label: 'Карточка потока',
   description:
-    'Поток: описание, ментор с ником или подсказкой связи, старт, студенты, отзывы и действия по правам — «Профиль» ментора, запись, уход из потока, программа, детали, запуск, завершение, архив и правка (отдельный экран). Недоступное человеку — скрыто: «Записаться» и «Что дальше?» видны, только когда их можно нажать.',
+    'Поток: описание, ментор с ником-ссылкой (без ника — только имя), старт, студенты, отзывы и действия по правам — «Ментор» (профиль), запись, уход из потока, программа, детали, запуск, завершение, архив и правка (отдельный экран). Недоступное человеку — скрыто: «Записаться» и «Что дальше?» видны, только когда их можно нажать.',
   hint: 'Что за поток, кто ведёт и как записаться',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -130,7 +129,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
     },
     profile: {
-      label: '👤 Профиль',
+      label: '👤 Ментор',
       description:
         'Профиль ментора потока: имя, достижения, связь с ним; видна, когда профиль ментора прочитан.',
       hint: 'Посмотреть профиль',
@@ -339,15 +338,15 @@ export const StreamCardScreenDef = ScreenDef.define({
     noNick: {
       label: 'Ментор без ника',
       description:
-        'У ментора нет ника: под строкой ментора подсказка, кнопка «Группа сообщества» перед «Войти в группу».',
+        'У ментора нет ника: строки со ссылкой нет, связаться — через «Ментор».',
       params: { streamId: STREAM },
       data: {
         ...CARD,
-        mentor: PersonContactExample.of({
+        mentor: {
           uuid: MENTOR.uuid,
           name: MENTOR.name,
           nameSource: 'given',
-        }),
+        },
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
         activeStudentId: STUDENT_RECORD,
@@ -356,16 +355,15 @@ export const StreamCardScreenDef = ScreenDef.define({
     },
     temporary: {
       label: 'Ментор с временным именем',
-      description:
-        'Ментор ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      description: 'Ментор ещё не указал имя: показано как есть — «Без имени».',
       params: { streamId: STREAM },
       data: {
         ...CARD,
-        mentor: PersonContactExample.of({
+        mentor: {
           ...MENTOR,
           name: 'Алексей',
           nameSource: 'default',
-        }),
+        },
       },
     },
     longDescription: {

@@ -1,12 +1,22 @@
-import { GetUserStudyUcDef } from '@u7-scl/domain/stream/contract';
+import {
+  ListCoursesUcDef,
+  ListModulesUcDef,
+} from '@u7-scl/domain/course/contract';
+import {
+  GetUserStudyUcDef,
+  ListStreamsUcDef,
+} from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   STUDY_WINDOW_ROWS_SHOWN,
   StudyRhythmDataVo,
   StudyWindowRowVo,
 } from '../shared/study-window-data';
+import { OtherAchievementsVo } from '../shared/window-switch-data';
+import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
+import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 
@@ -28,12 +38,17 @@ export const ProfileStudyScreenDef = ScreenDef.define({
   name: 'profileStudy',
   label: '🎓 Учёба',
   description:
-    'Участия человека в потоках: исход, даты, шаги и время на шагах; итоги — в учёбе с какого дня, последнее занятие, дней занятий и ритм по неделям (от четырёх недель). Показано до десяти потоков, остальные — числом. Дата ухода не хранится, поэтому у ушедшего конца участия нет. Чтение одно, обязательное: отказ — отказ экрана.',
+    'Участия человека в потоках: исход, даты, шаги и время на шагах; итоги — в учёбе с какого дня, последнее занятие, дней занятий и ритм по неделям (от четырёх недель). Показано до десяти потоков, остальные — числом. Дата ухода не хранится, поэтому у ушедшего конца участия нет. Чтение участий обязательное: отказ — отказ экрана. Остальные достижения человека (потоки ментора, курсы и модули) читаются декоративно и дают кнопки других окон.',
   hint: 'Где и как человек учился',
   params: v.strictObject({
     userId: F.uuid('человека, чья учёба показана'),
   }),
-  reads: [GetUserStudyUcDef],
+  reads: [
+    GetUserStudyUcDef,
+    ListStreamsUcDef,
+    ListCoursesUcDef,
+    ListModulesUcDef,
+  ],
   data: v.object({
     rows: v.pipe(
       v.array(StudyWindowRowVo),
@@ -53,11 +68,28 @@ export const ProfileStudyScreenDef = ScreenDef.define({
       v.optional(F.int('Дней занятий')),
       v.description('Различных дней с занятиями по зоне школы; нет — нет'),
     ),
+    otherAchievements: OtherAchievementsVo,
     rhythm: v.pipe(
       v.optional(StudyRhythmDataVo),
       v.description('Ритм занятий; период короче порога домена — нет'),
     ),
   }),
+  actions: {
+    mentoring: {
+      label: '🧑‍🏫 Менторство',
+      description:
+        'Окно «Менторство» того же человека; видно, если у него есть достижение «ментор».',
+      hint: 'Какие потоки вёл человек',
+      to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
+    },
+    authoring: {
+      label: '✍️ Авторство',
+      description:
+        'Окно «Авторство» того же человека; видно, если у него есть достижение «автор».',
+      hint: 'Что написал человек',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
+  },
   examples: {
     full: {
       label: 'Много фактов',
@@ -111,6 +143,24 @@ export const ProfileStudyScreenDef = ScreenDef.define({
       description: 'Человек ни в одном потоке не учился: одна фраза.',
       params: { userId: MARINA },
       data: { rows: [], more: 0 },
+    },
+    switches: {
+      label: 'Есть менторство и авторство',
+      description:
+        'У человека есть и другие достижения: внизу кнопки окон «Менторство» и «Авторство», своей кнопки нет.',
+      params: { userId: MARINA },
+      data: {
+        rows: [
+          {
+            title: 'Fullstack JavaScript — осень',
+            status: 'enrolled',
+            enrolledAt: SEPTEMBER,
+          },
+        ],
+        more: 0,
+        since: SEPTEMBER,
+        otherAchievements: ['mentor', 'author'],
+      },
     },
   },
 });

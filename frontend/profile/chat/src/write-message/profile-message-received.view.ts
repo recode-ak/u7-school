@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import { ProfileMessageReceivedNotificationDef } from '@u7-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { AchievementWords } from '../shared/achievement-words';
@@ -21,14 +20,11 @@ export const ProfileMessageReceivedView = NotificationPresenter.for(
     const header =
       person === undefined
         ? NO_NAME_HEADER
-        : `✉️ ${PersonLabel.of(person)}${suffix} пишет:`;
+        : `✉️ ${person.name}${suffix} пишет:`;
     const lines = [header, '', text];
     const direct =
       person === undefined ? undefined : ContactLinks.directLine(person);
-    if (person !== undefined && direct !== undefined) {
-      // Временное имя уже несёт ник в подписи: второй раз его не пишем.
-      if (!header.includes(`@${person.nick}`)) lines.push('', direct);
-    }
+    if (direct !== undefined) lines.push('', direct);
     return lines.join('\n');
   },
 );

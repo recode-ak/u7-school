@@ -14,7 +14,7 @@ export const ProfileMessageSentScreenDef = ScreenDef.define({
   name: 'profileMessageSent',
   label: '✅ Сообщение отправлено',
   description:
-    'Подтверждение после отправки сообщения или ответа: имя адресата (временное имя — с пометкой и ником) и напоминание, что ответ придёт от бота. Единственное действие — карточка адресата.',
+    'Подтверждение после отправки сообщения или ответа: имя адресата (временное — «Без имени», как есть) и напоминание, что ответ придёт от бота. Единственное действие — карточка адресата.',
   hint: 'Кому ушло сообщение',
   params: v.strictObject({
     toUserId: F.uuid('адресата, которому ушло сообщение'),
@@ -38,7 +38,7 @@ export const ProfileMessageSentScreenDef = ScreenDef.define({
     },
     temporary: {
       label: 'Имя ещё не указано',
-      description: 'Временное имя адресата: пометка и ник.',
+      description: 'Временное имя адресата: «Без имени», как есть.',
       params: { toUserId: MESSAGE_EXAMPLES.marina },
       data: {
         person: {

@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
 import { STREAM_ENROLL_TEXTS, StreamInviteScreenDef } from '@u7-scl/ui';
@@ -46,10 +45,7 @@ export const StreamInviteView = ScreenPresenter.of(StreamInviteScreenDef, {
         ? undefined
         : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
     if (data.mentor !== undefined && contact !== undefined) {
-      text
-        .line()
-        .bold('👤 Ментор:')
-        .text(` ${PersonLabel.of(data.mentor.person)}`);
+      text.line().bold('👤 Ментор:').text(` ${data.mentor.person.name}`);
       if (contact.hasNick) {
         text.line();
         contact.appendNick(text);

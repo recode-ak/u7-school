@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
 import { GROUP_INVITE_TEXTS, StreamCardScreenDef } from '@u7-scl/ui';
@@ -20,7 +19,7 @@ const cut = (text: string): string => {
 
 /**
  * Карточка потока в беседе: название, описание, ментор (ник ссылкой, без ника
- * — подсказка и кнопка группы сообщества), старт — дата и время по зоне места
+ * — только имя, связь через «👤 Ментор»), старт — дата и время по зоне места
  * с подписью зоны, место, студенты, статус и модуль. Строки ментора, места и
  * модуля — только когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
  * — только признак «запись по слову». Действия и «Назад» — вид и
@@ -49,14 +48,9 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       .italic(cut(data.description))
       .paragraph();
     const contact =
-      data.mentor === undefined
-        ? undefined
-        : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
+      data.mentor === undefined ? undefined : ContactLinks.of(data.mentor);
     if (data.mentor !== undefined && contact !== undefined) {
-      text
-        .bold('👤 Ментор:')
-        .text(` ${PersonLabel.of(data.mentor.person)}`)
-        .line();
+      text.bold('👤 Ментор:').text(` ${data.mentor.name}`).line();
       if (contact.hasNick) {
         contact.appendNick(text);
         text.line();
@@ -89,16 +83,10 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
     } else if (!mayEdit && data.requiresEnrollmentKey) {
       text.line().text('🔑 Запись по кодовому слову');
     }
-    if (contact !== undefined && !contact.hasNick) {
-      text.paragraph();
-      contact.appendHint(text);
-    }
-    const links = contact === undefined ? [] : contact.links(kit);
     const url = data.groupInviteUrl;
-    if (url === undefined) return kit.message(text.build(), options, links);
+    if (url === undefined) return kit.message(text.build(), options);
     text.paragraph().text(GROUP_INVITE_TEXTS.note);
     return kit.message(text.build(), options, [
-      ...links,
       kit.link(GROUP_INVITE_TEXTS.button, url),
     ]);
   },

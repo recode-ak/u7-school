@@ -45,13 +45,18 @@ const rowsOf = (count: number): UserMentoringRow[] =>
   Array.from({ length: count }, (_, n) => mentoringRow(n + 1));
 
 describe('окно «Менторство» — чтения', () => {
-  test('getUserMentoring и listReviewsAbout — по одному разу, с userId адреса, других чтений нет', async () => {
+  test('getUserMentoring и listReviewsAbout — по одному разу, с userId адреса', async () => {
     const kit = new ProfileWorld().withMentoring(rowsOf(2)).kit();
 
     await open(kit);
 
     expect(
-      kit.ucs.calls.map((call) => [call.uc, call.input]).sort(),
+      kit.ucs.calls
+        .filter((call) =>
+          ['getUserMentoring', 'listReviewsAbout'].includes(call.uc),
+        )
+        .map((call) => [call.uc, call.input])
+        .sort(),
     ).toStrictEqual([
       ['getUserMentoring', { userId: OWNER }],
       ['listReviewsAbout', { userId: OWNER }],

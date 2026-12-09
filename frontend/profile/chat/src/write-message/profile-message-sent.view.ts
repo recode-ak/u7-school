@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import { ProfileMessageSentScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
@@ -18,7 +17,7 @@ export const ProfileMessageSentView = ScreenPresenter.of(
       const text = new TextBuilder()
         .bold(ProfileMessageSentScreenDef.label)
         .paragraph()
-        .text(`Кому: ${PersonLabel.of(data.person)}`)
+        .text(`Кому: ${data.person.name}`)
         .paragraph()
         .text('Если человек ответит, ответ придёт от бота.');
       return kit.message(text.build(), options);

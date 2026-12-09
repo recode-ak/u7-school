@@ -172,13 +172,13 @@
 - **Триггер:** слияние `main` с треком `test-audit-u7` или четвёртая сборка
 - **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`
 
-### C-DEBT-84: второй формат человека `GroupPerson` рядом с `PersonLabel`
-- **Место:** `frontend/streams/chat/src/student-group/group-person.ts` — «Имя (@ник)» для `groupOutsiders` и уведомлений группы, без пометки временного имени и ссылки ника
+### C-DEBT-84: второй формат человека `GroupPerson` рядом с именем человека
+- **Место:** `frontend/streams/chat/src/student-group/group-person.ts` — «Имя (@ник)» для `groupOutsiders` и уведомлений группы: ник в скобках и без ссылки, рядом с именем и строкой ника `ContactLinks` других экранов
 - **Признак:** `class GroupPerson`
 - **Корень:** `frontend/streams/chat/src/student-group/group-person.ts`
 - **Причина:** трек `my-profile_20261209`, Ф11: входы в профиль первой очереди не включали состав группы и уведомления.
 - **Триггер:** вторая очередь входов в профиль ([my-profile.md](../my-profile.md) § 2)
-- **Критерий снятия:** люди группы — `PersonLabel` и `ContactLinks`; класса нет
+- **Критерий снятия:** люди группы — `person.name` и `ContactLinks`; класса нет
 
 ### C-DEBT-85: второй счёт недели — `HistoryCalendar.mondayOf`
 - **Место:** `frontend/mentoring/logic/src/view-student-history/history-calendar.ts` — понедельник недели по зоне человека рядом с `SchoolDay.weekNumber` домена (номер недели по зоне школы)
@@ -195,11 +195,3 @@
 - **Причина:** трек `my-profile_20261209`, Ф7 (Р-9 брифа `migrate-names`): скрипт нужен один раз — при выкатке трека, по порядку `docs/ops/data.md`.
 - **Триггер:** миграция имён применена на проде (выкатка трека `my-profile_20261209`)
 - **Критерий снятия:** скрипты, `UserAr.resetName` с тестами и пункт в `docs/ops/data.md` удалены
-
-### C-DEBT-87: источники достижений собираются дважды
-- **Место:** `frontend/profile/logic/src/view-profile/profile.scode.ts`, `frontend/profile/logic/src/write-message/profile-message-received.ncode.ts` — четыре чтения (`getUserStudy`, `getUserMentoring`, `listCourses`, `listModules`), флаги достижений и правило «отказ декоративного чтения — без достижения» повторены
-- **Признак:** `ProfileAchievements\.of\(`
-- **Корень:** `frontend/profile/logic/src/view-profile/profile.scode.ts`, `frontend/profile/logic/src/write-message/profile-message-received.ncode.ts`
-- **Причина:** трек `my-profile_20261209`, Ф10–Ф11: общий класс источников окупается с третьим потребителем.
-- **Триггер:** третий потребитель достижений (окно, второе уведомление, другой модуль)
-- **Критерий снятия:** один класс источников достижений; `ProfileAchievements.of` вызывается в одном месте

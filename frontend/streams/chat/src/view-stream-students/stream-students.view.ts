@@ -1,4 +1,4 @@
-import { PersonLabel, ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
+import { ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -30,8 +30,7 @@ const addStudent = (
   student: Student,
   place: Data['place'],
 ): void => {
-  const who =
-    student.person === undefined ? NO_PERSON : PersonLabel.of(student.person);
+  const who = student.person === undefined ? NO_PERSON : student.person.name;
   text.bold(`${student.mark} ${who}`);
   if (place !== undefined && place.position.total > 1) {
     text.text(`  ${place.position.index + 1}/${place.position.total}`);

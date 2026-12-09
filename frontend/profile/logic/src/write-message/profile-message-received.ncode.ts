@@ -1,15 +1,7 @@
 import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import {
   GetMessageUcDef,
   type MessageEvents,
 } from '@u7-scl/domain/messages/contract';
-import {
-  GetUserStudyUcDef,
-  ListStreamsUcDef,
-} from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ProfilePerson } from '@u7-scl/fe-app';
 import {
@@ -39,18 +31,11 @@ type Payload = EventOf<typeof MessageEvents.sent>['payload'];
 export class ProfileMessageReceivedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
     const sent = payload as Payload;
-    const [message, users, study, mentored, courses, modules] =
-      await Promise.all([
-        read(GetMessageUcDef, { messageId: sent.messageId }),
-        read(GetUsersByIdsUcDef, { userIds: [sent.fromUserId] }),
-        read(GetUserStudyUcDef, { userId: sent.fromUserId }),
-        read(ListStreamsUcDef, { mentorId: sent.fromUserId }),
-        read(ListCoursesUcDef, { authorId: sent.fromUserId }),
-        read(ListModulesUcDef, {
-          authorId: sent.fromUserId,
-          status: 'published',
-        }),
-      ]);
+    const [message, users, earned] = await Promise.all([
+      read(GetMessageUcDef, { messageId: sent.messageId }),
+      read(GetUsersByIdsUcDef, { userIds: [sent.fromUserId] }),
+      ProfileAchievements.load(read, sent.fromUserId),
+    ]);
     if (!message.ok) return message;
 
     const sender = users.ok
@@ -58,12 +43,7 @@ export class ProfileMessageReceivedNotificationCode extends NotificationCode<Not
       : undefined;
     return ok({
       ...(sender === undefined ? {} : { person: ProfilePerson.of(sender) }),
-      achievements: ProfileAchievements.of({
-        student: study.ok && study.value.streams.length > 0,
-        mentor: mentored.ok && mentored.value.length > 0,
-        courses: courses.ok && courses.value.length > 0,
-        modules: modules.ok && modules.value.length > 0,
-      }),
+      achievements: earned.kinds,
       text: message.value.text,
     });
   }

@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { ProfileScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -11,7 +10,7 @@ import { StudyOutcomeText } from '../shared/study-outcome-text';
 const OWNER_NOTE = 'ℹ️ Так твой профиль видят другие.';
 
 /**
- * Карточка профиля в беседе: имя с пометкой, ник, дата в школе, достижения,
+ * Карточка профиля в беседе: имя (временное — как есть), ник, дата в школе, достижения,
  * потоки и отзывы; пустые строки скрыты. Строки одинаковы для владельца и
  * чужого: владельцу — только пометка «так видят другие», чужому — связь
  * (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы), строка о
@@ -27,7 +26,7 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     const contact = ContactLinks.of(data.person, data.communityUrl);
     const zone = LocalZone.of(context.timeZone);
 
-    const text = new TextBuilder().bold(`👤 ${PersonLabel.of(data.person)}`);
+    const text = new TextBuilder().bold(`👤 ${data.person.name}`);
     if (data.owner) text.line().text(OWNER_NOTE);
 
     text.paragraph();

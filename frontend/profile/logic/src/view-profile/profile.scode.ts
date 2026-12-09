@@ -1,13 +1,5 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
 import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
-import {
-  GetUserStudyUcDef,
-  ListStreamsUcDef,
-  type UserStudyRow,
-} from '@u7-scl/domain/stream/contract';
+import type { UserStudyRow } from '@u7-scl/domain/stream/contract';
 import { GetUserUcDef } from '@u7-scl/domain/user/contract';
 import { ProfilePerson, Visible } from '@u7-scl/fe-app';
 import {
@@ -103,18 +95,14 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
     if (context.subject === undefined) throw new Error('profile без субъекта');
     const userId = params.userId ?? context.subject.uuid;
 
-    const [user, study, reviews, mentored, courses, modules] =
-      await Promise.all([
-        read(GetUserUcDef, { uuid: userId }),
-        read(GetUserStudyUcDef, { userId }),
-        read(GetUserReviewStatsUcDef, { userId }),
-        read(ListStreamsUcDef, { mentorId: userId }),
-        read(ListCoursesUcDef, { authorId: userId }),
-        read(ListModulesUcDef, { authorId: userId, status: 'published' }),
-      ]);
+    const [user, reviews, earned] = await Promise.all([
+      read(GetUserUcDef, { uuid: userId }),
+      read(GetUserReviewStatsUcDef, { userId }),
+      ProfileAchievements.load(read, userId),
+    ]);
     if (!user.ok) return user;
 
-    const streams = study.ok ? study.value.streams : [];
+    const streams = earned.study?.streams ?? [];
     return ok({
       person: ProfilePerson.of(user.value),
       createdAt: user.value.createdAt,
@@ -123,12 +111,7 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
         rows: streams.slice(0, STUDY_ROWS_SHOWN).map(ProfileScreenCode.rowOf),
         more: Math.max(streams.length - STUDY_ROWS_SHOWN, 0),
       },
-      achievements: ProfileAchievements.of({
-        student: streams.length > 0,
-        mentor: mentored.ok && mentored.value.length > 0,
-        courses: courses.ok && courses.value.length > 0,
-        modules: modules.ok && modules.value.length > 0,
-      }),
+      achievements: earned.kinds,
       ...(reviews.ok ? { reviewsReceived: reviews.value.received } : {}),
       communityUrl: this.facts.communityUrl,
     });

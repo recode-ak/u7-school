@@ -1,4 +1,3 @@
-import { PersonLabel } from '@u7-scl/fe-app';
 import type { PersonVo } from '@u7-scl/ui';
 import { Availability } from 'dmg-ui';
 
@@ -26,7 +25,7 @@ export class DirectChannelGate {
   availability(): Availability {
     return this.person.directChannel === 'blocked'
       ? Availability.disabled(
-          `${PersonLabel.of(this.person)} остановил(а) бота — сообщение не дойдёт`,
+          `${this.person.name} остановил(а) бота — сообщение не дойдёт`,
         )
       : Availability.yes();
   }

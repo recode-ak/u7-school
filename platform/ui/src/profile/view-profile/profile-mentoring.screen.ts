@@ -1,7 +1,14 @@
+import {
+  ListCoursesUcDef,
+  ListModulesUcDef,
+} from '@u7-scl/domain/course/contract';
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
-import { GetUserMentoringUcDef } from '@u7-scl/domain/stream/contract';
+import {
+  GetUserMentoringUcDef,
+  GetUserStudyUcDef,
+} from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   MENTORING_ROWS_SHOWN,
@@ -9,6 +16,9 @@ import {
   OutcomeBucketVo,
   StatusCountVo,
 } from '../shared/mentoring-data';
+import { OtherAchievementsVo } from '../shared/window-switch-data';
+import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
+import { ProfileStudyScreenDef } from './profile-study.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 
@@ -27,12 +37,18 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
   name: 'profileMentoring',
   label: '🧑‍🏫 Менторство',
   description:
-    'Сколько потоков вёл человек (по статусам), за какой период, сколько различных студентов и чем у них закончилась учёба; до пяти потоков строками с датами, числом студентов и исходами, остальные — числом. «Отзывов как ментору» — число отзывов студентов о нём; нет таких или чтение не удалось — строки нет. `getUserMentoring` обязательно: отказ — отказ экрана; `listReviewsAbout` декоративно.',
+    'Сколько потоков вёл человек (по статусам), за какой период, сколько различных студентов и чем у них закончилась учёба; до пяти потоков строками с датами, числом студентов и исходами, остальные — числом. «Отзывов как ментору» — число отзывов студентов о нём; нет таких или чтение не удалось — строки нет. `getUserMentoring` обязательно: отказ — отказ экрана; `listReviewsAbout` декоративно. Остальные достижения человека (участия, курсы и модули) читаются декоративно и дают кнопки других окон.',
   hint: 'Какие потоки вёл человек и как они закончились',
   params: v.strictObject({
     userId: F.uuid('человека, чьё менторство показано'),
   }),
-  reads: [GetUserMentoringUcDef, ListReviewsAboutUcDef],
+  reads: [
+    GetUserMentoringUcDef,
+    ListReviewsAboutUcDef,
+    GetUserStudyUcDef,
+    ListCoursesUcDef,
+    ListModulesUcDef,
+  ],
   data: v.object({
     total: F.int('Потоков, которые вёл человек'),
     byStatus: v.pipe(
@@ -57,6 +73,7 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
       v.array(OutcomeBucketVo),
       v.description('Исходы всех студентов; нулевые не отдаются'),
     ),
+    otherAchievements: OtherAchievementsVo,
     streams: v.object({
       rows: v.pipe(
         v.array(MentoringRowVo),
@@ -70,6 +87,22 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
       v.description('Число отзывов студентов о нём; ноль или отказ — нет'),
     ),
   }),
+  actions: {
+    study: {
+      label: '🎓 Учёба',
+      description:
+        'Окно «Учёба» того же человека; видно, если у него есть достижение «студент».',
+      hint: 'Где и как человек учился',
+      to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
+    },
+    authoring: {
+      label: '✍️ Авторство',
+      description:
+        'Окно «Авторство» того же человека; видно, если у него есть достижение «автор».',
+      hint: 'Что написал человек',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
+  },
   examples: {
     full: {
       label: 'Много потоков',

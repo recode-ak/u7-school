@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/profile/profileMessageSent`
 
-Подтверждение после отправки сообщения или ответа: имя адресата (временное имя — с пометкой и ником) и напоминание, что ответ придёт от бота. Единственное действие — карточка адресата.
+Подтверждение после отправки сообщения или ответа: имя адресата (временное — «Без имени», как есть) и напоминание, что ответ придёт от бота. Единственное действие — карточка адресата.
 
 Код: `platform/ui/src/profile/write-message/profile-message-sent.screen.ts`, `frontend/profile/logic/src/write-message/profile-message-sent.scode.ts`, `frontend/profile/chat/src/write-message/profile-message-sent.view.ts`
 

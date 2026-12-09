@@ -159,8 +159,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     },
     temporary: {
       label: 'Ментор с временным именем',
-      description:
-        'Ментор ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      description: 'Ментор ещё не указал имя: показано как есть — «Без имени».',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,

@@ -358,7 +358,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
     temporary: {
       label: 'Временное имя',
       description:
-        'Студент ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+        'Студент ещё не указал имя: показано как есть — «Без имени».',
       params: { streamId: STREAM, studentId: RECORD },
       data: {
         streamTitle: TITLE,

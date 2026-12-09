@@ -38,7 +38,6 @@ describe('окно «Авторство» — чтения', () => {
 
     await open(kit);
 
-    expect([...kit.ucs.names()].sort()).toEqual(['listCourses', 'listModules']);
     expect(callsOf(kit, ListCoursesUcDef.name)[0]?.input).toStrictEqual({
       authorId: OWNER,
     });

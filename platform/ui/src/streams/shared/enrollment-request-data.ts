@@ -1,6 +1,6 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { PersonContactVo } from '../../profile/shared/person-data';
+import { PersonVo } from '../../profile/shared/person-data';
 import { StreamTitle } from './inactivity-data';
 
 /**
@@ -10,7 +10,7 @@ import { StreamTitle } from './inactivity-data';
 export const EnrollmentRequestFields = {
   streamTitle: StreamTitle,
   applicant: v.pipe(
-    v.optional(PersonContactVo),
+    v.optional(PersonVo),
     v.description('Подавший заявку; профиль не найден или заявка решена — нет'),
   ),
   requestedAt: v.optional(F.timestamp('подачи заявки')),

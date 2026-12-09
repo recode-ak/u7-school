@@ -4,33 +4,62 @@ import {
   type UserStudySummary,
 } from '@u7-scl/domain/stream/contract';
 import {
+  ProfileAuthoringScreenDef,
+  ProfileMentoringScreenDef,
   type ProfileStudyScreenDef,
   STUDY_WINDOW_ROWS_SHOWN,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
-import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
+import {
+  type ActionSteps,
+  type AvailabilityFns,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
+import { ProfileAchievements } from './profile-achievements';
+import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileStudyScreenDef;
 type Row = DataOf<Screen>['rows'][number];
 
 /**
  * Код окна «Учёба»: одно обязательное чтение `getUserStudy` по `userId`
- * адреса — отказ — отказ экрана. Строки идут в порядке домена без процентов и
- * идентификаторов; у ушедшего конца участия нет — дата ухода не хранится.
+ * адреса — отказ — отказ экрана. Остальные достижения человека
+ * (`ProfileAchievements`) дают кнопки других окон. Строки идут в порядке
+ * домена без процентов и идентификаторов; у ушедшего конца участия нет — дата ухода не хранится.
  * Итоги домена — как есть, поле без данных не отдаётся.
  *
  * @see ./profile-study.scode.test.ts
  */
 export class ProfileStudyScreenCode extends ScreenCode<Screen> {
+  override readonly actions: Partial<ActionSteps<Screen>> = {
+    mentoring: {
+      done: ({ params }) =>
+        ProfileMentoringScreenDef.at({ userId: params.userId }),
+    },
+    authoring: {
+      done: ({ params }) =>
+        ProfileAuthoringScreenDef.at({ userId: params.userId }),
+    },
+  };
+
+  override readonly availability: Partial<AvailabilityFns<Screen>> =
+    ProfileWindows.switches('student');
+
   override async load({
     params,
     read,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
-    const study = await read(GetUserStudyUcDef, { userId: params.userId });
+    const [study, others] = await Promise.all([
+      read(GetUserStudyUcDef, { userId: params.userId }),
+      ProfileAchievements.load(read, params.userId, 'student'),
+    ]);
     if (!study.ok) return study;
 
     const { streams, summary } = study.value;
     return ok({
+      ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
       rows: streams
         .slice(0, STUDY_WINDOW_ROWS_SHOWN)
         .map(ProfileStudyScreenCode.rowOf),

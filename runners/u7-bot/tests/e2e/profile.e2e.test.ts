@@ -11,9 +11,9 @@ import { waitUntil } from '../helpers/wait-until';
 
 // Профиль на боевой сборке: «👤 Профиль» главного меню → своя карточка →
 // «✏️ Имя» (непригодное имя не принимается, пригодное сохраняется и открывает
-// карточку без пометки) → «⚙️ Настройки» → «🕐 Часовой пояс» → выбор города →
+// карточку с новым именем) → «⚙️ Настройки» → «🕐 Часовой пояс» → выбор города →
 // экран с новой зоной. Только проводка: правило имени, строки карточки и
-// форма пояса проверены в `frontend/profile` и `frontend/app`. Человек —
+// форма пояса проверены в `frontend/profile`. Человек —
 // новый: Telegram прислал имя, которое правило не принимает, поэтому у него
 // временное «Без имени». Окна и «Отзывы»: у студента с записью и одним
 // полученным отзывом карточка ведёт в «🎓 Учёба» и «📥 Отзывы мне», «Назад»
@@ -25,7 +25,7 @@ import { waitUntil } from '../helpers/wait-until';
 // блокировка бота адресатом и вход из заявки в поток — отдельные проверки.
 
 const NEWBIE_TG = 424_243;
-const MARKED_LABEL = `👤 ${USER_NAME_DEFAULT} (имя ещё не указано)`;
+const TEMPORARY_LABEL = `👤 ${USER_NAME_DEFAULT}`;
 
 const PROFILE = '👤 Профиль';
 const RENAME = '✏️ Имя';
@@ -91,12 +91,12 @@ describe('E2E: профиль — имя и часовой пояс', () => {
     await world.cleanup();
   });
 
-  test('меню → «👤 Профиль» → «✏️ Имя»: непригодное имя не принимается, пригодное — «Имя сохранено» и карточка без пометки', async () => {
+  test('меню → «👤 Профиль» → «✏️ Имя»: непригодное имя не принимается, пригодное — «Имя сохранено» и карточка с новым именем', async () => {
     expect((await view()).name).toBe(USER_NAME_DEFAULT);
 
     await newbie.press(PROFILE);
 
-    expect(newbie.last().text).toContain(MARKED_LABEL);
+    expect(newbie.last().text).toContain(TEMPORARY_LABEL);
     expect(labelsOfLast(newbie)).toEqual(
       expect.arrayContaining([RENAME, SETTINGS]),
     );
@@ -111,7 +111,6 @@ describe('E2E: профиль — имя и часовой пояс', () => {
 
     expect(recent(newbie)).toContain(RENAMED);
     expect(newbie.last().text).toContain(`👤 ${NEW_NAME}`);
-    expect(newbie.last().text).not.toContain('имя ещё не указано');
     expect(await view()).toMatchObject({
       name: NEW_NAME,
       nameSource: 'given',

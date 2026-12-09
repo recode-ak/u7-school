@@ -37,8 +37,7 @@ const backToList = ({ params }: { readonly params: Params }): Transition =>
 /**
  * Код экрана заявки в идущий поток: заявка — в списке `listEnrollmentRequests`
  * потока из адреса (есть — ждёт, нет — решена или адрес чужой), подавший —
- * `getUsersByIds`, название потока — `getStream`. Подавший идёт в данные
- * вместе с адресом сообщества: по ним вид строит связь с ним. Не-ментору
+ * `getUsersByIds`, название потока — `getStream`. Не-ментору
  * чтение заявок отказывает — экран закрыт отказом домена. У решённой заявки
  * подавшего и момента подачи нет, действия скрыты; «Профиль» открывает
  * профиль подавшего (его `uuid`, а не запись заявки) и скрыт, пока профиль
@@ -49,11 +48,6 @@ const backToList = ({ params }: { readonly params: Params }): Transition =>
  * @see ./enrollment-request.scode.test.ts
  */
 export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
-  /** @param communityUrl Группа сообщества школы: связь с подавшим без ника. */
-  constructor(private readonly communityUrl: string) {
-    super();
-  }
-
   override readonly actions: Partial<ActionSteps<Request>> = {
     approve: {
       command: ({ params }) => ({
@@ -79,7 +73,7 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
             data.applicant,
             'enrollmentRequest',
             'подавшего',
-          ).person.uuid,
+          ).uuid,
         }),
     },
   };
@@ -119,10 +113,7 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
       ...(user === undefined
         ? {}
         : {
-            applicant: {
-              person: ProfilePerson.of(user),
-              communityUrl: this.communityUrl,
-            },
+            applicant: ProfilePerson.of(user),
           }),
       requestedAt: waiting.requestedAt,
       pending: true,

@@ -8,7 +8,6 @@ import { ProfilePerson } from '@u7-scl/fe-app';
 import { EnrollmentRequestScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   MENTOR,
   movedTo,
@@ -60,10 +59,8 @@ const world = () =>
     ]);
 
 /** Подавший так, как его собирает код: поля показа записи профиля. */
-const applicant = () => ({
-  person: ProfilePerson.of(world().requestProfiles([APPLICANT])[0] as UserView),
-  communityUrl: COMMUNITY_URL,
-});
+const applicant = () =>
+  ProfilePerson.of(world().requestProfiles([APPLICANT])[0] as UserView);
 
 const open = (kit: RuntimeKit, subject = MENTOR, studentId = REQUEST) =>
   kit.runtime.open(
@@ -92,7 +89,7 @@ const decline = (screen: Opened, reason: string) =>
   });
 
 describe('экран заявки — данные', () => {
-  test('заявка ждёт решения: название потока, подавший с адресом сообщества, момент подачи; чтения — заявки потока, профиль подавшего, поток', async () => {
+  test('заявка ждёт решения: название потока, подавший, момент подачи; чтения — заявки потока, профиль подавшего, поток', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);

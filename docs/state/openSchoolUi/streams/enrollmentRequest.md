@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/enrollmentRequest`
 
-Заявка человека в идущий поток: название потока, имя подавшего с ником или подсказкой связи, момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.
+Заявка человека в идущий поток: название потока, имя подавшего с ником-ссылкой (без ника — только имя), момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.
 
 Код: `platform/ui/src/streams/decide-enrollment-request/enrollment-request.screen.ts`, `frontend/streams/logic/src/decide-enrollment-request/enrollment-request.scode.ts`, `frontend/streams/chat/src/decide-enrollment-request/enrollment-request.view.ts`
 
