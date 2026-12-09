@@ -37,13 +37,13 @@
 
 - [x] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator) `1d05eba`
 - [x] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: правило имени (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`; по решению 13 spec — схема valibot `UserName`, не класс), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `USER_NAME_INVALID` с причиной (`too_short`, `too_long`) `1a77638`
-- [~] Task: Red — `dmg-test-designer`
-    - [ ] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
-    - [ ] `registerGuest` с непригодным и пригодным `first_name`; `renameUser` (`given`, ошибка у непригодного); `setTimeZone` (задать, сбросить); `syncNick` (запись только при расхождении, снятие ника)
-    - [ ] смена `directChannel`: запись только при смене; регистрация (только из лички) ставит `open`
-    - [ ] запись без `nameSource` и `directChannel` читается (старые записи)
-- [ ] Task: Green — `dmg-domain-author` (агрегат, VO, UC, ошибки, Policy в `platform/domain/src/user`), `dmg-api-author` (`backend/user/src`); состав модуля — `user.module.test.ts`; `bun run check`
-- [ ] Task: Ревью — `dmg-reviewer`: тесты `user` целиком (TST-08)
+- [x] Task: Red — `dmg-test-designer` `7ddd534`
+    - [x] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
+    - [x] `registerGuest` с непригодным и пригодным `first_name`; `renameUser` (`given`, ошибка у непригодного); `setTimeZone` (задать, сбросить); `syncNick` (запись только при расхождении, снятие ника)
+    - [x] смена `directChannel`: запись только при смене; регистрация (только из лички) ставит `open`
+    - [x] запись без `nameSource` и `directChannel` читается (старые записи)
+- [x] Task: Green — `dmg-domain-author` (агрегат, VO, UC, ошибки, Policy в `platform/domain/src/user`), `dmg-api-author` (`backend/user/src`); состав модуля — `user.module.test.ts`; `bun run check` `7ddd534`
+- [x] Task: Ревью — `dmg-reviewer`: тесты `user` целиком (TST-08) `7ddd534`, дубли сообщества — `9f4b9dd`
 - [ ] Task: Conductor - User Manual Verification 'Домен user' (Protocol in workflow.md)
 
 **Приёмка Ф1:**
