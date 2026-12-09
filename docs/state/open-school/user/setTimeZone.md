@@ -2,7 +2,7 @@
 
 # Сменить часовую зону
 
-Вид: UC (`useCase`) · id: `open-school/user/setTimeZone`
+Вид: UC (`useCase`) · id: `open-school/user/setTimeZone` · открыт человеку
 
 Человек задаёт свою часовую зону или сбрасывает её к зоне школы; та же зона состояние не меняет.
 
@@ -12,6 +12,7 @@
 
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
+- ← Вызывает UC: [🏫 По зоне школы](../../openSchoolUi/profile/profileSettings.md#resetZone), [🕐 Часовой пояс](../../openSchoolUi/profile/profileSettings.md#setZone)
 
 ## Свойства
 

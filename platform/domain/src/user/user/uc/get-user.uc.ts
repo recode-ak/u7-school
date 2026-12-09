@@ -17,6 +17,7 @@ export const GetUserUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: UserArDef,
   callers: ['guest', 'user', 'system'],
+  visible: true,
   policy: allowAll,
   input: v.object({ uuid: UserState.entries.uuid }),
   output: UserView,

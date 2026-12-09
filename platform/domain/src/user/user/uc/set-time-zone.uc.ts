@@ -17,6 +17,7 @@ export const SetTimeZoneUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: UserArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     timeZone: UserState.entries.timeZone,

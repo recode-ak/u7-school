@@ -3,7 +3,8 @@ import { PlainText } from 'dmg-ui/chat-ui';
 import { HomeMenuView } from './home-menu.view';
 
 // Текст «Главного меню» в беседе: приветствие (с именем или без), строка «что
-// здесь» и — при открытой справке — блок «Как со мной работать:» (константа вида).
+// здесь», при временном имени — строка «Имя не указано …» и — при открытой
+// справке — блок «Как со мной работать:» (константа вида).
 // Состав дверей и их доступность — код экрана (`home-menu.scode.test.ts`).
 
 type Door = { name: string; hint?: string };
@@ -15,14 +16,18 @@ const COURSES: Door = { name: 'courses', hint: COURSES_HINT };
 
 /** Строки текста по виду: набор показа подставной, возможности канала не нужны. */
 const textOf = (view: {
-  data?: { name: string; hasStudy: boolean };
+  data?: { name: string; hasStudy: boolean; nameMissing: boolean };
   state?: { help: boolean };
   doors?: readonly Door[];
 }): string =>
   PlainText.of(
     HomeMenuView.render(
       {
-        data: view.data ?? { name: 'Алия', hasStudy: false },
+        data: view.data ?? {
+          name: 'Алия',
+          hasStudy: false,
+          nameMissing: false,
+        },
         state: view.state ?? { help: false },
         actions: view.doors ?? [SCHOOL, COURSES],
         locals: [{ name: 'help', hint: 'Не должно попасть в блок справки' }],
@@ -39,15 +44,39 @@ const GREETING = 'Здесь — школа, курсы и учёба. Выбе�
 
 describe('главное меню — приветствие', () => {
   test('имя есть — «👋 Привет, имя!», пустая строка и строка «что здесь»', () => {
-    const text = textOf({ data: { name: 'Алия', hasStudy: false } });
+    const text = textOf({
+      data: { name: 'Алия', hasStudy: false, nameMissing: false },
+    });
 
     expect(text).toBe(`👋 Привет, Алия!\n\n${GREETING}`);
   });
 
   test('имени нет — «👋 Привет!» и та же строка «что здесь»', () => {
-    const text = textOf({ data: { name: '', hasStudy: false } });
+    const text = textOf({
+      data: { name: '', hasStudy: false, nameMissing: false },
+    });
 
     expect(text).toBe(`👋 Привет!\n\n${GREETING}`);
+  });
+});
+
+const MISSING_NAME = 'Имя не указано — открой «👤 Профиль» и впиши своё.';
+
+describe('главное меню — имя не указано', () => {
+  const missing = { name: '', hasStudy: false, nameMissing: true };
+
+  test('временное имя — после строки «что здесь» пустая строка и «Имя не указано …»', () => {
+    const text = textOf({ data: missing });
+
+    expect(text).toBe(`👋 Привет!\n\n${GREETING}\n\n${MISSING_NAME}`);
+  });
+
+  test('справка открыта — «Имя не указано …» стоит до справки', () => {
+    const text = textOf({ data: missing, state: { help: true } });
+
+    expect(text).toContain(
+      `${GREETING}\n\n${MISSING_NAME}\n\nКак со мной работать:`,
+    );
   });
 });
 

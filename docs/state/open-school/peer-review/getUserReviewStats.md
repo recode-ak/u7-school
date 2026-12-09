@@ -2,7 +2,7 @@
 
 # Счётчики отзывов о человеке
 
-Вид: UC (`useCase`) · id: `open-school/peer-review/getUserReviewStats`
+Вид: UC (`useCase`) · id: `open-school/peer-review/getUserReviewStats` · открыт человеку
 
 Сколько отзывов получил человек и из скольких потоков (различные потоки, а не кампании).
 
@@ -11,6 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Отзыв](review.md)
+- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md)
 
 ## Свойства
 

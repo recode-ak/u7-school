@@ -3,6 +3,9 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 const GREETING = 'Здесь — школа, курсы и учёба. Выбери раздел.';
 
+/** Просьба вписать имя: имя временное, дверь «👤 Профиль» — в меню. */
+const NAME_MISSING = 'Имя не указано — открой «👤 Профиль» и впиши своё.';
+
 /**
  * Блок справки: слова беседы мессенджера (команды, «След.», «❌ Отмена»),
  * поэтому он в виде канала, а не в Def.
@@ -18,7 +21,8 @@ const HELP_LINES = [
 
 /**
  * «Главное меню» в беседе: приветствие (с именем или без), строка «что
- * здесь» и — при открытой справке — блок «Как со мной работать:» о беседе.
+ * здесь», при временном имени — просьба вписать его и — при открытой
+ * справке — блок «Как со мной работать:» о беседе.
  * Двери — кнопками под сообщением: подписей и подсказок в блоке нет.
  */
 export const HomeMenuView = ScreenPresenter.of(HomeMenuScreenDef, {
@@ -28,6 +32,7 @@ export const HomeMenuView = ScreenPresenter.of(HomeMenuScreenDef, {
       .bold(data.name === '' ? '👋 Привет!' : `👋 Привет, ${data.name}!`)
       .paragraph()
       .text(GREETING);
+    if (data.nameMissing) text.paragraph().text(NAME_MISSING);
     if (state?.help === true) {
       text.paragraph().text(HELP_TITLE);
       for (const line of HELP_LINES) text.line().text(line);

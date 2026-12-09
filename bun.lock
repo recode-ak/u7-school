@@ -219,6 +219,29 @@
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.25.0",
       },
     },
+    "frontend/profile/chat": {
+      "name": "@u7-scl/fe-profile-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.25.0",
+      },
+    },
+    "frontend/profile/logic": {
+      "name": "@u7-scl/fe-profile",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.18.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.25.0",
+        "valibot": "^1.5.0",
+      },
+    },
     "frontend/questionnaire/chat": {
       "name": "@u7-scl/fe-questionnaire-chat",
       "dependencies": {
@@ -339,6 +362,8 @@
         "@u7-scl/fe-mentoring-chat": "workspace:*",
         "@u7-scl/fe-peer-review": "workspace:*",
         "@u7-scl/fe-peer-review-chat": "workspace:*",
+        "@u7-scl/fe-profile": "workspace:*",
+        "@u7-scl/fe-profile-chat": "workspace:*",
         "@u7-scl/fe-questionnaire": "workspace:*",
         "@u7-scl/fe-questionnaire-chat": "workspace:*",
         "@u7-scl/fe-school": "workspace:*",
@@ -479,6 +504,10 @@
     "@u7-scl/fe-peer-review": ["@u7-scl/fe-peer-review@workspace:frontend/peer-review/logic"],
 
     "@u7-scl/fe-peer-review-chat": ["@u7-scl/fe-peer-review-chat@workspace:frontend/peer-review/chat"],
+
+    "@u7-scl/fe-profile": ["@u7-scl/fe-profile@workspace:frontend/profile/logic"],
+
+    "@u7-scl/fe-profile-chat": ["@u7-scl/fe-profile-chat@workspace:frontend/profile/chat"],
 
     "@u7-scl/fe-questionnaire": ["@u7-scl/fe-questionnaire@workspace:frontend/questionnaire/logic"],
 

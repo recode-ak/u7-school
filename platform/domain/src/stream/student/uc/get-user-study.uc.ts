@@ -18,6 +18,7 @@ export const GetUserStudyUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     userId: F.uuid('человека, чья учёба нужна'),

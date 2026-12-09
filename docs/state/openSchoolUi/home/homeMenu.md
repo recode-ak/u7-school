@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/home/homeMenu`
 
-Приветствие и разделы школы: «Школа» и «Курсы» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.
+Приветствие и разделы школы: «Школа», «Курсы» и «Профиль» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; имя временное — просьба вписать его в профиле; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.
 
 Код: `platform/ui/src/home/open-menu/home-menu.screen.ts`, `frontend/home/logic/src/open-menu/home-menu.scode.ts`, `frontend/home/chat/src/open-menu/home-menu.view.ts`
 
@@ -19,7 +19,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 4 |
+| Действие экрана | 5 |
 
 ## Действие экрана
 
@@ -27,13 +27,14 @@
 |---|---|---|---|
 | <a id="courses"></a>📖 Курсы `openSchoolUi/home/homeMenu/courses` | Каталог курсов школы. |  | → Ведёт на экран: [Карточка курса](../courses/courseCard.md) |
 | <a id="mentoring"></a>🛠️ Менторинг `openSchoolUi/home/homeMenu/mentoring` | Потоки ментора; кнопка видна ментору школы и админу. |  | → Ведёт на экран: [📋 Мои потоки](../mentoring/mentorStreams.md) |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/home/homeMenu/profile` | Свой профиль: имя, достижения, потоки, настройки. | hint: Твоё имя, достижения и настройки — так тебя видят другие | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 | <a id="school"></a>🏫 Школа `openSchoolUi/home/homeMenu/school` | Визитная карточка школы: кто мы, где учим, отзывы. |  | → Ведёт на экран: [Школа](../school/schoolHub.md) |
 | <a id="study"></a>🎓 Моя учёба `openSchoolUi/home/homeMenu/study` | Учёба студента; кнопка видна, когда есть записи студента. |  | → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md) |
 
 ## Свойства
 
 - `hint`: Выбери раздел
-- `examples`: guest, student, helpOpen, anonymous
+- `examples`: guest, student, helpOpen, anonymous, nameMissing
 
 ### `params`
 

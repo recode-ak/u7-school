@@ -4,6 +4,7 @@ import {
   LearningUiModuleDef,
   MentoringUiModuleDef,
   OpenSchoolUiSetDef,
+  ProfileUiModuleDef,
   SchoolUiModuleDef,
 } from '@u7-scl/ui';
 import {
@@ -17,9 +18,10 @@ import { homeCodes } from './home-codes';
 
 /**
  * Набор `home` под именем и приложением полного набора: тесты кода экрана не
- * зависят от прочих модулей (UI-06). Двери меню ведут в школу, курсы, учёбу и
- * менторинг — чужие модули, поэтому в наборе и они, с пустым реестром: код
- * чужого экрана в тесте не открывается, адрес перехода — открывается.
+ * зависят от прочих модулей (UI-06). Двери меню ведут в школу, курсы, учёбу,
+ * менторинг и профиль — чужие модули, поэтому в наборе и они, с пустым
+ * реестром: код чужого экрана в тесте не открывается, адрес перехода —
+ * открывается.
  */
 export class HomeTestSet {
   private static readonly SET = UiSetDef.define({
@@ -33,6 +35,7 @@ export class HomeTestSet {
       CoursesUiModuleDef,
       LearningUiModuleDef,
       MentoringUiModuleDef,
+      ProfileUiModuleDef,
     ],
   });
 
@@ -46,6 +49,7 @@ export class HomeTestSet {
       HomeTestSet.foreign(CoursesUiModuleDef),
       HomeTestSet.foreign(LearningUiModuleDef),
       HomeTestSet.foreign(MentoringUiModuleDef),
+      HomeTestSet.foreign(ProfileUiModuleDef),
     ]);
   }
 

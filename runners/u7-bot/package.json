@@ -25,6 +25,8 @@
     "@u7-scl/fe-mentoring-chat": "workspace:*",
     "@u7-scl/fe-peer-review": "workspace:*",
     "@u7-scl/fe-peer-review-chat": "workspace:*",
+    "@u7-scl/fe-profile": "workspace:*",
+    "@u7-scl/fe-profile-chat": "workspace:*",
     "@u7-scl/fe-questionnaire": "workspace:*",
     "@u7-scl/fe-questionnaire-chat": "workspace:*",
     "@u7-scl/fe-school": "workspace:*",

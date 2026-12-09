@@ -5,6 +5,7 @@ export type { TitleStyle } from './level-title.types';
 export { ListPlace } from './list-place';
 export { PageWindow } from './page-window';
 export type { PageWindowData } from './page-window.types';
+export { PersonLabel } from './person-label';
 export { ProgramTitle } from './program-title';
 export { ProgressBar } from './progress-bar';
 export { ROW_LABEL_LIMIT, RowLabel } from './row-label';

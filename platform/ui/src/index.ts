@@ -75,6 +75,22 @@ export { ReviewHubScreenDef } from './peer-review/write-reviews/review-hub.scree
 export { ReviewInputScreenDef } from './peer-review/write-reviews/review-input.screen';
 export { SubjectInvitedNotificationDef } from './peer-review/write-reviews/subject-invited.notification';
 export { WriteReviewsStoryDef } from './peer-review/write-reviews/write-reviews.story';
+export { EditProfileStoryDef } from './profile/edit-profile/edit-profile.story';
+export { ProfileSettingsScreenDef } from './profile/edit-profile/profile-settings.screen';
+export { ProfileUiModuleDef } from './profile/profile.ui-module';
+export {
+  ACHIEVEMENT_KINDS,
+  type AchievementKind,
+} from './profile/shared/achievement-data';
+export { PersonVo } from './profile/shared/person-data';
+export {
+  STUDY_ROWS_SHOWN,
+  StudyOutcomeVo,
+  StudyRowVo,
+} from './profile/shared/study-data';
+export { TIME_ZONE_DATA } from './profile/shared/time-zone-data';
+export { ProfileScreenDef } from './profile/view-profile/profile.screen';
+export { ViewProfileStoryDef } from './profile/view-profile/view-profile.story';
 export { FillQuestionnaireStoryDef } from './questionnaire/fill-questionnaire/fill-questionnaire.story';
 export { QuestionnaireScreenDef } from './questionnaire/fill-questionnaire/questionnaire.screen';
 export { QuestionnaireClosedNotificationDef } from './questionnaire/fill-questionnaire/questionnaire-closed.notification';

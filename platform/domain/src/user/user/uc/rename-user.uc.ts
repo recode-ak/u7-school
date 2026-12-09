@@ -17,6 +17,7 @@ export const RenameUserUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: UserArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     name: F.meaning(UserName, {

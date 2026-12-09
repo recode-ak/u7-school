@@ -3,6 +3,7 @@ import { homeCodes } from '@u7-scl/fe-home';
 import { learningCodes } from '@u7-scl/fe-learning';
 import { mentoringCodes } from '@u7-scl/fe-mentoring';
 import { peerReviewCodes } from '@u7-scl/fe-peer-review';
+import { ProfileCodes } from '@u7-scl/fe-profile';
 import { questionnaireCodes } from '@u7-scl/fe-questionnaire';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
 import { streamsCodes } from '@u7-scl/fe-streams';
@@ -40,6 +41,7 @@ export class OpenSchoolBotCodes {
       mentoringCodes(),
       peerReviewCodes(),
       questionnaireCodes(),
+      ProfileCodes.of({ communityUrl: facts.communityGroup.url }),
     ];
   }
 }

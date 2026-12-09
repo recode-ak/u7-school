@@ -2,7 +2,7 @@
 
 # Получить пользователя
 
-Вид: UC (`useCase`) · id: `open-school/user/getUser`
+Вид: UC (`useCase`) · id: `open-school/user/getUser` · открыт человеку
 
 Профиль пользователя по UUID; нет пользователя — USER_NOT_FOUND.
 
@@ -13,6 +13,7 @@
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
 - ← Вызывает UC: [Написать личное сообщение](../messages/sendMessage.md)
+- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [⚙️ Настройки](../../openSchoolUi/profile/profileSettings.md)
 
 ## Свойства
 

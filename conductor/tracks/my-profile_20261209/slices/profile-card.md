@@ -286,3 +286,248 @@ bun install
 - **`communityUrl` обязателен** в `ProfileCodes.of`; Ф11 протащит его в `mentoringCodes`/`coursesCodes` (у `streamsCodes` уже есть).
 - **Параллельный трек `test-audit-u7`** `frontend/` и `runners/u7-bot/src/ui` переписывает частично (его Ф2/ФР-2): перед Ф8 — `git log main`, `herald inbox`; `docs/state` при конфликте перегенерировать.
 - **Подписи «✉️ Написать» и «✉️ Написать через бота»** близки (Ф10) — проверка на ручной панели.
+
+## Отчёты
+
+### Red — dmg-test-designer (Sonnet, high)
+
+Статус: готово. Красный прогон подтверждён по каждому новому и изменённому файлу. Эскалаций нет.
+
+#### Что сделано
+
+**Каркас.** Выполнены четыре команды из брифа: `ui-module profile runners/u7-bot`, две `story …` и `bun install`. Генератор изменил `platform/ui/src/index.ts`, `runners/u7-bot/package.json` и `bun.lock`. Подключения («Подключи …») и заполнение заглушек не делал. Подключения в набор и оболочку для импорта тестов не понадобились: `ProfileUiModuleDef`, `ProfileScreenDef` и другие Def уже экспортируются из `@u7-scl/ui`, а реестр `ProfileCodes` красный по отсутствию экспорта.
+
+**Новые файлы** (число тестов — по прогону на моём временном прототипе, см. ниже):
+
+| Файл | Сценарии | Тестов |
+|---|---|---|
+| `frontend/app/src/person-label.test.ts` | пригодное имя (источника нет, `'given'`) как есть; временное с ником; временное без ника — «· №» и последние 4 знака `uuid` | 4 |
+| `frontend/profile/chat/src/shared/contact-links.test.ts` | ник: строка-ссылка `t.me` и кнопка «✉️ Написать»; без ника: подсказка и «👥 Группа сообщества»; ник с недопустимыми знаками (пробел, путь, кириллица, вторая строка) трактуется как отсутствие ника | 8 |
+| `frontend/profile/chat/src/shared/study-outcome-text.test.ts` | одна таблица из девяти сочетаний статус+причина | 9 |
+| `frontend/profile/logic/src/time-zone-choices.test.ts` | значения списка канонические (`v.parse(TimeZoneVo, …)`); `labelOf` известной зоны; `labelOf` неизвестной | 3 |
+| `frontend/profile/logic/src/view-profile/profile-achievements.test.ts` | ничего; студент; ментор; автор по курсам; автор по модулям; курсы и модули вместе; порядок набора; все три | 8 |
+| `frontend/profile/logic/src/view-profile/profile.scode.test.ts` | чья карточка (3 строки), действия владельца и чужого, строки одинаковы кроме `owner`; потоки 0/3/4; отзывы, дата, группа; достижения; приватность; цена чтений; пять отказов декоративных чтений; `USER_NOT_FOUND`; форма имени (2); переход в настройки | 21 |
+| `frontend/profile/logic/src/edit-profile/profile-settings.scode.test.ts` | зона из списка; не задана; вне списка; доступность `resetZone` (2); `choices`; `setZone`; `resetZone` | 8 |
+| `frontend/profile/chat/src/view-profile/profile.view.test.ts` | строки владельца и чужого; скрытие пустых строк; «Отзывов получено: 0»; владельцу без ссылок (с ником и без); чужому с ником; чужому без ника | 7 |
+| `frontend/profile/logic/src/profile-world.test-kit.ts` | мир тестов: `ProfileWorld`, `personOf`, `studyRow`, `subjectContext`, `refuse`, `movedTo`, тип `ProfileData = DataOf<typeof ProfileScreenDef>` | — |
+| `frontend/profile/logic/src/profile-test-set.test-kit.ts` | набор из одного модуля `profile`, `COMMUNITY_URL` | — |
+| `runners/u7-bot/tests/e2e/profile.e2e.test.ts` | (1) меню → «👤 Профиль» → «✏️ Имя» → «.» не принято → «Марина Иванова» → «✅ Имя сохранено» и карточка без пометки; (2) «⚙️ Настройки» → «🕐 Часовой пояс» → «Берлин» → строка «🕐 Часовой пояс: Берлин» и запись `Europe/Berlin` | 2 |
+
+**Изменённые файлы:**
+- `frontend/home/logic/src/open-menu/home-menu.scode.test.ts` (18 тестов): двери + `profile` во всех составах; переход на `profile`; таблица `nameMissing` (источника нет / `'given'` / `'default'`, у временного имя пустое).
+- `frontend/home/chat/src/open-menu/home-menu.view.test.ts` (7): `nameMissing` в типе данных; два теста строки «Имя не указано — открой «👤 Профиль» и впиши своё.» (показ и порядок до справки). Строку я поставил отдельным абзацем (`\n\n`), потому что в брифе она названа «абзац»; в Р-11 написано «строка под …».
+- `frontend/home/logic/src/home-world.test-kit.ts`: `nameSource` у субъекта.
+- `frontend/home/logic/src/home-test-set.test-kit.ts`: `ProfileUiModuleDef` в наборе и как «чужой» модуль.
+- `runners/u7-bot/src/ui/open-school-bot-home.test.ts` (12): убрана строка «админ»; кнопки со «👤 Профиль»; тест «без имени» переименован в «субъекта нет»; добавлен кейс `nameMissing`.
+- `runners/u7-bot/src/ui/__snapshots__/open-school-bot-home.test.ts.snap`: шесть существующих снимков правлены вручную (кнопка `[👤 Профиль]` перед `[❓ Помощь]`), ключ «без имени» переименован в «субъекта нет». Снимок `nameMissing` не создавал.
+- `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`: 8 новых кейсов `[ProfileScreenDef, own|ownTemporary|other|otherNoNick|newcomer|manyStreams]` и `[ProfileSettingsScreenDef, unset|set]`; точечный тест «ник — фрагмент-ссылка `https://t.me/<ник>`». `.snap` не тронут.
+- `runners/u7-bot/tests/e2e/stale-buttons.e2e.test.ts`: `GUEST_MENU` и `STUDENT_MENU` + «👤 Профиль» перед «❓ Помощь».
+
+#### Красный прогон
+
+| Файл | Причина падения |
+|---|---|
+| `person-label`, `contact-links`, `study-outcome-text`, `time-zone-choices`, `profile-achievements` (`*.test.ts`) | `Cannot find module './…'`: реализации нет |
+| `profile.scode.test.ts`, `profile-settings.scode.test.ts` | `Export named 'ProfileCodes' not found` и `Cannot find module '../time-zone-choices'` |
+| `profile.view.test.ts` | 4 падают по существу (заглушка показывает «TODO: название экрана»); 3 «отрицательных» проходят вхолостую, на зелёном они осмысленны |
+| `home-menu.scode.test.ts` | 13 из 25 тестов `frontend/home` падают: нет `profile` в дверях, нет `nameMissing` |
+| `home-menu.view.test.ts` | 2 падают, нет строки «Имя не указано …» |
+| `open-school-bot.preview.test.ts` | 9 падают, 444 проходят: `AppCodeLoaders: экран profile вне сборки набора` |
+| `open-school-bot-home.test.ts` | 9 падают: 6 снимков с «👤 Профиль», `nameMissing`, 3 Telegram-теста с кнопками |
+| `stale-buttons.e2e.test.ts` | 5 падают: меню без «👤 Профиль» |
+| `profile.e2e.test.ts` | оба падают: `нет кнопки «👤 Профиль» в чате` |
+
+- Полный `bun test`: 7311 pass, 52 fail, 7 errors. Все падения относятся к срезу: профиль, меню, снимки меню, `stale-buttons`, `arch:check` (UI-13 — заглушки генератора), NM-01 (нет файлов рядом с тестами).
+- Падений в посторонних тестах нет. `ui-app-test-scanner` и `ui-code-scanner` зелёные.
+- `biome check` по моим файлам чист. `tsc --noEmit`: ошибки только в файлах профиля — «нет модуля или экспорта» и `Property … does not exist on type '{}'` от заглушки Def (`data: v.object({})`, `params` без `userId`). Ошибок типов в самих тестах нет.
+- Новые снимки (`preview.snap`, `nameMissing`) не созданы: тесты падают раньше `toMatchSnapshot`.
+
+#### Проверка тестов на моём прототипе
+
+Я собрал черновую реализацию в копии репо `/tmp/claude-1000/s/116910929742/scratchpad/proto/repo`. Это не поставка, в репо она не попала, каталог может быть очищен. На ней 239 тестов зелёные (профиль, `fe-app`, home, оба e2e, `stale-buttons`, `open-school-bot-home`). Так я проверил допущения о фреймворке и нашёл три расхождения с брифом:
+
+1. **`done` с адресом того же экрана даёт `stayed`, а не `moved`.** Для `setZone` и `resetZone` тест ждёт `{ kind: 'stayed' }`.
+2. **`resetZone` без полей вызывает UC с `undefined`.** Тест ждёт `{}` (`toStrictEqual`), поэтому автору нужен `command: () => ({})`.
+3. **Форма из одного поля отправляется сразу после принятого ответа.** Итога и «✅ Отправить» нет; замечание схемы показывается при вводе. Отдельно: `TelegramGuests` на любом апдейте без `username` стирает ник (`syncNick`), а `TestUpdates` его не присылает. Поэтому e2e проверяет только пометку «Без имени (имя ещё не указано)», без ника.
+
+#### API, который зафиксировали тесты (автору следовать)
+
+- `PersonLabel.of(person: PersonVo): string`; `PersonVo` экспортируется из `@u7-scl/ui`.
+- `ContactLinks.of(person, communityUrl)`:
+  - `appendNick(text: TextBuilder)` дописывает ровно `💬 Ник: @ник`, ник — отдельный фрагмент с `link`, без переводов строки по краям;
+  - `appendHint(text)` пишет подсказку только при отсутствии допустимого ника;
+  - `links(kit: Pick<ViewKit, 'link'>)` возвращает массив кнопок.
+- `StudyOutcomeText.of({ status, cause? })`.
+- `TimeZoneChoices.list()` возвращает `{ value, label }[]`; `labelOf(zone)` для неизвестной зоны возвращает имя зоны.
+- `ProfileAchievements.of({ student, mentor, courses, modules })` с булевыми флагами; я выбрал эту форму, в брифе их состав не задан.
+- `ProfileCodes.of({ communityUrl })`.
+- Данные карточки: `person` (ровно `uuid, name, nick?, nameSource?`), `createdAt`, `owner`, `studies { rows [{ title?, status, cause? }], more }`, `achievements`, `reviewsReceived?`, `communityUrl`. Данные настроек: `{ timeZone?, zoneLabel? }`; при незаданной зоне данные ровно `{}`.
+- Имена полей и действий: форма имени — поле `name`, действие `rename`, выход `renamed`; действия настроек — `setZone` (поле `timeZone`), `resetZone`; кнопки — «✏️ Имя», «⚙️ Настройки», «🕐 Часовой пояс».
+- Пример `anonymous` у меню сохраняет ключ (переименовывается только `label`). Нужен новый пример `nameMissing`; приветствие у временного имени «👋 Привет!», в данных `name: ''`.
+
+#### Судьба тестов затронутого модуля (TST-08)
+
+| Файл → тест | Решение | Что защищал → где покрыто |
+|---|---|---|
+| `home-menu.scode.test.ts` → «имя берётся из профиля субъекта» | удалён, слит | первая строка таблицы `nameMissing`: `name: 'Аскар'` |
+| `home-menu.scode.test.ts` → таблица дверей, «человека нет», «отказ listOwnStudents», «шаги» | оставлены, дополнены `profile` | сами себя |
+| `home-menu.scode.test.ts` → строка «админ» | оставлена | остаётся единственным местом проверки ветки `isAdmin` |
+| `open-school-bot-home.test.ts` → строка «админ» таблицы Telegram | удалена, как в брифе | ветка `isAdmin` покрыта в `home-menu.scode.test.ts` и в домене |
+| `home-menu.view.test.ts` → существующие тесты | оставлены с `nameMissing: false` | точные сравнения текста заодно доказывают отсутствие строки «Имя не указано …» при имени |
+| `home-menu.view.test.ts` → тест «при имени строки нет» | не писал | дубль этих точных сравнений |
+| `open-school-bot.preview.test.ts`, `stale-buttons`, `entry.e2e.test.ts` и остальные e2e | оставлены | `entry.e2e.test.ts` не менял, как в брифе |
+
+#### Прочее
+
+- **Объём.** Тест «состава модуля» и тест «субъекта нет — `throw`» не писал: их нет в таблице. Число тестов выше оценки брифа: `ProfileView` — 7 против 4 (два теста связи и «Отзывов: 0»), `profile.scode` — 21 против ≈ 20, `contact-links` — 8 против 6, меню +5.
+- **ARC-14.** Тесты импортируют пакеты, которых нет в `package.json` профиля. `fe-profile`: `@u7-scl/domain`, `@u7-scl/kernel`, `valibot`, `dmg-core`, `dmg-ui`, `@u7-scl/ui`. `fe-profile-chat`: `dmg-ui`, `@u7-scl/ui`. Остальное автор добавит по импортам кода. Резолв в рантайме идёт через корневой `node_modules`, на тесты это не влияет.
+- **Расхождений с эталоном поведения** по существующим зелёным тестам нет.
+- **Сомнений** по ID и путям нет.
+- **Навигация:** поиск по пути «вход → оглавление → лист» нашёл всё нужное (мастер форм — `wizard.ts` пакета `dmg-ui`).
+
+### Green — dmg-ui-author (Opus)
+
+Статус: эскалация. Green сделан, но `bun run check` красный на шаге `tslint`: одна ошибка типов в red-тесте, тест я не правил. Все 7417 тестов проходят, остальные шаги гейта зелёные.
+
+#### Эскалация
+`frontend/profile/logic/src/view-profile/profile.scode.test.ts:128` — TS2769. Константа `ROWS` (стр. ~112) объявлена без `as const`, поэтому её `status` имеет тип `string`. Сравнение идёт с `dataOf(screen).studies`, а там тип берётся из Def, где `status` и `cause` — `picklist` значений домена, как требует Р-12 брифа. `toEqual` в bun-types требует тип проверяемого значения. Тестировщик проверял тест на прототипе, где `status: v.string()`, поэтому у него ошибки не было.
+- **A (рекомендую):** тестировщик добавляет `as const` к `ROWS` (или тип `ProfileData['studies']['rows']`). Одна строка, поведение теста не меняется.
+- **B:** ослабить Def до `v.string()`. Противоречит Р-12 и лишает `StudyOutcomeText` проверки типов. Не делал.
+
+#### Сделано по шагу 2 брифа
+**Описание** (`platform/ui/src/profile/`):
+- Новые файлы `shared/{person-data,study-data,achievement-data,time-zone-data}.ts`: `PersonVo` (`nameSource` связан с `UserView` через `satisfies`), `StudyOutcomeVo`/`StudyRowVo` (`picklist` с `satisfies` к `StudyOutcome['status']`/`AbandonCause`), `ACHIEVEMENT_KINDS`, `TIME_ZONE_DATA`/`TIME_ZONES`.
+- `ProfileScreenDef`: 6 чтений, данные по брифу, действия `rename` (`fields` + `meaning.hint`) и `settings`, выход `renamed`, 6 примеров.
+- `ProfileSettingsScreenDef`: `setZone` (`fields` с `picklist` + `meaning`) и `resetZone`, примеры `unset` и `set`.
+- `ViewProfileStoryDef`: исход `renamed` с `after: ProfileScreenDef.at({})`, `leads → editProfile`. `EditProfileStoryDef` без исходов. Модуль подключён в `open-school-ui.set.ts`, экспорт — в `index.ts`.
+- `home-menu.screen.ts`: данные `nameMissing`, действие `profile`, у примеров добавлен `nameMissing`, `anonymous.label` → «Субъекта нет», новый пример `nameMissing`. `open-menu.story.ts`: в `leads` добавлен `ViewProfileStoryDef`.
+
+**Домен:** `visible: true` в пяти Def (`get-user`, `rename-user`, `set-time-zone`, `get-user-study`, `get-user-review-stats`), по одной строке.
+
+**Код** (`frontend/profile/logic/src/`):
+- `ProfileCodes.of(facts)` — класс, `profile-facts.types.ts`, `profile-subject.types.ts`.
+- `TimeZoneChoices` с типом в `time-zone-choices.types.ts`; `ProfileAchievements` с типом в `profile-achievements.types.ts`.
+- `ProfileScreenCode`: `Promise.all` из 6 чтений, `throw` без субъекта, `Visible.when(data.owner)`, `personOf` отдаёт только `uuid/name/nick/nameSource`.
+- `ProfileSettingsScreenCode`: `choices('setZone')`; у `resetZone` — `command: () => ({})`.
+- `index.ts` экспортирует `ProfileCodes` и `ProfileFacts`.
+- `package.json` — по образцу `fe-school`: `domain`, `fe-app`, `kernel`, `ui`, `dmg-core`, `dmg-ui`, `valibot`.
+- `home-menu.scode.ts`: `nameMissing`, пустое имя при временном, дверь `profile`.
+
+**Канал** (`frontend/profile/chat/src/`):
+- `ContactLinks`: только `t.me`, ник по `^[A-Za-z0-9_]+$`, константа `CONTACT_TEXTS`.
+- `StudyOutcomeText`.
+- `ProfileView`: строки Р-13, ссылки третьим аргументом. `ProfileSettingsView`.
+- `public.ts` экспортирует только `ContactLinks`.
+- `package.json`: `fe-app`, `kernel`, `ui`, `dmg-ui`, `exports "./public"`.
+- `home-menu.view.ts`: абзац «Имя не указано — открой «👤 Профиль» и впиши своё.».
+
+**Общее:** `frontend/app/src/person-label.ts` (`PersonLabel`, D-OS-8 в первом предложении JSDoc) и экспорт в `index.ts`.
+
+**Оболочка:** в `open-school-bot.ui-app.ts` добавлены 2 сторис. В `open-school-bot-codes.ts` — `ProfileCodes.of({ communityUrl: facts.communityGroup.url })`. В `open-school-bot-views.ts` — `profileChatViews` в `of` и `ofSet`. `bun install` выполнен.
+
+**Документы:** `docs/architecture/frontend.md` и `ui-module.md` — `PersonLabel` в списке `fe-app` и в исключении «слова чата». `docs/state` перегенерирован и оставлен в дереве: новые страницы `openSchoolUi/profile/`, правки меню и UC.
+
+**Генератор** не запускал: каркас создал тестировщик. Руками — всё перечисленное выше.
+
+#### Отклонения и решения, которых нет в брифе
+- **Дополнительные файлы типов:** `time-zone-choices.types.ts` и `profile-achievements.types.ts` (правило «типы — в `*.types.ts`»). `TimeZoneChoices.list()` возвращает `TimeZoneChoice[]` с `value: string`: с `Choice[]` второй red-тест (`time-zone-choices.test.ts:16`) не проходил `tsc`.
+- **Новые экспорты из `@u7-scl/ui`:** `STUDY_ROWS_SHOWN = 3` — общий предел для Def (`maxLength`) и кода; `StudyOutcomeVo` — тип для `StudyOutcomeText`.
+- **`ContactLinks.hasNick`** — сверх API, закреплённого тестами. Нужен виду: без него при отсутствии ника получались пустые строки и абзацы.
+- **`runners/u7-bot/package.json`:** две зависимости, которые тестировщик дописал в конец, переставил по алфавиту.
+- **Свои решения по текстам:**
+  - карточка разбита на группы — имя и пометка; ник, дата и достижения; потоки; отзывы; подсказка;
+  - подписи строк жирные, по `channel-package-view.md`;
+  - экран настроек начинается с заголовка «⚙️ Настройки»;
+  - подсказки сторис и экранов, у двери меню `profile` своя подсказка «Твоё имя, достижения и настройки — так тебя видят другие». Без неё дверь взяла бы подсказку сторис «Кто этот человек и как с ним связаться», а для своего профиля она звучит странно.
+- **Упоминания `telegramId`:** из моих комментариев убрал (критерий 7). Остались только в `profile-world.test-kit.ts` тестировщика — там они нужны тесту приватности.
+
+#### Проверки
+- `bun run check`: `dmg:check`, `agents:check`, `docs:check`, `docs:links`, `docs:gen --check`, `lint` зелёные; `tslint` красный — 1 ошибка, описана в эскалации.
+- Шаги после `tslint` прогнал отдельно:
+  - `arch:check` — 0 нарушений (open-school и project);
+  - `gen:e2e` — 5 pass;
+  - `bun test` — 7417 pass, 0 fail, включая e2e профиля и NM-01;
+  - `biome` — 0 ошибок; 4 предупреждения в файлах, которых я не касался.
+- `bun run graph`: было 656 узлов и 1140 рёбер, стало 666 и 1159 (+10/+19).
+  - Узлы: модуль, 2 сторис, 2 экрана, 5 действий (`rename`, `settings`, `setZone`, `resetZone`, `homeMenu/profile`).
+  - Рёбра: `reads` 6+1, `invokes` 3, `leadsTo` 2, `leads` 2, `includes` 4, `redirects` 1.
+  - Отдельных узлов для выхода и исхода нет, поэтому узлов меньше, чем перечислено в ожидании брифа.
+- Критерии-grep: `Р-N`/`Q-N`/«бриф» — пусто; `'Без имени'` — пусто; `getUserMentoring` — только в тестах; `git diff platform/domain` — ровно пять строк `visible: true`, `backend/` не тронут.
+- Снимки — 9 новых, тексты сверил с брифом:
+  - карточка `own`: «👤 Марина Иванова / ℹ️ Так твой профиль видят другие. / 💬 Ник: @marina_u7 / 📅 В школе с: 03.03.2026 / 🏅 Достижения: 🎓 студент · 🧑‍🏫 ментор / 📚 Потоки: • «…» — учится … / 📥 Отзывов получено: 4 / [✏️ Имя] [⚙️ Настройки]»;
+  - `ownTemporary`: «👤 Без имени (имя ещё не указано) · @newbie_42»;
+  - `other`: кнопка «✉️ Написать» на `https://t.me/marina_u7`;
+  - `otherNoNick`: подсказка Р-10 дословно и «👥 Группа сообщества»;
+  - `newcomer`: без строк достижений, потоков и отзывов;
+  - `manyStreams`: «• поток не найден — снят ментором» и «… и ещё 2»;
+  - настройки: «🕐 Часовой пояс: не задан — время показываю по зоне школы» / «Уральск» + [🏫 По зоне школы];
+  - меню `nameMissing`: «👋 Привет! … Имя не указано — открой «👤 Профиль» и впиши своё.».
+
+#### Правки red-тестов и мира
+Нет.
+
+#### Сомнение
+`frontend/profile/chat/src/view-profile/profile.view.ts` → карточка — одно сообщение, у чужого кнопка-ссылка идёт последней. Когда Ф9 добавит кнопки окон, ряды и ссылки будут делить `options.max` → стоит заранее решить про ряды через `ViewRows` → дешевле сейчас, чем при добавлении в Ф9.
+
+#### Навигация
+`toEqual` в bun-types требует тип проверяемого значения → `node_modules/bun-types/test.d.ts:1036-1037`.
+
+### Ревью — dmg-reviewer (Opus, high)
+
+Статус: готово
+
+Срез profile-card (Ф8) можно коммитить после одной дешёвой правки DOM-18 в коде меню. Остальное — мелочи и вопросы, коммит они не блокируют.
+
+Severity — по роли: blocker/major → error, minor → warn, question → info. Blocker нет. Major один, и его форму задал сам бриф (Р-11).
+
+#### Замечания
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| DOM-18, DOM-09 | frontend/home/logic/src/open-menu/home-menu.scode.ts:65-66 | Меню решает по полю `view().nameSource === 'default'`, а у `UserAr` для этого уже есть метод-вопрос `isNameDefault()` («человека стоит попросить назвать себя», user.ar.ts:141, есть тест домена). Правило требует решать вопросом `ReadonlyAr`, а не ветвлением по `view()`. Предложение: добавить `'isNameDefault'` в `HomeSubject` (home-subject.types.ts) и звать его. В test-kit (home-world.test-kit.ts:16,26,33) заменить `nameSource` у сида на `isNameDefault()` в подделке. Тесты меню не меняются по смыслу. Бриф Р-11 сам предписал `view().nameSource`, автор сделал по брифу; правка ~5 строк. | major (error) |
+| CODE-04 | platform/ui/src/profile/view-profile/profile.screen.ts:69-76 | JSDoc Def почти дословно повторяет `description` (свой/чужой, декоративные чтения). У эталона `school-hub.screen.ts` — 2 строки. Предложение: сжать до 1–2 строк о том, чего нет в `description`. | minor (warn) |
+| — (критерий 7 брифа) | profile.scode.test.ts:35,170; profile-world.test-kit.ts:29,45 | Греп-критерии «пусто» для `getUserMentoring` и `telegramId` буквально не пусты. Совпадения только в тестах: фикстура с `telegramId` нужна тесту приватности, `getUserMentoring` — тесту цены чтений. В рабочем коде пусто, смысл критерия выполнен. Предложение: уточнить формулировку критерия в Ф9 (`--exclude=*.test*`). | minor (warn) |
+| ux § 9 | frontend/profile/chat/src/view-profile/profile.view.ts:68-72 | У владельца без ника нет строки «Ника в Telegram нет, напрямую не написать…», а другие её видят. При этом владелец читает «ℹ️ Так твой профиль видят другие». Так решил бриф (Р-10, «Режим владельца»), но это расходится с «Что видят о тебе другие, видишь и ты». Тест «строки одинаковы» (profile.view.test.ts:74) берёт только данные с ником. Вопрос оркестратору: показывать ли владельцу эту строку (без кнопки)? Она ещё и подтолкнёт его завести ник. | question (info) |
+| — (UX) | снимок `profile ownTemporary` | У временного имени ник показан дважды: в подписи «Без имени (имя ещё не указано) · @newbie_42» и строкой «💬 Ник: @newbie_42». Это следствие Р-9 и Р-13 вместе. Вопрос для ручной проверки Ф8. | question (info) |
+
+#### Отклонения автора от брифа
+
+Все принимаю.
+
+- **Доп. `*.types.ts`** (`TimeZoneChoice`, `AchievementSources`) — по правилу проекта «типы — в `*.types.ts`». Замечаний нет.
+- **Экспорт `STUDY_ROWS_SHOWN` и `StudyOutcomeVo` из `@u7-scl/ui`.** `STUDY_ROWS_SHOWN` — один источник для `maxLength` в Def и для среза в коде. `StudyOutcomeVo` — общий тип строки исхода для `StudyOutcomeText` и Ф9. Полноту статусов держит `tsc` через `rowOf` (`status: row.status`). Принимаю.
+- **`ContactLinks.hasNick`** нужен виду для разбивки строк: методы кирпича не ставят переводы по краям. Его покрывают `profile.view.test.ts` (связь, «владельцу без ника»). Мелочь: проверка двойная — `appendNick`/`appendHint` и сами ничего не делают при «не своём» случае. Можно оставить.
+- **Своя подсказка двери `profile`.** Чеклист § 5 велит брать подсказку двери у сторис-цели. Но D-UI-107 разрешает своей подсказке действия победить, и здесь это оправдано: `hint` у `viewProfile` («Кто этот человек и как с ним связаться») про чужого, а дверь меню ведёт к своему. Принимаю.
+- **Жирные подписи и группы абзацами** прямо по `channel-package-view.md` («подпись: значение», группы через абзац). Не отклонение, а норма.
+- **Заголовок «⚙️ Настройки»** = `ProfileSettingsScreenDef.label`, одно место. Принимаю.
+
+#### Сомнение автора: ряды кнопок (`ViewRows`) — сейчас или в Ф9
+
+Рекомендую Ф9. Сейчас у владельца две кнопки, а у чужого кнопок действий нет, только ссылка. Ф9 добавит «📥 Отзывы» и кнопки окон достижений, и тогда группировку всё равно придётся решать заново. Снимок рядов не различает, так что раннее решение ничего не проверяет. Цена отложить — ноль.
+
+#### Сверка по брифу
+
+- **Читаемость графа** (страницы `docs/state/openSchoolUi/profile/*`, `home/*`). Все рёбра на месте: `homeMenu.profile` → `profile`; `openMenu` → `leads` → `viewProfile`; `profile.settings` → `profileSettings`; `viewProfile` → `leads` → `editProfile`; исход `renamed` направлен на `profile` с `params {}`. У `profile` параметр `userId?` виден в `params`. `section: true` (UI-37 — до Ф11). Числа 656/1140 → 666/1159: +10 узлов = модуль, 2 сторис, 2 экрана, 5 действий. С ожиданием брифа сходится: выход и исход — свойства, а не узлы.
+- **Чеклист `frontend-tasks-status.md` § 5.** `owner` — это показ, а не право: `renameUser` меняет только субъекта, защиту держит UC. Скрытие через `Visible.when`. Подпись «Назад» не занята. У полей формы есть смысл (имя — из UC плюс `hint`, зона — `label`/`hint`/текст отказа). Условий по каналу нет. Нарушений нет, кроме обсуждённой подсказки двери.
+- **ux § 9.** Код отдаёт владельцу и чужому одинаковые данные, кроме `owner` (тест profile.scode.test.ts:95). Вид даёт одинаковые строки, кроме пометки — расхождение для владельца без ника см. question выше.
+- **Приватность.** `personOf` берёт только `uuid`/`name`/`nick`/`nameSource`, тест ключей есть, `telegramId` в фикстуре — для проверки.
+- **UI-32.** `public.ts` экспортирует только `ContactLinks`, `index.ts` — только реестр видов, `exports` `./public` есть.
+- **Критерии приёмки.** 1, 8, 9 — греп чист (в `platform/domain` ровно 5 строк `visible: true`; `backend/` и `data/` не тронуты). 7 — см. minor выше. Остальные покрыты названными тестами.
+- **TST-08/09, тесты затронутых модулей целиком** (profile logic/chat, `person-label`, home logic/chat, тесты оболочки меню). Правило имени, `picklist` и состав Def тесты не повторяют. Порядок достижений владеет `ProfileAchievements`. Тест кода с `fullWorld` — позитивная проводка источников; он нужен, потому что таблица отказов проверяет только `not.toContain`. Удалений сверх таблицы нет. Строка «админ» в open-school-bot-home.test.ts удалена: покрыта home-menu.scode.test.ts:81 и `user.ar.test.ts:335` — сходится с таблицей «Судьба». Своим прогоном `bun test frontend/profile frontend/app/src/person-label.test.ts frontend/home`: 93 pass.
+- **Документы.** `frontend.md:10` и `ui-module.md:61` обновлены; `docs/state` перегенерирован, изменения объявленного объяснены брифом.
+
+Проверенные ID: DOM-18, DOM-09, CODE-01, CODE-04, TST-04, TST-05, TST-08, TST-09, ARC-14, UI-32 (глазами), D-OS-8, D-90, D-UI-107, D-UI-120, ux § 9, чеклист `frontend-tasks-status.md` § 5.
+
+#### Дубль вне границ
+
+- Состав дверей меню проверяется на трёх уровнях: `home-menu.scode.test.ts` (владелец), `runners/u7-bot/src/ui/open-school-bot-home.test.ts` (подписи для студента и ментора плюс тест сбоя порта) и `runners/u7-bot/tests/e2e/stale-buttons.e2e.test.ts` (`GUEST_MENU`, `STUDENT_MENU`). Бриф оставил осознанно («боевой путь прав»), но каждая новая дверь правит три файла. Кандидат на сокращение, когда тестами оболочки займётся трек `test-audit-u7`.
+- Слова исхода совпадают в `frontend/streams/chat/src/choose-next/outcome-words.ts` и `frontend/app/src/study-status-lines.ts`. Бриф уже отметил (Р-12), сводить после Ф9.
+
+#### Итог
+
+Коммитить можно после правки DOM-18. Её форму задал бриф, так что решает оркестратор; рекомендую поправить сейчас, это ~5 строк. Остальное коммит не блокирует.
+
+- Проверки: `git status`, `git diff`, `git ls-files --others`; греп-критерии брифа 1, 7, 8, 9; `bun test frontend/profile frontend/app/src/person-label.test.ts frontend/home` — 93 pass. Весь `check` не запускал: гейт зелёный по брифу вызова.
+- Эскалации: нет.
+- Сомнение: бриф Р-11 → велит `view().nameSource` вопреки DOM-18 → `isNameDefault()` у `UserAr` → один вопрос домена вместо копии правила в UI. Для брифов Ф9–Ф11 стоит сначала искать метод-вопрос Ar, а не поле `view()`.
+- Навигация: нет.

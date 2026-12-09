@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { USER_NAME_DEFAULT } from '@u7-scl/domain/user/contract';
 import { HomeMenuScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -12,16 +13,18 @@ import {
   subjectContext,
 } from '../home-world.test-kit';
 
-// Код экрана «Главное меню»: четыре двери и справка. «Школа» и «Курсы» — всем;
-// «Моя учёба» — по данным: у человека есть записи студента (`listOwnStudents`,
-// читается один раз, отказ чтения скрывает только её); «Менторинг» — по
-// субъекту: ментор школы или админ (показ, не защита — защита в UC, D-UI-29).
-// «Помощь» — локальное действие: переключает `state.help`, всегда доступно.
-// Субъекта нет — состав гостя, имя пустое, броска нет.
+// Код экрана «Главное меню»: пять дверей и справка. «Школа», «Курсы» и
+// «Профиль» — всем; «Моя учёба» — по данным: у человека есть записи студента
+// (`listOwnStudents`, читается один раз, отказ чтения скрывает только её);
+// «Менторинг» — по субъекту: ментор школы или админ (показ, не защита —
+// защита в UC, D-UI-29). «Помощь» — локальное действие: переключает
+// `state.help`, всегда доступно. Имя временное (`nameSource: 'default'`) —
+// имя в данных пустое и стоит признак `nameMissing`: подсказку про «Профиль»
+// показывает вид. Субъекта нет — состав гостя, имя пустое, броска нет.
 
 const trace = requestTrace('r-act');
 
-type Data = { name: string; hasStudy: boolean };
+type Data = { name: string; hasStudy: boolean; nameMissing: boolean };
 
 type Person = PersonSeed | undefined;
 
@@ -61,20 +64,30 @@ const exampleData = (name: string): Data => {
 
 describe('главное меню — состав дверей по человеку', () => {
   test.each([
-    ['гость', {}, false, ['school', 'courses']],
-    ['студент (запись есть)', {}, true, ['school', 'courses', 'study']],
+    ['гость', {}, false, ['school', 'courses', 'profile']],
+    [
+      'студент (запись есть)',
+      {},
+      true,
+      ['school', 'courses', 'study', 'profile'],
+    ],
     [
       'ментор школы',
       { mentor: true },
       false,
-      ['school', 'courses', 'mentoring'],
+      ['school', 'courses', 'mentoring', 'profile'],
     ],
-    ['админ', { admin: true }, false, ['school', 'courses', 'mentoring']],
+    [
+      'админ',
+      { admin: true },
+      false,
+      ['school', 'courses', 'mentoring', 'profile'],
+    ],
     [
       'студент и ментор',
       { mentor: true },
       true,
-      ['school', 'courses', 'study', 'mentoring'],
+      ['school', 'courses', 'study', 'mentoring', 'profile'],
     ],
   ] as const)(
     '%s — двери по порядку, «Помощь» — всегда',
@@ -95,7 +108,7 @@ describe('главное меню — состав дверей по челов�
     const screen = await open(new HomeWorld().kit(), undefined);
 
     expect(screen.view().status).toBe('ready');
-    expect(doorsOf(screen)).toEqual(['school', 'courses']);
+    expect(doorsOf(screen)).toEqual(['school', 'courses', 'profile']);
     expect(localsOf(screen)).toEqual(['help']);
     expect(dataOf(screen)).toEqual(exampleData('anonymous'));
   });
@@ -121,10 +134,32 @@ describe('главное меню — данные', () => {
     expect(dataOf(screen)).toEqual(exampleData('guest'));
   });
 
-  test('имя берётся из профиля субъекта', async () => {
-    const screen = await open(new HomeWorld().kit(), { name: 'Аскар' });
+  test.each([
+    [
+      'источника нет — имя из профиля субъекта',
+      undefined,
+      'Аскар',
+      'Аскар',
+      false,
+    ],
+    ['имя задано человеком', 'given', 'Аскар', 'Аскар', false],
+    [
+      'имя временное — приветствием «Без имени» не становится',
+      'default',
+      USER_NAME_DEFAULT,
+      '',
+      true,
+    ],
+  ] as const)('%s', async (_title, nameSource, seeded, shown, missing) => {
+    const screen = await open(new HomeWorld().kit(), {
+      name: seeded,
+      ...(nameSource === undefined ? {} : { nameSource }),
+    });
 
-    expect(dataOf(screen).name).toBe('Аскар');
+    expect(dataOf(screen)).toMatchObject({
+      name: shown,
+      nameMissing: missing,
+    });
   });
 });
 
@@ -139,7 +174,12 @@ describe('главное меню — отказ чтения записей', (
     const screen = await open(kit, { mentor: true });
 
     expect(screen.view().status).toBe('ready');
-    expect(doorsOf(screen)).toEqual(['school', 'courses', 'mentoring']);
+    expect(doorsOf(screen)).toEqual([
+      'school',
+      'courses',
+      'mentoring',
+      'profile',
+    ]);
     expect(localsOf(screen)).toEqual(['help']);
     expect(dataOf(screen)).toMatchObject({ hasStudy: false });
     expect(kit.faults).toEqual([]);
@@ -152,6 +192,7 @@ describe('главное меню — шаги', () => {
     ['courses', 'courseCard', {}],
     ['study', 'studyHub', {}],
     ['mentoring', 'mentorStreams', { mentor: true }],
+    ['profile', 'profile', {}],
   ] as const)(
     'дверь «%s» — переход на экран %s',
     async (door, screenName, person) => {

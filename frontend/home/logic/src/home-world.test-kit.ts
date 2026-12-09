@@ -13,6 +13,7 @@ import { HomeTestSet } from './home-test-set.test-kit';
 /** Человек мира: ментор школы и админ — признаки субъекта, а не данные мира. */
 export type PersonSeed = {
   readonly name?: string;
+  readonly nameSource?: 'default' | 'given';
   readonly mentor?: boolean;
   readonly admin?: boolean;
 };
@@ -22,11 +23,13 @@ export const PERSON_NAME = 'Алия';
 
 /**
  * Поддельный субъект канала: то, что экран читает у человека (`isSchoolMentor`,
- * `isAdmin`, `view().name`); настоящий `UserAr` — боевой путь мировых тестов.
+ * `isAdmin`, `isNameDefault`, `view().name`); настоящий `UserAr` — боевой путь
+ * мировых тестов. Сид `nameSource: 'default'` — временное имя.
  */
 export const personOf = (seed: PersonSeed = {}) => ({
   isSchoolMentor: () => seed.mentor === true,
   isAdmin: () => seed.admin === true,
+  isNameDefault: () => seed.nameSource === 'default',
   view: () => ({ name: seed.name ?? PERSON_NAME }),
 });
 

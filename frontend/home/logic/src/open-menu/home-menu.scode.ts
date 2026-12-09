@@ -3,6 +3,7 @@ import {
   CourseCardScreenDef,
   type HomeMenuScreenDef,
   MentorStreamsScreenDef,
+  ProfileScreenDef,
   SchoolHubScreenDef,
   StudyHubScreenDef,
 } from '@u7-scl/ui';
@@ -25,7 +26,8 @@ type Screen = typeof HomeMenuScreenDef;
  * Код «Главного меню»: данные — имя субъекта и признак записей студента
  * (`listOwnStudents`, одно чтение). Отказ чтения скрывает только «Моя
  * учёба». «Менторинг» — по субъекту: ментор школы или админ; это показ, а
- * не защита — права на потоки проверяет UC. Субъекта нет — состав гостя.
+ * не защита — права на потоки проверяет UC. Имя временное — в приветствие
+ * не идёт, вместо него признак `nameMissing`. Субъекта нет — состав гостя.
  *
  * @see ./home-menu.scode.test.ts
  */
@@ -39,6 +41,7 @@ export class HomeMenuScreenCode extends ScreenCode<Screen, HomeSubject> {
     courses: { done: () => CourseCardScreenDef.at({}) },
     study: { done: () => StudyHubScreenDef.at({}) },
     mentoring: { done: () => MentorStreamsScreenDef.at({}) },
+    profile: { done: () => ProfileScreenDef.at({}) },
   };
 
   override readonly availability: Partial<
@@ -59,9 +62,12 @@ export class HomeMenuScreenCode extends ScreenCode<Screen, HomeSubject> {
     Result<DataOf<Screen>, DomainError>
   > {
     const own = await read(ListOwnStudentsUcDef, {});
+    const subject = context.subject;
+    const nameMissing = subject?.isNameDefault() ?? false;
     return ok({
-      name: context.subject?.view().name ?? '',
+      name: nameMissing ? '' : (subject?.view().name ?? ''),
       hasStudy: own.ok && own.value.length > 0,
+      nameMissing,
     });
   }
 

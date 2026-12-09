@@ -15,12 +15,12 @@
 
 ## Переходы
 
-- [Главное меню](homeMenu.md) → [Карточка курса](../courses/courseCard.md) (📖 Курсы), [🎓 Моя учёба](../learning/studyHub.md) (🎓 Моя учёба), [📋 Мои потоки](../mentoring/mentorStreams.md) (🛠️ Менторинг), [Школа](../school/schoolHub.md) (🏫 Школа)
+- [Главное меню](homeMenu.md) → [Карточка курса](../courses/courseCard.md) (📖 Курсы), [🎓 Моя учёба](../learning/studyHub.md) (🎓 Моя учёба), [📋 Мои потоки](../mentoring/mentorStreams.md) (🛠️ Менторинг), [👤 Профиль](../profile/profile.md) (👤 Профиль), [Школа](../school/schoolHub.md) (🏫 Школа)
 
 ## Связи
 
 - → Включает: [Главное меню](homeMenu.md)
-- → Ведёт в сторис: [Каталог курсов](../courses/browseCourses.md), [Моя учёба](../learning/myStudy.md), [Мои потоки](../mentoring/myStreams.md), [Знакомство со школой](../school/exploreSchool.md)
+- → Ведёт в сторис: [Каталог курсов](../courses/browseCourses.md), [Моя учёба](../learning/myStudy.md), [Мои потоки](../mentoring/myStreams.md), [Профиль](../profile/viewProfile.md), [Знакомство со школой](../school/exploreSchool.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства

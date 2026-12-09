@@ -13,15 +13,16 @@ import { OpenSchoolBotViews } from './open-school-bot-views';
 // `context.subject` (доступность «Менторинга» читается с субъекта). Мир
 // `core-education` на боевой сборке: что видит гость, студент, ментор и админ
 // после `/start`, правка сообщения при переходе в школу и при «❓ Помощь»,
-// сбой чтения записей скрывает только «Моя учёба».
+// сбой чтения записей скрывает только «Моя учёба». Дверь «👤 Профиль» — у
+// всех, перед «❓ Помощь»; состав дверей по ролям (в том числе админа) —
+// `home-menu.scode.test.ts`, здесь — боевой путь прав.
 
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 
-/** Люди мира `core-education`: у Андрея записи студента есть, у ментора и админа — нет. */
+/** Люди мира `core-education`: у Андрея записи студента есть, у ментора — нет. */
 const GUEST_TG = 1001;
 const STUDENT_TG = 1003;
 const MENTOR_TG = 1004;
-const ADMIN_TG = 1005;
 
 const baseContext: RenderContext = {
   locale: 'ru-RU',
@@ -80,9 +81,15 @@ describe('снимки примеров «Главного меню» по со�
     ).toMatchSnapshot();
   });
 
-  test('без имени', async () => {
+  test('субъекта нет', async () => {
     expect(
       await preview(undefined).screen(HomeMenuScreenDef, 'anonymous'),
+    ).toMatchSnapshot();
+  });
+
+  test('имя не указано', async () => {
+    expect(
+      await preview(subjectOf(false)).screen(HomeMenuScreenDef, 'nameMissing'),
     ).toMatchSnapshot();
   });
 });
@@ -102,14 +109,13 @@ describe('«Главное меню» на Telegram', () => {
     [
       'студент',
       STUDENT_TG,
-      ['🏫 Школа', '📖 Курсы', '🎓 Моя учёба', '❓ Помощь'],
+      ['🏫 Школа', '📖 Курсы', '🎓 Моя учёба', '👤 Профиль', '❓ Помощь'],
     ],
     [
       'ментор школы',
       MENTOR_TG,
-      ['🏫 Школа', '📖 Курсы', '🛠️ Менторинг', '❓ Помощь'],
+      ['🏫 Школа', '📖 Курсы', '🛠️ Менторинг', '👤 Профиль', '❓ Помощь'],
     ],
-    ['админ', ADMIN_TG, ['🏫 Школа', '📖 Курсы', '🛠️ Менторинг', '❓ Помощь']],
   ])(
     '/start — меню: %s видит свои кнопки по порядку',
     async (_title, telegramId, labels) => {
@@ -182,7 +188,12 @@ describe('«Главное меню» на Telegram', () => {
 
     await person.say('/start');
 
-    expect(person.labels()).toEqual(['🏫 Школа', '📖 Курсы', '❓ Помощь']);
+    expect(person.labels()).toEqual([
+      '🏫 Школа',
+      '📖 Курсы',
+      '👤 Профиль',
+      '❓ Помощь',
+    ]);
     expect(world.observer.kinds()).not.toContain('defect');
   });
 });

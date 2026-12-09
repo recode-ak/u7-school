@@ -4,19 +4,21 @@ import * as v from 'valibot';
 import { CourseCardScreenDef } from '../../courses/browse-courses/course-card.screen';
 import { StudyHubScreenDef } from '../../learning/my-study/study-hub.screen';
 import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
+import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { SchoolHubScreenDef } from '../../school/explore-school/school-hub.screen';
 
 /**
- * Главное меню: приветствие по имени и двери в разделы. «Школа» и «Курсы» —
- * всем; «Моя учёба» — тем, у кого есть записи студента (данные экрана);
- * «Менторинг» — ментору школы и админу (по субъекту). Показ — не защита:
- * права проверяет UC раздела.
+ * Главное меню: приветствие по имени и двери в разделы. «Школа», «Курсы» и
+ * «Профиль» — всем; «Моя учёба» — тем, у кого есть записи студента (данные
+ * экрана); «Менторинг» — ментору школы и админу (по субъекту). Показ — не
+ * защита: права проверяет UC раздела. Имя временное — приветствие без имени
+ * и просьба вписать его в профиле.
  */
 export const HomeMenuScreenDef = ScreenDef.define({
   name: 'homeMenu',
   label: 'Главное меню',
   description:
-    'Приветствие и разделы школы: «Школа» и «Курсы» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.',
+    'Приветствие и разделы школы: «Школа», «Курсы» и «Профиль» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; имя временное — просьба вписать его в профиле; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.',
   hint: 'Выбери раздел',
   params: v.strictObject({}),
   reads: [ListOwnStudentsUcDef],
@@ -28,6 +30,10 @@ export const HomeMenuScreenDef = ScreenDef.define({
     hasStudy: v.pipe(
       v.boolean(),
       v.description('Есть ли у человека записи студента'),
+    ),
+    nameMissing: v.pipe(
+      v.boolean(),
+      v.description('Имя временное: человек его ещё не указал'),
     ),
   }),
   state: v.strictObject({
@@ -57,6 +63,12 @@ export const HomeMenuScreenDef = ScreenDef.define({
       description: 'Потоки ментора; кнопка видна ментору школы и админу.',
       to: (): readonly AnyScreenDef[] => [MentorStreamsScreenDef],
     },
+    profile: {
+      label: '👤 Профиль',
+      description: 'Свой профиль: имя, достижения, потоки, настройки.',
+      hint: 'Твоё имя, достижения и настройки — так тебя видят другие',
+      to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
+    },
   },
   locals: {
     help: {
@@ -71,14 +83,14 @@ export const HomeMenuScreenDef = ScreenDef.define({
       label: 'Гость',
       description: 'Записей студента нет: «Школа» и «Курсы».',
       params: {},
-      data: { name: 'Алия', hasStudy: false },
+      data: { name: 'Алия', hasStudy: false, nameMissing: false },
       state: { help: false },
     },
     student: {
       label: 'Студент',
       description: 'Есть записи студента: добавляется «Моя учёба».',
       params: {},
-      data: { name: 'Алия', hasStudy: true },
+      data: { name: 'Алия', hasStudy: true, nameMissing: false },
       state: { help: false },
     },
     helpOpen: {
@@ -86,14 +98,22 @@ export const HomeMenuScreenDef = ScreenDef.define({
       description:
         'Под приветствием блок «Как со мной работать:» — кнопки, ввод, команды, уведомления.',
       params: {},
-      data: { name: 'Алия', hasStudy: true },
+      data: { name: 'Алия', hasStudy: true, nameMissing: false },
       state: { help: true },
     },
     anonymous: {
-      label: 'Без имени',
-      description: 'Имени нет — приветствие без имени.',
+      label: 'Субъекта нет',
+      description: 'Человека нет — приветствие без имени, состав гостя.',
       params: {},
-      data: { name: '', hasStudy: false },
+      data: { name: '', hasStudy: false, nameMissing: false },
+      state: { help: false },
+    },
+    nameMissing: {
+      label: 'Имя не указано',
+      description:
+        'Имя временное — приветствие без имени и просьба вписать его в «Профиле».',
+      params: {},
+      data: { name: '', hasStudy: false, nameMissing: true },
       state: { help: false },
     },
   },

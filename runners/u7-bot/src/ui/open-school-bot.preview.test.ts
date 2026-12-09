@@ -22,6 +22,8 @@ import {
   ModuleCardScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  ProfileScreenDef,
+  ProfileSettingsScreenDef,
   ProgramFinishedNotificationDef,
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
@@ -400,6 +402,14 @@ describe('снимки примеров экранов набора', () => {
     [QuestionnaireScreenDef, 'completed'],
     [QuestionnaireScreenDef, 'abandoned'],
     [QuestionnaireScreenDef, 'longQuestion'],
+    [ProfileScreenDef, 'own'],
+    [ProfileScreenDef, 'ownTemporary'],
+    [ProfileScreenDef, 'other'],
+    [ProfileScreenDef, 'otherNoNick'],
+    [ProfileScreenDef, 'newcomer'],
+    [ProfileScreenDef, 'manyStreams'],
+    [ProfileSettingsScreenDef, 'unset'],
+    [ProfileSettingsScreenDef, 'set'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -667,6 +677,19 @@ describe('группа студентов — примеры и точечные
     ).toBe(
       '🙋 Заявка в группу студентов.\nОснования войти нет — нужно решение.',
     );
+  });
+});
+
+describe('профиль — представление', () => {
+  test('ник — фрагмент-ссылка на t.me: снимок текста ссылку не различает', async () => {
+    const { person } = (await viewOf(ProfileScreenDef, 'other')).data as {
+      person: { nick: string };
+    };
+    const [message] = await composed(ProfileScreenDef, 'other');
+    const link = message?.text.find((fragment) => fragment.link !== undefined);
+
+    expect(link?.text).toBe(`@${person.nick}`);
+    expect(link?.link).toBe(`https://t.me/${person.nick}`);
   });
 });
 

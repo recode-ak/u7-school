@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Курс](course.md)
-- ← Читает UC: [Карточка курса](../../openSchoolUi/courses/courseCard.md)
+- ← Читает UC: [Карточка курса](../../openSchoolUi/courses/courseCard.md), [👤 Профиль](../../openSchoolUi/profile/profile.md)
 
 ## Свойства
 
