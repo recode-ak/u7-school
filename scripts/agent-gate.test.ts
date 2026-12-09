@@ -7,6 +7,7 @@ import {
   DEFAULT_JOBS,
   dataKeeperHint,
   exec,
+  type GateJob,
   type GatePlan,
   gateJobs,
   loadWorkspaces,
@@ -154,15 +155,20 @@ describe('tail', () => {
 });
 
 describe('runGate', () => {
+  /** Вызов записывается как `<каталог>` для `check` и `<каталог> <скрипт>` для прочих */
+  const label = (job: GateJob) =>
+    job.script === 'check' ? job.dir : `${job.dir} ${job.script}`;
+
   function fakeRunner(failing: string[] = []): {
     run: Runner;
     calls: string[];
   } {
     const calls: string[] = [];
-    const run: Runner = async (cwd) => {
-      calls.push(cwd);
-      const ok = !failing.includes(cwd);
-      return { ok, output: ok ? 'ok' : `ошибка в ${cwd}\nстрока 2` };
+    const run: Runner = async (job) => {
+      const name = label(job);
+      calls.push(name);
+      const ok = !failing.includes(name);
+      return { ok, output: ok ? 'ok' : `ошибка в ${name}\nстрока 2` };
     };
     return { run, calls };
   }
@@ -190,8 +196,20 @@ describe('runGate', () => {
     };
     const res = await runGate(plan, run);
     expect(res.code).toBe(0);
-    expect(calls.sort()).toEqual(['backend/user', 'platform/core']);
+    expect(calls.sort()).toEqual([
+      '. arch:check',
+      'backend/user',
+      'platform/core',
+    ]);
     expect(res.stderr).toBe('');
+  });
+
+  test('красный arch:check пакетов — exit 2, в stderr его вывод', async () => {
+    const { run } = fakeRunner(['. arch:check']);
+    const plan: GatePlan = { kind: 'packages', dirs: ['backend/user'] };
+    const res = await runGate(plan, run);
+    expect(res.code).toBe(2);
+    expect(res.stderr).toContain('ошибка в . arch:check');
   });
 
   test('красный пакет — exit 2, в stderr имя и хвост вывода', async () => {
@@ -211,8 +229,8 @@ describe('runGate', () => {
     let active = 0;
     let peak = 0;
     const calls: string[] = [];
-    const run: Runner = async (cwd) => {
-      calls.push(cwd);
+    const run: Runner = async (job) => {
+      calls.push(label(job));
       active++;
       peak = Math.max(peak, active);
       await Bun.sleep(5);
@@ -223,7 +241,7 @@ describe('runGate', () => {
     const res = await runGate({ kind: 'packages', dirs }, run, 2);
     expect(res.code).toBe(0);
     expect(peak).toBe(2);
-    expect(calls.sort()).toEqual(dirs);
+    expect(calls.sort()).toEqual(['. arch:check', ...dirs]);
   });
 });
 

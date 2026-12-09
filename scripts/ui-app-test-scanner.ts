@@ -1,6 +1,7 @@
 /**
- * Тест рядом с `*.ui-app.ts` не читает Def как данные (TST-09): состав и схему
- * Def держит граф (`arch:check`), поведение — тест кода экрана или сторис.
+ * Тесты приложения UI, кода экрана и кода уведомления не читают Def как
+ * данные (TST-09): состав и схему Def держат граф (`arch:check`) и снимок
+ * `docs/state`, поведение — ветки кода экрана или уведомления.
  * Исполняет `arch:check`.
  * @see ./ui-app-test-scanner.test.ts
  */
@@ -8,8 +9,8 @@
 import type { SourceFile } from 'dmg-core/arch';
 import { LineScanner } from './line-scanner';
 
-/** Корень правила: ровно `*.ui-app.test.ts` (NM-01 `dmg-ui`). */
-const UI_APP_TEST = /\.ui-app\.test\.ts$/;
+/** Корень правила: `*.ui-app.test.ts`, `*.scode.test.ts`, `*.ncode.test.ts` (NM-01 `dmg-ui`). */
+const UI_TEST = /\.(ui-app|scode|ncode)\.test\.ts$/;
 
 /** Признаки чтения Def как данных; `Def.at(…)` — адрес для сценария, разрешён. */
 const PATTERNS: readonly RegExp[] = [
@@ -19,13 +20,13 @@ const PATTERNS: readonly RegExp[] = [
 ];
 
 const REASON =
-  'тест состава и схем Def в *.ui-app.test.ts не пишется; состав держит граф (arch:check), поведение — тест кода экрана или сторис';
+  'тест состава и схем Def в тестах приложения UI, кода экрана и уведомления не пишется; состав держит граф (arch:check) и снимок docs/state, поведение — ветки кода';
 
-/** Сканер тестов `*.ui-app.test.ts`: чтение Def как данных. */
+/** Сканер тестов `*.ui-app.test.ts`, `*.scode.test.ts`, `*.ncode.test.ts`: чтение Def как данных. */
 export class UiAppTestScanner extends LineScanner {
   constructor() {
     super('TST-09', REASON, PATTERNS, (file: SourceFile) =>
-      UI_APP_TEST.test(file.path),
+      UI_TEST.test(file.path),
     );
   }
 }
