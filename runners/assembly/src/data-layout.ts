@@ -1,5 +1,6 @@
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
+import { MessagesModuleDef } from '@u7-scl/domain/messages/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
@@ -14,6 +15,7 @@ export const DATA_MODULES = [
   PeerReviewModuleDef,
   QuestionnaireModuleDef,
   StreamModuleDef,
+  MessagesModuleDef,
   DossierModuleDef,
 ] as const;
 
@@ -32,6 +34,7 @@ export const DATA_FILES = {
   questionnaire: 'questionnaires/questionnaires.json',
   'review-campaign': 'peer-review/campaigns.json',
   review: 'peer-review/reviews.json',
+  message: 'messages/messages.json',
   stream: 'streams/streams.json',
   student: 'streams/students.json',
   'enrollment-attempt': 'streams/enrollment-attempts.json',

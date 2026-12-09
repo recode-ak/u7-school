@@ -8,7 +8,7 @@
 
 **Не защищены git** — живые данные, удаление или перезапись = безвозвратная потеря:
 
-- `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/bot/`;
+- `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/messages/`, `data/bot/`;
 - `data/conversations/` — снимки бесед `dmg-ui`, файл на собеседника, имя — sha256 собеседника; входит в бэкап;
 - `data/links/` — ссылки на экраны бота: `open-school-bot/<код>.json` с адресом экрана; параметры адреса — данные человека; входит в бэкап;
 - `data/backup/`, `data/backup-adhoc/` — снимки и ручные копии;

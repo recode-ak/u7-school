@@ -12,7 +12,7 @@
 
 ## Связи
 
-- ← Зависит от: [Курсы](../course/index.md), [Взаимные проверки](../peer-review/index.md), [Анкеты](../questionnaire/index.md), [Потоки](../stream/index.md), [Желания](../wish/index.md)
+- ← Зависит от: [Курсы](../course/index.md), [Личные сообщения](../messages/index.md), [Взаимные проверки](../peer-review/index.md), [Анкеты](../questionnaire/index.md), [Потоки](../stream/index.md), [Желания](../wish/index.md)
 
 ## Состав
 

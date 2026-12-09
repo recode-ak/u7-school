@@ -1,0 +1,16 @@
+{
+  "name": "@u7-scl/be-messages",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.18.0",
+    "valibot": "^1.0.0",
+    "@u7-scl/domain": "workspace:*"
+  }
+}

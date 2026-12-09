@@ -11,6 +11,11 @@ import {
 } from '@u7-scl/be-course';
 import { createDossierModule } from '@u7-scl/be-dossier';
 import {
+  createMessagesModule,
+  MessageJsonRepo,
+  type MessageRepo,
+} from '@u7-scl/be-messages';
+import {
   createPeerReviewModule,
   ReviewCampaignJsonRepo,
   type ReviewCampaignRepo,
@@ -39,6 +44,7 @@ import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
 import { createWishModule, WishJsonRepo, type WishRepo } from '@u7-scl/be-wish';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
+import { MessagesModuleDef } from '@u7-scl/domain/messages/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
@@ -157,6 +163,7 @@ export class U7App {
       ),
       campaigns: reviewCampaignRepo,
       reviews: reviewRepo,
+      messages: new MessageJsonRepo(`${dbDir}/${DATA_FILES.message}`),
       streams: new StreamJsonRepo(`${dbDir}/${DATA_FILES.stream}`),
       students: new StudentJsonRepo(`${dbDir}/${DATA_FILES.student}`),
       attempts: new EnrollmentAttemptJsonRepo(
@@ -268,7 +275,7 @@ export class U7App {
 
   /**
    * Приложение DMG: все модули по `dependsOn` — `user`, `course`, `wish`,
-   * `peer-review` (кампании), `questionnaire`, `stream`, `dossier` — на своих
+   * `peer-review` (кампании), `questionnaire`, `stream`, `messages`, `dossier` — на своих
    * репозиториях, собранные `ApiApp` пакета (D-50). `modules` — их Def для
    * планировщика заданий (D-71).
    */
@@ -284,6 +291,7 @@ export class U7App {
       readonly questionnaires: QuestionnaireRepo;
       readonly campaigns: ReviewCampaignRepo;
       readonly reviews: ReviewRepo;
+      readonly messages: MessageRepo;
       readonly streams: StreamDeps['streams'];
       readonly students: StreamDeps['students'];
       readonly participants: StreamDeps['participants'];
@@ -359,6 +367,11 @@ export class U7App {
             campaigns: repos.campaigns,
             reviews: repos.reviews,
           }),
+      },
+      {
+        def: MessagesModuleDef,
+        create: (deps) =>
+          createMessagesModule({ ...deps, messages: repos.messages }),
       },
       {
         def: DossierModuleDef,

@@ -15,14 +15,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Модуль | 7 |
-| Агрегат | 16 |
-| UC | 120 |
+| Модуль | 8 |
+| Агрегат | 17 |
+| UC | 122 |
 | Реакция на событие | 9 |
 | Задание | 7 |
-| Доменное правило | 19 |
-| Событие | 40 |
-| Ошибка | 76 |
+| Доменное правило | 22 |
+| Событие | 41 |
+| Ошибка | 80 |
 
 ### Модуль
 
@@ -30,6 +30,7 @@
 |---|---|---|
 | [Курсы](open-school/course/index.md) `course` | Курсы, модули, уроки и шаги учебного контента. |  |
 | [Досье](open-school/dossier/index.md) `dossier` | Агрегация фактов об учёбе студента (peer-review, sessions, stream) в досье; предъявление — модуль passport. Пока — только схемы навыков (категории, баллы); агрегатов, UC, ER и Job нет. |  |
+| [Личные сообщения](open-school/messages/index.md) `messages` | Сообщения одного человека другому: отправка, ответ и чтение участниками. |  |
 | [Взаимные проверки](open-school/peer-review/index.md) `peer-review` | Кампании и рецензии взаимных проверок студентов. |  |
 | [Анкеты](open-school/questionnaire/index.md) `questionnaire` | Анкеты респондентов: запуск, заполнение, завершение. |  |
 | [Потоки](open-school/stream/index.md) `stream` | Потоки обучения по модулям курсов и участие студентов в них. |  |
@@ -45,6 +46,7 @@
 | Модуль | Файлы |
 |---|---|
 | [Курсы](open-school/course/index.md) | [errors.md](open-school/course/errors.md) 4 |
+| [Личные сообщения](open-school/messages/index.md) | [events.md](open-school/messages/events.md) 1 · [errors.md](open-school/messages/errors.md) 4 |
 | [Взаимные проверки](open-school/peer-review/index.md) | [events.md](open-school/peer-review/events.md) 2 · [errors.md](open-school/peer-review/errors.md) 5 |
 | [Анкеты](open-school/questionnaire/index.md) | [events.md](open-school/questionnaire/events.md) 6 · [errors.md](open-school/questionnaire/errors.md) 9 |
 | [Потоки](open-school/stream/index.md) | [events.md](open-school/stream/events.md) 30 · [errors.md](open-school/stream/errors.md) 46 |

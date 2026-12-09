@@ -2,6 +2,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  MessagesModuleDef,
+  SendMessageUcDef,
+} from '@u7-scl/domain/messages/contract';
+import {
   CreateReviewUcDef,
   PeerReviewModuleDef,
 } from '@u7-scl/domain/peer-review/contract';
@@ -41,6 +45,7 @@ const RESPONDENT = '10000000-0000-4000-8000-000000000002';
 const SUBJECT = '10000000-0000-4000-8000-000000000003';
 const MENTOR = '10000000-0000-4000-8000-000000000004';
 const LEARNER = '10000000-0000-4000-8000-000000000005';
+const SENDER = '10000000-0000-4000-8000-000000000006';
 const CAMPAIGN = '20000000-0000-4000-8000-000000000001';
 const SCOPE = '20000000-0000-4000-8000-000000000002';
 const STREAM = '20000000-0000-4000-8000-000000000003';
@@ -55,6 +60,7 @@ const HIDDEN = {
   enrollmentKey: 'KEY-SECRET-42',
   editedKey: 'EDITED-KEY-SECRET-61',
   createdKey: 'CREATED-KEY-SECRET-73',
+  messageText: 'MESSAGE-SECRET-текст-личного-сообщения-91',
 };
 
 /** Ответы на вопросы с флагом `sensitive`: в `changes` записей `answer` скрыты. */
@@ -358,6 +364,18 @@ describe('U7App: лог операций — кодовое слово и отв
       testTrace(),
     );
 
+    // Личное сообщение зарегистрированному выше человеку: адресата проверяет
+    // настоящий фасад `user`, запись идёт в настоящий репозиторий.
+    await app.apiApp.dispatch(
+      MessagesModuleDef,
+      SendMessageUcDef.command({
+        toUserId: registered.value.uuid,
+        text: HIDDEN.messageText,
+      }),
+      new UserCaller(userSubject({ uuid: SENDER, roles: ['SUBSCRIBER'] })),
+      testTrace(),
+    );
+
     await app.apiApp.dispatch(
       StreamModuleDef,
       EnrollStudentUcDef.command({
@@ -416,6 +434,7 @@ describe('U7App: лог операций — кодовое слово и отв
       'questionnaire.answer',
       'questionnaire.getRespondentView',
       'peer-review.createReview',
+      'messages.sendMessage',
       'stream.enrollStudent',
       'stream.getStreamEnrollmentKey',
       'stream.editStream',
@@ -446,6 +465,7 @@ describe('U7App: лог операций — кодовое слово и отв
     { what: 'ключ зачисления', value: HIDDEN.enrollmentKey },
     { what: 'новое слово в правке потока', value: HIDDEN.editedKey },
     { what: 'слово при создании потока', value: HIDDEN.createdKey },
+    { what: 'текст личного сообщения', value: HIDDEN.messageText },
   ])('в строках JSONL нет (кодовое слово): $what', ({ value }) => {
     for (const line of lines) expect(line).not.toContain(value);
   });
@@ -455,6 +475,13 @@ describe('U7App: лог операций — кодовое слово и отв
     expect(
       (enroll?.input as { enrollmentKey?: unknown } | undefined)?.enrollmentKey,
     ).toBe('[redacted]');
+  });
+
+  test("вход sendMessage: text — '[redacted]'", () => {
+    const sent = parsed(lines).find((r) => r.op === 'sendMessage');
+    expect((sent?.input as { text?: unknown } | undefined)?.text).toBe(
+      '[redacted]',
+    );
   });
 
   // Принцип открытых данных (D-124 dmg-core): метка `F.sensitive` — у кодового
