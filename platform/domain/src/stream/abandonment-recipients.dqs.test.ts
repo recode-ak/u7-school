@@ -35,6 +35,7 @@ describe('AbandonmentRecipientsDqs', () => {
 
   it.each([
     ['self', 'inactivity'],
+    ['self', 'by_mentor'],
     ['mentor', 'voluntary'],
   ] as const)('%s + %s — сообщать некому', (who, cause) => {
     expect(asking(who, cause)).toEqual([]);

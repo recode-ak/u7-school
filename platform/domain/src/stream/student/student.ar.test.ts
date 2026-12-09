@@ -834,6 +834,7 @@ describe('StudentAr — вопросы', () => {
       }).neverStarted(),
     ).toBe(false);
     expect(restore('active').neverStarted()).toBe(false);
+    expect(restore('advanced').neverStarted()).toBe(false);
   });
 
   it('outcomeSigns: у учащегося признаков нет (признаки завершения — в таблице исходов)', () => {
@@ -1093,7 +1094,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
 
   /** Завершённая запись с выбором `preference` (так её оставляет `complete`: `undecided`). */
   const graduate = (
-    status: 'advanced' | 'not_advanced',
+    status: 'advanced' | 'not_advanced' | 'unfinished',
     preference: Preference = 'undecided',
   ) => restore(status, { completionDetails: { nextPreference: preference } });
 
@@ -1134,6 +1135,17 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     expect(ar.wantsToContinue()).toBe(false);
     expect(ar.pullEvents()).toEqual([]);
   });
+
+  it.each(['not_advanced', 'unfinished'] as const)(
+    '%s: «не решил» разрешён (как и «повторить») — unchanged, без ошибки; запрещено только «дальше»',
+    (status) => {
+      const ar = graduate(status);
+
+      expect(expectOk(ar.choosePreference('undecided', MODULE, T1))).toBe(
+        'unchanged',
+      );
+    },
+  );
 
   // Новое значение переносится в запись и событие без ветвления: по строке на
   // каждое из трёх, иначе константа вместо `preference` не замечена.
@@ -1918,6 +1930,16 @@ describe('StudentAr.returnSession', () => {
     expectErr(ar.returnSession(min(6)), 'STUDENT_NOTHING_TO_RETURN');
   });
 
+  it.each(['program_end', 'reconstructed'] as const)(
+    'занятие закрыто не таймером (%s) — STUDENT_NOTHING_TO_RETURN',
+    (closedBy) => {
+      const ar = restore('active', {
+        studySessions: [closedSession(T0, min(5), closedBy)],
+      });
+      expectErr(ar.returnSession(min(6)), 'STUDENT_NOTHING_TO_RETURN');
+    },
+  );
+
   it('занятий нет — STUDENT_NOTHING_TO_RETURN', () => {
     expectErr(restore('active').returnSession(T1), 'STUDENT_NOTHING_TO_RETURN');
   });
@@ -2381,6 +2403,8 @@ describe('StudentAr.sessionStats (Р-8)', () => {
   it.each([
     ['timeout', 100],
     ['self', 0],
+    ['record_closed', 0],
+    ['program_end', 0],
   ] as const)('закрыто «%s» — доля незакрытых %s', (closedBy, percent) => {
     expect(stats(closed(closedBy))).toEqual({
       count: 1,

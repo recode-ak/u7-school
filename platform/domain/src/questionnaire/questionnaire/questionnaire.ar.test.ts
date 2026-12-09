@@ -41,6 +41,11 @@ const restore = (
       ...extra,
     }),
   );
+/** Статусы вне «в работе»: у каждого метода свой страж `in_progress`, подмена статуса не должна проходить. */
+type NotActive = 'invited' | 'completed' | 'abandoned';
+const NOT_ACTIVE: NotActive[] = ['invited', 'completed', 'abandoned'];
+const closed = (status: NotActive) =>
+  restore(status, status === 'completed' ? { completedAt: T0 } : {});
 const inProgress = (
   pool: QuestionnairePool = simplePool(),
   extra: Parameters<typeof stored>[1] = {},
@@ -324,16 +329,19 @@ describe('QuestionnaireAr.answer — завершение', () => {
 });
 
 describe('QuestionnaireAr.answer — отказы', () => {
-  it('из invited — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние и события не меняются', () => {
-    const ar = restore('invited');
-    const before = ar.snapshot();
-    expectErr(
-      ar.answer(at(1), { questionCode: 'q1', answer: 'yes' }),
-      'QUESTIONNAIRE_NOT_IN_PROGRESS',
-    );
-    expect(ar.snapshot()).toEqual(before);
-    expect(ar.pullEvents()).toEqual([]);
-  });
+  it.each(NOT_ACTIVE)(
+    'из %s — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние и события не меняются',
+    (status) => {
+      const ar = closed(status);
+      const before = ar.snapshot();
+      expectErr(
+        ar.answer(at(1), { questionCode: 'q1', answer: 'yes' }),
+        'QUESTIONNAIRE_NOT_IN_PROGRESS',
+      );
+      expect(ar.snapshot()).toEqual(before);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
 
   it('вопрос из пула, но не текущий (впереди) — QUESTION_NOT_CURRENT раньше INVALID_ANSWER, состояние прежнее', () => {
     const ar = inProgress();
@@ -644,15 +652,18 @@ describe('QuestionnaireAr.skipClarification', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('из abandoned — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее', () => {
-    const ar = restore('abandoned');
-    const before = ar.snapshot();
-    expectErr(
-      ar.skipClarification(at(1), { questionCode: 'q1' }),
-      'QUESTIONNAIRE_NOT_IN_PROGRESS',
-    );
-    expect(ar.snapshot()).toEqual(before);
-  });
+  it.each(NOT_ACTIVE)(
+    'из %s — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее',
+    (status) => {
+      const ar = closed(status);
+      const before = ar.snapshot();
+      expectErr(
+        ar.skipClarification(at(1), { questionCode: 'q1' }),
+        'QUESTIONNAIRE_NOT_IN_PROGRESS',
+      );
+      expect(ar.snapshot()).toEqual(before);
+    },
+  );
 
   it('чужой questionCode на шаге — QUESTION_NOT_CURRENT, флаг на месте', () => {
     const ar = onStep();
@@ -718,15 +729,18 @@ describe('QuestionnaireAr.goBack', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('из completed — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее', () => {
-    const ar = restore('completed', { completedAt: T0 });
-    const before = ar.snapshot();
-    expectErr(
-      ar.goBack(at(1), { questionCode: 'q1' }),
-      'QUESTIONNAIRE_NOT_IN_PROGRESS',
-    );
-    expect(ar.snapshot()).toEqual(before);
-  });
+  it.each(NOT_ACTIVE)(
+    'из %s — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее',
+    (status) => {
+      const ar = closed(status);
+      const before = ar.snapshot();
+      expectErr(
+        ar.goBack(at(1), { questionCode: 'q1' }),
+        'QUESTIONNAIRE_NOT_IN_PROGRESS',
+      );
+      expect(ar.snapshot()).toEqual(before);
+    },
+  );
 
   it('чужой questionCode на первом вопросе — QUESTION_NOT_CURRENT раньше NO_PREVIOUS_QUESTION', () => {
     const ar = mixedAt('q1');
@@ -820,15 +834,18 @@ describe('QuestionnaireAr.keepAnswer — оставить прежний отв�
     expect(ar.snapshot()).toEqual(before);
   });
 
-  it('из completed — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее', () => {
-    const ar = restore('completed', { completedAt: T0 });
-    const before = ar.snapshot();
-    expectErr(
-      ar.keepAnswer(at(1), { questionCode: 'q1' }),
-      'QUESTIONNAIRE_NOT_IN_PROGRESS',
-    );
-    expect(ar.snapshot()).toEqual(before);
-  });
+  it.each(NOT_ACTIVE)(
+    'из %s — QUESTIONNAIRE_NOT_IN_PROGRESS, состояние прежнее',
+    (status) => {
+      const ar = closed(status);
+      const before = ar.snapshot();
+      expectErr(
+        ar.keepAnswer(at(1), { questionCode: 'q1' }),
+        'QUESTIONNAIRE_NOT_IN_PROGRESS',
+      );
+      expect(ar.snapshot()).toEqual(before);
+    },
+  );
 });
 
 describe('QuestionnaireAr (likert) — answer', () => {
@@ -1238,6 +1255,19 @@ describe('QuestionnaireAr.respondentView — invited и completed', () => {
       inviteText: 'Приглашаем пройти опрос',
       whyText: 'Это улучшит твои метрики',
       completionText: 'Спасибо! Анкета принята.',
+    });
+  });
+
+  it('abandoned: статус, без вопроса и без completionText, даже если он есть в пуле', () => {
+    const view = restore('abandoned', {
+      questionPool: simplePool({ completionText: 'Спасибо! Анкета принята.' }),
+    }).respondentView();
+    expect(view).toStrictEqual({
+      questionnaireId: QUESTIONNAIRE,
+      kind: 'standard',
+      status: 'abandoned',
+      inviteText: 'Приглашаем пройти опрос',
+      whyText: 'Это улучшит твои метрики',
     });
   });
 

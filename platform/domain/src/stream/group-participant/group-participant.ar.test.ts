@@ -146,6 +146,18 @@ describe('GroupParticipantAr.requestJoin', () => {
     expect(ar.pullEvents()).toEqual([approved('basis')]);
   });
 
+  it('после одобрения по основанию, которого уже нет: заново pending и joinRequested', () => {
+    const ar = restore({ request: approvedBy('basis') });
+
+    expect(expectOk(ar.requestJoin(false, T1))).toBe('changed');
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'pending',
+      requestedAt: T1,
+    });
+    expect(ar.pullEvents()).toEqual([requested()]);
+  });
+
   it('принятый организатором подал заявку снова: основание держится на решении организатора, поэтому `by` остаётся organizer', () => {
     const ar = restore({ request: approvedBy('organizer') });
 
