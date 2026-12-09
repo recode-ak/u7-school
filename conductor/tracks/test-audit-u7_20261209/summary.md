@@ -46,8 +46,8 @@
 | `frontend/peer-review` | 6 | 8 | 116 | 0,33 | 90 |
 | `frontend/questionnaire` | 6 | 8 | 129 | 0,34 | 95 |
 | `frontend/school` | 6 | 4 | 35 | 0,27 | 27 |
-| `runners/assembly` | 7 | 16 | 132 | 1,52 | 84 (14 файлов; тест `eventBus` возвращён до ревью — дифференциальная мутация) |
-| `scripts/` | 7 | 27 | 318 | 2,94 | 276 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3, зона `frontend/app` и фикстуры API-05, API-07 +3) |
+| `runners/assembly` | 7 | 16 | 132 | 1,52 | 85 (14 файлов; тест `eventBus` возвращён до ревью — дифференциальная мутация; ревью +1) |
+| `scripts/` | 7 | 27 | 318 | 2,94 | 280 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3, зона `frontend/app` и фикстуры API-05, API-07 +3; ревью +4) |
 | `authoring/w3school` | 7 | 6 | 16 | 0,33 | 14 |
 | `runners/u7-bot` | 8 | 80 | 1215 | 51,04 | |
 | **итого** | | **558** | **7118** | | |
@@ -1714,7 +1714,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `tests/u7-app.student.test.ts`: «ещё одно неверное слово — блокировка; … STUDENT_TOO_MANY_ATTEMPTS» | Б-4 | правило домена | `student.rules.test.ts`: «блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS…»; `enroll-student.uc.test.ts`: «неверное и верное слово — TOO_MANY_ATTEMPTS…» (M24) |
 | `tests/u7-app.student.test.ts`: «enrollStudent в идущий поток → заявка; approveEnrollmentRequest… → requestApproved → ER fulfillWish» | Б-4/Б-6 | UC `approveEnrollmentRequest` + второе событие в тот же ER `fulfillWish` (одинаковые поля `userId`, `moduleId`) | ребро stream → wish.`fulfillWish` — «enrollStudent → stream.student.enrolled → ER fulfillWish (wish)» (M16, M18); ER — `fulfill-wish.er.test.ts` (M29); UC — `approve-enrollment-request.uc.test.ts`; `on` — Def и снимок |
 | `tests/u7-app.student.test.ts`: «markAbandoned → reinstateStudent: запись active, основание studying…» | Б-4 | UC одного модуля (stream) | `reinstate-student.uc.test.ts`: «ментор потока: abandoned → active…», «событие reinstated…» (M25, M26); основание группы — `group-facts.wiring.test.ts`, `get-group-invite.uc.test.ts`; состав потока — тесты `getStreamMembers` |
-| `tests/u7-app.student.test.ts`: «markAbandoned → reinstateStudent → completeStudent: «ушёл» закрыта в момент возврата…» | Б-4 | сценарий ER peer-review | `close-left-campaign.er.test.ts`: «открытая «ушёл» — одна запись…», ««завершил» и «ушёл» одной пары…» (M27), `create-student-campaign.er.test.ts`: «вернувшийся: «ушёл» есть — completed создаёт вторую кампанию…» (M28) |
+| `tests/u7-app.student.test.ts`: «markAbandoned → reinstateStudent → completeStudent: «ушёл» закрыта в момент возврата…» | Б-4 | сценарий ER peer-review | `close-left-campaign.er.test.ts`: «открытая «ушёл» — одна запись…», ««завершил» и «ушёл» одной пары…» (M27), `create-student-campaign.er.test.ts`: «вернувшийся: «ушёл» есть — completed создаёт вторую кампанию…» (M28); подписку `reinstated → closeLeftCampaign` (`on` ER) держит снимок `docs:gen --check` (ревью Ф7) |
 | `tests/u7-app.school.test.ts`: «выход из группы: человек и ментор потока, и организатор — одно сообщение» | Б-4 | UC одного модуля (`ListStreamGroupRecipients`), дедупликация | `stream-group-recipients.dqs.test.ts`: «ментор потока — он же организатор: один получатель» (M13); `list-stream-group-recipients.uc.test.ts`; проводка списка организаторов в модуль — 43 теста `u7-bot` (M14) |
 | `tests/u7-app.school.test.ts`: «порт задан частично — второй список остаётся из статики школы» | Б-4 | ветка `createSchool` | `school.test.ts`: «переопределённые менторы не меняют организаторов», «переопределённые организаторы не меняют менторов» (M3, M4, M5) |
 | `tests/u7-app.school.test.ts`: «production без порта — статичные списки школы» | Б-4 | ветка `createSchool` «без переопределения» | `school.test.ts`: «без переопределений менторы и организаторы — из статики школы» (M4); «окружение списков не задаёт…» остаётся и сверяет менторов со статикой |
@@ -1793,6 +1793,21 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `doc-links.test.ts`: `isChecked` «не проверяется» | +3 строки: `node_modules/…`, `data/…`, `authoring/w3school/…` | дыра охвата из разметки § 3 (D1); строки существующей таблицы, не новый тест |
 | `agent-gate.test.ts`: `gateJobs` | 3 теста → 2; `{}` перенесён в «неверное значение» | G1 |
 
+### Ф7 · правки ревью (возвращено)
+
+По ревью Ф7 (`inventory/f7/review-opus-high.md`: 1 blocker, 3 major, 9 minor); каждое — мутацией, которая на HEAD до правки не роняла ничего (таблицы «Правки ревью» в `inventory/f7/decisions-{assembly,scripts}.md`).
+
+| Тест | Было | Что защищает | Мутация |
+|---|---|---|---|
+| `scripts/legacy-ui-import-scanner.test.ts`: строка «токен bridge через дефис» (`./x-bridge-controller`) | удалена как Б-6 | токен `bridge` в середине имени — свой класс входа | `.split('-').includes` → `[0] ===` |
+| `runners/assembly/tests/u7-app.school.test.ts`: `isSchoolMentor()` через `app.callers` (новый, по образцу удалённого `u7-caller-resolver.school.test.ts`) | ссылка на юнит резолвера на заглушке | проводка ростера школы в `U7App.callers` | `new U7CallerResolver(dmg.api, new SchoolRoster([], []))` |
+| `runners/assembly/tests/u7-app.student.test.ts`: «completeStudent → … createStudentCampaign» — усилен проверкой записи кампании | только запись реакции в логе | порт репозитория кампаний сборки | `DATA_FILES['review-campaign']` → `DATA_FILES.review` |
+| `scripts/agents-sync.test.ts`: «pi: инструменты как есть, модель pi» | ссылка на тест пакета `Role` | связь «среда → каталог → `renderEnv(env)`» — код проекта | `renderEnv('claude', …)` для всех сред |
+| `scripts/subagent-gate.test.ts`: «пропуск — ответ и причина пропуска, не ошибка» | Б-6 | исход «гейт пропущен» для субагента | при «пропуск» вывод гейта не добавляется |
+| `scripts/ui-app-test-scanner.test.ts`, `scripts/ui-code-scanner.test.ts`: границы новых корня и зоны (прод-файлы `*.scode.ts`/`*.ncode.ts` не проверяются; к `frontend/app/src` правила канала не применяются) | нет | граница корня TST-09 и зоны D-OS-7 | корень с `scode(\.test)?`; канал раньше фронта |
+
+Документы: якоря на тесты Ф8 (`runners/u7-bot`) и нижние тесты, названные Ф7; «второе событие в том же ER» (`requestApproved`, `reinstated`, `abandoned`) — объявление под снимком, не дыра (T-DEBT-27, вердикт ревью); DISC-OS-33 «Сейчас»; хвосты — фраза `testing.md` пакета, операторы `diff-mutants.ts`, якоря следующей фазы в `links.ts`, фикстуры в копиях дерева.
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -1847,6 +1862,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф7 · разметка `runners/assembly`, `scripts/`, `authoring/` (`dmg-test-designer`, pi) | flash | 49 файлов, 466 тестов; массовый список впервые почти точен (41 → 40: один «пусто → пусто» держит отсутствие ложного расхождения); одна ссылка-фикстура в тексте разметки уронила `docs:links` — поправлено оркестратором — $0.26, 132 хода |
 | Ф7 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (опустевшие `describe` и фикстуры убраны уборкой), 318 → 278 — $0.02, 22 хода |
 | Ф7 · `runners/assembly`, `scripts/`+`authoring/` ×2 параллельно (`dmg-test-designer`) | Sonnet | assembly 132 → 84 (≈279k, 36 мин, 36 мутаций; тест порта `eventBus` удалён со ссылкой «покрыто выше» — возвращён по дифференциальной мутации); scripts 281 → 273, authoring 16 → 14 (≈190k, 16 мин, ≈25 мутаций; один Б-10 ошибочен — тест `getSummary` держал своё извлечение ответа, возвращён по замечанию оркестратора); эскалаций нет; сверка `links.ts` — 0 ошибок |
+| Ф7 · ревью (`dmg-reviewer`) и правки (`dmg-test-designer`) | Opus high; Sonnet | ревью ≈264k, 13 мин, 17 мутаций: 1 blocker, 3 major — три из четырёх «проводка порта сборки» и «позиция признака» вне операторов скрипта (хвост); правки Sonnet ≈60k, 2 мин, 7 пунктов с первого захода |
 
 ## Якоря
 
@@ -2044,6 +2060,12 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `scripts/pi-role.test.ts`: «потомки на любой глубине…» | Ф7 `scripts/`: «без потомков — пусто» |
 | `scripts/subagent-gate.test.ts`: «зелёный — ответ субагента…» | Ф7 `scripts/`: «пропуск…» |
 | `node_modules/dmg-core/src/cli/role.test.ts`: «pi — инструменты как есть, модель pi», «нарушение формата — ошибка с путём»; `main-oplog.test.ts`: «--json…», «каталога нет — код 2, каталог назван» | Ф7 `scripts/`: удалённые тесты `agents-sync`, `oplog` (пакетный код тот же: `dmg-core/cli`, `node_modules/.bin/dmg-core`) |
+| `runners/u7-bot/tests/e2e/streams-create.e2e.test.ts`: «номер потока: мастер предлагает «модуль - 10»…»; `streams-alumni-review.e2e.test.ts`; `streams-topic.e2e.test.ts` — сроки темы и пересмотра | Ф7 `runners/assembly` (M33): удалённый `school.test.ts` «createSchool отдаёт организаторов, срок жизни темы 7 дней…» — единственные читатели констант `topicLifetimeDays`, `alumniReviewMonths`, `streamNumberBase` (Ф8 — не удалять без переноса) |
+| `runners/u7-bot/tests/e2e/school.e2e.test.ts`: «сквозной: меню → хаб → отзывы → …» | Ф7 `runners/assembly` (M34): удалённый «createSchool собирает валидный объект School…» — `name` школы |
+| `runners/u7-bot/src/ui/open-school-bot-screens.test.ts`: «экраны школы на Telegram > /start → «🏫 Школа» — хаб…» | Ф7 `runners/assembly` (M35): группы сообщества и студентов школы |
+| `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts`: «группа студентов: получатель без собеседника (BotWorld) > организатор школы без Telegram…» | Ф7 `runners/assembly` (M31): удалённые тесты `TestU7App` — организаторы мира |
+| `backend/stream/src/student/uc/{complete-step,enroll-student,reinstate-student}.uc.test.ts`; `backend/peer-review/src/review-campaign/er/{close-left-campaign,create-student-campaign}.er.test.ts`; `platform/domain/src/stream/stream-group-recipients.dqs.test.ts`; `platform/domain/src/peer-review/review-campaign/student-fate.dqs.test.ts`; `platform/domain/src/questionnaire/questionnaire/questionnaire.marks.test.ts`; `backend/{peer-review,wish}/src/*.module.test.ts` — `it`, названные в разделе «Ф7 · `runners/assembly`» | Ф7 `runners/assembly`: UC, ER, DQS и smoke одного модуля, снятые со сборки (Б-4) |
+| `runners/assembly/src/u7-caller-resolver.test.ts`: «роли школы — из переданного списка, оба входа» | Ф7 `runners/assembly`: удалённый `u7-caller-resolver.school.test.ts` |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
@@ -2071,3 +2093,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | фильтр «Новое правило» задним числом (вопрос Нурболата Ф6: правила не читают, свалка правил): `CODE-05` — шаг 1: покрыто частично (`DOM-09` — домен, `D-UI-120` — UI; UC и тесты без правила) → общий ID сводит их; шаг 2: машина — только тексты UI (`T-DEBT-28`); шаг 3: повторы — ФР-6 (помощники тест-китов), ФР-2 (подписи исходов), `canInvite`, `isMentor` `get-stream` → проходит. Ловушка UC «право посчитано в UC» — покрыто `API-01` → пример в гайде, без ID. Причина `isMentor` в `get-stream` (`eece5cd`): `не применено` — `API-01` без примера | Нурболат, Ф6 | `dmg-core` `569aeef`, `9cbfa57` (причина находки у ревьюера, фильтр в `writing-docs.md`), u7 `conductor/workflow.md` «причина находки»; без тега — выпуск с подтверждения |
 | кандидат в машинную проверку: признак права (`can*`) в выходе UC без `XPolicy.rules` | причина `машина`, `get-stream` | счёт в DISC-OS-12 |
 | перенос в polis по `kinship.md`: «причина находки» в `workflow.md` | правка процесса Ф6 | конец трека, чек-лист `kinship.md` polis |
+| `dmg-core` `reference/testing.md` § 3 «Сборка приложения»: «по тесту на связь модулей» читается и как «на событие», и как «на пару модулей и ER» — дописать: второе событие в том же ER и подписка по `on` — объявление под снимком, тест сборки — один на пару модулей и ER | ревью Ф7 (сомнение) | правка знания `dmg-core` (одна фраза), без тега до релиза с подтверждения Нурболата |
+| операторы `tools/diff-mutants.ts`: «подмена аргумента сборки» (пустой порт-ростер, другой ключ `DATA_FILES`), «присваивание поля снято» в конструкторе сборки, «`includes` → первый элемент» — на них в Ф7 ушли три защиты (`eventBus`, резолвер, репозиторий кампаний) и blocker `bridge` | ревью Ф7, причина `не применено` ×3 | до ревью Ф8 — дописать операторы, проверить на базе Ф7 |
+| `tools/links.ts`: тест следующей фазы (Ф8, `runners/u7-bot`), названный в «где покрыто», без строки «Якоря» — ошибка скрипта | ревью Ф7 (кандидат в машинную проверку) | до ревью Ф8 |
+| копии дерева `diff-mutants.ts`/`marks.ts` без `data/fixtures` (не в git) красят `DataDirAudit` без мутаций — все мутанты «убиты» ложно | прогон Ф7 | скрипт: сверка зелёного прогона без мутаций перед счётом или копия фикстур в копию дерева |

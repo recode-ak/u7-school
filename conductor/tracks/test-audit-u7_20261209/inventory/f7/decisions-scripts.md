@@ -94,3 +94,15 @@
 - `course-service.test.ts: should parse course and generate output` — оставлен: проверяет запись `intro.md`, которой `should get parsed courses…` не касается. Оба теста пишут `test-w3s-data/` и `test-output/` в каталог пакета (не во временный) — вне пользы теста, правка автору (перевод на `TempDir`).
 - Дубль вне границ: нет. `agent-trails.test.ts`, `trail-*`, `transcript-reader`, `update-stream-snapshot`, `ui-app-test-scanner`, `ui-file-names`, `mentor-role-scanner`, `domain-arch`, `arch-check`, `course-client`, `subagent-config`, `graph-id-set`, `sidebar-parser`, `markdown-converter`, `enrichment-service` — пересмотрены целиком, оставлены без правок (каждый тест держит свою ветку, разметка «оставить» подтверждена).
 - Сомнение: `bot-only-commands` теперь не держит по одному тесту на каждый из трёх источников событий бота (уведомления, сообщество, темы потока) — только createStream (темы) и completeStudent (уведомления). Достаточно, пока нет требования «каждый источник по отдельности».
+
+## Правки ревью
+
+Прод-код не менялся; «падает до» — на HEAD со старыми тестами мутация проходит (по ревью), «после» — прогон правленого файла с мутацией, возврат копией.
+
+| Тест | Что сделано | Мутация | Падает до | Падает после |
+|---|---|---|---|---|
+| `legacy-ui-import-scanner.test.ts` «токен bridge в середине имени через дефис» | возвращена строка `it.each` (`./x-bridge-controller`) | `.split('-').includes(BANNED_TOKEN)` → `.split('-')[0] === BANNED_TOKEN` | нет (18 pass) | да: 1 fail |
+| `ui-app-test-scanner.test.ts` «файл не *.ui-app.test.ts — не проверяется» | в таблицу добавлены прод-файлы `*.scode.ts`, `*.ncode.ts` | `UI_TEST = /\.(ui-app\.test\|scode(\.test)?\|ncode(\.test)?)\.ts$/` | нет | да: 1 fail |
+| `ui-code-scanner.test.ts` «frontend/app/src — правила канала не применяются» | новый `it`: выходы за каталог из `frontend/app/src` — не нарушение | `CHANNEL_ZONE` + `frontend\/app\/src\/` **вместе с** проверкой канала раньше `FRONT_ZONE` в `fileLines` (одна замена `CHANNEL_ZONE` без смены порядка эквивалентна: `FRONT_ZONE` проверяется первым) | нет | да: 1 fail |
+| `agents-sync.test.ts` «pi: инструменты как есть, модель pi» | возвращён тест из базы | `role.renderEnv(env, …)` → `role.renderEnv('claude', …)` | нет | да: 1 fail |
+| `subagent-gate.test.ts` «пропуск — ответ и причина пропуска, не ошибка» | возвращён тест из базы, плюс `toStartWith(answer)` | в `withGate` при «пропуск» вывод гейта не добавляется | нет | да: 1 fail |

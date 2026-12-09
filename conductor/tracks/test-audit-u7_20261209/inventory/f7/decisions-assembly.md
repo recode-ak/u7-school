@@ -25,7 +25,7 @@
 | M16 | `u7-app.ts`: модуль `wish` не зарегистрирован | 6: «UC wish исполняется через apiApp.dispatch», «wish вызывает course через фасад…», «enrollStudent, createStream, startQuestionnaire…», «enrollStudent → … fulfillWish», «одобрение заявки…», «команда с requestId клиента…» | 4: «wish вызывает course через фасад по dependsOn…», «createStream, answer/abandon анкеты → inviteWishers, confirmWish, abandonWish», «enrollStudent → … fulfillWish», «команда с requestId клиента…» |
 | M17 | `u7-app.ts`: модуль `user` / `course` / `questionnaire` не зарегистрирован | конструктор `U7App` падает: 29 тестов (в т.ч. 183 «UC пользователей…», 194 «UC курса…») | 17 тестов (все, что собирают `U7App`: «приложение собирается: школа и резолвер из окружения», «планировщик заданий», «события потока и анкет доходят до ER…», …) |
 | M18 | `u7-app.ts`: убран `dmg.api.subscribe()` | 9: все тесты рёбер событий | 4: «createStream, answer/abandon анкеты → …», «completeStudent → … createStudentCampaign», «enrollStudent → … fulfillWish», «порт привязан к слоту…» |
-| M19 | `u7-app.ts`: `this.eventBus` не присвоено | 111 тестов `./runners`: «eventBus — шина DMG…» (160), 203, 264, 125, E2E/BotWorld | 111 тестов `./runners`: «eventBus — шина DMG…», 203, 264, 125, E2E/BotWorld | `u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» 
+| M19 | `u7-app.ts`: `this.eventBus` не присвоено | 111 тестов `./runners`: «eventBus — шина DMG…» (160), 203, 264, 125, E2E/BotWorld | `u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» (возвращён до ревью) |
 | M20 | `platform/domain/src/stream/student/student.ar.ts`: убран `emit(programFinished)` | `u7-app.student`: 203; `complete-step.uc.test.ts`; `student.ar.test.ts` | `backend/stream/src/student/uc/complete-step.uc.test.ts`: «последний шаг программы: level stream, публикуются programFinished и sessionClosed…»; `student.ar.test.ts`: «последний шаг → finished…» |
 | M21 | `student.ar.ts`: убран `emit(sessionTimedOut)` | `u7-app.student`: 264 + 3 | `session-sweep.job.test.ts`: «повтор прогона в ту же минуту…» (60-я минута); `student.ar.test.ts`: «таймер 60 минут: тишина на 39-й…», «пороги считаются от снимка idleMinutes…» |
 | M22 | `backend/stream/src/student/uc/enroll-student.uc.ts`: `attemptsLeft: 9` | `u7-app.student`: 417, 432, 443 + 5 | `enroll-student.uc.test.ts`: «первое неверное слово — wrong_key, осталось 2…» и 4 соседних; `u7-app.student`: «повтор запроса с тем же requestId…» |
@@ -124,3 +124,12 @@
 - **Сомнение:** `u7-app.oplog.test.ts` сокращён до одной проводки (`enrollmentKey` входа): метки остальных чувствительных полей (`editStream`, `createStream`, `getStreamEnrollmentKey` выход, ответы анкет) держат снимок `docs/state` («чувствительное») и тесты меток модулей; настоящая сборка их маской больше не прогоняется. Если нужен «один прогон на каждый вид метки» — вернуть операции в `beforeAll`.
 - Разметка flash ошибочна в трёх местах: `u7-app.test.ts:104` не проверяет `schoolZone`; `student-reinstatement.dcs.test.ts` лежит в `platform/domain/src/stream/` (не в `student/`); `list-stream-group-recipients.uc.test.ts` проверяет `arrayContaining` — дедупликацию держит DQS-тест (M13).
 - Дубль вне границ: нет.
+
+## Правки ревью
+
+Прод-код не менялся; «падает до» — на HEAD со старыми тестами мутация проходит (по ревью), «после» — прогон правленого файла с мутацией, возврат копией.
+
+| Тест | Что сделано | Мутация | Падает до | Падает после |
+|---|---|---|---|---|
+| `u7-app.school.test.ts` «callers строится над ростером школы: uuid из списка менторов — isSchoolMentor() true» | возвращён один тест проводки резолвера на уровне сборки (по образцу удалённого `u7-caller-resolver.school.test.ts`) | `u7-app.ts:208` `new U7CallerResolver(dmg.api, new SchoolRoster([], []))` | нет (сборка 84 pass) | да: 1 fail в файле |
+| `u7-app.student.test.ts` «completeStudent → … createStudentCampaign» | кроме записи реакции в логе проверяется, что `peer-review/campaigns.json` записан и не пуст (ожидание до 3 с) | `u7-app.ts:137` `DATA_FILES['review-campaign']` → `DATA_FILES.review` | нет | да: 1 fail в файле |

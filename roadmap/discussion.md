@@ -200,6 +200,6 @@
 ### DISC-OS-33. Тесты маски пакета в тестах модулей
 - **Откуда:** ревью Ф4 и Ф5 трека `sensitive-replay-logs_20261209` (`dmg-reviewer`), 2026-12-09.
 - **Суть:** в тестах меток модулей (`*.marks.test.ts`, тесты state и агрегата) появляются вызовы `SensitiveMask.apply` и `isSensitive` по схемам модуля — это механика `dmg-core`, а не код модуля (TST-09); ревью удаляло их в обеих фазах.
-- **Сейчас:** TST-09 проверяет ревью; машинно — только `*.ui-app.test.ts` (`UiAppTestScanner`, `process/rules.md`). Принадлежность метки — `toJsonSchema`, маска на деле — `u7-app.oplog.test.ts`.
+- **Сейчас:** TST-09 проверяет ревью; машинно — чтение Def как данных в `*.ui-app.test.ts`, `*.scode.test.ts`, `*.ncode.test.ts` (`UiAppTestScanner`, `process/rules.md`), маску пакета сканер не ищет. Принадлежность метки — `toJsonSchema`, маска на деле — `u7-app.oplog.test.ts`.
 - **Альтернатива:** сканер `SensitiveMask`/`isSensitive`/`apply(` в тестах `platform/domain/**` вне сквозных; выгода — дубль не доходит до ревью; цена — исключения для законных проверок.
 - **Открыто:** повторится ли в следующем треке с метками; при повторе — сканер (образец — `UiAppTestScanner`, TST-09).
