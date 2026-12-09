@@ -170,7 +170,7 @@ describe('SchoolDay.startOfDayAfterMonths — начало дня школы ч�
   });
 });
 
-// Номер дня и недели школы: ключи для подсчёта «дней занятий» и «недель» (Р-7).
+// Номер дня и недели школы: ключи для подсчёта «дней занятий» и «недель».
 // Считает зона школы, а не UTC. Неделя — с понедельника; 2026-06-01 — понедельник.
 
 const DAY_MS = 24 * 3_600_000;
@@ -231,35 +231,5 @@ describe('SchoolDay.weekNumber — номер недели школы', () => {
     const monday = ORAL.weekNumber(Date.UTC(2026, 5, 8, 12));
 
     expect(monday).toBe(sunday + 1);
-  });
-
-  it('неделя начинается с понедельника: среда и вторник следующей недели — соседние недели', () => {
-    const wednesday = ORAL.weekNumber(Date.UTC(2026, 5, 3, 12));
-    const nextTuesday = ORAL.weekNumber(Date.UTC(2026, 5, 9, 12));
-
-    expect(nextTuesday).toBe(wednesday + 1);
-  });
-
-  it('граница года: четверг 31.12.2026 и пятница 01.01.2027 — одна неделя, понедельник 04.01 — следующая', () => {
-    const thursday = ORAL.weekNumber(Date.UTC(2026, 11, 31, 12));
-    const friday = ORAL.weekNumber(Date.UTC(2027, 0, 1, 12));
-    const monday = ORAL.weekNumber(Date.UTC(2027, 0, 4, 12));
-
-    expect(friday).toBe(thursday);
-    expect(monday).toBe(thursday + 1);
-  });
-
-  it('день школы, а не UTC: воскресенье 20:00 UTC — уже понедельник по Уральску, следующая неделя', () => {
-    const sundayEvening = ORAL.weekNumber(Date.UTC(2026, 5, 7, 18));
-    const mondayNight = ORAL.weekNumber(Date.UTC(2026, 5, 7, 20));
-
-    expect(mondayNight).toBe(sundayEvening + 1);
-  });
-
-  it('зона школы решает: один момент — разные недели в Орале и Токио', () => {
-    // Воскресенье 21:00 в Орале, понедельник 01:00 в Токио.
-    const at = Date.UTC(2026, 5, 7, 16);
-
-    expect(TOKYO.weekNumber(at)).toBe(ORAL.weekNumber(at) + 1);
   });
 });

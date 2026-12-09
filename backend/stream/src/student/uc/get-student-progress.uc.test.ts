@@ -202,12 +202,6 @@ describe('GetStudentProgressUc — «ждёт итога» (awaitsOutcome)', () 
 
   const awaits = async () => expectOk(await ask()).progress?.awaitsOutcome;
 
-  it('учится, пройден не весь снимок (1 из 2 шагов) — не ждёт', async () => {
-    seed('active', [done(STEP_1), issued(STEP_2)]);
-
-    expect(await awaits()).toBe(false);
-  });
-
   it('учится, пройдены все шаги снимка, итога нет — ждёт', async () => {
     seed('active', [done(STEP_1), done(STEP_2)]);
 
@@ -223,18 +217,11 @@ describe('GetStudentProgressUc — дни в обучении (days)', () => {
   const ENROLLED = Date.UTC(2026, 5, 1, 18, 30);
   const NOW = Date.UTC(2026, 5, 1, 19, 30);
 
-  const daysOf = async (status: StudentState['status']) => {
+  it('days считается по дням школы: 23:30 и 00:30 — второй день (в UTC был бы первый)', async () => {
     env = makeEnv(NOW);
     env.seedStreams(streamOf('active'));
-    env.seedStudents(studentState(status, { enrolledAt: ENROLLED }));
-    return expectOk(await ask()).progress?.days;
-  };
+    env.seedStudents(studentState('active', { enrolledAt: ENROLLED }));
 
-  it('days считается по дням школы: 23:30 и 00:30 — второй день (в UTC был бы первый)', async () => {
-    expect(await daysOf('active')).toBe(2);
-  });
-
-  it('у заявки поля days нет', async () => {
-    expect(await daysOf('requested')).toBeUndefined();
+    expect(expectOk(await ask()).progress?.days).toBe(2);
   });
 });

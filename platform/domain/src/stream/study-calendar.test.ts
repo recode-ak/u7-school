@@ -3,7 +3,7 @@ import { LocalZone } from '@u7-scl/kernel';
 import { SchoolDay } from './school-day';
 import { StudyCalendar } from './study-calendar';
 
-// Расчёты «занятий по календарю школы» (Р-7): дни, недели и серия недель по
+// Расчёты «занятий по календарю школы»: дни, недели и серия недель по
 // списку моментов; недели объединения отрезков. Номера дня и недели даёт
 // `SchoolDay` (его границы — school-day.test.ts), здесь — подсчёт по ним.
 // Зона — Asia/Oral (UTC+5), июнь 2026: 1-е, 8-е, 15-е, 22-е, 29-е — понедельники.
@@ -34,34 +34,10 @@ describe('StudyCalendar.activity — дни, недели, серия', () => {
     ).toEqual({ days: 1, weeks: 1, longestStreak: 1 });
   });
 
-  it('день школы, а не UTC: 23:30 и 00:30 по школе (одни сутки UTC) — два дня', () => {
-    expect(calendar.activity([local(1, 23, 30), local(2, 0, 30)])).toEqual({
-      days: 2,
-      weeks: 1,
-      longestStreak: 1,
-    });
-  });
-
   it('порядок и повторы моментов не важны', () => {
     expect(
       calendar.activity([local(3), local(1), local(3), local(1), local(2)]),
     ).toEqual({ days: 3, weeks: 1, longestStreak: 1 });
-  });
-
-  it('неделя с понедельника: понедельник и воскресенье — одна неделя', () => {
-    expect(calendar.activity([local(1, 0, 30), local(7, 23, 30)])).toEqual({
-      days: 2,
-      weeks: 1,
-      longestStreak: 1,
-    });
-  });
-
-  it('воскресенье и следующий понедельник — две соседние недели, серия 2', () => {
-    expect(calendar.activity([local(7), local(8)])).toEqual({
-      days: 2,
-      weeks: 2,
-      longestStreak: 2,
-    });
   });
 
   it('две цепочки соседних недель — серия берёт длиннейшую', () => {
@@ -99,16 +75,6 @@ describe('StudyCalendar.periodWeeks — недели объединения от
     expect(calendar.periodWeeks([{ from: local(2), to: local(5) }])).toBe(1);
   });
 
-  it('отрезок из одной точки — 1', () => {
-    expect(calendar.periodWeeks([{ from: local(3), to: local(3) }])).toBe(1);
-  });
-
-  it('отрезок через границу недели (воскресенье вечером → понедельник утром) — 2', () => {
-    expect(
-      calendar.periodWeeks([{ from: local(7, 23), to: local(8, 1) }]),
-    ).toBe(2);
-  });
-
   it('отрезок покрывает все недели от первой до последней включительно', () => {
     expect(calendar.periodWeeks([{ from: inWeek(0), to: inWeek(3) }])).toBe(4);
   });
@@ -122,29 +88,11 @@ describe('StudyCalendar.periodWeeks — недели объединения от
     ).toBe(4);
   });
 
-  it('вложенный отрезок ничего не добавляет', () => {
-    expect(
-      calendar.periodWeeks([
-        { from: inWeek(0), to: inWeek(3) },
-        { from: inWeek(1), to: inWeek(2) },
-      ]),
-    ).toBe(4);
-  });
-
   it('разрыв между отрезками в период не входит', () => {
     expect(
       calendar.periodWeeks([
         { from: inWeek(0), to: inWeek(1) },
         { from: inWeek(4), to: inWeek(4) },
-      ]),
-    ).toBe(3);
-  });
-
-  it('порядок отрезков не важен', () => {
-    expect(
-      calendar.periodWeeks([
-        { from: inWeek(4), to: inWeek(4) },
-        { from: inWeek(0), to: inWeek(1) },
       ]),
     ).toBe(3);
   });

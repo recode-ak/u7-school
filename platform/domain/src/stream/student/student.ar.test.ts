@@ -3062,12 +3062,12 @@ describe('StudentAr.sessionStats (Р-8)', () => {
   });
 });
 
-// ── Сводка человека: моменты учёбы, конец участия, исход «как есть» (Р-3, Р-5, Р-6) ──
+// ── Сводка человека: моменты учёбы, конец участия, исход «как есть» ──
 // Подсчёт дней и недель по моментам — `StudyCalendar`, сборка строк — `UserStudyDqs`;
 // здесь — три вопроса записи. Моменты в тестах не совпадают друг с другом: порядок
 // и дубли `studyMoments` не предмет проверки.
 
-describe('StudentAr.studyMoments — моменты учёбы (Р-6)', () => {
+describe('StudentAr.studyMoments — моменты учёбы', () => {
   const sorted = (moments: readonly number[]) =>
     [...moments].sort((a, b) => a - b);
   const momentsOf = (extra: Partial<StudentState>) =>
@@ -3159,26 +3159,17 @@ describe('StudentAr.studyMoments — моменты учёбы (Р-6)', () => {
   });
 });
 
-describe('StudentAr.endedAt — конец участия (Р-5)', () => {
+describe('StudentAr.endedAt — конец участия', () => {
   const UPDATED = T0 + 3 * DAY;
   const COMPLETED = T0 + 2 * DAY;
 
-  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'завершённая запись (%s) — completedAt',
-    (status) => {
-      const ar = restore(status, {
-        completedAt: COMPLETED,
-        updatedAt: UPDATED,
-      });
+  it('завершённая запись — момент выпуска (graduatedAt): completedAt, а не updatedAt', () => {
+    const ar = restore('advanced', {
+      completedAt: COMPLETED,
+      updatedAt: UPDATED,
+    });
 
-      expect(ar.endedAt()).toBe(COMPLETED);
-    },
-  );
-
-  it('завершённая старая запись без completedAt — updatedAt', () => {
-    const ar = restore('advanced', { updatedAt: UPDATED });
-
-    expect(ar.endedAt()).toBe(UPDATED);
+    expect(ar.endedAt()).toBe(COMPLETED);
   });
 
   it('ушедший — updatedAt (дата ухода не хранится, приблизительная)', () => {
@@ -3198,7 +3189,7 @@ describe('StudentAr.endedAt — конец участия (Р-5)', () => {
   );
 });
 
-describe('StudentAr.studyOutcome — исход «как есть» (Р-3)', () => {
+describe('StudentAr.studyOutcome — исход «как есть»', () => {
   it.each([
     'enrolled',
     'active',

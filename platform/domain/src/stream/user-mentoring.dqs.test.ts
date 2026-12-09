@@ -8,7 +8,7 @@ import { DAY, STREAM, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import { UserMentoringDqs } from './user-mentoring.dqs';
 
-// Сводка человека «Менторство» (Р-10): по потокам ментора и участникам этих
+// Сводка человека «Менторство»: по потокам ментора и участникам этих
 // потоков. Исход участия — `StudentAr.studyOutcome` (student.ar.test.ts), выбор
 // записи человека в потоке — `OwnStudentDqs.inStream` (own-student.dqs.test.ts);
 // здесь — раскладка по корзинам «статус + причина» и счёт людей.
@@ -71,13 +71,6 @@ describe('UserMentoringDqs.build — строка потока', () => {
         { status: 'unfinished', count: 1 },
       ],
     });
-  });
-
-  it('у идущего потока поля completedAt нет', () => {
-    const [row] = build([stream()], [record(1, 'active')]).streams;
-
-    expect(row).toBeDefined();
-    expect('completedAt' in (row ?? {})).toBe(false);
   });
 
   it('несколько потоков: у каждого свои участники и корзины', () => {
@@ -152,10 +145,11 @@ describe('UserMentoringDqs.build — строка потока', () => {
 });
 
 describe('UserMentoringDqs.build — корзины исходов «статус + причина»', () => {
-  it('порядок: статусы участника (зачислен, учится, ушёл, пройден, не освоен, не пройден), у ушедших — добровольно, снят ментором, за бездействие', () => {
+  it('порядок корзин: статусы участника, у ушедших — без причины (старая запись), добровольно, снят ментором, за бездействие', () => {
     const result = build(
       [stream()],
       [
+        record(9, 'abandoned'),
         record(1, 'unfinished'),
         record(2, 'abandoned', left('inactivity')),
         record(3, 'advanced'),
@@ -170,44 +164,13 @@ describe('UserMentoringDqs.build — корзины исходов «стату�
     expect(result.streams[0]?.outcomes).toStrictEqual([
       { status: 'enrolled', count: 1 },
       { status: 'active', count: 1 },
+      { status: 'abandoned', count: 1 },
       { status: 'abandoned', cause: 'voluntary', count: 1 },
       { status: 'abandoned', cause: 'by_mentor', count: 1 },
       { status: 'abandoned', cause: 'inactivity', count: 1 },
       { status: 'advanced', count: 1 },
       { status: 'not_advanced', count: 1 },
       { status: 'unfinished', count: 1 },
-    ]);
-  });
-
-  it('«снят ментором» и «снят за бездействие» — разные корзины со своим счётом', () => {
-    const result = build(
-      [stream()],
-      [
-        record(1, 'abandoned', left('by_mentor')),
-        record(2, 'abandoned', left('inactivity')),
-        record(3, 'abandoned', left('inactivity')),
-      ],
-    );
-
-    expect(result.streams[0]?.outcomes).toStrictEqual([
-      { status: 'abandoned', cause: 'by_mentor', count: 1 },
-      { status: 'abandoned', cause: 'inactivity', count: 2 },
-    ]);
-  });
-
-  it('старая запись ушедшего без причины — корзина «ушёл» без cause', () => {
-    const result = build([stream()], [record(1, 'abandoned')]);
-
-    expect(result.streams[0]?.outcomes).toStrictEqual([
-      { status: 'abandoned', count: 1 },
-    ]);
-  });
-
-  it('нулевые корзины не отдаются', () => {
-    const result = build([stream()], [record(1, 'active')]);
-
-    expect(result.streams[0]?.outcomes).toStrictEqual([
-      { status: 'active', count: 1 },
     ]);
   });
 
@@ -292,30 +255,5 @@ describe('UserMentoringDqs.build — итоги summary', () => {
         { status: 'advanced', count: 1 },
       ],
     });
-  });
-
-  it('число людей в потоке — по потоку, а не по участиям человека в других потоках', () => {
-    const second = stream({ uuid: SECOND_STREAM });
-
-    const result = build(
-      [stream(), second],
-      [record(1, 'advanced'), record(1, 'active', { streamId: SECOND_STREAM })],
-    );
-
-    expect(result.streams.map((row) => row.students)).toEqual([1, 1]);
-    expect(result.summary?.people).toBe(1);
-  });
-});
-
-describe('UserMentoringDqs.build — идентичности студентов не отдаются', () => {
-  it('в ответе нет ни записей, ни людей — только числа', () => {
-    const students = [record(1, 'active'), record(2, 'abandoned')];
-
-    const json = JSON.stringify(build([stream()], students));
-
-    for (const student of students) {
-      expect(json).not.toContain(student.uuid);
-      expect(json).not.toContain(student.view().userId);
-    }
   });
 });

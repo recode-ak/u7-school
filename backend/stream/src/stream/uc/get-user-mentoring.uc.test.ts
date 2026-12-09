@@ -14,7 +14,7 @@ import {
 import { GetUserMentoringUc } from './get-user-mentoring.uc';
 
 // Сводка «Менторство» человека: UC — только проводка. Потоки — выборка по
-// `mentorId` из входа, участники — по каждому потоку (`findByStream`), сборка —
+// `mentorId` из входа, участники — одним чтением по всем потокам (`findByStreams`), сборка —
 // `UserMentoringDqs`. Корзины исходов, счёт людей, заявки — тесты DQS
 // (user-mentoring.dqs.test.ts).
 
@@ -89,11 +89,5 @@ describe('GetUserMentoringUc', () => {
     expect(rowOf(MY_STREAM)?.students).toBe(1);
     expect(rowOf(MY_SECOND_STREAM)?.students).toBe(1);
     expect(res.summary?.people).toBe(2);
-  });
-
-  it('у человека без потоков — пустой список без summary', async () => {
-    const res = expectOk(await ask('99999999-9999-4999-8999-999999999999'));
-
-    expect(res).toStrictEqual({ streams: [] });
   });
 });

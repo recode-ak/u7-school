@@ -1,6 +1,7 @@
 import type { ReadonlyAr } from 'dmg-core';
-import type { Cause, Recipient, Who } from './abandonment-recipients.types';
+import type { Recipient, Who } from './abandonment-recipients.types';
 import type { StreamAr } from './stream/stream.ar';
+import type { AbandonCause } from './student/study-outcome.types';
 
 /**
  * DQS «кого известить об уходе студента» — правило пропуска по инициатору и
@@ -22,7 +23,7 @@ export class AbandonmentRecipientsDqs {
   }: {
     userId: string;
     who: Who;
-    cause: Cause;
+    cause: AbandonCause;
   }): Recipient[] {
     if (!this.stream) return [];
     if (who === 'self' && cause === 'voluntary') {

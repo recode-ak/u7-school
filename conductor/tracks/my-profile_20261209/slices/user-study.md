@@ -281,11 +281,13 @@
 
 ### Что не отдаётся (список для аудита)
 
+Состав выхода сводки, а не правило приватности: запись студента публична целиком через `getStudentProgress` (решение 2026-11-28; подтверждено Нурболатом 2026-12-09 по аудиту Ф2, `q_gthotplwz1`, вариант Б — «данные открыты по умолчанию»).
+
 | Поле | Где в состоянии | Почему не входит |
 |---|---|---|
 | `declineReason` | `student.state.ts:186` | отклонённые заявки не отдаются (Р-2) |
 | заявки `requested` целиком | — | намерение, не участие (Р-2) |
-| `completionDetails.nextPreference` | `student.state.ts:190` | личный выбор «что дальше» |
+| `completionDetails.nextPreference` | `student.state.ts:190` | не нужен сводке (не скрыт: открыт в `getStudentProgress`) |
 | `alumniReview` | `student.state.ts:194` | решение организатора о выпускнике; уже скрыто в `StudentView` |
 | `abandonDetails.who` | `student.state.ts:5-15` | выводится из `cause` |
 | `notices`, `studySessions[].remindersSent` | `F.service` | служебные |
@@ -349,7 +351,7 @@
 
 - Q-2…Q-5, Q-7, Q-8 — по рекомендации брифа.
 - Q-6: состав `user.module.test.ts` — в области трека, удаляется отдельным коммитом в шаге ревью Ф2 (TST-08); `peer-review.module.test.ts` — в Ф3; `course.module.test.ts`, `questionnaire.module.test.ts` — вне трека, путь в `T-DEBT-15`.
-- Q-1 — вопрос Нурболату (`q_f3u1c49v1r`): без ответа принят А по таймауту — слова как в сообщении об итоге; spec, решение 7 — поправлено.
+- Q-1 — Нурболат (`q_f3u1c49v1r`): А — слова как в сообщении об итоге; spec, решение 7 — поправлено.
 
 - Вопросы Red (orchestrator, тактика):
   - порядок `getUserMentoring.streams[]` — `startDate` по убыванию (свежие сверху, как `ordered()`);

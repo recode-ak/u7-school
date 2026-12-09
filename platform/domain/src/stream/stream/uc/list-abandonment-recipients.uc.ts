@@ -1,5 +1,6 @@
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
+import { AbandonDetailsVo } from '../../student/student.state';
 import { StreamArDef } from '../stream.ar';
 import { StreamState } from '../stream.state';
 
@@ -23,11 +24,8 @@ export const ListAbandonmentRecipientsUcDef = UseCaseDef.define({
   input: v.object({
     streamId: F.uuid('потока'),
     userId: F.uuid('пользователя'),
-    who: F.picklist(['self', 'mentor'], 'инициатора ухода'),
-    cause: F.picklist(
-      ['voluntary', 'inactivity', 'by_mentor'],
-      'причины ухода',
-    ),
+    who: AbandonDetailsVo.entries.who,
+    cause: AbandonDetailsVo.entries.cause,
   }),
   output: v.pipe(
     v.array(

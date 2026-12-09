@@ -1,6 +1,6 @@
 import { EventDef, F } from 'dmg-core';
 import * as v from 'valibot';
-import { MODULE_OUTCOMES } from './student.state';
+import { AbandonDetailsVo, MODULE_OUTCOMES } from './student.state';
 import { SessionSummaryVo } from './student.types';
 
 /**
@@ -109,11 +109,8 @@ export const StudentEvents = EventDef.define('stream.student', {
       studentId: F.uuid('записи студента'),
       userId: F.uuid('пользователя'),
       streamId: F.uuid('потока'),
-      who: F.picklist(['self', 'mentor'], 'инициатора ухода'),
-      cause: F.picklist(
-        ['voluntary', 'inactivity', 'by_mentor'],
-        'причины ухода',
-      ),
+      who: AbandonDetailsVo.entries.who,
+      cause: AbandonDetailsVo.entries.cause,
     }),
   },
   reinstated: {

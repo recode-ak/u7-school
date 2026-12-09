@@ -13,16 +13,21 @@ import type {
 type Student = ReadonlyAr<StudentAr>;
 type Stream = ReadonlyAr<StreamAr>;
 
-/** Порядок причин ухода в корзинах: сам, снят ментором, за бездействие. */
-const CAUSE_ORDER: readonly AbandonCause[] = [
-  'voluntary',
-  'by_mentor',
-  'inactivity',
-];
+/**
+ * Ранг причины ухода в корзинах: без причины, сам, снят ментором, за
+ * бездействие. `Record` исчерпывающий: новая причина — ошибка типов.
+ */
+const CAUSE_RANK: Record<AbandonCause, number> = {
+  voluntary: 1,
+  by_mentor: 2,
+  inactivity: 3,
+};
+/** Рангов причины, включая «без причины» (0): шаг ранга статуса. */
+const CAUSE_RANKS = Object.keys(CAUSE_RANK).length + 1;
 
 /**
  * Счёт участников по исходам «статус + причина». Порядок корзин — статусы
- * участника (`MEMBER_STATUSES`), у ушедших — без причины, затем `CAUSE_ORDER`;
+ * участника (`MEMBER_STATUSES`), у ушедших — по `CAUSE_RANK`;
  * нулевых корзин нет по построению.
  */
 class OutcomeTally {
@@ -44,10 +49,8 @@ class OutcomeTally {
   }
 
   private rank({ status, cause }: StudyOutcome): number {
-    const causeRank = cause === undefined ? 0 : CAUSE_ORDER.indexOf(cause) + 1;
-    return (
-      MEMBER_STATUSES.indexOf(status) * (CAUSE_ORDER.length + 1) + causeRank
-    );
+    const causeRank = cause === undefined ? 0 : CAUSE_RANK[cause];
+    return MEMBER_STATUSES.indexOf(status) * CAUSE_RANKS + causeRank;
   }
 }
 

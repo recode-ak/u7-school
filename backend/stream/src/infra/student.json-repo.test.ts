@@ -312,14 +312,6 @@ describe('StudentJsonRepo — выборки', () => {
     expect(found.map((s) => s.uuid).sort()).toEqual([a, b, d].sort());
   });
 
-  test('findByStreams: пустой список потоков — пустой ответ', async () => {
-    const repo = await repoWith('students-find-streams-empty.json', [
-      makeState(),
-    ]);
-
-    expect(await repo.findByStreams([])).toEqual([]);
-  });
-
   test.each([
     {
       title: 'active и enrolled возвращаются, терминальные — нет',

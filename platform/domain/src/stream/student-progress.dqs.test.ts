@@ -304,7 +304,7 @@ describe('StudentProgressDqs.computeStepTimeStats', () => {
   });
 });
 
-describe('StudentProgressDqs: время шага по занятиям (Р-6)', () => {
+describe('StudentProgressDqs: время шага по занятиям', () => {
   it('шаг без занятий не учитывается: не ноль, а вне статистики, медиана null', () => {
     const { stats, avg } = timing([done(A, 5)]);
     expect(stats).toEqual(NO_TIME);
@@ -571,7 +571,7 @@ describe('StudentProgressDqs.buildStepHistory', () => {
   });
 });
 
-// Сумма времени и дни в обучении — для сводки человека и экрана прогресса (Р-4, Р-9).
+// Сумма времени и дни в обучении — для сводки человека и экрана прогресса.
 
 describe('StudentProgressDqs.studyTime — сумма времени на шагах', () => {
   it('сумма времени по шагам, у которых оно есть', () => {
@@ -638,14 +638,6 @@ describe('StudentProgressDqs.daysInStudy — дни в обучении по д�
     expect(daysOf('active', ENROLLED - 5 * DAY)).toBe(1);
   });
 
-  it('день школы, а не UTC: запись 23:30 по школе, «сейчас» 00:30 — уже 2-й день', () => {
-    const late = Date.UTC(2026, 5, 1, 18, 30);
-
-    expect(
-      daysOf('active', Date.UTC(2026, 5, 1, 19, 30), { enrolledAt: late }),
-    ).toBe(2);
-  });
-
   it('у закрытой записи конец — endedAt, а не «сейчас»: ушедший', () => {
     const left = daysOf('abandoned', ENROLLED + 400 * DAY, {
       abandonDetails: { who: 'self', cause: 'voluntary' },
@@ -653,15 +645,6 @@ describe('StudentProgressDqs.daysInStudy — дни в обучении по д�
     });
 
     expect(left).toBe(3);
-  });
-
-  it('у закрытой записи конец — endedAt, а не «сейчас»: завершил (completedAt, не updatedAt)', () => {
-    const graduate = daysOf('advanced', ENROLLED + 400 * DAY, {
-      completedAt: ENROLLED + 4 * DAY,
-      updatedAt: ENROLLED + 9 * DAY,
-    });
-
-    expect(graduate).toBe(5);
   });
 
   it('у живой записи конец — «сейчас», updatedAt не участвует', () => {

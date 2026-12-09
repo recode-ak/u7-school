@@ -293,8 +293,8 @@ export class StudentProgressDqs {
   /**
    * Дни в обучении: дни школы от дня зачисления до дня конца участия
    * (`endedAt`, у живой — `at`) включительно, не меньше 1. Только участник:
-   * у заявки и отклонённой — `undefined`. Конец — выход, а не «сегодня»
-   * (Р-9 брифа `user-study`).
+   * у заявки и отклонённой — `undefined`. Конец у закрытой записи — выход,
+   * а не «сегодня»: иначе ушедший давно числился бы в обучении до сих пор.
    */
   daysInStudy(day: SchoolDay, at: Timestamp): number | undefined {
     if (!this.student.isMember()) return undefined;

@@ -569,7 +569,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Время шага в мс по занятиям (Р-6): сумма пересечений `[issuedAt,
+   * Время шага в мс по занятиям: сумма пересечений `[issuedAt,
    * completedAt]` с занятиями; `undefined` — шага нет, он не завершён, зачтён
    * синхронизацией или `completedAt` вне занятий.
    */
@@ -580,7 +580,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.sessions().timeIn(step.issuedAt, step.completedAt);
   }
 
-  /** Число занятий записи и доля незакрытых (Р-8). */
+  /** Число занятий записи и доля незакрытых самим студентом. */
   sessionStats(): SessionStats {
     return this.sessions().stats();
   }

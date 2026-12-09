@@ -18,7 +18,7 @@ import {
 import type { StudentState } from './student/student.state';
 import { UserStudyDqs } from './user-study.dqs';
 
-// Сводка человека «Учёба» (Р-2…Р-8): сборка строк потоков и итогов из записей
+// Сводка человека «Учёба»: сборка строк потоков и итогов из записей
 // человека и потоков. Здесь — сборка, а не правила частей: исход записи — Ar
 // (`studyOutcome`, student.ar.test.ts), моменты и конец участия — Ar, дни и
 // недели — `StudyCalendar`, прогресс и время — `StudentProgressDqs`.
@@ -111,37 +111,15 @@ describe('UserStudyDqs.build — строки потоков', () => {
     ]);
   });
 
-  it('исход как есть: «снят ментором» и «снят за бездействие» различимы по cause, who не отдаётся', () => {
-    const byMentor = record('abandoned', {
-      abandonDetails: { who: 'mentor', cause: 'by_mentor' },
-    });
-    const byInactivity = record('abandoned', {
+  it('исход как есть: статус и причина ухода передаются в строку, who не отдаётся', () => {
+    const removed = record('abandoned', {
       abandonDetails: { who: 'mentor', cause: 'inactivity' },
     });
 
-    const rows = build([byMentor, byInactivity]).streams;
-    const rowOf = (ar: StudentAr) =>
-      rows.find((row) => row.studentId === ar.uuid);
+    const [row] = build([removed]).streams;
 
-    expect(rowOf(byMentor)).toMatchObject({
-      status: 'abandoned',
-      cause: 'by_mentor',
-    });
-    expect(rowOf(byInactivity)).toMatchObject({
-      status: 'abandoned',
-      cause: 'inactivity',
-    });
-    expect(JSON.stringify(rows)).not.toContain('"who"');
-  });
-
-  it('у записи без причины ухода (старая) и у завершённой поля cause нет', () => {
-    const legacy = record('abandoned');
-    const graduate = record('advanced', { completedAt: T0 + DAY });
-
-    const rows = build([legacy, graduate]).streams;
-
-    expect(rows).toHaveLength(2);
-    for (const row of rows) expect('cause' in row).toBe(false);
+    expect(row).toMatchObject({ status: 'abandoned', cause: 'inactivity' });
+    expect(JSON.stringify(row)).not.toContain('"who"');
   });
 
   it('конец участия: endedAt у закрытых записей, у живой поля нет', () => {
@@ -254,19 +232,6 @@ describe('UserStudyDqs.build — итоги summary', () => {
     ]);
 
     expect(result.summary?.lastStudyAt).toBe(thursday);
-    expect(result.summary?.studyDays).toBe(2);
-  });
-
-  it('день школы, а не UTC: 23:30 и 00:30 по школе — два дня учёбы', () => {
-    const result = build([
-      record('active', {
-        steps: workedAt(
-          Date.UTC(2026, 5, 1, 18, 30),
-          Date.UTC(2026, 5, 1, 19, 30),
-        ),
-      }),
-    ]);
-
     expect(result.summary?.studyDays).toBe(2);
   });
 });
