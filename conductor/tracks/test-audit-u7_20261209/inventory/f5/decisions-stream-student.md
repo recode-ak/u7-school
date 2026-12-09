@@ -26,7 +26,7 @@
 | I1 | `student.ar.ts`: `returnSession` без занятий — Ok | return-session «закрыто не таймером» (смежно) | `Ar`: «StudentAr.returnSession > занятий нет — STUDENT_NOTHING_TO_RETURN» |
 | I2 | `student.ar.ts`: `returnSession` — закрытое не таймером проходит | return-session «STUDENT_NOTHING_TO_RETURN» | `Ar`: «returnSession > занятие закрыто не таймером (record_closed) — …», «значимо только последнее занятие …», 2 `it` в «reinstate > закрытое занятие не возобновляется» |
 | I3 | `student.ar.ts`: `returnSession` без `SESSION_SUPERSEDED` | return-session «начато новое занятие» | `Ar`: «returnSession > есть новое открытое занятие — STUDENT_SESSION_SUPERSEDED …» |
-| J1 | `student.ar.ts`: `completeStep` без `SESSION_REQUIRED` | complete-step «занятия нет» | `Ar`: 5 `it` («повтор последнего шага → SESSION_REQUIRED», «completeStep — занятие» ×4) |
+| J1 | `student.ar.ts`: `completeStep` без `SESSION_REQUIRED` | complete-step «занятия нет» | `Ar`: 5 `it` («повтор последнего шага → STUDENT_SESSION_REQUIRED…», «completeStep — занятие» ×4) |
 | J2 | `student.ar.ts`: `completeStep` без `STEP_NOT_CURRENT` | complete-step «шаг выдан, но текущий другой» | `Ar`: «шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT …» |
 | K | `student.ar.ts`: `approve` без `activeSince` | approve «первый шаг выдан в момент одобрения: getStudentInactivity = 5» | `Ar`: «requested → active: один выданный шаг … activeSince = at …»; UC approve «ментор потока: заявка → active … activeSince — «сейчас»» (осталась в UC) |
 | L | `student.ar.ts`: `startSession` — `reused` всегда false | start-session «занятие уже идёт — reused true» | `Ar`: «startSession > при открытом занятии → reused …», «граница таймера: … → reused» |
@@ -74,7 +74,7 @@
 | `complete-student`: `it.each` 3 исхода (2 строки) | Б-1 / Б-6 | исход → статус и событие `completed` | `Ar`: `StudentAr.complete` «из active с исходом %s …» (O); в UC остаётся одна строка `not_advanced` (не значение по умолчанию `run`, урок 4) |
 | `complete-student`: «смена исхода: второго completed нет — outcomeChanged» | Б-1 | | `Ar`: «смена исхода %s → %s» ×3 (O) |
 | `complete-student`: «смена исхода при выбранном «что дальше»: выбор сброшен» | Б-1 | | `Ar`: «смена исхода … выбор сброшен» ×2 (O, P) |
-| `continue-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | живость записи | `Ar`: «StudentAr — занятие в закрытой записи > continueSession» (H1); в UC остаётся «занятие закрыто — SESSION_NOT_OPEN» |
+| `continue-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | живость записи | `Ar`: «StudentAr — занятие в закрытой записи > continueSession» (H1); в UC остаётся «занятие закрыто — STUDENT_SESSION_NOT_OPEN, запись не меняется» |
 | `end-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | то же | то же, `endSession` (H2) |
 | `dismiss-alumni`: `it.each` «организатор школы → ok» | Б-3 | успех организатора | остальные тесты файла (все идут от организатора); матрица права — `group-participant.policy.test.ts` (F); строка «ментор вне организаторов» осталась как проводка Policy в Def |
 | `keep-alumni`: `it.each` «организатор школы → ok» | Б-3 | то же | то же |
@@ -116,7 +116,7 @@
 | `start-session`: «запись закрыта — STUDY_CLOSED» | Б-1 | | `Ar`: «занятие в закрытой записи > startSession» (H3) |
 | `inactivity-sweep.job`: строка `it.each` `declined` | Б-6 | `findStudying` не берёт неучащихся | строка `requested` (класс один — `isInProgress() == false`) |
 | `inactivity-sweep.job`: «запись с «активен с» позже последнего шага» | Б-1 | `idleSince` | `Ar`: «idleSince > activeSince позднее шага — activeSince» (M) |
-| `inactivity-sweep.job`: «два потока по три студента — не более двух чтений» | Б-6 | пакетное чтение потоков | «пять студентов одного потока — не более одного чтения» (X3b) + «ждёт итога — по снимку своего потока» (X3) |
+| `inactivity-sweep.job`: «два потока по три студента — не более двух чтений» | Б-6 | пакетное чтение потоков | «пять студентов одного потока — поток прочитан не более одного раза» (X3b) + «ждёт итога — по снимку своего потока» (X3) |
 | `inactivity-sweep.job`: «возврат выбывшего: бездействие от возврата» | Б-5 | `activeSince` после `reinstate` | `Ar`: «reinstate … activeSince = at» (U), `idleSince` (M, R) |
 | Все файлы: строки `expect(error.kind).toBe(...)` (approve ×2, decline, complete-step ×4, complete-student, continue, drop(нет), end, enroll ×4, history, progress, reinstate ×2, start ×2) | урок 7 | `kind` — объявление Def | строка убрана, тест остался (код проверяет `expectErr`) |
 

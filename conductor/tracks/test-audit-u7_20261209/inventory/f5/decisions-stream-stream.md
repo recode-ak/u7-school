@@ -39,7 +39,7 @@
 | C | `edit-stream.uc.ts`: убрана проверка школы | `it.each` организатор/админ чужой школы | `edit-stream`: «поток чужой школы… даже для админа» |
 | D | `edit-stream.uc.ts`: `edit(…, 0)` вместо `now()` | «смена слова ставит enrollmentKeyChangedAt» (дубль) | `edit-stream`: «замена слова сдвигает момент…», «null у слова…», «все десять полей» |
 | Z | `edit-stream.uc.ts`: `register` всегда | «те же значения», «ничего не прислано» | `edit-stream`: «те же значения — changed: false…» |
-| E1 | `stream.policy.ts`: `canEdit` без `isSchoolOrganizer` | `it.each` 3 роли правят; 3 роли видят слово; `flags` 3×статусы | **домен**: `StreamPolicy.canEdit > организатор школы, не ментор потока — allowed`; UC: `flags` «организатор школы: править может, управлять — нет» |
+| E1 | `stream.policy.ts`: `canEdit` без `isSchoolOrganizer` | `it.each` 3 роли правят; 3 роли видят слово; `flags` 3×статусы | **домен**: `StreamPolicy.canEdit > организатор школы, не ментор потока — allowed`; UC: `flags` «организатор школы: править может, управлять потоком — нет…» |
 | E2 | `stream.policy.ts`: `canEdit` без `isAdmin` | то же | **домен**: `StreamPolicy.canEdit > админ, не ментор потока — allowed` |
 | E3 | `stream.policy.ts`: `canManage` без `isAdmin` | `read-stream` `it.each` 5 ролей; `sync` «админ — ok»; `preview` «админ видит» | **домен**: `StreamPolicy.canManage > админ, не ментор потока — allowed`; UC: `flags` «админ, не ментор: оба false, canManage остаётся true» |
 | E4 | `stream.ar.ts`: `edit` без `ENROLLMENT_KEY_CLOSED` | `it.each` «слово — KEY_CLOSED» (2 строки) | **домен**: `StreamAr.edit — инвариант > completed: слово — STREAM_ENROLLMENT_KEY_CLOSED` |
@@ -105,7 +105,7 @@
 | `edit-stream`: «правка названия без старта не падает „в прошлом“» | Б-6 | старый старт | «форма шлёт прежний старт…» (B) |
 | `edit-stream`: «один прежний старт — changed: false» | Б-6 | то же | (B), (Z) |
 | `edit-stream`: «другой прошедший момент — STREAM_START_IN_PAST» | Б-6 | правило | «минуту назад — STREAM_START_IN_PAST» (E8) |
-| `edit-stream`: `describe.each(active, completed)` «тексты и место правятся», «форма шлёт всё», «новый старт — LOCKED» (6 строк) + «название вместе с новым стартом» (2) | Б-1 | инвариант «статус × поле» | `stream.ar.test.ts`: `edit — инвариант`, `статус active…` (E5); остался один «название вместе с новым стартом — LOCKED, не записано» |
+| `edit-stream`: `describe.each(active, completed)` «тексты и место правятся», «форма шлёт всё», «новый старт — LOCKED» (6 строк) + «название вместе с новым стартом» (2) | Б-1 | инвариант «статус × поле» | `stream.ar.test.ts`: `edit — инвариант`, `статус active…` (E5); в UC остался один `edit-stream.uc.test.ts`: «поток идёт: название вместе с новым стартом — STREAM_ENROLLMENT_FIELDS_LOCKED, название не записано» |
 | `edit-stream`: «новое слово записано», «очистка слова», «смена слова ставит `enrollmentKeyChangedAt`», «слово вместе с новым стартом» | Б-1 | слово в `active` | `stream.ar.test.ts`: `статус active — смена слова`, `момент смены слова` (D, E5) |
 | `edit-stream`: `it.each` «новое слово» / «очистка» → `KEY_CLOSED` | Б-1 | матрица статусов | `stream.ar.test.ts`: `completed: слово — KEY_CLOSED` (E4) |
 | `edit-stream`: `it.each` 5 полей → `ARCHIVED_READONLY` | Б-1 | матрица статусов | `stream.ar.test.ts`: `статус archived` (4 `it`, E6) |
@@ -122,7 +122,7 @@
 | `get-stream-enrollment-key`: «читает, не пишет» | Б-7 | `type: query` | объявлено в Def (`query` не регистрирует агрегаты) |
 | `get-stream.flags`: `it.each(ROWS)` статус → `acceptsEntry` / `isEnrolling` (4 строки) | Б-1 | вопросы Ar | домен: `streamOpen` (`active`, `completed`), `streamRunning` (J, J2, R) + «признак от Ar…» (I) |
 | `get-stream.flags`: `it.each` 4 роли «оба false в идущем потоке» | Б-1 (слито в 1) | `canDecideRequests` | остался «студент в идущем потоке: оба false» (V7); `canDecideRequests` — `stream.policy.test.ts` |
-| `get-stream.flags`: `it.each<Status>` 3 статуса (`canReinstate`) | Б-1 | `isRunning` | `student.rules.test.ts` (R); остался «в наборе — canReinstate false» (V6) |
+| `get-stream.flags`: `it.each<Status>` 3 статуса (`canReinstate`) | Б-1 | `isRunning` | `student.rules.test.ts` (R); в UC остался `get-stream.flags.uc.test.ts`: «признак «идёт» — от Ar, не от acceptsEntry: в наборе вход открыт, а вернуть нельзя» (V6) |
 | `get-stream.flags`: `describe.each` 3 роли × 4 статуса (`canEditDescription`, `canEditEnrollment`) | Б-1 | `canEdit` × замки правки | роли — E1, E2; статусы — `stream.ar.test.ts` (E4–E6); оставлена проводка «поток завершён: текст правится, слово — нет» (V1) |
 | `get-stream.flags`: `it.each` 3 роли «не вправе» | Б-1 (слито в 1) | `canEdit` denied | остался «чужой ментор не вправе» (V2); «система…» оставлен отдельно |
 | `get-stream.flags`: «неуправляющий (чужой ментор)» (1 `it`, `active`) | **переписан**, см. ниже | `canManage &&` | — |
@@ -138,7 +138,7 @@
 | `get-stream-progress`: «отставание на момент запроса: часы сдвинулись» | Б-6 | `now()` | «строка: …на момент this.now()» (W1) |
 | `get-stream-progress`: «в потоке только заявки — пустой список» | Б-6 | тот же отбор | «заявка и отклонённая… не видны» (K, SM) + `stream-members.dqs.test.ts` |
 | `get-stream-progress`: `it.each([2,5,8])` N+1 | Б-6 (слито в 1) | один `findByStream` | «на трёх студентах…» (W2); при одном студенте N+1 не виден — взято три |
-| `get-stream-step`: `it.each` ментор / админ видят шаг | Б-1 | `canReadStep` | `stream.policy.test.ts`: `canReadStep` (L2, L3); оставлен «ментор потока без записи… не выданный шаг» |
+| `get-stream-step`: `it.each` ментор / админ видят шаг | Б-1 | `canReadStep` | `stream.policy.test.ts`: `canReadStep` (L2, L3); в UC оставлен `get-stream-step.uc.test.ts`: «ментор потока без записи студента видит не выданный студентам шаг» |
 | `get-stream-step`: «одобренный со старой отклонённой…» | Б-1 | выбор записи | `own-student.dqs.test.ts` (OS1) |
 | `get-stream-step`: «замок — по записи этого потока… в обоих порядках» | Б-6 (слито в 1) | `inStream` | один порядок оставлен (первой идёт чужой поток, иначе `records[0]` не ловится) |
 | `get-stream-step`: «студент: шаг completed — виден», «шаг issued — виден» | Б-1 | `hasIssued` | `stream.policy.test.ts`: `canReadStep > шаг completed / issued — allowed`; первый `it` UC |
@@ -162,7 +162,7 @@
 | `sync-stream-content`: «expectedVersion совпадает — применяется» | Б-6 | успех версии | успех — «идущий поток: шаг позади зачтён…» |
 | `sync-stream-content`: `it.each` 2 роли видят (ментор / админ) | Б-1 | `canManage` | E3 |
 | `sync-stream-content`: `it.each` 3 роли → `ACCESS_DENIED` (чужой ментор / студент / GUEST) | Б-1 (слито в 1) | denied | остался «чужой ментор» |
-| `stream-students`: `it.each(noFirstStep)` (2 строки) | Б-6 (слито в 1) | «первого шага нет» | оставлена строка «студент enrolled в стенде»; `stream-launch.dcs.test.ts` |
+| `stream-students`: `it.each(noFirstStep)` (2 строки) | Б-6 (слито в 1) | «первого шага нет» | слиты в «первого шага нет — поток активен, студенты не записаны»; `stream-launch.dcs.test.ts` |
 | `stream-students`: «все студенты с исходом — поток завершён», «студентов нет — завершён» | Б-6 | успех завершения | `stream.rules.test.ts`: `studentsSettled > в списке — все незавершённые…`; «студент active блокирует» (P) |
 | `stream-students`: «заявка отклонена — поток завершается» | Б-1 | `settled` у `declined` | `stream-members.dqs.test.ts`: `facts — … отклонённая settled` (SM) |
 | `create-stream-topic.er`: `it.each(rejected, unavailable)` | Б-6 (слито в 1) | отказ порта | оставлен `rejected`; причина только пишется в лог |

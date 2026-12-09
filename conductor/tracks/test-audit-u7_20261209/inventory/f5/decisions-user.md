@@ -21,7 +21,7 @@
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
 |---|---|---|---|
 | `add-role-to-user.uc.test.ts`: «роль уже есть — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `addRole` | `user.ar.test.ts`: «роль уже есть — ok без изменений» (A) |
-| `add-role-to-user.uc.test.ts`: «пользователя нет — USER_NOT_FOUND с uuid» (админ) | Б-6 | `load`: нет сущности | слит с «…не-админ — USER_NOT_FOUND раньше Policy»: тот же отказ, добавлена проверка payload `uuid` |
+| `add-role-to-user.uc.test.ts`: «пользователя нет — USER_NOT_FOUND с uuid» (админ) | Б-6 | `load`: нет сущности | слит с «пользователя нет и вызывает не-админ — USER_NOT_FOUND с uuid раньше Policy»: тот же отказ, добавлена проверка payload `uuid` |
 | `remove-role-from-user.uc.test.ts`: «снятие последней роли оставляет GUEST» | Б-1 | fallback `GUEST` | `user.ar.test.ts`: «последняя роль снята — остаётся GUEST» (B) |
 | `remove-role-from-user.uc.test.ts`: «роли нет — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `removeRole` | `user.ar.test.ts`: «роли нет — ok без изменений» (мутацию «снимать всегда» ловит он же) |
 | `register-guest.uc.test.ts`: «пустой ник не записывается» | Б-1 | `create` не пишет пустой `nick` | `user.ar.test.ts`: `it.each` «nick %j — не записывается» (C) |

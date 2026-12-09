@@ -104,3 +104,20 @@ Red нового smoke — сразу зелёный (код уже есть): �
 ### Задача 3 (2026-12-09): `wish`, `peer-review`, `questionnaire` — Sonnet ×3 параллельно; `dossier` — оркестратор
 
 Отчёты — `inventory/f5/decisions-{wish,peer-review,questionnaire}.md`; wish 92 → 68, peer-review 99 → 90, questionnaire 95 → 68; smoke всех трёх — на настоящих json-репозиториях (`Bun.sleep` из smoke peer-review убран); Б-13 `WishAr.create` удалён (`sample` на `createForModule`). `dossier`: тестов нет, схемы-заготовки — за `T-DEBT-13`. Сверка ссылок скриптом: 32 ссылки, 4 ложных «не найдено» (`$title`, `describe >`, имя кейса набора); якоря `backend` целы, якорь `wish.ar.test.ts` «новое желание в статусе из входа» снят вместе с `create` (строка Ф4 дополнена). Дыры UC и Job — `T-DEBT-27`; сомнение по прод-коду — недостижимая ветка `myRole === undefined` в `get-campaign-recipients.uc.ts` подменяет Policy (там же).
+
+### Задача 4 (2026-12-09): скрипты оркестратора — находки авторам до ревью
+
+Скрипты — `tools/` (`links.ts`, `diff-mutants.ts`, `marks.ts`, общее — `lib.ts`; запуск — шапка файла). Прогон на Ф5 (база `984d4ee`):
+- `links.ts` — 1840 ссылок `summary.md` и `inventory/f5/decisions-*.md`: устаревшие и неточные имена (11 мест) поправлены оркестратором в отчётах; после правок ошибок 0, «не найдено» 0, «удаление отмечено» 2 (обе строки сами говорят об удалении);
+- `marks.ts` — меток в `backend/` нет; по `platform/` — 15 меток: 11 держит снимок, 2 (`questionnaire.state.ts` `answerCode`/`answerText`) — только `questionnaire.marks.test.ts` (оставить), `F.secret` экрана записи — снимок и тест, `platform/ui/src/streams/shared/stream-data.ts:137` `F.sensitive` — ничем (к Ф6);
+- `diff-mutants.ts` — 2135 мутантов в `backend/<m>/src` и `platform/domain/src/<m>`; выжили на HEAD 268, из них **убиты на базе 5** (потерянная защита), 263 — дыры и до фазы.
+
+**Шаг автора (`dmg-test-designer`, Sonnet): вернуть защиту пяти мутантов** — минимум `it`, по одному на класс, в существующих файлах; прод-код не трогать.
+
+| # | Мутант (файл:строка, оператор) | Что ловило до фазы | Ожидание |
+|---|---|---|---|
+| 1 | `backend/questionnaire/src/questionnaire/uc/decline-invite.uc.ts:48` — снят `if (!declined.ok) return declined;` | smoke модуля до фазы (abandon/отказ) | `decline-invite.uc.test.ts`: отказ Ar наружу (анкета не в `invited`) — код ошибки Ar, запись не меняется (своя ответственность UC: «ошибки» и «запись в UoW») |
+| 2–4 | `platform/domain/src/questionnaire/questionnaire/questionnaire.types.ts:33, 70, 76` — `v.literal(true)` → `v.literal(false)` (`withText`, `clarifying`, `hasPrevious` вида вопроса) | smoke модуля до фазы: «Другое» → пропуск уточнения → назад → оставить ответ (выход UC через схему выхода Def) | снимок `docs:gen --check` эти мутации **не** ловит (проверено); один `it`, где вид вопроса с `withText`, `clarifying` и `hasPrevious` = `true` проходит схему выхода Def — через `dispatch` smoke модуля или UC с проверкой выхода, как дешевле; Б-8 «схема выхода — фреймворк» здесь неверен: ошибка — в объявлении литерала, не в разборе |
+| 5 | `backend/wish/src/wish/er/invite-wishers.er.ts:131` — снят `if (!addresses.ok) return addresses;` | `invite-wishers.er.test.ts` «отказ пользователей → ошибка, ничего не опубликовано» (удалён в задаче 3 как Б-6) | вернуть этот `it` (или `it.each` по двум фасадам с «отказ курсов…»): у каждого вызова чужого UC своя проводка `Err` — мутация различает их |
+
+Проверка: каждая мутация (по одной, мутация+прогон+откат одной командой, копией файла) роняет новый `it`; `CI=true bun test ./backend/questionnaire ./platform/domain/src/questionnaire ./backend/wish ./platform/domain/src/wish`; biome и `tsc --noEmit` пакетов. Строки `summary.md` и отчёты правит оркестратор — в отчёте верни: файл, имя `it`, какая мутация роняет.

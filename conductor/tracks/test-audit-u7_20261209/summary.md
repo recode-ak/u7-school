@@ -859,7 +859,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `complete-student`: `it.each` 3 исхода (2 строки) | Б-1 / Б-6 | исход → статус и событие `completed` | `Ar`: `StudentAr.complete` «из active с исходом %s …» (O); в UC остаётся одна строка `not_advanced` (не значение по умолчанию `run`, урок 4) |
 | `complete-student`: «смена исхода: второго completed нет — outcomeChanged» | Б-1 | | `Ar`: «смена исхода %s → %s» ×3 (O) |
 | `complete-student`: «смена исхода при выбранном «что дальше»: выбор сброшен» | Б-1 | | `Ar`: «смена исхода … выбор сброшен» ×2 (O, P) |
-| `continue-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | живость записи | `Ar`: «StudentAr — занятие в закрытой записи > continueSession» (H1); в UC остаётся «занятие закрыто — SESSION_NOT_OPEN» |
+| `continue-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | живость записи | `Ar`: «StudentAr — занятие в закрытой записи > continueSession» (H1); в UC остаётся «занятие закрыто — STUDENT_SESSION_NOT_OPEN, запись не меняется» |
 | `end-session`: «запись закрыта — STUDENT_STUDY_CLOSED» | Б-1 | то же | то же, `endSession` (H2) |
 | `dismiss-alumni`: `it.each` «организатор школы → ok» | Б-3 | успех организатора | остальные тесты файла (все идут от организатора); матрица права — `group-participant.policy.test.ts` (F); строка «ментор вне организаторов» осталась как проводка Policy в Def |
 | `keep-alumni`: `it.each` «организатор школы → ok» | Б-3 | то же | то же |
@@ -901,7 +901,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `start-session`: «запись закрыта — STUDY_CLOSED» | Б-1 | | `Ar`: «занятие в закрытой записи > startSession» (H3) |
 | `inactivity-sweep.job`: строка `it.each` `declined` | Б-6 | `findStudying` не берёт неучащихся | строка `requested` (класс один — `isInProgress() == false`) |
 | `inactivity-sweep.job`: «запись с «активен с» позже последнего шага» | Б-1 | `idleSince` | `Ar`: «idleSince > activeSince позднее шага — activeSince» (M) |
-| `inactivity-sweep.job`: «два потока по три студента — не более двух чтений» | Б-6 | пакетное чтение потоков | «пять студентов одного потока — не более одного чтения» (X3b) + «ждёт итога — по снимку своего потока» (X3) |
+| `inactivity-sweep.job`: «два потока по три студента — не более двух чтений» | Б-6 | пакетное чтение потоков | «пять студентов одного потока — поток прочитан не более одного раза» (X3b) + «ждёт итога — по снимку своего потока» (X3) |
 | `inactivity-sweep.job`: «возврат выбывшего: бездействие от возврата» | Б-5 | `activeSince` после `reinstate` | `Ar`: «reinstate … activeSince = at» (U), `idleSince` (M, R) |
 | Все файлы: строки `expect(error.kind).toBe(...)` (approve ×2, decline, complete-step ×4, complete-student, continue, drop(нет), end, enroll ×4, history, progress, reinstate ×2, start ×2) | урок 7 | `kind` — объявление Def | строка убрана, тест остался (код проверяет `expectErr`) |
 
@@ -921,7 +921,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `edit-stream`: «правка названия без старта не падает „в прошлом“» | Б-6 | старый старт | «форма шлёт прежний старт…» (B) |
 | `edit-stream`: «один прежний старт — changed: false» | Б-6 | то же | (B), (Z) |
 | `edit-stream`: «другой прошедший момент — STREAM_START_IN_PAST» | Б-6 | правило | «минуту назад — STREAM_START_IN_PAST» (E8) |
-| `edit-stream`: `describe.each(active, completed)` «тексты и место правятся», «форма шлёт всё», «новый старт — LOCKED» (6 строк) + «название вместе с новым стартом» (2) | Б-1 | инвариант «статус × поле» | `stream.ar.test.ts`: `edit — инвариант`, `статус active…` (E5); остался один «название вместе с новым стартом — LOCKED, не записано» |
+| `edit-stream`: `describe.each(active, completed)` «тексты и место правятся», «форма шлёт всё», «новый старт — LOCKED» (6 строк) + «название вместе с новым стартом» (2) | Б-1 | инвариант «статус × поле» | `stream.ar.test.ts`: `edit — инвариант`, `статус active…` (E5); в UC остался один `edit-stream.uc.test.ts`: «поток идёт: название вместе с новым стартом — STREAM_ENROLLMENT_FIELDS_LOCKED, название не записано» |
 | `edit-stream`: «новое слово записано», «очистка слова», «смена слова ставит `enrollmentKeyChangedAt`», «слово вместе с новым стартом» | Б-1 | слово в `active` | `stream.ar.test.ts`: `статус active — смена слова`, `момент смены слова` (D, E5) |
 | `edit-stream`: `it.each` «новое слово» / «очистка» → `KEY_CLOSED` | Б-1 | матрица статусов | `stream.ar.test.ts`: `completed: слово — KEY_CLOSED` (E4) |
 | `edit-stream`: `it.each` 5 полей → `ARCHIVED_READONLY` | Б-1 | матрица статусов | `stream.ar.test.ts`: `статус archived` (4 `it`, E6) |
@@ -938,7 +938,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `get-stream-enrollment-key`: «читает, не пишет» | Б-7 | `type: query` | объявлено в Def (`query` не регистрирует агрегаты) |
 | `get-stream.flags`: `it.each(ROWS)` статус → `acceptsEntry` / `isEnrolling` (4 строки) | Б-1 | вопросы Ar | домен: `streamOpen` (`active`, `completed`), `streamRunning` (J, J2, R) + «признак от Ar…» (I) |
 | `get-stream.flags`: `it.each` 4 роли «оба false в идущем потоке» | Б-1 (слито в 1) | `canDecideRequests` | остался «студент в идущем потоке: оба false» (V7); `canDecideRequests` — `stream.policy.test.ts` |
-| `get-stream.flags`: `it.each<Status>` 3 статуса (`canReinstate`) | Б-1 | `isRunning` | `student.rules.test.ts` (R); остался «в наборе — canReinstate false» (V6) |
+| `get-stream.flags`: `it.each<Status>` 3 статуса (`canReinstate`) | Б-1 | `isRunning` | `student.rules.test.ts` (R); в UC остался `get-stream.flags.uc.test.ts`: «признак «идёт» — от Ar, не от acceptsEntry: в наборе вход открыт, а вернуть нельзя» (V6) |
 | `get-stream.flags`: `describe.each` 3 роли × 4 статуса (`canEditDescription`, `canEditEnrollment`) | Б-1 | `canEdit` × замки правки | роли — E1, E2; статусы — `stream.ar.test.ts` (E4–E6); оставлена проводка «поток завершён: текст правится, слово — нет» (V1) |
 | `get-stream.flags`: `it.each` 3 роли «не вправе» | Б-1 (слито в 1) | `canEdit` denied | остался «чужой ментор не вправе» (V2); «система…» оставлен отдельно |
 | `get-stream.flags`: «неуправляющий (чужой ментор)» (1 `it`, `active`) | **переписан**, см. ниже | `canManage &&` | — |
@@ -954,7 +954,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `get-stream-progress`: «отставание на момент запроса: часы сдвинулись» | Б-6 | `now()` | «строка: …на момент this.now()» (W1) |
 | `get-stream-progress`: «в потоке только заявки — пустой список» | Б-6 | тот же отбор | «заявка и отклонённая… не видны» (K, SM) + `stream-members.dqs.test.ts` |
 | `get-stream-progress`: `it.each([2,5,8])` N+1 | Б-6 (слито в 1) | один `findByStream` | «на трёх студентах…» (W2); при одном студенте N+1 не виден — взято три |
-| `get-stream-step`: `it.each` ментор / админ видят шаг | Б-1 | `canReadStep` | `stream.policy.test.ts`: `canReadStep` (L2, L3); оставлен «ментор потока без записи… не выданный шаг» |
+| `get-stream-step`: `it.each` ментор / админ видят шаг | Б-1 | `canReadStep` | `stream.policy.test.ts`: `canReadStep` (L2, L3); в UC оставлен `get-stream-step.uc.test.ts`: «ментор потока без записи студента видит не выданный студентам шаг» |
 | `get-stream-step`: «одобренный со старой отклонённой…» | Б-1 | выбор записи | `own-student.dqs.test.ts` (OS1) |
 | `get-stream-step`: «замок — по записи этого потока… в обоих порядках» | Б-6 (слито в 1) | `inStream` | один порядок оставлен (первой идёт чужой поток, иначе `records[0]` не ловится) |
 | `get-stream-step`: «студент: шаг completed — виден», «шаг issued — виден» | Б-1 | `hasIssued` | `stream.policy.test.ts`: `canReadStep > шаг completed / issued — allowed`; первый `it` UC |
@@ -978,7 +978,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `sync-stream-content`: «expectedVersion совпадает — применяется» | Б-6 | успех версии | успех — «идущий поток: шаг позади зачтён…» |
 | `sync-stream-content`: `it.each` 2 роли видят (ментор / админ) | Б-1 | `canManage` | E3 |
 | `sync-stream-content`: `it.each` 3 роли → `ACCESS_DENIED` (чужой ментор / студент / GUEST) | Б-1 (слито в 1) | denied | остался «чужой ментор» |
-| `stream-students`: `it.each(noFirstStep)` (2 строки) | Б-6 (слито в 1) | «первого шага нет» | оставлена строка «студент enrolled в стенде»; `stream-launch.dcs.test.ts` |
+| `stream-students`: `it.each(noFirstStep)` (2 строки) | Б-6 (слито в 1) | «первого шага нет» | слиты в «первого шага нет — поток активен, студенты не записаны»; `stream-launch.dcs.test.ts` |
 | `stream-students`: «все студенты с исходом — поток завершён», «студентов нет — завершён» | Б-6 | успех завершения | `stream.rules.test.ts`: `studentsSettled > в списке — все незавершённые…`; «студент active блокирует» (P) |
 | `stream-students`: «заявка отклонена — поток завершается» | Б-1 | `settled` у `declined` | `stream-members.dqs.test.ts`: `facts — … отклонённая settled` (SM) |
 | `create-stream-topic.er`: `it.each(rejected, unavailable)` | Б-6 (слито в 1) | отказ порта | оставлен `rejected`; причина только пишется в лог |
@@ -1057,7 +1057,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто |
 |---|---|---|---|
 | `add-role-to-user.uc.test.ts`: «роль уже есть — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `addRole` | `user.ar.test.ts`: «роль уже есть — ok без изменений» (A) |
-| `add-role-to-user.uc.test.ts`: «пользователя нет — USER_NOT_FOUND с uuid» (админ) | Б-6 | `load`: нет сущности | слит с «…не-админ — USER_NOT_FOUND раньше Policy»: тот же отказ, добавлена проверка payload `uuid` |
+| `add-role-to-user.uc.test.ts`: «пользователя нет — USER_NOT_FOUND с uuid» (админ) | Б-6 | `load`: нет сущности | слит с «пользователя нет и вызывает не-админ — USER_NOT_FOUND с uuid раньше Policy»: тот же отказ, добавлена проверка payload `uuid` |
 | `remove-role-from-user.uc.test.ts`: «снятие последней роли оставляет GUEST» | Б-1 | fallback `GUEST` | `user.ar.test.ts`: «последняя роль снята — остаётся GUEST» (B) |
 | `remove-role-from-user.uc.test.ts`: «роли нет — ответ тот же, версия не растёт» | Б-1/Б-6 | идемпотентность `removeRole` | `user.ar.test.ts`: «роли нет — ok без изменений» (мутацию «снимать всегда» ловит он же) |
 | `register-guest.uc.test.ts`: «пустой ник не записывается» | Б-1 | `create` не пишет пустой `nick` | `user.ar.test.ts`: `it.each` «nick %j — не записывается» (C) |
@@ -1098,7 +1098,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `er/wish-from-next-choice.er.test.ts`: ««повторить» стартовый модуль курса (isFirst)…» | Б-6 | то же, что «повторить»; отличие — флаг `isFirst`, который ни DCS, ни ER не читают | DCS ««повторить» последний или единственный модуль курса…»; `isFirst` в коде не используется |
 | `er/wish-from-next-choice.er.test.ts`: ««повторить» модуль вне опубликованных курсов — желаний нет, записи нет» | Б-1 | ветка DCS: места нет | DCS ««повторить» модуль вне опубликованных курсов (места нет)…» (M7) |
 | `er/wish-from-next-choice.er.test.ts`: ««дальше» после последнего модуля — желаний нет, записи нет» | Б-1 | ветка DCS: нет следующего | DCS ««дальше» после последнего модуля или вне курсов — желания нет» (M8) |
-| `er/wish-from-next-choice.er.test.ts`: `it.each` «курс не ответил при выборе %s…», строка `wants_repeat` | Б-6 | `Err` чужого UC | `needsPlace` = «не `undecided`» — DCS; оставлена строка `wants_next` (один `Err` чужого UC на ER) |
+| `er/wish-from-next-choice.er.test.ts`: `it.each` «курс не ответил при выборе %s…», строка `wants_repeat` | Б-6 | `Err` чужого UC | `needsPlace` (выбор не `undecided`) — DCS; оставлена строка `wants_next` (один `Err` чужого UC на ER) |
 | `er/confirm-wish.er.test.ts`, `er/abandon-wish.er.test.ts`: вторая половина «желание не pending — игнор» (`confirmed`/`abandoned` на другой курс) | Б-6/Б-21 | игнор желания в другом статусе | в тесте оставлен первый статус (`expressed`); перечень — `from` `confirm`/`abandon` в Def |
 | `uc/cancel-wish.uc.test.ts`: `it.each` «отменяет %s-желание на курс», строка `confirmed` | Б-21 | отмена из второго статуса `from` | `wish.ar.test.ts`: «expressed → cancelled»; `wish.rules.test.ts`: «expressed — ok»; перечень — `from` `cancel` в Def и снимке (мутация X — 0 fail в обеих сторонах, это объявление) |
 | `uc/cancel-wish.uc.test.ts`: «отменяет желание на модуль по варианту { kind: module }» | Б-6 | то же, что «отменяет желание на курс» | UC не ветвится по виду цели; поиск `findAllByUserAndTarget` в тесте подменён и цель не читает; вариант цели — Def; выбор по виду цели — `wish-selection.dqs.test.ts`, `wish.json-repo.test.ts` («findAllByUserAndTarget: module») |
@@ -1128,7 +1128,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `create-student-campaign.er.test.ts`: ««завершил» уже есть — completed: Ok без записи и без события» | Б-6 | `unique` для вида `completed` | «повтор с новым eventId» (B, A: падает) + «вернувшийся» (B); `rules.unique` — домен `review-campaign.rules.test.ts` |
 | `create-student-campaign.er.test.ts`: ««завершил» есть — abandoned создаёт «ушёл» (виды независимы)» | Б-6 | вид `left` не блокируется `completed` | «вернувшийся: «ушёл» есть — completed создаёт…» (обратная пара) и «две записи» (A, C); `isFor` — домен (J, K) |
 | `create-student-campaign.er.test.ts`: «повторный уход после возврата и завершения — «ушёл» уже есть» | Б-6 | то же, что «ушёл уже есть» с лишним засевом | «ушёл уже есть — abandoned» (A, C) |
-| `create-student-campaign.er.test.ts`: `describe subscribe`: «реагирует на student.completed и student.abandoned из шины» | Б-7 | `on` ER (объявление) | снимок `docs/state/open-school/peer-review/createStudentCampaign.md`; доставка — smoke «subscribe» (S1) |
+| `create-student-campaign.er.test.ts`: `describe subscribe`: «реагирует на student.completed и student.abandoned из шины» | Б-7 | `on` ER (объявление) | снимок `docs/state/open-school/peer-review/index.md` (`#createStudentCampaign`); доставка — smoke «subscribe» (S1) |
 | `close-left-campaign.er.test.ts`: «есть только «завершил» той же пары — не трогается» | Б-6 | вид `left` в запросе | «завершил и ушёл одной пары — закрывается только «ушёл»» (F1: падает) |
 | `close-left-campaign.er.test.ts`: ««ушёл» другого студента или другого потока — не трогается» | Б-1 | ключ пары в `findByFate` | аргументы ER — «открытая «ушёл»» (F2); ключ — домен `isFor: другой скоуп или субъект` (J, K) и контракт `findByFate` Ф3 |
 | `close-left-campaign.er.test.ts`: `describe subscribe`: «реагирует на student.reinstated из шины» | Б-7 | `on` ER | снимок `closeLeftCampaign.md`; доставка события — smoke (S1) |
@@ -1380,5 +1380,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | дубли вне границ в `backend/` (`course`: UC выбора курса; `stream`: `approve`/`decline-enrollment-request`, `stream-students`, `create`/`edit-stream`, `sync`/`preview-stream-content-sync`, `list-alumni-review`, `dismiss-alumni`, `list-group-exclusions`; `questionnaire`: `answer`, `go-back`, `skip-clarification`, `keep-answer` — `NOT_IN_PROGRESS`) | шаги Ф4, отчёты `inventory/f4/decisions-*.md` | Ф5 — аудит своего модуля |
 | сомнения шагов: `UserAr.isMentor()`, геттеры `ReviewAr` без читателей (Б-13), `WishAr.create`; инвариант D-69 состава `contract.ts` и «в `label` нет сырого статуса» — в `arch:check`; `StudySessionLog` без своего теста; `single-record-reads` — сканер в тесте | шаги Ф4 | Ф5 (Б-13 по модулю); `discussion.md` проекта — кандидаты в `arch:check` (DISC-OS-12) |
 | 5 предупреждений biome `noUnusedImports` в прод-файлах, которые трек не трогал (`platform/domain/src/{questionnaire,user}/**/uc/*.uc.ts`, `platform/ui/src/{peer-review,questionnaire}/shared/*.ts`) | `check` Ф4 | сообщить Нурболату; чужой код — без спроса не правится |
-| ревью Ф4 (три ревьюера, `inventory/f4/review-merged.md`): скрипты оркестратора до ревью — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации, снятие каждой метки из `*.marks.test.ts` с `docs:gen --check` (снимок изменился — тест дубль) (черновики `tools/*.draft.txt`) | ревью Ф4 | параметризовать до ревью Ф5 |
+| ревью Ф4 (три ревьюера, `inventory/f4/review-merged.md`): скрипты оркестратора до ревью — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации, снятие каждой метки из `*.marks.test.ts` с `docs:gen --check` (снимок изменился — тест дубль) (черновики `tools/*.draft.txt`) | ревью Ф4 | сделано в Ф5 (задача 4): `tools/links.ts`, `diff-mutants.ts`, `marks.ts` — запуск в шапке файлов; итог прогона — `slices/audit-backend.md` «Задача 4» |
+| `platform/ui/src/streams/shared/stream-data.ts:137` — снятие `F.sensitive` не ловит ни снимок, ни тест (`tools/marks.ts`, Ф5) | скрипт меток Ф5 | Ф6 — аудит `frontend/` и `platform/ui` |
+| скрипты `tools/` живут в папке трека: при архиве (spec + summary) пропадут | задача 4 Ф5 | конец трека: перенести в `scripts/` проекта (и polis по `kinship.md`) или удалить |
 | `backend/stream/src/stream/job/announce-topic-removals.job.test.ts:13` — комментарий ссылается на удалённый `stream.ar.topic.test.ts` | ревью Ф4 (вне границ) | Ф5 — аудит `backend/stream` |
