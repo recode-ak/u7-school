@@ -8,8 +8,9 @@
 
 **Не защищены git** — живые данные, удаление или перезапись = безвозвратная потеря:
 
-- `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/messages/`, `data/bot/`;
+- `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/bot/`;
 - `data/conversations/` — снимки бесед `dmg-ui`, файл на собеседника, имя — sha256 собеседника; входит в бэкап;
+- `data/messages/` — сообщения людей через бота (`messages.json`): текст личный (`F.sensitive`, в логе замаскирован), срока хранения нет (долг D-DEBT-23); входит в бэкап и offsite;
 - `data/links/` — ссылки на экраны бота: `open-school-bot/<код>.json` с адресом экрана; параметры адреса — данные человека; входит в бэкап;
 - `data/backup/`, `data/backup-adhoc/` — снимки и ручные копии;
 - `data/oplog/` — лог операций DMG, JSONL по дням; в бэкап не входит; хранится 90 дней — старше бот удаляет сам (D-86 пакета); чтение — `bun run oplog`;

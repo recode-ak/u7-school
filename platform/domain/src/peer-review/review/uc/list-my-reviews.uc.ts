@@ -7,7 +7,7 @@ import { ReviewFilterSchema, ReviewSnapshotSchema } from '../review.types';
  * «Отзывы мне»: отзывы, адресованные вызывающему; новые наверху
  * (`createdAt` ↓, затем `uuid` ↓). Адресат — субъект, поэтому `allowAll`.
  * Фильтр передаётся репозиторию. В UI читает экран «Отзывы» профиля.
- * @see roadmap/my-profile.md
+ * @see platform/ui/docs/profile.md
  */
 export const ListMyReviewsUcDef = UseCaseDef.define({
   name: 'listMyReviews',
