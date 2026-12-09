@@ -214,3 +214,25 @@ RepoContract
 ## Открытые вопросы
 
 Нет (О-1 решён оркестратором, см. выше; О-2…О-5 — тактика, приняты).
+
+## Отчёт `dmg-test-designer` (Red, Sonnet, high)
+
+Файлы (`dmg-core/src/testing/`): `repo-contract.types.ts` (`ContractRepo<A>`, `RepoQuery`, `RepoContractKit`, `RepoScenario`), `repo-contract.ts` (заготовка, `scenarios()` → `[]`), `repo-contract.test.ts` (17 тестов). Запуск: 0 pass, 17 fail — «сценариев нет / мутант не пойман»; `tsc --noEmit`, `biome` — чисто (проверено оркестратором).
+
+- Эталон: `TaskJsonRepo` + `TaskRepoFake`, `queries` — `findActiveByOwner`, `findDone`, `findActiveByParticipant` (`on: 'real'`); проверки: набор не пуст и имена уникальны; по сценарию выборки на real и fake (на `on: 'real'` — один); без фейка — только real.
+- Мутанты: М-2, М-4, М-5, М-6, М-7 (`findById` отбрасывает невалидное), М-7б (`save` затирает битый файл), М-8, М-9, М-10, М-11, М-12, М-13; тест «каждый версионный сценарий пойман хотя бы одним мутантом». М-1, М-3 не взяты — их сценарии уже ловят М-6, М-11 и М-2, М-4, М-5.
+- Замечания автору: имена сценариев (выборка содержит `query.name`, С-1…С-6 — нет); `R` — порт, а не класс json-repo (private-поля); С-6 включает `save` поверх битого файла; тест ≈ 324 строки — вынос мутантов в `*.fixture.ts` на усмотрение автора.
+- Дубль вне границ: нет.
+
+## Отчёт автора `dmg-core` (Green, `dmg-api-author`, Opus) — `dmg-core` `03bed7f`
+
+- `RepoContract`: С-1…С-6 и С-7 на выборку (`— настоящий` / `— фейк`; `on: 'real'` или без `fake` — только настоящий); сырые записи версий 2 и 3. Уточнения: С-1 — `findById` по чужому uuid → `undefined` (иначе М-10 не ловился); С-4 — снимок отличается `updatedAt`, чтобы замена была видна; С-6 — `save` нового при битой записи бросает, файл не изменён (М-7б).
+- Мутант → сценарий (временным прогоном): М-2, М-4, М-5 → С-4; М-6, М-8 → С-2, С-3, С-5; М-7, М-7б → С-6; М-9 → С-1, С-4; М-10 → С-1; М-11 → С-2; М-12, М-13 → свои С-7. Red-тест не менялся, мутанты в одном файле.
+- `TaskRepoFake`: `findActiveByOwner`, `findActiveByAssignee`, `findDone` через `where` + Ar; `findActiveByParticipant` — `unanswered`; присваивание в тестах UC/ER/Job работает. `memory-repo.test.ts` — на `findActiveByParticipant`.
+- `task.json-repo.test.ts`: 6 → 13 тестов (6 базовых сценариев, по 2 на три выборки, 1 `on: 'real'`); рост — прогоны на фейке и новый сценарий `findDone`.
+- Шаблон `gen aggregate`: тест json-repo — один вызов набора без `queries`, комментарий «куда добавлять выборки»; `app-aggregate.test.ts` — под новое содержимое.
+- Документы: D-128, лист `reference/repo-contract.md` (91 строка), `testing.md` § 3–4, `guides/repo.md` § 2, 3, 6, `reference/index.md`, `gen.md`; `docs:impact` пройден (`reading-a-module.md`, `naming.md` — не затронуты). Хвост ревью Ф1: в строке UC `testing.md` — где задаётся порядок отказов (`errors-result.md` § 3, порядок `rules` в Def UC, порядок вызовов в `execute`).
+- Удаления (что защищал → где покрыто): `task.json-repo` «читается с той же версией» → С-1; «две копии — VersionConflict» → С-3, С-4; «параллельные записи» → `src/app/uow/repository.test.ts:109`, соседи — С-4; три выборки через `Bun.write` → С-7 в `queries`; шаблон `gen`: «сохраняет и находит», «нет записи» → С-1, «устаревшая версия» → С-3.
+- Отклонения: исключение DOM-17 (`.snapshot()` вне репозитория) для `src/testing/repo-contract.ts` в `biome.json`, причина — в `dom-17-snapshot-repo-only.grit` и «Цене» D-128 (принято оркестратором: исключение точечное, второго набора нет); лист `reference/` ссылается на код путями, не ссылками (D-59).
+- Проверки (оркестратор): `bun run check` — 3343 pass, `docs --check` чисто; `bun run e2e` — ok.
+- Сомнение: исключение DOM-17 по имени файла против шаблона `*-contract.ts` — не берём: набор один, шаблон на вырост. Навигация: порядок отказов UC по пути «вход → оглавление → лист» не нашёлся — закрыто указателем в `testing.md`.
