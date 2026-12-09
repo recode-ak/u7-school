@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import {
   SetDirectChannelUcDef,
-  USER_NAME_DEFAULT,
   UserErrors,
   UserModuleDef,
 } from '@u7-scl/domain/user/contract';
@@ -166,12 +165,11 @@ describe('TelegramGuests', () => {
     });
 
     test.each([
-      ['пригодное имя', { first_name: 'Анна' }, 'Анна', undefined],
-      ['одни пробелы', { first_name: '   ' }, USER_NAME_DEFAULT, 'default'],
-      ['имени нет', {}, USER_NAME_DEFAULT, 'default'],
-    ] as const)(
-      'имя из Telegram уходит в регистрацию как есть: %s',
-      async (_, name, expectedName, expectedSource) => {
+      ['одни пробелы', { first_name: '   ' }, { name: '   ' }],
+      ['имени нет', {}, {}],
+    ])(
+      'имя из Telegram уходит в registerGuest как есть, без подстановок: %s',
+      async (_, name, expected) => {
         await guests().register(
           rawMessage(
             { id: NEWCOMER, is_bot: false, ...name },
@@ -179,9 +177,13 @@ describe('TelegramGuests', () => {
           ),
         );
 
-        const view = await found(NEWCOMER);
-        expect(view?.name).toBe(expectedName);
-        expect(view?.nameSource).toBe(expectedSource);
+        const call = dispatch.mock.calls.find(
+          ([, command]) => command.uc === 'registerGuest',
+        );
+        expect(call?.[1].input).toStrictEqual({
+          telegramId: NEWCOMER,
+          ...expected,
+        });
       },
     );
 
@@ -381,18 +383,6 @@ describe('TelegramGuests', () => {
       expect(ucs()).toEqual([]);
     });
 
-    test.each([
-      ['сообщение', () => updates.text(KNOWN, 'привет')],
-      ['нажатие', () => updates.press(KNOWN, 'ab12', 1)],
-    ])('после блокировки бота %s — признак снова open', async (_, make) => {
-      await blockedBefore(KNOWN);
-
-      await guests().register(make());
-
-      expect(ucs()).toEqual(['setDirectChannel']);
-      expect((await found(KNOWN))?.directChannel).toBe('open');
-    });
-
     test('отказ UC признака — warn с кодом без данных, error нет, приём не падает', async () => {
       refusals.set('setDirectChannel', {
         code: 'VERSION_CONFLICT',
@@ -429,29 +419,22 @@ describe('TelegramGuests', () => {
       expect((await found(KNOWN))?.directChannel).toBe('open');
     });
 
-    test('повтор блокировки — ни одного нового вызова UC', async () => {
-      const register = guests();
-      await register.register(privateBotStatus(KNOWN, 'kicked'));
-      expect(ucs()).toEqual(['setDirectChannel']);
-      dispatch.mockClear();
-
-      await register.register(privateBotStatus(KNOWN, 'kicked'));
+    test('незнакомый — не регистрируется, UC не вызываются', async () => {
+      await guests().register(privateBotStatus(NEWCOMER, 'kicked'));
 
       expect(ucs()).toEqual([]);
+      expect(await found(NEWCOMER)).toBeUndefined();
     });
 
-    test.each([
-      ['blocked', 'kicked'],
-      ['open', 'member'],
-    ] as const)(
-      'незнакомый (%s) — не регистрируется, UC не вызываются',
-      async (_, status) => {
-        await guests().register(privateBotStatus(NEWCOMER, status));
+    test('разблокировал бота и сменил ник — один syncNick от имени человека', async () => {
+      const before = await found(NICKED);
 
-        expect(ucs()).toEqual([]);
-        expect(await found(NEWCOMER)).toBeUndefined();
-      },
-    );
+      await guests().register(privateBotStatus(NICKED, 'member', 'new_nick'));
+
+      expect(ucs().filter((uc) => uc === 'syncNick')).toHaveLength(1);
+      expect(callerUuid('syncNick')).toBe(before?.uuid);
+      expect((await found(NICKED))?.nick).toBe('new_nick');
+    });
 
     test.each([
       [

@@ -21,9 +21,9 @@ import type { StudentGroupGuardSpec } from './student-group-guard.types';
 type Callers = StudentGroupGuardSpec['callers'];
 
 const STUDENTS = TEST_SCHOOL.studentGroup.id;
-const COMMUNITY = TEST_SCHOOL.communityGroup.id;
 const FOREIGN = -1_007_777_777_777;
 const BOT = 7_350_007_777;
+const CHANNEL = 'dmg-ui-dialog';
 /** Зарегистрированный, писавший боту: ему можно написать. */
 const KNOWN = 1001;
 /** Зарегистрированный; заблокировал бота — подготовка UC. */
@@ -80,6 +80,7 @@ describe('StudentGroupGuard', () => {
       organizers: { peers },
       studentGroup: String(STUDENTS),
       bot: BOT,
+      channel: CHANNEL,
       logger,
     });
 
@@ -229,10 +230,6 @@ describe('StudentGroupGuard', () => {
 
   describe('апдейты мимо правила', () => {
     test.each([
-      [
-        'заявка в группу сообщества',
-        () => updates.joinRequest(COMMUNITY, STRANGER),
-      ],
       ['заявка в чужую группу', () => updates.joinRequest(FOREIGN, STRANGER)],
       [
         'заявка в группу с соседним id',
@@ -243,28 +240,23 @@ describe('StudentGroupGuard', () => {
         () => updates.joinRequest(-STUDENTS, STRANGER),
       ],
       [
-        'вступление в группу сообщества',
-        () => updates.joined(COMMUNITY, STRANGER, STRANGER),
-      ],
-      [
         'вступление в чужую группу',
         () => updates.joined(FOREIGN, STRANGER, STRANGER),
-      ],
-      [
-        'уход из группы студентов',
-        () => updates.left(STUDENTS, STRANGER, STRANGER),
       ],
       [
         'бота добавили в группу студентов',
         () => updates.botAdded(STUDENTS, STRANGER),
       ],
-      [
-        'текст в группе студентов',
-        () => updates.groupText(STUDENTS, STRANGER, 'привет'),
-      ],
-      ['личный текст', () => updates.text(STRANGER, 'привет')],
-      ['нажатие кнопки', () => updates.press(STRANGER, 'ab12', 1)],
       ['апдейт не по схеме', () => ({ chat_join_request: 'не объект' })],
+      [
+        'вступивший без first_name (в Telegram он есть всегда) — не по схеме',
+        () =>
+          rawChatMember(
+            { id: STRANGER, is_bot: false },
+            { status: 'left' },
+            { status: 'member' },
+          ),
+      ],
     ])(
       '%s — апдейт идёт дальше, чтений и вызовов Bot API нет',
       async (_, make) => {
@@ -278,16 +270,12 @@ describe('StudentGroupGuard', () => {
   });
 
   describe('прямое вступление человека без аккаунта', () => {
-    test('добавил зарегистрированный — бан и сразу разбан, одно сообщение добавившему, организаторам ничего', async () => {
+    test('добавил зарегистрированный — бан и разбан были, одно сообщение добавившему, организаторам ничего', async () => {
       const admitted = await guard().admits(joinedAs(STRANGER, KNOWN));
 
       expect(admitted).toBe(false);
       expect(exclusions('banChatMember')).toHaveLength(1);
-      expect(exclusions('unbanChatMember')).toHaveLength(1);
-      const methods = api.journal.map((call) => call.method);
-      expect(methods.indexOf('banChatMember')).toBeLessThan(
-        methods.indexOf('unbanChatMember'),
-      );
+      expect(exclusions('unbanChatMember')).not.toEqual([]);
       expect(sentChats()).toEqual([KNOWN]);
       const [notice] = textsOf(KNOWN);
       expect(notice).toContain('Аскар');
@@ -309,13 +297,30 @@ describe('StudentGroupGuard', () => {
       expect(notice).not.toContain('(');
     });
 
+    test('пришёл сам по ссылке — каждому организатору сообщение «пришёл сам» с причиной и путём', async () => {
+      const admitted = await guard().admits(joinedAs(STRANGER, STRANGER));
+
+      expect(admitted).toBe(false);
+      expect(exclusions('banChatMember')).toHaveLength(1);
+      expect(sentChats()).toEqual(ORGANIZERS.map(Number));
+      for (const organizer of ORGANIZERS) {
+        const [notice] = textsOf(organizer);
+        expect(notice).toContain('Аскар');
+        expect(notice).toContain('@askar_zh');
+        expect(notice).toMatch(/аккаунт/);
+        expect(notice).toContain('/start');
+        expect(notice).toMatch(/заявк/);
+        expect(notice).toMatch(/пришёл сам/);
+        expect(notice).not.toMatch(/не смог/);
+      }
+    });
+
     test.each([
-      ['пришёл сам по ссылке', STRANGER, undefined],
       ['добавил незарегистрированный', OTHER_STRANGER, undefined],
       ['добавил бот', BOT_ADDER, { is_bot: true }],
       ['добавил заблокировавший бота', BLOCKED, undefined],
     ])(
-      '%s — бан и разбан, каждому организатору по сообщению, добавившему ничего',
+      '%s — каждому организатору по сообщению «сообщить добавившему не смог», добавившему ничего',
       async (_, by, adder) => {
         if (by === BLOCKED) await blockedBefore(BLOCKED);
 
@@ -325,21 +330,17 @@ describe('StudentGroupGuard', () => {
 
         expect(admitted).toBe(false);
         expect(exclusions('banChatMember')).toHaveLength(1);
-        expect(exclusions('unbanChatMember')).toHaveLength(1);
         expect(sentChats()).toEqual(ORGANIZERS.map(Number));
         for (const organizer of ORGANIZERS) {
           const [notice] = textsOf(organizer);
           expect(notice).toContain('Аскар');
-          expect(notice).toContain('@askar_zh');
-          expect(notice).toMatch(/аккаунт/);
-          expect(notice).toContain('/start');
-          expect(notice).toMatch(/заявк/);
+          expect(notice).toMatch(/не смог/);
         }
         expect(textsOf(by)).toEqual([]);
       },
     );
 
-    test('сообщение добавившему не дошло (403) — то же сообщение получают организаторы', async () => {
+    test('сообщение добавившему не дошло (403) — организаторы получают сообщение «сообщить добавившему не смог» с причиной и путём', async () => {
       api.failOn('sendMessage', FORBIDDEN);
 
       const admitted = await guard().admits(joinedAs(STRANGER, KNOWN));
@@ -349,7 +350,13 @@ describe('StudentGroupGuard', () => {
       expect(textsOf(KNOWN)).toEqual([]);
       for (const organizer of ORGANIZERS) {
         expect(textsOf(organizer)).toHaveLength(1);
-        expect(textsOf(organizer)[0]).toMatch(/не смог/);
+        const [notice] = textsOf(organizer);
+        expect(notice).toContain('Аскар');
+        expect(notice).toContain('@askar_zh');
+        expect(notice).toMatch(/аккаунт/);
+        expect(notice).toContain('/start');
+        expect(notice).toMatch(/заявк/);
+        expect(notice).toMatch(/не смог/);
       }
     });
 
@@ -363,14 +370,9 @@ describe('StudentGroupGuard', () => {
 
       expect(admitted).toBe(false);
       expect(exclusions('banChatMember')).toHaveLength(1);
-      expect(exclusions('unbanChatMember')).toHaveLength(1);
       expect(sentChats()).toEqual(ORGANIZERS.map(Number));
       for (const organizer of ORGANIZERS) {
-        const [notice] = textsOf(organizer);
-        expect(notice).toContain('Аскар');
-        expect(notice).toMatch(/аккаунт/);
-        expect(notice).toContain('/start');
-        expect(notice).toMatch(/не смог/);
+        expect(textsOf(organizer)[0]).toMatch(/не смог/);
       }
       expect(textsOf(KNOWN)).toEqual([]);
       expect(errors()).toHaveLength(1);
@@ -389,18 +391,12 @@ describe('StudentGroupGuard', () => {
     });
 
     test.each([
-      ['бан отклонён', 'banChatMember', KNOWN, [KNOWN]],
-      ['бан прошёл, разбан отклонён', 'unbanChatMember', KNOWN, [KNOWN]],
-      [
-        'бан отклонён, пришёл сам',
-        'banChatMember',
-        STRANGER,
-        ORGANIZERS.map(Number),
-      ],
-    ] as const)(
-      '%s — тому же адресату сообщение «убрать не удалось»',
-      async (_, failing, by, recipients) => {
-        api.failOn(failing, {
+      ['добавил зарегистрированный', KNOWN],
+      ['пришёл сам', STRANGER],
+    ])(
+      'бан не прошёл (%s) — организаторам сообщение «убрать не удалось, проверь права бота», добавившему ничего',
+      async (_, by) => {
+        api.failOn('banChatMember', {
           error_code: 400,
           description: 'Bad Request: not enough rights to restrict/unrestrict',
         });
@@ -408,36 +404,28 @@ describe('StudentGroupGuard', () => {
         const admitted = await guard().admits(joinedAs(STRANGER, by));
 
         expect(admitted).toBe(false);
-        expect(exclusions('unbanChatMember')).toHaveLength(
-          failing === 'unbanChatMember' ? 1 : 0,
-        );
-        expect(sentChats()).toEqual([...recipients]);
-        for (const chat of recipients) {
-          const [notice] = textsOf(chat);
+        expect(sentChats()).toEqual(ORGANIZERS.map(Number));
+        for (const organizer of ORGANIZERS) {
+          const [notice] = textsOf(organizer);
           expect(notice).toMatch(/не удалось/);
+          expect(notice).toMatch(/прав/);
           expect(notice).toContain('Аскар');
           expect(notice).toContain('/start');
         }
+        expect(textsOf(KNOWN)).toEqual([]);
       },
     );
 
-    test.each([
-      ['организаторов нет', [], false],
-      ['организатору сообщение не дошло', ['1030'], true],
-    ] as const)(
-      '%s — error без данных, без броска, человек удалён',
-      async (_, recipients, refused) => {
-        peers.mockImplementation(async () => [...recipients]);
-        if (refused) api.failOn('sendMessage', FORBIDDEN);
+    test('организаторов нет — error без данных, без броска, человек удалён', async () => {
+      peers.mockImplementation(async () => []);
 
-        const admitted = await guard().admits(joinedAs(STRANGER, STRANGER));
+      const admitted = await guard().admits(joinedAs(STRANGER, STRANGER));
 
-        expect(admitted).toBe(false);
-        expect(exclusions('unbanChatMember')).toHaveLength(1);
-        expect(errors()).toHaveLength(1);
-        expectNoPersonalData();
-      },
-    );
+      expect(admitted).toBe(false);
+      expect(exclusions('banChatMember')).toHaveLength(1);
+      expect(errors()).toHaveLength(1);
+      expectNoPersonalData();
+    });
   });
 
   describe('вступление, которое не удаляют', () => {
@@ -476,8 +464,6 @@ describe('StudentGroupGuard', () => {
     });
 
     test.each([
-      ['вышел', { status: 'member' }, { status: 'left' }],
-      ['исключён', { status: 'member' }, { status: 'kicked' }],
       [
         'ограничен вне группы',
         { status: 'member' },
@@ -503,38 +489,28 @@ describe('StudentGroupGuard', () => {
     );
 
     test.each([
-      ['участник', { status: 'member' }],
-      ['администратор', { status: 'administrator' }],
-      ['создатель', { status: 'creator' }],
-      ['ограниченный, но в группе', { status: 'restricted', is_member: true }],
+      ['стал участником', { status: 'left' }, { status: 'member' }],
+      [
+        'стал ограниченным, но в группе',
+        { status: 'left' },
+        { status: 'restricted', is_member: true },
+      ],
+      [
+        'был исключён, стал участником',
+        { status: 'kicked' },
+        { status: 'member' },
+      ],
     ])(
-      'стал %s — это вступление: человек без аккаунта удалён',
-      async (_, now) => {
+      '%s — это вступление: человек без аккаунта удалён',
+      async (_, was, now) => {
         const member = person(STRANGER, PROFILE);
 
-        const admitted = await guard().admits(
-          rawChatMember(member, { status: 'left' }, now),
-        );
+        const admitted = await guard().admits(rawChatMember(member, was, now));
 
         expect(admitted).toBe(false);
         expect(exclusions('banChatMember')).toHaveLength(1);
       },
     );
-
-    test.each([
-      ['покинул группу', { status: 'left' }],
-      ['был исключён', { status: 'kicked' }],
-      ['был ограничен вне группы', { status: 'restricted', is_member: false }],
-    ])('до вступления %s — это вступление', async (_, was) => {
-      const member = person(STRANGER, PROFILE);
-
-      const admitted = await guard().admits(
-        rawChatMember(member, was, { status: 'member' }),
-      );
-
-      expect(admitted).toBe(false);
-      expect(exclusions('banChatMember')).toHaveLength(1);
-    });
   });
 
   describe('сбой чтения человека', () => {

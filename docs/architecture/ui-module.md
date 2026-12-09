@@ -21,7 +21,7 @@
 | UI-модуль, сторис, экраны (описание) | `platform/ui/src/<модуль>/` | `school/`: `school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts` |
 | код экранов и реестр кода | `frontend/<модуль>/logic/src/` | `explore-school/school-*.scode.ts`, `school-codes.ts` (`SchoolCodes.of(facts)`) |
 | представления канала и реестр | `frontend/<модуль>/chat/src/` | `explore-school/school-*.view.ts`, `school-chat.views.ts` (`schoolChatViews`) |
-| приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/u7-bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-bot.community.ts`, `open-school-bot.graph.ts` |
+| приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/u7-bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-student-group.community.ts`, `open-school-bot.graph.ts` |
 | уведомление со ссылкой на экран | описание `platform/ui/src/<модуль>/…notification.ts`, код `frontend/<модуль>/logic/src/…ncode.ts` | `courses`: `wish-invited.notification.ts` → экран `streamInvite` |
 
 **Что важно в модуле** (школа — образец):

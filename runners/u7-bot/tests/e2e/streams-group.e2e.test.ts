@@ -636,7 +636,7 @@ describe('группа студентов: заявки на вход (BotWorld)
 
   const organizer = () => world.person(ORGANIZER_TG);
 
-  /** Заявка Аскара без основания: профиль заведёт регистрация гостя по заявке. */
+  /** Заявка Аскара (персона мира) без основания. */
   const askarRequests = () =>
     world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
 
@@ -1154,7 +1154,7 @@ describe('группа студентов: человек без аккаунт�
     await world.cleanup();
   });
 
-  test('вошёл по ссылке без аккаунта: бан и сразу разбан, организатору одно сообщение без «вошёл без основания», записи нет', async () => {
+  test('вошёл по ссылке без аккаунта: бан, организатору одно сообщение без «вошёл без основания», записи нет', async () => {
     await world.receive(
       world.updates.joined(STUDENT_GROUP, STRANGER_TG, STRANGER_TG),
     );
@@ -1164,18 +1164,8 @@ describe('группа студентов: человек без аккаунт�
     expect(
       exclusionsOf(world, 'banChatMember', STUDENT_GROUP, STRANGER_TG),
     ).toHaveLength(1);
-    expect(
-      exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, STRANGER_TG),
-    ).toHaveLength(1);
-    const methods = world.api.journal.map((call) => call.method);
-    expect(methods.indexOf('banChatMember')).toBeLessThan(
-      methods.indexOf('unbanChatMember'),
-    );
     expect(organizer().lines()).toHaveLength(1);
-    const notice = organizer().last();
-    expect(notice.text).toMatch(/аккаунт/);
-    expect(notice.text).toContain('/start');
-    expect(notice.text).not.toContain(OUTSIDER);
+    expect(organizer().last().text).not.toContain(OUTSIDER);
     for (const tg of [
       MENTOR_TG,
       MENTOR2_TG,

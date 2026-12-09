@@ -71,7 +71,7 @@
 ### D-DEBT-20: сообщество школы без сигналов
 - **Суть:** после среза `runner-identity` бот ничего не делает в группе сообщества. Остались: UC `joinCommunity`/`leaveCommunity` (`platform/domain/src/user/user/uc/`, `backend/user/src/user/uc/`), методы Ar и `user.community.ar.test.ts`, значение `SUBSCRIBER` и `UserCommunity` (`user.state.ts`), роль в живых записях `data/users/` и фикстурах (`tests/worlds/core-education.ts`), `communityChat` в `UpdateDispatcher`/`UpdateKeys.chat`, строки в `docs/product/product.md`, `README.md`.
 - **Причина:** убрать роль — менять контракт `user` и мигрировать живые данные (протокол опасной задачи, `AGENTS.md`).
-- **Триггер:** окно миграции данных трека `my-profile` (Ф7) или трек, правящий контракт `user`; владельца фиксирует orchestrator при разборе
+- **Погашает:** my-profile (Ф7, окно миграции данных)
 - **Критерий снятия:** UC, значение роли, `UserCommunity`, `communityChat` и роль в данных удалены
 
 ### D-DEBT-21: тексты об участнике без аккаунта — строки оболочки, не UI-уведомление

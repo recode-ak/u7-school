@@ -2,6 +2,7 @@ import {
   ListSchoolOrganizersUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import type { SchoolOrganizersSpec } from './school-organizers.types';
@@ -9,7 +10,7 @@ import type { SchoolOrganizersSpec } from './school-organizers.types';
 /** Откуда оболочка спрашивает организаторов: сторож группы студентов. */
 const FROM: OperationRef = {
   kind: 'app',
-  module: 'openSchoolBot',
+  module: OpenSchoolUiSetDef.name,
   name: 'studentGroupGuard',
 };
 

@@ -2,7 +2,6 @@ import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import type { Message } from 'dmg-ui/chat-ui';
 import * as v from 'valibot';
-import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 import type {
   GroupNewcomer,
   StudentGroupGuardSpec,
@@ -13,7 +12,7 @@ import type { KnownPerson } from './telegram-guests.types';
 const SenderSchema = v.looseObject({
   id: v.pipe(v.number(), v.integer()),
   is_bot: v.optional(v.boolean()),
-  first_name: v.optional(v.string()),
+  first_name: v.string(),
   username: v.optional(v.string()),
 });
 
@@ -56,12 +55,9 @@ const IN_GROUP = ['member', 'administrator', 'creator'];
 
 /**
  * «В группе студентов нужен аккаунт»: заявка и прямое вступление человека
- * без аккаунта. Заявку отклоняет и пишет подавшему (или молчит, если тот
- * заблокировал бота); вошедшего убирает и пишет добавившему, иначе — всем
- * организаторам. Остальное пропускает дальше. `admits` — идти ли апдейту к
- * приёму сообщества: `false` значит «обработан здесь». Не бросает: сбой
- * чтения человека — `error` без данных и `false`, заявка остаётся в Telegram.
- * Отказы Bot API пишет пакет, данных человека в логе нет.
+ * без аккаунта — отклонить или убрать и сообщить. `admits` — идти ли апдейту
+ * к приёму сообщества: `false` значит «обработан здесь». Не бросает;
+ * сценарии сбоев — в `student-group-guard.test.ts`.
  */
 export class StudentGroupGuard {
   private readonly notices = new StudentGroupNotices();
@@ -81,9 +77,13 @@ export class StudentGroupGuard {
       }
       return true;
     } catch (error) {
-      this.spec.logger.error('StudentGroupGuard', 'сбой чтения человека', {
-        error: error instanceof Error ? error.name : typeof error,
-      });
+      this.spec.logger.error(
+        'StudentGroupGuard',
+        'сбой сторожа группы студентов',
+        {
+          error: error instanceof Error ? error.name : typeof error,
+        },
+      );
       return false;
     }
   }
@@ -131,24 +131,22 @@ export class StudentGroupGuard {
     return false;
   }
 
-  /** Добавившему, если он известен и ему можно написать и дошло; иначе — организаторам. */
+  /** Добавившему, если он известен, достижим и сообщение дошло; иначе — организаторам. */
   private async tellAboutNewcomer(
     adder: ParsedSender,
     newcomer: GroupNewcomer,
     removed: boolean,
   ): Promise<void> {
-    const { known, peer } = await this.adderPeer(adder, newcomer);
-    if (peer !== undefined) {
-      const message = removed
-        ? this.notices.removedByAdder(newcomer)
-        : this.notices.notRemoved(newcomer);
-      if (await this.send(peer, message)) return;
+    const { peer } = await this.adderPeer(adder, newcomer);
+    if (removed && peer !== undefined) {
+      if (await this.send(peer, this.notices.removedByAdder(newcomer))) return;
     }
     let message = this.notices.notRemoved(newcomer);
     if (removed) {
-      message = known
-        ? this.notices.removedAdderUnreachable(newcomer)
-        : this.notices.removedUnknownAdder(newcomer);
+      message =
+        adder.id === newcomer.id
+          ? this.notices.removedSelfJoined(newcomer)
+          : this.notices.removedAdderUnreachable(newcomer);
     }
     let delivered = false;
     for (const organizer of await this.spec.organizers.peers()) {
@@ -198,7 +196,7 @@ export class StudentGroupGuard {
       telegramId,
       Trace.fromRequest({
         requestId: crypto.randomUUID(),
-        channel: { name: OpenSchoolBotUiAppDef.channel },
+        channel: { name: this.spec.channel },
       }),
     );
     return caller instanceof UserCaller ? caller : undefined;
@@ -214,7 +212,7 @@ export class StudentGroupGuard {
   private static newcomerOf(user: ParsedSender): GroupNewcomer {
     return {
       id: user.id,
-      ...(user.first_name !== undefined ? { firstName: user.first_name } : {}),
+      firstName: user.first_name,
       ...(user.username !== undefined && user.username !== ''
         ? { username: user.username }
         : {}),

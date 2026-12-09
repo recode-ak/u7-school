@@ -3,9 +3,9 @@ import type { OpenSchoolCommunitiesSpec } from './open-school-communities.types'
 import { RepeatSignals } from './repeat-signals';
 
 /**
- * Приём сигналов сообщества школы: сигнал группы студентов идёт её
- * исполнителю (с отсевом повторов ухода), остальное — группа сообщества,
- * чужие группы — тишина; реакции подписывает `start`.
+ * Приём сигналов сообщества школы: сигнал группы студентов — исполнителю
+ * (с отсевом повторов ухода), любой другой — тишина; реакции подписывает
+ * `start`.
  *
  * @see node_modules/dmg-ui/docs/decisions.md — D-UI-59, D-UI-60
  */

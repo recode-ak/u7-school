@@ -1,9 +1,6 @@
 import { type Message, TextBuilder } from 'dmg-ui/chat-ui';
 import type { GroupNewcomer } from './student-group-guard.types';
 
-/** Имя, когда Telegram не дал `first_name`. */
-const NO_NAME = 'без имени';
-
 /**
  * Тексты сторожа группы студентов (`Message` для `messenger.notify`). D-DEBT-21:
  * строки оболочки, а не `NotificationDef` — у человека без аккаунта нет записи
@@ -25,10 +22,10 @@ export class StudentGroupNotices {
     );
   }
 
-  /** Организаторам: убрал человека без аккаунта, добавивший неизвестен. */
-  removedUnknownAdder(newcomer: GroupNewcomer): Message {
+  /** Организаторам: человек пришёл сам по ссылке. */
+  removedSelfJoined(newcomer: GroupNewcomer): Message {
     return StudentGroupNotices.text(
-      `🚪 Я убрал из группы студентов человека без аккаунта: ${StudentGroupNotices.label(newcomer)}. Кто его добавил, я не знаю: он пришёл по ссылке или его добавил человек без аккаунта. Ему нужно открыть бота, нажать /start и подать заявку в группу.`,
+      `🚪 Я убрал из группы студентов человека без аккаунта: ${StudentGroupNotices.label(newcomer)}. Он пришёл сам по ссылке. Ему нужно открыть бота, нажать /start и подать заявку в группу.`,
     );
   }
 
@@ -47,7 +44,7 @@ export class StudentGroupNotices {
   }
 
   private static label(newcomer: GroupNewcomer): string {
-    const name = newcomer.firstName ?? NO_NAME;
+    const name = newcomer.firstName;
     return newcomer.username === undefined
       ? name
       : `${name} (@${newcomer.username})`;

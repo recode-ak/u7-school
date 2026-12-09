@@ -186,11 +186,12 @@ export class OpenSchoolBot {
       organizers: new SchoolOrganizers({ api: app.apiApp, people, channel }),
       studentGroup,
       bot: spec.bot,
+      channel,
       logger,
     });
   }
 
-  /** Исполнитель сообщества с портами перевода групп: манифест у каждого свой. */
+  /** Исполнитель сообщества с портами перевода группы и её манифестом. */
   private communityOf(
     manifest: ChatCommunitySpec,
     ports: GroupPorts,

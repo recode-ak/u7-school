@@ -13,6 +13,7 @@ export type PrivateBotStatusUpdate = {
       readonly id: number;
       readonly is_bot: boolean;
       readonly first_name: string;
+      readonly username?: string;
     };
     readonly date: number;
     readonly old_chat_member: {
@@ -38,12 +39,14 @@ let nextUpdateId = 90_000;
 
 /**
  * Личный `my_chat_member` человека `user`: `kicked` — заблокировал бота,
- * `member` — разблокировал. Построителя в `TestUpdates` нет: он строит только
- * группы. Функция — апдейт без состояния, как `rawMessage` в тестах гостя.
+ * `member` — разблокировал; `username` — ник человека в апдейте. Построителя в
+ * `TestUpdates` нет: он строит только группы. Свободная функция: как
+ * `TestUpdates`, держит счётчик `update_id`, чтобы апдейты не повторялись.
  */
 export function privateBotStatus(
   user: number,
   status: PrivateBotState,
+  username?: string,
 ): PrivateBotStatusUpdate {
   nextUpdateId += 1;
   const bot = {
@@ -55,7 +58,12 @@ export function privateBotStatus(
     update_id: nextUpdateId,
     my_chat_member: {
       chat: { id: user, type: 'private' },
-      from: { id: user, is_bot: false, first_name: 'Тест' },
+      from: {
+        id: user,
+        is_bot: false,
+        first_name: 'Тест',
+        ...(username === undefined ? {} : { username }),
+      },
       date: 1_700_000_000,
       old_chat_member: {
         user: bot,

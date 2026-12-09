@@ -145,20 +145,15 @@ describe('UpdateKeys.isPrivate: личный апдейт', () => {
     expect(flags).toEqual([true, true, false, false, false]);
   });
 
-  test('события участников групп — не личные, в том числе группы студентов', () => {
+  test('события участников — не личные: группы (в том числе студентов) и личный my_chat_member, подмена dev их не трогает', () => {
     const flags = [
       UpdateKeys.isPrivate(updates.joined(STUDENT_GROUP, PERSON, PERSON)),
       UpdateKeys.isPrivate(updates.botAdded(COMMUNITY, PERSON)),
       UpdateKeys.isPrivate(updates.joinRequest(FOREIGN, PERSON)),
+      UpdateKeys.isPrivate(privateBotStatus(PERSON, 'kicked')),
     ];
 
-    expect(flags).toEqual([false, false, false]);
-  });
-
-  test('личный my_chat_member — не личный апдейт: подмена dev его не трогает', () => {
-    expect(UpdateKeys.isPrivate(privateBotStatus(PERSON, 'kicked'))).toBe(
-      false,
-    );
+    expect(flags).toEqual([false, false, false, false]);
   });
 
   test('не апдейт и непригодная форма — не личный, не бросает', () => {

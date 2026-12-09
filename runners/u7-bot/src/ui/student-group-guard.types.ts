@@ -13,12 +13,14 @@ export type StudentGroupGuardSpec = {
   readonly studentGroup: string;
   /** id бота проекта: эхо его собственных действий в группе не обрабатывается. */
   readonly bot: number;
+  /** Канал приложения для следа чтения человека. */
+  readonly channel: string;
   readonly logger: ServerContext['logger'];
 };
 
 /** Человек без аккаунта в группе студентов: имя и ник из апдейта, без `last_name`. */
 export type GroupNewcomer = {
   readonly id: number;
-  readonly firstName?: string;
+  readonly firstName: string;
   readonly username?: string;
 };
