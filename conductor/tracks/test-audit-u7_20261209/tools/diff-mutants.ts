@@ -82,7 +82,7 @@ const PROD_ROOTS = ['platform', 'backend', 'frontend'];
 
 /**
  * Факты репозитория для операторов подмены: правила каждой Policy (по обращениям `XPolicy.rules.Y`),
- * роли субъекта (`subject.isX()` в Policy), союзы строковых литералов (`'a' | 'b'`, `['a', 'b'] as const`).
+ * роли субъекта (`subject.isX()` в Policy), союзы строковых литералов (`'a' | 'b'`, `['a', 'b'] as const`, `v.picklist(['a', 'b'])`).
  */
 class RepoFacts {
   readonly rules = new Map<string, Set<string>>();
@@ -105,7 +105,7 @@ class RepoFacts {
           for (const m of text.matchAll(/\bsubject\??\.(is\w+)\(\)/g))
             this.roles.add(m[1] ?? '');
         for (const m of text.matchAll(
-          /'[\w-]+'(?:\s*\|\s*'[\w-]+')+|\[\s*'[\w-]+'(?:\s*,\s*'[\w-]+')+\s*,?\s*\]\s*as const/g,
+          /'[\w-]+'(?:\s*\|\s*'[\w-]+')+|\[\s*'[\w-]+'(?:\s*,\s*'[\w-]+')+\s*,?\s*\]\s*as const|picklist\(\s*\[\s*'[\w-]+'(?:\s*,\s*'[\w-]+')+\s*,?\s*\]/g,
         ))
           this.unions.push(
             [...m[0].matchAll(/'([\w-]+)'/g)].map((x) => x[1] ?? ''),
@@ -201,6 +201,10 @@ const swaps = (
         line.slice(0, m.index) + to + line.slice((m.index ?? 0) + m[0].length),
     ),
   );
+
+/** Операнд сравнения с литералом: цепочка имён, `()` без аргументов, `[…]`; префикс вызова (`Visible.when(`) не захватывается — иначе мутант битый. */
+const UNION_OPERAND =
+  /(?<![\w$.])([A-Za-z_$][\w$]*(?:\??\.[\w$]+|\(\)|\[[^\]]*\])*) (===|!==) '([\w-]+)'/;
 
 /** Операторы: снятие записи и стража, смена сравнения, логики, границы, значения по умолчанию. */
 const ALL_OPS: Op[] = [
@@ -305,7 +309,7 @@ const ALL_OPS: Op[] = [
   {
     name: 'литерал союза',
     apply: (l, f) =>
-      swaps(l, /([A-Za-z_$][\w.?()[\]]*) (===|!==) '([\w-]+)'/, (m) =>
+      swaps(l, UNION_OPERAND, (m) =>
         f.repo
           .siblings(m[3] ?? '')
           .map((x) =>

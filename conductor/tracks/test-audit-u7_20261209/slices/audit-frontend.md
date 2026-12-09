@@ -129,3 +129,30 @@
 - **Метка `enrollmentKey`:** `platform/ui/src/streams/shared/stream-data.marks.test.ts` — «enrollmentKey помечен sensitive» (`toJsonSchema(v.object(StreamCardFields))`); снятие `F.sensitive` роняет тест.
 
 Гейт и `check` оркестратора — зелёные (5084 pass). `dmg-ui` `8421c0f` — DISC-UI-46 (метки данных экрана в снимке).
+
+### Задача 5 (2026-12-10): правки ревью Ф6
+
+Отчёт ревью — `inventory/f6/review-opus-high.md`. Пять blocker по статусам — промах скрипта (оператор «литерал союза» не видел союзы `v.picklist` и захватывал префикс вызова `Visible.when(`): скрипт исправлен, повторный прогон оператора по Ф4–Ф6 — отдельно, его находки придут вторым шагом.
+
+**Решение по `confirm` (оркестратор):** `confirm` действия в снимок состояния не попадает (как метки до DISC-UI-46) — до снимка у каждого действия с `confirm` в коде экрана одна проводка в тесте `.scode`: нажатие → `toMatchObject({ kind: 'confirm' })` и UC не вызван, без литерала текста подтверждения (урок 7 — убрать литерал, а не тест). Образец — `it.each` «%s: сначала подтверждение, команды нет» в `frontend/mentoring/logic/src/**/student-outcome.scode.test.ts`.
+
+**Шаг автора (`dmg-test-designer`, Sonnet) — вернуть защиту, прод-код не трогать:**
+
+1. `frontend/streams/logic/src/view-stream-students/stream-students.scode.test.ts` — таблица reinstate: строки, на которых мутант `|| state === '<x>'` к `state === 'left'` (`stream-students.scode.ts:130`) даёт другой ответ (на базе — `awaiting_outcome`, `passed`, `not_mastered`, `unfinished`, «зачисленный до старта»); минимум строк, каждая роняет хотя бы одного мутанта.
+2. `…/view-stream-students/stream-compare.scode.test.ts` — «заметки нет» для `standing` `passed`, `not_mastered`, `unfinished`, `left` (`noteOf`, `stream-compare.scode.ts:143,145`) — по строке на мутанта или одной таблицей.
+3. `frontend/streams/logic/src/view-stream/stream-card.scode.test.ts` — строка `declined` для `canChooseNext` (`stream-card.scode.ts:197`, `category === 'completed'`).
+4. `frontend/learning/logic/src/my-study/study-hub.scode.test.ts` — «учится, поток завершён: streamEnded false» (`ended()`, `study-hub.scode.ts:269–271`).
+5. `frontend/learning/logic/src/shared/study-progress.scode.test.ts` — в `SETS` строки ментора `notAdvanced`, `unfinished` (`result` при `state !== 'left'`, `study-progress.scode.ts:72`).
+6. `confirm` — одна проводка на действие с `confirm` (решение выше) в тестах `.scode`: `enrollment-request` («Принять» и прочие действия экрана с `confirm`), `group-request`, `alumni-review`, `group-outsiders`, `remove-candidate`, анкета (`questionnaire.scode`, действия с `confirm`), `module-wish`. Список действий — по манифестам `platform/ui/src/**/<экран>.screen.ts` (`confirm:`); действие с `confirm`, у которого проводка уже есть, не дублируй. Где у экрана несколько таких действий — `it.each` по действиям.
+7. `backend/stream/src/stream/uc/get-stream.flags.uc.test.ts` — из `it.each` роли × статус убрать 6 строк админа и организатора школы со статусами `enrollment`, `active`, `completed` (оставить их строки `archived`); имя `'%s вправе править, статус %s: …'` — второй `%s` сейчас берёт объект `caller`: имя по полям строки (`$role`, `$status` или порядок аргументов).
+8. `frontend/streams/logic/src/enroll-in-stream/stream-enroll.scode.test.ts:558` — тест метки `F.secret` оставить, снять из него проверки «без `limits`/`example`» (читают Def).
+
+Проверка: для п. 1–6 — каждый мутант (подмена строки прод-кода копией файла, прогон, откат одной командой) роняет новую строку: п. 1–5 — `|| <статус>` / `&& !== <статус>` по союзу, п. 6 — снятие `confirm` у действия в манифесте; п. 7 — мутанты `|| subject?.isAdmin?.() === true`, `|| subject?.isSchoolOrganizer?.() === true` на строках 76, 77 `get-stream.uc.ts` по-прежнему падают; `CI=true bun test ./frontend/streams ./frontend/learning ./frontend/mentoring ./frontend/questionnaire ./frontend/courses ./backend/stream`; biome и `tsc --noEmit` пакетов. В конце `git status --short` — только тесты этих пунктов. Отчёт: по пункту — имя `it`/строки и какой мутант роняет.
+
+**Решение по дверям (Нурболат, herald `q_o1tgyc4cri`, A):** правило «переход без параметров — цель держит `tsc`» неверно (`done` возвращает общий `Transition`; подмену «Инфо» → `SchoolCommunityScreenDef.at({})` не ловят `tsc`, снимок, `arch:check`). `dmg-ui` `965ecd1`: строка «Код экрана» `testing.md` — одна таблица дверей на экран, DISC-UI-47 (цель `done` по `to`; с решением таблицы удаляются). Б-22 «дверь без параметров» больше не признак удаления.
+
+**Шаг автора 2 (`dmg-test-designer`, Sonnet) — таблицы дверей:**
+
+9. В тест `.scode` каждого экрана, у которого в Ф6 удалены двери или выходы без параметров (`summary.md`: строки «Б-22, дверь без параметров», «Б-22, Б-9, выход «Главное меню»» массового прохода и строки `Б-22` в разделах «### Ф6 · …»; `grep -n "Б-22" summary.md`), — одна таблица `it.each` «дверь «%s» → экран» по **всем** действиям экрана, ведущим без параметров из данных (не только удалённым): нажатие → `movedTo(<ScreenDef>, {})` или выход (`Def.exits.<имя>`) — через `@u7-scl/fe-app/testing`. Существующий тест двери, если есть, слить в таблицу. Строки «экран без чтений» («UC при открытии не вызываются») не возвращать — их держит `reads` в снимке.
+
+Проверка п. 9: подмена цели одной двери на соседний экран того же экрана (копией файла с откатом) роняет строку таблицы — минимум по экрану на модуль; `CI=true bun test ./frontend`; biome и `tsc --noEmit`. Отчёт: экран → строки таблицы, какая подмена роняет.
