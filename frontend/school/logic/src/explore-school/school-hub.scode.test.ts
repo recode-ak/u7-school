@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { SchoolHubScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -108,5 +109,20 @@ describe('хаб школы — действия', () => {
       kind: 'moved',
       address: { screen: REVIEWS_ID, params: { page: 0 } },
     });
+  });
+});
+
+describe('хаб школы — двери без параметров', () => {
+  test.each([
+    ['community', movedTo('schoolCommunity', {})],
+    ['info', movedTo('schoolInfo', {})],
+    ['streams', movedTo('streamCatalog', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const kit = kitOf();
+    answerNames(kit, NAMES);
+    const screen = await openHub(kit);
+
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 });

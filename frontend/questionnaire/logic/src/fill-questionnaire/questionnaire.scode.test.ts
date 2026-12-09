@@ -617,6 +617,19 @@ describe('анкета — подтверждаемые действия', () =>
   ] as const;
 
   test.each(CASES)(
+    '«%s»: сначала подтверждение, UC не вызван (выход «%s»)',
+    async (action, _exit, view, params, uc) => {
+      const kit = new QuestionnaireWorld(view).kit();
+      const screen = await open(kit, params);
+
+      const asked = await screen.act({ action, revision: 1, trace });
+
+      expect(asked).toMatchObject({ kind: 'confirm' });
+      expect(callsOf(kit, uc.name)).toEqual([]);
+    },
+  );
+
+  test.each(CASES)(
     '«%s» подтверждено — UC с анкетой, выход «%s»',
     async (action, exit, view, params, uc) => {
       const kit = new QuestionnaireWorld(view).kit();

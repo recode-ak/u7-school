@@ -319,3 +319,16 @@ describe('хаб отзывов — действия', () => {
     });
   });
 });
+
+describe('хаб отзывов — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await openHub(kitOf(new ReviewWorld()));
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
+});

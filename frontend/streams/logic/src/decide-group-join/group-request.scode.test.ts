@@ -205,6 +205,16 @@ describe('экран заявки — «Принять»', () => {
 });
 
 describe('экран заявки — «Отклонить»', () => {
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const asked = await screen.act({ action: 'decline', revision: 1, trace });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
+  });
+
   test('с подтверждением: declineJoinRequest с участником; экран остаётся и перечитывается — итог «отклонена», действий нет', async () => {
     const kit = world().kit();
     const screen = await open(kit);

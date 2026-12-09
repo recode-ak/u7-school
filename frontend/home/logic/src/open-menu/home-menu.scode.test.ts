@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { HomeMenuScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -110,5 +111,20 @@ describe('главное меню — шаги', () => {
     const hidden = await screen.local({ name: 'help' });
     expect(hidden).toEqual({ kind: 'changed' });
     expect(stateOf(screen)).toEqual({ help: false });
+  });
+});
+
+describe('главное меню — двери без параметров', () => {
+  test.each([
+    ['school', movedTo('schoolHub', {})],
+    ['courses', movedTo('courseCard', {})],
+    ['study', movedTo('studyHub', {})],
+    ['mentoring', movedTo('mentorStreams', {})],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const screen = await open(new HomeWorld().withStudy().kit(), {
+      mentor: true,
+    });
+
+    expect(await act(screen, action)).toEqual(expected);
   });
 });

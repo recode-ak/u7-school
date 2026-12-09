@@ -155,6 +155,21 @@ describe('«Участники без основания» — «Исключи�
     });
   });
 
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const asked = await screen.act({
+      action: 'exclude',
+      input: { participantId: OUTSIDER_TWO.participantId },
+      revision: 1,
+      trace,
+    });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'excludeOutsider')).toEqual([]);
+  });
+
   test('с подтверждением: excludeOutsider со строкой, по которой нажали; экран перечитан — строка исчезла, соседняя на месте', async () => {
     const kit = world().kit();
     const screen = await open(kit);

@@ -208,26 +208,16 @@ describe('GetStreamUc — признаки правки', () => {
   // Право есть у ментора потока, админа и организатора: статус закрывает
   // признак — по строке на различие вопросов Ar (`isDescriptionEditable`,
   // `isEnrollmentKeyEditable`) и на подмену роли через `||`.
-  it.each(
-    (
-      [
-        ['ментор потока', mentor],
-        ['админ', admin],
-        ['организатор школы', organizer],
-      ] as const
-    ).flatMap(([who, caller]) =>
-      (
-        [
-          ['enrollment', true, true],
-          ['active', true, true],
-          ['completed', true, false],
-          ['archived', false, false],
-        ] as const
-      ).map(([status, text, key]) => [who, caller, status, text, key] as const),
-    ),
-  )(
-    '%s вправе править, статус %s: canEditDescription=%s, canEditEnrollment=%s',
-    async (_who, caller, status, text, key) => {
+  it.each([
+    ['ментор потока', 'enrollment', true, true, mentor],
+    ['ментор потока', 'active', true, true, mentor],
+    ['ментор потока', 'completed', true, false, mentor],
+    ['ментор потока', 'archived', false, false, mentor],
+    ['админ', 'archived', false, false, admin],
+    ['организатор школы', 'archived', false, false, organizer],
+  ] as const)(
+    '%s вправе править, статус %s: признаки правки по замкам Ar',
+    async (_who, status, text, key, caller) => {
       env.streams.seed(state(status));
 
       const view = expectOk(

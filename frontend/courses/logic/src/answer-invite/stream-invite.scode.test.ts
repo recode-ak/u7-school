@@ -274,3 +274,16 @@ describe('приглашение — «Отменить желание»', () =>
     expect(screen.view().data).toMatchObject({ canCancel: false });
   });
 });
+
+describe('приглашение — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(kitOf());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
+});

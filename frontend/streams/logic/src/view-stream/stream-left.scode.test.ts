@@ -31,6 +31,17 @@ describe('«Вы покинули учёбу»', () => {
     ]);
   });
 
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(new StreamsWorld().kit());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
+
   test('«К потоку» — переход на карточку этого потока', async () => {
     const screen = await open(new StreamsWorld().kit());
 

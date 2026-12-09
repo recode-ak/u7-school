@@ -183,6 +183,16 @@ describe('экран заявки — действия', () => {
 });
 
 describe('экран заявки — «Принять»', () => {
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const asked = await screen.act({ action: 'approve', revision: 1, trace });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'approveEnrollmentRequest')).toEqual([]);
+  });
+
   test('с подтверждением: approveEnrollmentRequest с потоком и записью-заявкой; переход назад на список заявок', async () => {
     const kit = world().kit();
     const screen = await open(kit);

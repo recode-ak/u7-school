@@ -194,19 +194,16 @@ describe('каталог потоков — действия', () => {
     );
   });
 
-  test('«Только активные» — канонический адрес без флагов', async () => {
+  test.each([
+    ['onlyActual', movedTo('streamCatalog', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
     const screen = await open(fullWorld().kit(), {
       completed: true,
       archived: true,
     });
 
-    const outcome = await screen.act({
-      action: 'onlyActual',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('streamCatalog', {}));
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 
   test('строка списка — карточка этого потока', async () => {

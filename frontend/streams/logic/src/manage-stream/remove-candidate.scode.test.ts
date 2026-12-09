@@ -125,6 +125,20 @@ describe('экран кандидата — «Снять с учёбы»', () =>
     expect(actionNames(screen)).toContain('toStream');
   });
 
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const asked = await screen.act({
+      action: 'markAbandoned',
+      revision: 1,
+      trace,
+    });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
+  });
+
   test('с подтверждением — markAbandoned с потоком, записью и причиной inactivity, переход на карточку потока', async () => {
     const kit = world().kit();
     const screen = await open(kit);

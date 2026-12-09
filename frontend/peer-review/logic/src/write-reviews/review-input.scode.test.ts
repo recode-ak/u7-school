@@ -5,6 +5,7 @@ import {
   REVIEW_TEXT_MIN_LENGTH,
   ReviewErrors,
 } from '@u7-scl/domain/peer-review/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { ReviewInputScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
@@ -362,4 +363,19 @@ describe('ввод отзыва — переходы', () => {
       address: { screen: SCREEN.hub, params: { page: 0 } },
     });
   });
+});
+
+describe('ввод отзыва — двери без параметров', () => {
+  test.each([['guide', movedTo('reviewGuide', {})]] as const)(
+    'дверь «%s» → экран',
+    async (action, expected) => {
+      const world = new ReviewWorld();
+      const id = world.add({ subjectOutcome: 'dropped' });
+      const screen = await openInput(kitOf(world), id, PEER_A);
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 });

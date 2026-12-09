@@ -358,3 +358,14 @@ describe('мои потоки — «✍️ Написать отзывы»', () 
     );
   });
 });
+
+describe('мои потоки — двери без параметров', () => {
+  test.each([
+    ['create', movedTo('streamModulePick', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const screen = await open(mixed().kit());
+
+    expect(await act(screen, action)).toEqual(expected);
+  });
+});

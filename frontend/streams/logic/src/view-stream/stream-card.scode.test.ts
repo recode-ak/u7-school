@@ -603,7 +603,7 @@ describe('карточка потока — «Что дальше?» выпус�
     });
   });
 
-  test.each(['active', 'abandoned'] as const)(
+  test.each(['active', 'abandoned', 'declined'] as const)(
     'запись %s: canChooseNext false — «🤔 Что дальше?» скрыта до завершения потока',
     async (status) => {
       const screen = await open(world().withRecord(STREAM, status).kit());
@@ -898,5 +898,16 @@ describe('карточка потока — «📨 Заявки»', () => {
     expect(
       await screen.act({ action: 'requests', revision: 1, trace }),
     ).toEqual(movedTo('enrollmentRequests', { streamId: STREAM }));
+  });
+});
+
+describe('карточка потока — двери без параметров', () => {
+  test.each([
+    ['myStreams', movedTo('mentorStreams', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const screen = await open(managed().kit(), MENTOR);
+
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 });

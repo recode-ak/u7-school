@@ -668,6 +668,21 @@ describe('хаб учёбы — «поток завершён» (streamEnded)', 
     },
   );
 
+  test('учится, поток завершён: streamEnded false — итога у записи ещё нет', async () => {
+    const kit = worldOf({
+      n: 1,
+      status: 'active',
+      tree: treeAtStep(2),
+      stream: { status: 'completed' },
+    }).kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({
+      record: { state: 'studying', streamEnded: false },
+    });
+  });
+
   test('ушёл, поток завершён: streamEnded false — у ушедшего признака нет', async () => {
     const kit = worldOf({
       n: 1,
@@ -1215,5 +1230,16 @@ describe('хаб учёбы — «✍️ Написать отзывы»', () =>
     expect(
       await screen.act({ action: 'writeReviews', revision: 1, trace }),
     ).toEqual(movedTo('reviewHub', { page: 0 }));
+  });
+});
+
+describe('хаб учёбы — двери без параметров', () => {
+  test.each([
+    ['toStreams', movedTo('streamCatalog', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const screen = await open(new LearningWorld().kit());
+
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 });

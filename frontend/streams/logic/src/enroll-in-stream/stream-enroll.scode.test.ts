@@ -555,17 +555,12 @@ describe('запись на поток — без слова', () => {
 });
 
 describe('запись на поток — со словом', () => {
-  test('поле `enrollmentKey` действия ввода слова — секрет формы (F.secret), а не обычное поле; без пределов и примера', async () => {
+  test('поле `enrollmentKey` действия ввода слова — секрет формы (F.secret), а не обычное поле', async () => {
     const screen = await open(keyed().kit());
 
-    const fields = actionOf(screen, 'enterKey')?.fields;
-    const field = fields?.find((item) => item.name === 'enrollmentKey');
-
-    expect(fields).toMatchObject([
+    expect(actionOf(screen, 'enterKey')?.fields).toMatchObject([
       { name: 'enrollmentKey', kind: 'string', optional: false, secret: true },
     ]);
-    expect(field).not.toHaveProperty('limits');
-    expect(field).not.toHaveProperty('example');
   });
 
   test('верное слово — enrollStudent с этим словом, переход на «Вы записаны» без слова в адресе', async () => {

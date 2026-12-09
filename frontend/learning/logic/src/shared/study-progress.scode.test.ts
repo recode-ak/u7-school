@@ -413,6 +413,8 @@ describe('прогресс студента — действия', () => {
   const SETS: readonly (readonly [Viewer, Fate, readonly string[]])[] = [
     ['student', 'studying', ['toStudy', 'toStream', 'history', 'mainMenu']],
     ['mentor', 'studying', ['toStream', 'result', 'history', 'mainMenu']],
+    ['mentor', 'notAdvanced', ['toStream', 'result', 'history', 'mainMenu']],
+    ['mentor', 'unfinished', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'left', ['toStream', 'history', 'mainMenu']],
     ['guest', 'studying', ['toStream', 'history', 'mainMenu']],
   ];
@@ -460,4 +462,17 @@ describe('прогресс студента — действия', () => {
       }),
     );
   });
+});
+
+describe('прогресс студента — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(studentWorld().kit());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 });

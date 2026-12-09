@@ -113,6 +113,16 @@ describe('желание модуля — «Хочу»', () => {
 });
 
 describe('желание модуля — «Отменить желание»', () => {
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = kitOf([moduleWish('expressed')]);
+    const screen = await openWish(kit);
+
+    const asked = await screen.act({ action: 'cancel', revision: 1, trace });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'cancelWish')).toEqual([]);
+  });
+
   test('с подтверждением — cancelWish только с целью-модулем, stayed, затем «желания нет»', async () => {
     const wishes = [moduleWish('expressed')];
     const kit = kitOf(wishes);
@@ -158,4 +168,17 @@ describe('желание модуля — «Отменить желание»', 
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toMatchObject({ wish: 'none' });
   });
+});
+
+describe('желание модуля — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await openWish(kitOf());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 });

@@ -169,16 +169,13 @@ describe('«Вы записаны» — действия', () => {
     expect(actionNames(none)).toEqual(['toStream', 'mainMenu']);
   });
 
-  test('«🎓 Моя учёба» — выход `study`: учёбу открывает кнопка меню, а не переход этой сторис', async () => {
+  test.each([
+    ['toStudy', { kind: 'exited', exit: 'study' }],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → выход', async (action, expected) => {
     const screen = await open(world().withRecord(STREAM, 'enrolled').kit());
 
-    const outcome = await screen.act({
-      action: 'toStudy',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'study' });
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 
   test('«К потоку» — переход на карточку этого потока', async () => {

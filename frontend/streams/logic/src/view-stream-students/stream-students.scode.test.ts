@@ -613,12 +613,17 @@ describe('карточка студентов — число чтений', () =
 
 describe('карточка студентов — «↩️ Вернуть в поток»: доступность', () => {
   test.each([
-    ['left', true],
-    ['on_track', false],
+    ['left', {}, true],
+    ['on_track', {}, false],
+    ['awaiting_outcome', {}, false],
+    ['passed', {}, false],
+    ['not_mastered', {}, false],
+    ['unfinished', {}, false],
+    ['on_track', { detail: { enrolled: true } }, false],
   ] as const)(
-    'canReinstate true, положение %s: кнопка есть — %j',
-    async (standing, visible) => {
-      const world = worldOf([seed(standing)], true, true);
+    'canReinstate true, положение %s %j: кнопка есть — %j',
+    async (standing, extra, visible) => {
+      const world = worldOf([seed(standing, extra)], true, true);
 
       const screen = await open(world.kit(), {
         studentId: record(0),

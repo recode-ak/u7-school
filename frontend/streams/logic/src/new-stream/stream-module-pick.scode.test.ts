@@ -126,3 +126,16 @@ describe('выбор модуля — переходы', () => {
     });
   });
 });
+
+describe('выбор модуля — двери без параметров', () => {
+  test.each([['myStreams', 'mentorStreams']] as const)(
+    'дверь «%s» → экран',
+    async (action, target) => {
+      const screen = await open(kitWith());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        movedTo(target, {}),
+      );
+    },
+  );
+});

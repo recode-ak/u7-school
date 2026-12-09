@@ -140,6 +140,10 @@ describe('сравнение — таблица', () => {
       named('А', 'lagging', { hours: 5, lagReason: 'pace' }),
     ],
     ['идёт в темпе', named('А', 'on_track', { hours: 300 })],
+    ['сдал', named('А', 'passed', { hours: 300 })],
+    ['не освоил', named('А', 'not_mastered', { hours: 300 })],
+    ['не завершил', named('А', 'unfinished', { hours: 300 })],
+    ['выбыл', named('А', 'left', { hours: 300 })],
   ] as const)('заметки нет: %s', async (_, student) => {
     const screen = await open(worldOf([student]).kit(), { showLeft: true });
 

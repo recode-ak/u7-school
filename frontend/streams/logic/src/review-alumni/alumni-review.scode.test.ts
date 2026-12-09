@@ -278,6 +278,17 @@ describe('«Пересмотр выпускников» — доступност
 });
 
 describe('«Пересмотр выпускников» — «Убрать выбранных»', () => {
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+    await mark(screen, ALUMNI_ONE.userId);
+
+    const asked = await screen.act({ action: 'dismiss', revision: 1, trace });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'dismissAlumni')).toEqual([]);
+  });
+
   test('с подтверждением: dismissAlumni с отмеченными по порядку списка; экран перечитан — их нет, неотмеченный на месте', async () => {
     const kit = world().kit();
     const screen = await open(kit);
@@ -366,4 +377,17 @@ describe('«Пересмотр выпускников» — «Оставить �
       ALUMNI_THREE.userId,
     ]);
   });
+});
+
+describe('«Пересмотр выпускников» — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(world().kit());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 });
