@@ -158,7 +158,8 @@
 
 ## Фаза 7: аудит `runners/assembly`, `scripts/`, `authoring/`
 
-- [ ] Task: Разметка (flash)
+- [x] Task: Разметка (flash) `a1bc0867f` `4097f7dd8`
+    - разметка — `inventory/f7/markup.md` (flash, $0.26, 132 хода): 49 файлов, 466 тестов; массовый список почти точен — 41 → 40 (`inventory/f7/prompt-mass.md`); массовый проход (flash, $0.02): вердикты Ф1 § 3.3 и D-OS-17 — `scripts/` 318 → 278 (`graph-diff.ts` удалён); суждение — `runners/assembly` (78 `it` к суждению), прочие `scripts/`, `authoring/`
 - [ ] Task: Первой задачей — `UiAppTestScanner` на `*.scode.test.ts`/`*.ncode.test.ts` (TST-09) и `arch:check` в режим пакета `scripts/agent-gate.ts` (`test-strategy.md` § 3.3)
 - [ ] Task: `runners/assembly` — все файлы (`u7-app*.test.ts`, `u7-caller-resolver*.test.ts` и прочие): дубль соседнего или дымового (Sonnet)
 - [ ] Task: `scripts/*.test.ts` (27) — по вердиктам инвентаризации C Ф1: проверки архитектуры и тесты скриптов; `authoring/w3school` (6) (Sonnet)
