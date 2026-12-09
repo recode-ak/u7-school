@@ -78,7 +78,7 @@
 - [ ] Task: Образец пакета (В-6): тесты учебного модуля `dmg-core` (`src/testing/example/**`) и шаблоны `gen` (`src/gen/kinds/*.ts`) — к пирамиде Ф1 (`test-strategy.md` § 5.2 П5, П7, П8, П13); заготовка — один настоящий red-сценарий или ничего; описания образца в гайдах `dmg-core` (`guides/aggregate.md` «Образец», `policy.md`, `module.md`, `job.md`, `reference/gen.md`) — по новым тестам образца (Opus, high); `bun run check`, `bun run e2e`
 - [ ] Task: T-DEBT-24 в `dmg-ui` (Sonnet): по одному тесту владельца на свойство, мусорные записи `disabled` — один параметризованный; строки «что защищал → где покрыто»; `bun run check`, `bun run smoke`
 - [ ] Task: Ревью — `dmg-reviewer` обоих пакетов; правки
-- [ ] Task: Релизы по `RELEASING.md` пакетов: `dmg-core` (с правками знания Ф1), затем `dmg-ui` на новый `dmg-core`; тег и push — `herald ask` без таймаута; подъём версий в u7-school (flash), `bun install`, `bun run check`
+- [ ] Task: Релизы по `RELEASING.md` пакетов: `dmg-core` (с правками знания Ф1), затем `dmg-ui` на новый `dmg-core`; тег и push — `herald ask` без таймаута; подъём версий в u7-school (flash), `bun install`, `bun run check`; после подъёма — в проектных документах заменить обходы на прямые ссылки: лист «Тесты UI» `dmg-ui` (`docs/architecture/ui-module.md`, `AGENTS.md`, скил `architecture`), решение пакета «объявленное держит снимок» → `D-126` (`docs/decisions.md` D-OS-17, роль аудитора), «Уровни проверки» (ревью Ф1, #22); до релиза проект и параллельный трек видят старые правила установленного пакета (ревью Ф1, #16)
 - [ ] Task: Conductor - User Manual Verification 'Пакеты: набор VersionedRepository, T-DEBT-24, релизы' (Protocol in workflow.md)
 
 **Приёмка Ф2:**
