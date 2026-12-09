@@ -125,13 +125,13 @@
 
 **Приёмка Ф8:** до первого экрана, зовущего `getUserStudy` (карточка), — число записей `data/streams/students.json` на проде (снимает Нурболат; аудит Ф2, C-DEBT-80): выше триггера — кэш или индекс до экрана; критерии 2 и 4 (экраны), 5 (своя карточка из меню), 5а (ссылка и «Написать»); граф читается (входы, выходы); `bun run check` зелёный.
 
-## Фаза 9: окна достижений и «Отзывы»
+## Фаза 9: окна достижений и «Отзывы» [checkpoint: d346173]
 
 - [x] Task: Бриф `slices/achievements.md` — `dmg-tech-lead` `2fd9f93` (Sonnet, 238k, 15 мин; стратегических вопросов нет, Q-1 и Q-2 → А; экраны `profileStudy`, `profileMentoring`, `profileAuthoring`, `profileReviews` в `viewProfile`; ряды кнопок — в Ф9; C-DEBT-80 — правка до `visible` не нужна): набор достижений (студент — записи, ментор — `getUserMentoring`, автор — `listCourses`/`listModules` с `authorId` и `status`), открытый для нового (капитан), окна «🎓 Учёба», «🧑‍🏫 Менторство», «✍️ Авторство»; экран `reviewsAbout` (свой — `listMyReviews`, чужой — `listReviewsAbout`; `ReviewCardText` из `fe-peer-review-chat/public`)
 - [x] Task: Red — `dmg-test-designer`: нет данных — нет достижения; человек со всеми тремя — три окна; окна — только факты, строка без данных скрыта; отзывы — листание, пусто свой и чужой `c07b228` (Sonnet; ~150 тестов, по ревью −42 — повторы снимков видов и лишние значения; эскалация автора — помощник `cardOf`; `StudyDuration` → `fe-app`)
 - [x] Task: Green — `dmg-ui-author` Sonnet; `bun run check` `c07b228` (граф 666/1159 → 677/1181; 7526 pass; 0 кругов гейта)
 - [x] Task: Ревью — `dmg-reviewer` `c07b228` (Opus high: error TST-08 — тесты видов повторяли снимки; warn `PageWindow`, `hint`, JSDoc Def, `Params` — исправлены)
-- [ ] Task: Conductor - User Manual Verification 'Достижения и отзывы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Достижения и отзывы' (Protocol in workflow.md) `d346173`
 
 **Приёмка Ф9:** до `visible: true` у `getUserMentoring` — разобрать, почему он дороже одного разбора записей (замер Ф2: 1,4 с против 0,49 с на 5 000; вероятно, `streams.findAll` со снимками контента), см. C-DEBT-80; критерии 5а (достижения и окна), 6 и 7 на экранах; без сравнений, мест и процентов; `bun run check` зелёный.
 
