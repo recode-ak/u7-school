@@ -45,8 +45,4 @@ describe('GroupParticipantPolicy.canDecide', () => {
   ])('%s — denied', (_, subject) => {
     expect(canDecide.evaluate(subject, {}).allowed).toBe(false);
   });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canDecide.evaluate(undefined, {}).allowed).toBe(false);
-  });
 });

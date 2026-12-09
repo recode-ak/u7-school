@@ -132,6 +132,21 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 У контентных Ar `course` нет `create`: `sample` — подклассом `Aggregate` через `newState` (бриф Ф3, «Агрегат без `create`»).
 
+### Ф4 · массовый проход `platform/domain` (по признакам § 6.3)
+
+Разметка — `inventory/f4/markup.md` (flash); в массовый проход взяты только маркеры § 6.3 после сверки оркестратором, остальное — суждением по модулям. Пути — от `platform/domain/src/`.
+
+| Признак | Тесты | Что защищал → почему не нужно |
+|---|---|---|
+| Б-7, состав модуля (В-1) | `course/course.module.test.ts`, `peer-review/peer-review.module.test.ts`, `questionnaire/questionnaire.module.test.ts` (2: состав, `visible`), `user/user.module.test.ts`, `wish/wish.module.test.ts`; `stream/stream.module.student.test.ts`: «состав: агрегаты, UC…», 5 `it` «… видны UI (UI-11)» (`visible`, `type`, `callers`) | список UC, `dependsOn`, ER, Job, `visible`, `callers` → снимок `docs/state/open-school/<m>/index.md` (`docs:gen --check`), `tsc`; D-126 |
+| Б-7, состав приложения | `open-school.app.test.ts` (2: «состав приложения», «dependsOn — только входящие модули») | MAN-15 (`arch:check`), снимок `docs/state/index.md` |
+| Б-11, Def против литерала | `questionnaire/questionnaire/job/sweep-abandoned-questionnaires.job.test.ts` (имя, расписание), `stream/student/job/session-sweep.job.test.ts` (расписание; `SESSION_REMINDERS_MINUTES_LEFT` ↔ `[20, 10]`) | расписание — Def Job, видно в снимке («Раз в 5 минут», «Раз в 2 минуты»); пороги напоминаний — константа против себя же; поведение порогов — `stream/student/student.ar.test.ts` «таймер 60 минут: тишина на 39-й, напоминания на 40-й и 50-й…» |
+| Б-9, фолбэки `BaseEntityFields` | `course/step/step.state.test.ts`: `describe` «StepState — даты и фолбэки (D-36)» (3) | фолбэк `updatedAt`/`version` — фреймворк; «новый формат проходит как есть» — приём полей (Б-8) |
+| Б-9, «без субъекта — denied» | 16 `it` в `wish.policy`, `module.policy` (2), `student.policy` (4), `review-campaign.policy`, `review.policy`, `questionnaire.policy` (2), `stream.policy` (4), `group-participant.policy`; строки `undefined` в `it.each` `questionnaire.policy` (`canAccess`, `canListFor`) и в `stream.policy` «чужой ментор…» | `dmg-core` `src/domain/policy/rule.ts:106` отказывает при `subject === undefined` до правила; тест фреймворка — `use-case-from-def.test` «без человека (ER, Job) — … ACCESS_DENIED» (Ф2). Оставлен `questionnaire.policy` `hasRespondent` «системный вызов без человека» — своё правило с текстом |
+| Б-11, `label` | `stream/stream/stream.policy.test.ts`: «метка правила — все три вида субъекта» | `label` — объявление правила против того же литерала |
+
+Не взяты в массовый проход: `*.marks.test.ts` (6) — снимок показывает «чувствительное» у полей state и UC, но не `F.service`, не ветки `variant` ответа анкеты и не payload событий и ошибок: суждение по модулю.
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -167,6 +182,19 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 | Тест (файл: `it`) | Кто ссылается (фаза, строка удаления) |
 |---|---|
+| `platform/domain/src/course/course/course.state.test.ts`: `describe` «CourseState — прежний формат записи», «CourseProgramInvariant — инварианты программы и меток» | Ф3 `course.json-repo` |
+| `platform/domain/src/course/step/step.state.test.ts`: «принимает code-шаг без content…», «принимает file-шаг» | Ф3 `step.json-repo` |
+| `platform/domain/src/stream/stream/stream.state.test.ts`: «принимает завершение и тему со сроком удаления», «принимает момент удаления темы вместо самой темы» | Ф3 `stream.json-repo` |
+| `platform/domain/src/stream/student/student.state.test.ts`: «открытое и закрытое занятия читаются…», «решение %s и completedAt читаются…» | Ф3 `student.json-repo` |
+| `platform/domain/src/stream/student/student.ar.test.ts`: «graduatedAt: у старой записи без completedAt — updatedAt», `describe` «StudentAr.complete» | Ф3 `student.json-repo` |
+| `platform/domain/src/stream/stream-numerator/stream-numerator.ar.test.ts`: «пустой нумератор…», «записи без lastNumber…» | Ф3 `stream-numerator.json-repo` |
+| `platform/domain/src/stream/group-participant/group-participant.ar.test.ts`: «пустой участник…» | Ф3 `group-participant.json-repo` |
+| `platform/domain/src/stream/group-review/group-review.ar.test.ts`: «пустой круг…» | Ф3 `group-review.json-repo` |
+| `platform/domain/src/stream/enrollment-attempt/enrollment-attempt.ar.test.ts`: «пустая запись пары…» | Ф3 `enrollment-attempt.json-repo` |
+| `platform/domain/src/questionnaire/questionnaire/questionnaire.state.test.ts`: `describe` «старая запись с черновиком и предупреждением», «числовая запись и ветки kind» | Ф3 `questionnaire.json-repo` |
+| `platform/domain/src/peer-review/review-campaign/review-campaign.state.test.ts`: `describe` «ReviewCampaignState — форма» | Ф3 `review-campaign.json-repo` |
+| `dmg-core` `src/app/uow/repository.test.ts:109` (замок базы) | Ф2 `task.json-repo`, Ф3 общие строки |
+| `platform/domain/src/stream/student/student.ar.test.ts`: «таймер 60 минут: тишина на 39-й, напоминания на 40-й и 50-й…» | Ф4 массовый, `session-sweep.job.test.ts` |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 

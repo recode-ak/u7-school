@@ -56,10 +56,6 @@ describe('StreamPolicy.canCreate', () => {
       canCreate.evaluate(inSchool(MENTOR, ['ORGANIZER'], 'GUEST'), {}).allowed,
     ).toBe(false);
   });
-
-  it('без субъекта — denied', () => {
-    expect(canCreate.evaluate(undefined, {}).allowed).toBe(false);
-  });
 });
 
 describe('StreamPolicy.canManage', () => {
@@ -87,11 +83,6 @@ describe('StreamPolicy.canManage', () => {
         .allowed,
     ).toBe(false);
   });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canManage.evaluate(undefined, ctx).allowed).toBe(false);
-  });
-
   it('организатор школы, не ментор потока — denied: запуск, завершение и архив ему не даны', () => {
     expect(
       canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx)
@@ -113,21 +104,14 @@ describe('StreamPolicy.canDecideRequests', () => {
     ).toBe(false);
   });
 
-  it('чужой ментор и без субъекта — denied', () => {
+  it('чужой ментор — denied', () => {
     expect(
       canDecideRequests.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed,
     ).toBe(false);
-    expect(canDecideRequests.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 
 describe('StreamPolicy.canEdit', () => {
-  it('метка правила — все три вида субъекта', () => {
-    expect(canEdit.label).toBe(
-      'Ментор потока, организатор школы или администратор',
-    );
-  });
-
   it('ментор потока — allowed: от статуса право не зависит', () => {
     expect(canEdit.evaluate(who(MENTOR, 'MENTOR'), ctx)).toEqual(allowed);
   });
@@ -164,10 +148,6 @@ describe('StreamPolicy.canEdit', () => {
     expect(canEdit.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed).toBe(
       false,
     );
-  });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canEdit.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 
@@ -273,13 +253,6 @@ describe('StreamPolicy.canReadContent', () => {
       allowed: false,
       denyMessage: 'Нет доступа к материалам потока',
     });
-  });
-
-  it('без субъекта — denied', () => {
-    expect(
-      canReadContent.evaluate(undefined, { stream, student: undefined })
-        .allowed,
-    ).toBe(false);
   });
 });
 

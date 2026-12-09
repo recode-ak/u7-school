@@ -26,50 +26,6 @@ const validFile = {
 // Фолбэк `updatedAt = createdAt` и `version = 0` — только в `StepArDef.state` (D-36).
 const parse = (value: unknown) => v.safeParse(StepArDef.state, value);
 
-describe('StepState — даты и фолбэки (D-36)', () => {
-  it('нет updatedAt и version → updatedAt = createdAt, version = 0', () => {
-    const res = parse({ ...base, kind: 'text' });
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({
-      createdAt: T0,
-      updatedAt: T0,
-      version: 0,
-    });
-  });
-
-  it('запись нового формата (числа, version) проходит как есть', () => {
-    const res = parse({
-      ...base,
-      kind: 'code',
-      code: 'x',
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 4,
-    });
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 4,
-    });
-  });
-
-  it.each(['text', 'code', 'file'] as const)(
-    'нет updatedAt и version → дефолты у шага kind=%s',
-    (kind) => {
-      const extra =
-        kind === 'code'
-          ? { code: 'x' }
-          : kind === 'file'
-            ? { file: validFile }
-            : {};
-      const res = parse({ ...base, kind, ...extra });
-      expect(res.success).toBe(true);
-      expect(res.output).toMatchObject({ kind, createdAt: T0, version: 0 });
-    },
-  );
-});
-
 describe('StepState — виды шага (перенос entity.test.ts)', () => {
   it('принимает text-шаг без опциональных content, updatedAt', () => {
     const res = parse({ ...base, kind: 'text' });

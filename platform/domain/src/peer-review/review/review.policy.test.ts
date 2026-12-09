@@ -43,8 +43,4 @@ describe('ReviewPolicy.isCampaignAuthor', () => {
   it('посторонний — denied', () => {
     expect(isCampaignAuthor.evaluate(user(STRANGER), ctx).allowed).toBe(false);
   });
-
-  it('без субъекта — denied', () => {
-    expect(isCampaignAuthor.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });

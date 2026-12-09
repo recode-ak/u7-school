@@ -60,10 +60,6 @@ describe('ModulePolicy.canSeeUnpublished', () => {
     const decision = canSeeUnpublished.evaluate(who(OTHER, 'GUEST'), ctx);
     expect(decision.allowed).toBe(false);
   });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canSeeUnpublished.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });
 
 describe('ModulePolicy.canReadStepBody', () => {
@@ -114,9 +110,5 @@ describe('ModulePolicy.canReadStepBody', () => {
     expect(
       canReadStepBody.evaluate(who(OTHER, 'SUBSCRIBER'), ctx).allowed,
     ).toBe(false);
-  });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canReadStepBody.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });

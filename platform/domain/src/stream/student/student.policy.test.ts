@@ -45,11 +45,6 @@ describe('StudentPolicy.isSelf', () => {
   ])('%s — denied', (_, subject) => {
     expect(isSelf.evaluate(subject, { student }).allowed).toBe(false);
   });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(isSelf.evaluate(undefined, { student }).allowed).toBe(false);
-  });
-
   it('отказ называет шаг, занятие и выход: правило читают completeStep, UC занятия и dropStudent', () => {
     expect(
       isSelf.evaluate(who(OTHER_USER, 'GUEST'), { student }),
@@ -84,10 +79,6 @@ describe.each([
   ])('%s — denied', (_, subject) => {
     expect(rule.evaluate(subject, ctx).allowed).toBe(false);
   });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(rule.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });
 
 describe('StudentPolicy.canReinstate — только ментор потока', () => {
@@ -115,10 +106,6 @@ describe('StudentPolicy.canReinstate — только ментор потока'
     ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
   ])('%s — denied', (_, subject) => {
     expect(canReinstate.evaluate(subject, ctx).allowed).toBe(false);
-  });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canReinstate.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 
@@ -156,13 +143,6 @@ describe('StudentPolicy.canDecideRequest', () => {
       false,
     );
   });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canDecideRequest.evaluate(undefined, requestCtx()).allowed).toBe(
-      false,
-    );
-  });
-
   it('отказ называет решение по заявке', () => {
     expect(
       canDecideRequest.evaluate(who(OTHER_USER, 'GUEST'), requestCtx()),

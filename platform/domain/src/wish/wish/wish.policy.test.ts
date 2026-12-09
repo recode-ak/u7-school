@@ -37,8 +37,4 @@ describe('WishPolicy.canCancel', () => {
       denied('isAuthor', 'Отменить желание может только его автор.'),
     );
   });
-
-  it('без субъекта (гость, system без человека) — denied', () => {
-    expect(canCancel.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });

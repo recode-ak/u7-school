@@ -45,10 +45,6 @@ describe('QuestionnairePolicy.isRespondent', () => {
   ])('%s — denied', (_, subject) => {
     expect(isRespondent.evaluate(subject, ctx).allowed).toBe(false);
   });
-
-  it('без субъекта — denied', () => {
-    expect(isRespondent.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });
 
 describe('QuestionnairePolicy.isAdmin', () => {
@@ -58,10 +54,6 @@ describe('QuestionnairePolicy.isAdmin', () => {
 
   it('не админ (ментор) — denied', () => {
     expect(isAdmin.evaluate(who(OTHER_USER, 'MENTOR'), {}).allowed).toBe(false);
-  });
-
-  it('без субъекта — denied', () => {
-    expect(isAdmin.evaluate(undefined, {}).allowed).toBe(false);
   });
 });
 
@@ -81,7 +73,6 @@ describe('QuestionnairePolicy.canAccess', () => {
   it.each([
     ['чужой гость', who(OTHER_USER, 'GUEST')],
     ['чужой ментор', who(OTHER_USER, 'MENTOR')],
-    ['без субъекта', undefined],
   ])('%s — denied', (_, subject) => {
     const decision = canAccess.evaluate(subject, ctx);
     expect(decision.allowed).toBe(false);
@@ -103,11 +94,11 @@ describe('QuestionnairePolicy.canListFor', () => {
     ).toBe(true);
   });
 
-  it.each([
-    ['чужой список', who(OTHER_USER, 'GUEST')],
-    ['без субъекта', undefined],
-  ])('%s — denied', (_, subject) => {
-    const decision = canListFor.evaluate(subject, { userId: RESPONDENT });
-    expect(decision.allowed).toBe(false);
-  });
+  it.each([['чужой список', who(OTHER_USER, 'GUEST')]])(
+    '%s — denied',
+    (_, subject) => {
+      const decision = canListFor.evaluate(subject, { userId: RESPONDENT });
+      expect(decision.allowed).toBe(false);
+    },
+  );
 });

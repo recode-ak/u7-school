@@ -46,8 +46,4 @@ describe('ReviewCampaignPolicy.isWindowAuthor', () => {
   it('посторонний — denied', () => {
     expect(isWindowAuthor.evaluate(user(STRANGER), ctx).allowed).toBe(false);
   });
-
-  it('без субъекта (гость, system) — denied', () => {
-    expect(isWindowAuthor.evaluate(undefined, ctx).allowed).toBe(false);
-  });
 });
