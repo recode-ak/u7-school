@@ -162,8 +162,10 @@
     - разметка — `inventory/f7/markup.md` (flash, $0.26, 132 хода): 49 файлов, 466 тестов; массовый список почти точен — 41 → 40 (`inventory/f7/prompt-mass.md`); массовый проход (flash, $0.02): вердикты Ф1 § 3.3 и D-OS-17 — `scripts/` 318 → 278 (`graph-diff.ts` удалён); суждение — `runners/assembly` (78 `it` к суждению), прочие `scripts/`, `authoring/`
 - [x] Task: Первой задачей — `UiAppTestScanner` на `*.scode.test.ts`/`*.ncode.test.ts` (TST-09) и `arch:check` в режим пакета `scripts/agent-gate.ts` (`test-strategy.md` § 3.3) `b7b70b8a9`
     - TDD: red — 2 сцены сканера, 5 тестов гейта; на дереве 79 тестов `scode`/`ncode` без нарушений; `Runner` гейта получает `GateJob` (каталог и скрипт); DISC-OS-31 снят, TST-09 в `process/rules.md`, гейт — `environments.md`, `deepseek.md`; `scripts/` 278 → 281
-- [ ] Task: `runners/assembly` — все файлы (`u7-app*.test.ts`, `u7-caller-resolver*.test.ts` и прочие): дубль соседнего или дымового (Sonnet)
-- [ ] Task: `scripts/*.test.ts` (27) — по вердиктам инвентаризации C Ф1: проверки архитектуры и тесты скриптов; `authoring/w3school` (6) (Sonnet)
+- [x] Task: `runners/assembly` — все файлы (`u7-app*.test.ts`, `u7-caller-resolver*.test.ts` и прочие): дубль соседнего или дымового (Sonnet) `422cb1992` `93d5f354d`
+    - бриф `slices/audit-assembly-scripts.md`; Sonnet параллельно со `scripts/`: 132 → 83 (16 → 14 файлов), 36 мутаций; одно ребро — один тест, UC одного модуля — вниз, oplog — один прогон; T-DEBT-15 «дубли сборки» разобраны поимённо; дыры — T-DEBT-27 (ребро `requestApproved → fulfillWish` — только Def и снимок)
+- [x] Task: `scripts/*.test.ts` (27) — по вердиктам инвентаризации C Ф1: проверки архитектуры и тесты скриптов; `authoring/w3school` (6) (Sonnet) `f331b4bd9` `93d5f354d` `8164e9f61`
+    - scripts 281 → 273 (формы разбора импорта — `import-targets.test.ts`, Б-3; повторы CLI `dmg-core` — ссылкой на тест пакета), authoring 16 → 14 (один Б-10 ошибочен — возвращён оркестратором); вердикты Ф1 «добавить» — оркестратор: зона `frontend/app/src` у `UiCodeScanner`, фикстуры API-05, API-07 (мутация: без плагинов падают обе); `scripts/` 273 → 276
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
 - [ ] Task: Conductor - User Manual Verification 'Аудит assembly, scripts, authoring' (Protocol in workflow.md)
 

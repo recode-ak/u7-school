@@ -47,7 +47,7 @@
 | `frontend/questionnaire` | 6 | 8 | 129 | 0,34 | 95 |
 | `frontend/school` | 6 | 4 | 35 | 0,27 | 27 |
 | `runners/assembly` | 7 | 16 | 132 | 1,52 | 83 (14 файлов) |
-| `scripts/` | 7 | 27 | 318 | 2,94 | 273 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3) |
+| `scripts/` | 7 | 27 | 318 | 2,94 | 276 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3, зона `frontend/app` и фикстуры API-05, API-07 +3) |
 | `authoring/w3school` | 7 | 6 | 16 | 0,33 | 14 |
 | `runners/u7-bot` | 8 | 80 | 1215 | 51,04 | |
 | **итого** | | **558** | **7118** | | |
