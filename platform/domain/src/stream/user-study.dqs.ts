@@ -1,9 +1,7 @@
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import { OwnStudentDqs } from './own-student.dqs';
 import type { SchoolDay } from './school-day';
-import type { StreamAr } from './stream/stream.ar';
 import type { StudentAr } from './student/student.ar';
-import { StudentProgressDqs } from './student-progress.dqs';
 import { StudyCalendar } from './study-calendar';
 import type { StudySpan } from './study-calendar.types';
 import type {
@@ -13,17 +11,15 @@ import type {
 } from './user-study.types';
 
 type Student = ReadonlyAr<StudentAr>;
-type Stream = ReadonlyAr<StreamAr>;
 
 /** Наименьший период учёбы в неделях, с которого сводка отдаёт ритм. */
 export const RHYTHM_MIN_WEEKS = 4;
 
 /**
- * DQS сводки «Учёба» человека (DOM-07): строки участий и итоги по его записям
- * и потокам. Участие — запись-участник (`isMember`): заявка и отклонённая не
- * входят по построению. Исход, конец участия и моменты учёбы — вопросы
- * записи; прогресс и время — `StudentProgressDqs`; дни и недели —
- * `StudyCalendar`. «Сейчас» — аргумент (DOM-14).
+ * DQS сводки «Учёба» человека (DOM-07): строки участий (запись и поток) и итоги по его
+ * записям. Участие — запись-участник (`isMember`): заявка и отклонённая не
+ * входят по построению. Моменты и конец участия — вопросы записи; дни и
+ * недели — `StudyCalendar`. «Сейчас» — аргумент (DOM-14).
  */
 export class UserStudyDqs {
   private readonly members: readonly Student[];
@@ -33,52 +29,24 @@ export class UserStudyDqs {
     this.members = records.filter((record) => record.isMember());
   }
 
-  /** Различные потоки участий — какие потоки загрузить для `build`. */
-  streamIds(): string[] {
-    return [...new Set(this.members.map((record) => record.view().streamId))];
-  }
-
   /**
    * Сводка на момент `at` по дням школы: строки в порядке
-   * `OwnStudentDqs.ordered()`, итоги — только при участиях. Поток не найден
-   * среди `streams` — строка без названия, шагов и времени.
+   * `OwnStudentDqs.ordered()`, итоги — только при участиях.
    */
-  build(streams: readonly Stream[], day: SchoolDay, at: Timestamp): UserStudy {
-    const byId = new Map(streams.map((stream) => [stream.uuid, stream]));
+  build(day: SchoolDay, at: Timestamp): UserStudy {
     const rows = new OwnStudentDqs(this.members)
       .ordered()
-      .flatMap((record) => this.row(record, byId));
+      .map((record) => this.row(record));
     const summary = this.summary(new StudyCalendar(day), at);
     return summary === undefined
       ? { streams: rows }
       : { streams: rows, summary };
   }
 
-  /** Строка участия; не участник (исхода нет) — пусто. */
-  private row(
-    record: Student,
-    streams: ReadonlyMap<string, Stream>,
-  ): UserStudyRow[] {
-    const outcome = record.studyOutcome();
-    if (outcome === undefined) return [];
-    const { uuid, streamId, enrolledAt } = record.view();
-    const endedAt = record.endedAt();
-    const row: UserStudyRow = {
-      studentId: uuid,
-      streamId,
-      enrolledAt,
-      ...(endedAt === undefined ? {} : { endedAt }),
-      ...outcome,
-    };
-    const stream = streams.get(streamId);
-    if (stream === undefined) return [row];
-    const { title, contentSnapshot } = stream.view();
-    const progress = new StudentProgressDqs(contentSnapshot, record);
-    row.title = title;
-    row.steps = progress.computeProgress();
-    const studyMs = progress.studyTime();
-    if (studyMs !== undefined) row.studyMs = studyMs;
-    return [row];
+  /** Строка участия: запись и поток. */
+  private row(record: Student): UserStudyRow {
+    const { uuid, streamId } = record.view();
+    return { studentId: uuid, streamId };
   }
 
   /** Итоги; участий нет — `undefined`. Поля без данных не отдаются. */

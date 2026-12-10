@@ -14,7 +14,7 @@
 
 ## Связи
 
-- → Ведёт на экран: [👥 Студенты](streamStudents.md)
+- → Ведёт на экран: [🎓 Карточка студента](studentCard.md)
 - → Уведомляется событием: [Студент зачислен](../../open-school/stream/events.md#student/enrolled)
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - → Получатели из UC: [Ментор потока](../../open-school/stream/listStreamMentors.md)

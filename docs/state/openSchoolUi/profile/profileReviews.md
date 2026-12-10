@@ -6,13 +6,13 @@
 
 Отзывы о человеке в одном потоке по роли адресата («как о студенте» или «как о менторе»), по одному, новые сверху: всегда `listReviewsAbout` с `userId`, потоком и ролью — для своих и чужих один путь. Шапка: сколько отзывов; повод, поток, ментор и имена — для показанной карточки. Читаются обязательно список, повод и имена; поток (`getStream`) декоративен — без него карточка короче.
 
-Код: `platform/ui/src/profile/view-profile/profile-reviews.screen.ts`, `frontend/profile/logic/src/view-profile/profile-reviews.scode.ts`, `frontend/profile/chat/src/view-profile/profile-reviews.view.ts`
+Код: `platform/ui/src/profile/shared/profile-reviews.screen.ts`, `frontend/profile/logic/src/shared/profile-reviews.scode.ts`, `frontend/profile/chat/src/shared/profile-reviews.view.ts`
 
 ## Связи
 
 - → Читает UC: [Поводы отзывов](../../open-school/peer-review/getReviewOccasions.md), [Отзывы о человеке](../../open-school/peer-review/listReviewsAbout.md), [Поток](../../open-school/stream/getStream.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
-- ← Включает: [Профиль](viewProfile.md)
-- ← Ведёт на экран: [📥 Отзывы](profileMentoring.md#reviews), [След. ▶️](profileReviews.md#next), [◀️ Пред.](profileReviews.md#prev)
+- ← Включает: [Профиль](viewProfile.md), [Отзывы о человеке](viewReviews.md)
+- ← Ведёт на экран: [📥 Отзывы](profileMentoring.md#reviews), [След. ▶️](profileReviews.md#next), [◀️ Пред.](profileReviews.md#prev), [📥 Отзывы](../streams/studentCard.md#reviews)
 
 ## Состав
 

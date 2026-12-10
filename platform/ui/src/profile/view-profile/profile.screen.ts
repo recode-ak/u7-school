@@ -14,12 +14,12 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StudentCardScreenDef } from '../../streams/view-stream-students/student-card.screen';
 import { ProfileSettingsScreenDef } from '../edit-profile/profile-settings.screen';
 import { ParticipationVo } from '../shared/participation-data';
 import { PersonVo } from '../shared/person-data';
-import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
-import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
-import { ProfileStudyScreenDef } from './profile-study.screen';
+import { ProfileAuthoringScreenDef } from '../shared/profile-authoring.screen';
+import { ProfileMentoringScreenDef } from '../shared/profile-mentoring.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 const ASKAR = 'c0a1b2c3-2222-4a5b-8c6d-7e8f90a1b302';
@@ -111,9 +111,9 @@ export const ProfileScreenDef = ScreenDef.define({
     study: {
       label: '🎓 Студенчество',
       description:
-        'Окно «Студенчество»: по карточке на поток, где человек учился, — исход, даты, шаги, время. Видно всем, если человек учился.',
+        'Карточка студента по человеку: потоки, где он учился, по одной карточке с итогами учёбы, прогрессом и временем. Видно всем, если человек учился.',
       hint: 'Где и как человек учился',
-      to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     mentoring: {
       label: '🧭 Менторство',

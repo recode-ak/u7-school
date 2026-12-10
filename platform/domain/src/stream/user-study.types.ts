@@ -1,37 +1,15 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { ProgressVo } from './student/student.types';
-import { StudyOutcomeVo } from './student/study-outcome.types';
 
-/** Строка сводки «Учёба»: одно участие человека в потоке. */
+/**
+ * Строка сводки «Учёба»: одно участие человека в потоке — только адреса записи
+ * и потока; название, исход, даты, шаги и время — в `getStream` и
+ * `getStudentProgress`.
+ */
 export const UserStudyRowVo = v.pipe(
   v.object({
     studentId: F.uuid('записи студента'),
     streamId: F.uuid('потока'),
-    title: v.pipe(
-      v.optional(F.string('Название потока')),
-      v.description('Название потока; поток не найден — нет'),
-    ),
-    enrolledAt: F.timestamp('зачисления'),
-    endedAt: v.pipe(
-      v.optional(F.timestamp('конца участия')),
-      v.description(
-        'Конец участия: выпуск или уход; у ушедших приблизительный — дата ухода не хранится. У живой записи нет',
-      ),
-    ),
-    ...StudyOutcomeVo.entries,
-    steps: v.pipe(
-      v.optional(ProgressVo),
-      v.description(
-        'Шаги программы потока: пройдено из всего; поток не найден — нет',
-      ),
-    ),
-    studyMs: v.pipe(
-      v.optional(F.int('Время на шагах в занятиях, мс')),
-      v.description(
-        'Время на шагах в занятиях, мс; нет шагов со временем или поток не найден — нет',
-      ),
-    ),
   }),
   v.description('Участие человека в потоке'),
 );

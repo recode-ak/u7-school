@@ -16,8 +16,7 @@ type Input = ParsedInputOf<typeof GetUserStudyUcDef>;
 
 /**
  * Сводка «Учёба» человека из входа (`userId` — выбор читателя, не субъект):
- * записи человека, их потоки одной выборкой, сборка `UserStudyDqs` на зоне
- * школы и `this.now()`. Ничего не пишет.
+ * записи человека и сборка `UserStudyDqs` на зоне школы и `this.now()`. Ничего не пишет.
  */
 export class GetUserStudyUc extends UseCaseFromDef<
   typeof GetUserStudyUcDef,
@@ -34,9 +33,8 @@ export class GetUserStudyUc extends UseCaseFromDef<
   }
 
   protected async execute({ userId }: Input, _: undefined, __: UnitOfWork) {
-    const { students, streams, schoolZone } = this.resolve;
+    const { students, schoolZone } = this.resolve;
     const dqs = new UserStudyDqs(await students.findByUser(userId));
-    const found = await streams.findByIds(dqs.streamIds());
-    return ok(dqs.build(found, new SchoolDay(schoolZone), this.now()));
+    return ok(dqs.build(new SchoolDay(schoolZone), this.now()));
   }
 }

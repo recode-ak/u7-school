@@ -18,7 +18,7 @@
 - Действие [🎓 Моя учёба](../home/homeMenu.md#study) на экране [Главное меню](../home/homeMenu.md) → [🎓 Моя учёба](studyHub.md)
 - Действие [⬅️ К студенту](../mentoring/studentHistory.md#toStudent) на экране [📜 История шагов](../mentoring/studentHistory.md) → [📊 Прогресс студента](studyProgress.md)
 - Действие [📖 Программа модуля](../streams/streamCard.md#program) на экране [Карточка потока](../streams/streamCard.md) → [📖 Программа модуля](streamProgram.md)
-- Действие [📊 Прогресс](../streams/streamStudents.md#progress) на экране [👥 Студенты](../streams/streamStudents.md) → [📊 Прогресс студента](studyProgress.md)
+- Действие [📊 Прогресс](../streams/studentCard.md#progress) на экране [🎓 Карточка студента](../streams/studentCard.md) → [📊 Прогресс студента](studyProgress.md)
 - Исход сторис [Запись на поток](../streams/enrollInStream.md) → [🎓 Моя учёба](studyHub.md)
 
 ## Переходы

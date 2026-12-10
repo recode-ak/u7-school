@@ -12,7 +12,7 @@
 
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [Прогресс студентов потока](../../open-school/stream/getStreamProgress.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Студенты потока](viewStreamStudents.md)
-- ← Ведёт на экран: [📋 Сравнить всех](streamStudents.md#compare)
+- ← Ведёт на экран: [📋 Сравнить всех](studentCard.md#compare)
 
 ## Состав
 
@@ -31,7 +31,7 @@
 | <a id="sortActivity"></a>📅 По последнему занятию `openSchoolUi/streams/streamCompare/sortActivity` | Не начавшие и давно не занимавшиеся выше; итоги и выбывшие в конце; текущая сортировка скрыта. | hint: Сначала те, кто давно не занимался |  |
 | <a id="sortProgress"></a>📈 По прогрессу `openSchoolUi/streams/streamCompare/sortProgress` | Процент прогресса по убыванию; текущая сортировка скрыта. | hint: Сначала продвинувшиеся дальше всех |  |
 | <a id="sortStanding"></a>↕️ По состоянию `openSchoolUi/streams/streamCompare/sortStanding` | Порядок домена; текущая сортировка скрыта. | hint: Сначала тем, кому внимание нужнее |  |
-| <a id="toStudents"></a>⬅️ К студентам `openSchoolUi/streams/streamCompare/toStudents` | Возврат к карточке студентов с тем же фильтром. | hint: Вернуться к карточке студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
+| <a id="toStudents"></a>⬅️ К студентам `openSchoolUi/streams/streamCompare/toStudents` | Возврат к карточке студентов с тем же фильтром. | hint: Вернуться к карточке студента | → Ведёт на экран: [🎓 Карточка студента](studentCard.md) |
 
 ## Свойства
 

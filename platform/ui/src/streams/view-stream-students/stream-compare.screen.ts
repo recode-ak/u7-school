@@ -6,7 +6,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StreamStudentsScreenDef } from './stream-students.screen';
+import { StudentCardScreenDef } from './student-card.screen';
 
 /** Поток примеров. */
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
@@ -234,7 +234,7 @@ export const StreamCompareScreenDef = ScreenDef.define({
       label: '⬅️ К студентам',
       description: 'Возврат к карточке студентов с тем же фильтром.',
       hint: 'Вернуться к карточке студента',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
   },
   examples: {

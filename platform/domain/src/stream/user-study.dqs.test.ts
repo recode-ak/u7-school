@@ -2,8 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { LocalZone } from '@u7-scl/kernel';
 import { testUuid } from 'dmg-core/testing';
 import { SchoolDay } from './school-day';
-import { StreamAr } from './stream/stream.ar';
-import { stored as streamStored } from './stream/stream.fixture';
 import { StudentAr } from './student/student.ar';
 import {
   closedSession,
@@ -18,10 +16,10 @@ import {
 import type { StudentState } from './student/student.state';
 import { UserStudyDqs } from './user-study.dqs';
 
-// Сводка человека «Учёба»: сборка строк потоков и итогов из записей
-// человека и потоков. Здесь — сборка, а не правила частей: исход записи — Ar
-// (`studyOutcome`, student.ar.test.ts), моменты и конец участия — Ar, дни и
-// недели — `StudyCalendar`, прогресс и время — `StudentProgressDqs`.
+// Сводка человека «Учёба»: сборка строк участий и итогов из записей человека.
+// Строка участия — только запись и поток (`{studentId, streamId}`): исход, даты,
+// шаги и время — в `getStudentProgress` и `getStream`, здесь их нет. Здесь —
+// сборка, а не правила частей: моменты — Ar, дни и недели — `StudyCalendar`.
 // Зона школы — Asia/Oral (UTC+5); T0 — понедельник 2026-06-01, 15:00 по школе.
 
 const SCHOOL_DAY = new SchoolDay(LocalZone.of('Asia/Oral'));
@@ -51,32 +49,9 @@ const record = (
   );
 };
 
-const stream = () => StreamAr.restore(streamStored('active'));
-
 /** Сборка «сейчас» = AT по зоне школы. */
-const build = (
-  records: readonly StudentAr[],
-  streams: readonly StreamAr[] = [stream()],
-  at = AT,
-) => new UserStudyDqs(records).build(streams, SCHOOL_DAY, at);
-
-describe('UserStudyDqs.streamIds — какие потоки загрузить', () => {
-  it('различные потоки записей-участников; заявки и отклонённые не просят потока', () => {
-    const ids = new UserStudyDqs([
-      record('active'),
-      record('advanced'),
-      record('abandoned', { streamId: OTHER_STREAM }),
-      record('requested', { streamId: THIRD_STREAM }),
-      record('declined', { streamId: THIRD_STREAM }),
-    ]).streamIds();
-
-    expect([...ids].sort()).toEqual([STREAM, OTHER_STREAM].sort());
-  });
-
-  it('записей нет — потоков нет', () => {
-    expect(new UserStudyDqs([]).streamIds()).toEqual([]);
-  });
-});
+const build = (records: readonly StudentAr[], at = AT) =>
+  new UserStudyDqs(records).build(SCHOOL_DAY, at);
 
 describe('UserStudyDqs.build — строки потоков', () => {
   it('заявки и отклонённые в ответ не входят; причина отказа не просачивается', () => {
@@ -94,68 +69,40 @@ describe('UserStudyDqs.build — строки потоков', () => {
     expect(JSON.stringify(result)).not.toContain('ПРИЧИНА-ОТКАЗА');
   });
 
-  it('строка живой записи: запись, поток, название, дата, статус и шаги k из n по снимку потока', () => {
+  it('строка участия — ровно запись и поток: ни названия, ни дат, ни исхода, ни шагов, ни времени (они в getStudentProgress и getStream)', () => {
     const own = record('active', {
       steps: [completed(STEP_1, T0, T0 + MINUTE)],
-    });
-
-    expect(build([own]).streams).toStrictEqual([
-      {
-        studentId: own.uuid,
-        streamId: STREAM,
-        title: 'Поток JS-1',
-        enrolledAt: T0,
-        status: 'active',
-        steps: { completed: 1, total: 2, percent: 50 },
-      },
-    ]);
-  });
-
-  it('исход как есть: статус и причина ухода передаются в строку, who не отдаётся', () => {
-    const removed = record('abandoned', {
-      abandonDetails: { who: 'mentor', cause: 'inactivity' },
-    });
-
-    const [row] = build([removed]).streams;
-
-    expect(row).toMatchObject({ status: 'abandoned', cause: 'inactivity' });
-    expect(JSON.stringify(row)).not.toContain('"who"');
-  });
-
-  it('конец участия: endedAt у закрытых записей, у живой поля нет', () => {
-    const live = record('active');
-    const graduate = record('advanced', {
-      completedAt: T0 + 2 * DAY,
-      updatedAt: T0 + 3 * DAY,
-    });
-
-    const rows = build([live, graduate]).streams;
-    const liveRow = rows.find((row) => row.studentId === live.uuid);
-    const graduateRow = rows.find((row) => row.studentId === graduate.uuid);
-
-    expect(liveRow).toBeDefined();
-    expect('endedAt' in (liveRow ?? {})).toBe(false);
-    expect(graduateRow?.endedAt).toBe(T0 + 2 * DAY);
-  });
-
-  it('потока нет среди найденных — строка остаётся без названия, шагов и времени (даже если время у шагов есть)', () => {
-    const orphan = record('abandoned', {
-      streamId: OTHER_STREAM,
-      steps: [completed(STEP_1, T0, T0 + 10 * MINUTE)],
       studySessions: [closedSession(T0 - MINUTE, T0 + 30 * MINUTE, 'self')],
     });
+    const left = record('abandoned', {
+      streamId: OTHER_STREAM,
+      abandonDetails: { who: 'mentor', cause: 'inactivity' },
+    });
+    const graduate = record('advanced', {
+      streamId: THIRD_STREAM,
+      completedAt: T0 + 2 * DAY,
+    });
 
-    const [row] = build([orphan], [stream()]).streams;
+    const rows = build([own, left, graduate]).streams;
 
-    expect(row).toMatchObject({
+    expect<unknown>(
+      Object.fromEntries(rows.map((row) => [row.studentId, row])),
+    ).toStrictEqual({
+      [own.uuid]: { studentId: own.uuid, streamId: STREAM },
+      [left.uuid]: { studentId: left.uuid, streamId: OTHER_STREAM },
+      [graduate.uuid]: { studentId: graduate.uuid, streamId: THIRD_STREAM },
+    });
+  });
+
+  it('потока нет среди найденных — строка та же: сборка от потоков не зависит', () => {
+    const orphan = record('abandoned', { streamId: OTHER_STREAM });
+
+    const [row] = build([orphan]).streams;
+
+    expect<unknown>(row).toStrictEqual({
       studentId: orphan.uuid,
       streamId: OTHER_STREAM,
-      enrolledAt: T0,
-      status: 'abandoned',
     });
-    expect('title' in (row ?? {})).toBe(false);
-    expect('steps' in (row ?? {})).toBe(false);
-    expect('studyMs' in (row ?? {})).toBe(false);
   });
 
   it('порядок как у OwnStudentDqs.ordered(): живая первой, затем свежие сверху', () => {
@@ -166,26 +113,6 @@ describe('UserStudyDqs.build — строки потоков', () => {
     const ids = build([old, fresh, live]).streams.map((row) => row.studentId);
 
     expect(ids).toEqual([live.uuid, fresh.uuid, old.uuid]);
-  });
-
-  it('время на шагах: studyMs — сумма по шагам со временем', () => {
-    const timed = record('active', {
-      steps: [
-        completed(STEP_1, T0, T0 + 10 * MINUTE),
-        completed(testUuid(7), T0, T0 + 5 * MINUTE),
-      ],
-      studySessions: [closedSession(T0 - MINUTE, T0 + 30 * MINUTE, 'self')],
-    });
-
-    expect(build([timed]).streams[0]?.studyMs).toBe(15 * MINUTE);
-  });
-
-  it('нет шагов со временем — поля studyMs нет', () => {
-    const noTime = record('active', {
-      steps: [completed(STEP_1, T0, T0 + 10 * MINUTE)],
-    });
-
-    expect('studyMs' in (build([noTime]).streams[0] ?? {})).toBe(false);
   });
 });
 
@@ -295,9 +222,11 @@ describe('UserStudyDqs.build — ритм (от 4 недель периода)',
   it('живая запись тянется до «сейчас»: занятие в 0-й неделе, сейчас — 3-я неделя → период 4', () => {
     const live = record('active', { steps: workedAt(inWeek(0)) });
 
-    expect(
-      build([live], [stream()], inWeek(3, 1)).summary?.rhythm,
-    ).toStrictEqual({ periodWeeks: 4, activeWeeks: 1, longestStreak: 1 });
+    expect(build([live], inWeek(3, 1)).summary?.rhythm).toStrictEqual({
+      periodWeeks: 4,
+      activeWeeks: 1,
+      longestStreak: 1,
+    });
   });
 
   it('запись без занятий отрезка не даёт: её длинная «жизнь» период не растягивает', () => {

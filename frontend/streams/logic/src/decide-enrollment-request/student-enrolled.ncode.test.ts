@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StreamStudentsScreenDef } from '@u7-scl/ui';
+import { StudentCardScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { StreamStudentCard } from '../shared/stream-student-card';
 import {
@@ -51,7 +51,7 @@ describe('studentEnrolled — данные и ссылка', () => {
 
   test('одна ссылка — «Студенты потока» этого потока из payload', () => {
     expect(code.links(undefined, payload)).toEqual([
-      StreamStudentsScreenDef.at({ streamId: STREAM }),
+      StudentCardScreenDef.at({ streamId: STREAM }),
     ]);
   });
 });

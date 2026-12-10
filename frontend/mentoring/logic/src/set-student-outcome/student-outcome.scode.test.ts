@@ -103,13 +103,13 @@ const act = (screen: Opened, action: string, confirmed?: true) =>
   });
 
 /** Без следующего студента в адресе возврат — карточка студентов на том же студенте. */
-const TO_STUDENTS = movedTo('streamStudents', {
+const TO_STUDENTS = movedTo('studentCard', {
   streamId: STREAM,
   studentId: STUDENT_RECORD,
 });
 
 /** Следующий студент назван в адресе: после успеха ментор идёт к нему, итоги ставят подряд. */
-const TO_NEXT = movedTo('streamStudents', {
+const TO_NEXT = movedTo('studentCard', {
   streamId: STREAM,
   studentId: NEXT_RECORD,
 });

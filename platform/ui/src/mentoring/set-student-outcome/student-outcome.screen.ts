@@ -9,7 +9,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StreamStudentsScreenDef } from '../../streams/view-stream-students/stream-students.screen';
+import { StudentCardScreenDef } from '../../streams/view-stream-students/student-card.screen';
 
 /** Поток примеров: поток хаба. */
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
@@ -85,7 +85,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
         'Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент прошёл модуль',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
       confirm: {
         label: 'Поставить итог «Пройден»?',
         description: OUTCOME_NOTICE,
@@ -97,7 +97,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
         'Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент прошёл модуль, но не освоил его',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
       confirm: {
         label: 'Поставить итог «Пройден, но не освоен»?',
         description: OUTCOME_NOTICE,
@@ -109,7 +109,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
         'Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент не прошёл модуль',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
       confirm: {
         label: 'Поставить итог «Не пройден»?',
         description: OUTCOME_NOTICE,
@@ -121,7 +121,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
         'Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студентов.',
       hint: 'Снять студента с учёбы',
       uc: MarkAbandonedUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
       confirm: {
         label: 'Снять студента с учёбы?',
         description:
@@ -132,7 +132,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
       label: '⬅️ К студенту',
       description: 'Возврат к карточке студента в списке студентов потока.',
       hint: 'Вернуться к студенту',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
   },
   catches: [

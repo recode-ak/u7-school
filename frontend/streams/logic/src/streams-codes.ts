@@ -25,10 +25,10 @@ import {
   StreamModulePickScreenDef,
   StreamNextChosenScreenDef,
   StreamNextScreenDef,
-  StreamStudentsScreenDef,
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
+  StudentCardScreenDef,
   StudentEnrolledNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
@@ -262,11 +262,11 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
         ).StreamNextChosenScreenCode(),
     ),
     CodeLoader.screen(
-      StreamStudentsScreenDef,
+      StudentCardScreenDef,
       async () =>
         new (
-          await import('./view-stream-students/stream-students.scode')
-        ).StreamStudentsScreenCode(),
+          await import('./view-stream-students/student-card.scode')
+        ).StudentCardScreenCode(),
     ),
     CodeLoader.screen(
       StreamCompareScreenDef,

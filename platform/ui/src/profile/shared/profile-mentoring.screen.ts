@@ -12,13 +12,12 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
-import { StreamStudentsScreenDef } from '../../streams/view-stream-students/stream-students.screen';
+import { StudentCardScreenDef } from '../../streams/view-stream-students/student-card.screen';
 import { MentoringRowVo, MentoringSummaryVo } from '../shared/mentoring-data';
 import { WindowIndexVo, WindowPageParam } from '../shared/window-page-data';
 import { OtherAchievementsVo } from '../shared/window-switch-data';
 import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
 import { ProfileReviewsScreenDef } from './profile-reviews.screen';
-import { ProfileStudyScreenDef } from './profile-study.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 
@@ -133,7 +132,7 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
       description:
         'Студенты показанного потока; видно только тому, кто управляет потоком.',
       hint: 'Как учатся студенты потока',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     stream: {
       label: '🔎 Поток',
@@ -144,9 +143,9 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
     study: {
       label: '🎓 Студенчество',
       description:
-        'Окно «Студенчество» того же человека; видно, если он учился.',
+        'Карточка студента того же человека (вход по человеку); видно, если он учился.',
       hint: 'Где и как человек учился',
-      to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     authoring: {
       label: '✍️ Авторство',

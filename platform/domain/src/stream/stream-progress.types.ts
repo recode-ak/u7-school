@@ -1,6 +1,6 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { LagInfoVo, ProgressVo, TimeCategoryVo } from './student/student.types';
+import { LagInfoVo, ProgressVo } from './student/student.types';
 
 /**
  * Положение студента в списке потока — доменная классификация, а не
@@ -35,14 +35,6 @@ export const StreamProgressRowVo = v.pipe(
       v.description(
         'Отставание как есть: у ждущего итога остаётся, хотя положение — awaiting_outcome',
       ),
-    ),
-    medianTimeMinutes: v.pipe(
-      v.optional(v.number()),
-      v.description('Медиана минут на шаг; пусто — шагов со временем нет'),
-    ),
-    dominantCategory: v.pipe(
-      v.optional(TimeCategoryVo),
-      v.description('Преобладающая категория времени на шаг; пусто — нет'),
     ),
   }),
   v.description('Студент в списке потока'),

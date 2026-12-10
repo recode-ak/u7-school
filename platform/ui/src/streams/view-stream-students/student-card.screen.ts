@@ -1,7 +1,14 @@
 import {
+  ListCoursesUcDef,
+  ListModulesUcDef,
+} from '@u7-scl/domain/course/contract';
+import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
+import {
   GetStreamProgressUcDef,
   GetStreamUcDef,
   GetStudentProgressUcDef,
+  GetUserStudyUcDef,
+  ListStreamsUcDef,
   ReinstateStudentUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -14,12 +21,31 @@ import { StudyRecordState } from '../../learning/shared/study-record-state';
 import { StudentOutcomeScreenDef } from '../../mentoring/set-student-outcome/student-outcome.screen';
 import { StudentHistoryScreenDef } from '../../mentoring/view-student-history/student-history.screen';
 import { PersonVo } from '../../profile/shared/person-data';
+import { ProfileAuthoringScreenDef } from '../../profile/shared/profile-authoring.screen';
+import { ProfileMentoringScreenDef } from '../../profile/shared/profile-mentoring.screen';
+import { ProfileReviewsScreenDef } from '../../profile/shared/profile-reviews.screen';
+import { OtherAchievementsVo } from '../../profile/shared/window-switch-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamCompareScreenDef } from './stream-compare.screen';
 
 /** Поток примеров. */
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
+
+/** Человек входа Б в примерах. */
+const PERSON = '00000000-0000-4000-8000-0000000d0007';
+
+/** Зачисление примеров: 01.09.2026, 15:00 по Уральску. */
+const ENROLLED = Date.UTC(2026, 8, 1, 10);
+
+/** Выпуск примеров: 20.06.2027. */
+const GRADUATED = Date.UTC(2027, 5, 20, 10);
+
+/** Начало учёбы человека в примерах входа Б: 02.02.2026. */
+const SINCE = Date.UTC(2026, 1, 2, 10);
+
+/** Последнее занятие человека в примерах входа Б: 14.10.2026. */
+const LAST_STUDY = Date.UTC(2026, 9, 14, 10);
 
 /** Название потока примеров. */
 const TITLE = 'Fullstack JavaScript — осень';
@@ -82,6 +108,10 @@ const student = (
   Object.fromEntries(
     Object.entries({
       studentId: record(i),
+      userId: userOf(i),
+      streamId: STREAM,
+      enrolledAt: ENROLLED,
+      reviews: 0,
       person: personOf(i),
       mark: '🏃',
       state: 'studying',
@@ -122,29 +152,70 @@ const closed = (
   return rest;
 };
 
+/** Итоги учёбы человека — рамка входа Б. */
+const FrameVo = v.pipe(
+  v.object({
+    since: F.timestamp('первого зачисления среди участий'),
+    lastStudyAt: v.pipe(
+      v.optional(F.timestamp('последнего занятия')),
+      v.description('Последнее занятие; занятий нет — нет'),
+    ),
+    studyDays: v.pipe(
+      v.optional(F.int('Дней занятий')),
+      v.description('Различных дней школы с занятиями; нет — нет'),
+    ),
+    rhythm: v.pipe(
+      v.optional(
+        v.object({
+          periodWeeks: F.int('Недель периода учёбы'),
+          activeWeeks: F.int('Недель периода с занятиями'),
+          longestStreak: F.int('Длиннейшая серия недель с занятиями'),
+        }),
+      ),
+      v.description('Ритм занятий; период короче порога домена — нет'),
+    ),
+  }),
+  v.description(
+    'Итоги учёбы человека по всем участиям (вход Б); итогов нет — нет',
+  ),
+);
+
 /**
- * Студенты потока: метрики потока и один студент с листанием. Порядок,
- * положение, сводку и прогресс отдаёт домен (`GetStreamProgressUcDef`,
- * `GetStudentProgressUcDef`), экран их не пересчитывает (DOM-18). Адрес —
- * студент по записи (нет — первый по порядку домена) и фильтр `showLeft`;
- * студент из адреса показан, даже если скрыт фильтром. Видят все, «🎯 Итог»
- * — только тот, кто управляет потоком.
+ * Карточка студента в потоке: один экран с двумя входами. Вход А «по потоку»
+ * (`streamId`) — из «Студенты» карточки потока: шапка потока с разбивкой,
+ * студенты потока листаются, выбывшие скрыты, пока не показаны; «Профиль»,
+ * «Сравнить всех», фильтр выбывших и «К потоку» только здесь. Вход Б «по
+ * человеку» (`userId`) — из «Студенчества» профиля: рамка итогов учёбы
+ * человека, листаются его потоки в порядке домена (запись — ключ листания),
+ * имя человека не читается; кнопки окон «Менторство» и «Авторство» — по его
+ * достижениям. Режим определяет наличие `userId` в адресе; нет ни его, ни
+ * `streamId` — «студент не найден». Общее для входов: прогресс, история,
+ * «Итог» и «Вернуть в поток» (по праву на поток показанной записи) и
+ * «Отзывы» (только если отзывы о студенте за поток есть). Порядок, положение,
+ * сводку и прогресс отдаёт домен, экран их не пересчитывает (DOM-18).
  */
-export const StreamStudentsScreenDef = ScreenDef.define({
-  name: 'streamStudents',
-  label: '👥 Студенты',
+export const StudentCardScreenDef = ScreenDef.define({
+  name: 'studentCard',
+  label: '🎓 Карточка студента',
   description:
-    'Студенты потока: шапка — сколько студентов, статус потока и разбивка по положению (учатся, ждут итога, итоги, выбыли — только ненулевые), под чертой текущий студент — место «i/N» и имя, состояние и последнее занятие, прогресс по модулю и проектам, текущий проект и урок, типичное время на шаг и категория. Листание «Пред.» и «След.» идёт по записям в порядке домена, выбывшие скрыты, пока их не показали. Видят все; «🎯 Итог» — только тому, кто управляет потоком, и не для выбывшего.',
-  hint: 'Кто учится в потоке и как продвигается',
+    'Карточка студента в потоке, два входа. «По потоку» (из «Студенты» потока): шапка — сколько студентов, статус потока и разбивка по положению; студенты потока листаются «Пред.» и «След.» в порядке домена, выбывшие скрыты, пока их не показали; есть «Профиль», «Сравнить всех» и «К потоку». «По человеку» (из «Студенчество» профиля): рамка итогов учёбы — учится с какого дня, последнее занятие, дни занятий, ритм по неделям; листаются потоки человека, живые первыми; есть окна «Менторство» и «Авторство», если у человека такие достижения. В обоих: положение, зачисление, выпуск, шаги и проекты, время на шагах, типичное время на шаг, отзывы; «Прогресс» и «История шагов» видны всем, «Итог» — тому, кто управляет потоком записи, и не для выбывшего, «Вернуть в поток» — ментору идущего потока и только выбывшему, «Отзывы» — когда отзывы о студенте за поток есть.',
+  hint: 'Как учится студент в потоке',
   params: v.strictObject({
-    streamId: F.uuid('потока'),
+    streamId: v.optional(
+      F.uuid('потока для входа «по потоку»; с `userId` не нужен'),
+    ),
+    userId: v.optional(
+      F.uuid('человека для входа «по человеку»; нет — вход «по потоку»'),
+    ),
     studentId: v.optional(
       F.uuid('записи показанного студента; нет — первый по порядку'),
     ),
     showLeft: v.optional(
       v.pipe(
         v.boolean(),
-        v.description('Показать выбывших студентов; нет — скрыты'),
+        v.description(
+          'Вход «по потоку»: показать выбывших студентов; нет — скрыты',
+        ),
       ),
     ),
   }),
@@ -153,44 +224,78 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     GetStreamProgressUcDef,
     GetStudentProgressUcDef,
     GetUsersByIdsUcDef,
+    ListReviewsAboutUcDef,
+    GetUserStudyUcDef,
+    ListStreamsUcDef,
+    ListCoursesUcDef,
+    ListModulesUcDef,
   ],
   data: v.object({
-    streamTitle: v.pipe(v.string(), v.description('Название потока')),
+    entry: v.pipe(
+      v.picklist(['stream', 'person']),
+      v.description('Вход: `stream` — по потоку, `person` — по человеку'),
+    ),
+    streamTitle: v.pipe(
+      v.optional(v.string()),
+      v.description('Название показанного потока; поток не прочитан — нет'),
+    ),
     statusLabel: v.pipe(
-      v.string(),
-      v.description('Статус потока: значок и словами, как в карточке потока'),
+      v.optional(v.string()),
+      v.description(
+        'Вход А: статус потока, значок и словами, как в карточке потока',
+      ),
     ),
     summary: v.pipe(
-      v.object({
-        total: count('Студентов в потоке'),
-        studying: count('Учатся, включая ждущих итога'),
-        left: count('Выбыли'),
-        passed: count('Модуль пройден'),
-        notMastered: count('Модуль пройден, но не освоен'),
-        unfinished: count('Модуль не пройден'),
-        awaitingOutcome: count('Программа пройдена, ждут итога'),
-      }),
-      v.description('Сводка по всему потоку, не по фильтру'),
+      v.optional(
+        v.object({
+          total: count('Студентов в потоке'),
+          studying: count('Учатся, включая ждущих итога'),
+          left: count('Выбыли'),
+          passed: count('Модуль пройден'),
+          notMastered: count('Модуль пройден, но не освоен'),
+          unfinished: count('Модуль не пройден'),
+          awaitingOutcome: count('Программа пройдена, ждут итога'),
+        }),
+      ),
+      v.description('Вход А: сводка по всему потоку, не по фильтру'),
     ),
     canManage: v.pipe(
       v.boolean(),
       v.description(
-        'Человек управляет потоком: ментор потока или администратор',
+        'Человек управляет потоком показанной записи: ментор потока или администратор',
       ),
     ),
     canReinstate: v.pipe(
       v.boolean(),
       v.description(
-        'Человек — ментор потока и поток идёт: выбывшего можно вернуть',
+        'Человек — ментор потока показанной записи и поток идёт: выбывшего можно вернуть',
       ),
     ),
+    frame: v.optional(FrameVo),
+    otherAchievements: OtherAchievementsVo,
     student: v.optional(
       v.pipe(
         v.object({
           studentId: F.uuid('записи студента'),
+          userId: F.uuid('человека студента: адрес профиля и отзывов'),
+          streamId: F.uuid('потока записи'),
+          enrolledAt: F.timestamp('зачисления'),
+          graduatedAt: v.pipe(
+            v.optional(F.timestamp('выпуска')),
+            v.description('Выпуск; запись не выпущена — нет'),
+          ),
+          studyMs: v.pipe(
+            v.optional(F.int('Время на шагах в занятиях, мс')),
+            v.description('Время на шагах; нет шагов со временем — нет'),
+          ),
+          reviews: count(
+            'Отзывов о студенте за этот поток в роли студента; чтение отказало — 0',
+          ),
           person: v.pipe(
             v.optional(PersonVo),
-            v.description('Человек; профиль не прочитан — поля нет'),
+            v.description(
+              'Человек (вход А); профиль не прочитан или вход Б — поля нет',
+            ),
           ),
           mark: v.pipe(v.string(), v.description('Значок положения студента')),
           state: StudyRecordState,
@@ -286,23 +391,23 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       v.pipe(
         v.object({
           position: v.object({
-            index: count('Номер студента в показанном списке, с нуля'),
+            index: count('Номер записи в показанном списке, с нуля'),
             total: v.pipe(
               v.number(),
               v.integer(),
               v.minValue(1),
-              v.description('Студентов в показанном списке'),
+              v.description('Записей в показанном списке'),
             ),
           }),
           prevId: v.optional(
-            F.uuid('записи предыдущего студента; нет — первый'),
+            F.uuid('записи предыдущей карточки; нет — первая'),
           ),
           nextId: v.optional(
-            F.uuid('записи следующего студента; нет — последний'),
+            F.uuid('записи следующей карточки; нет — последняя'),
           ),
         }),
         v.description(
-          'Место студента в показанном списке и его соседи для листания',
+          'Место карточки в показанном списке и её соседи для листания',
         ),
       ),
     ),
@@ -310,15 +415,17 @@ export const StreamStudentsScreenDef = ScreenDef.define({
   actions: {
     prev: {
       label: '◀️ Пред.',
-      description: 'Карточка предыдущего студента с тем же фильтром.',
-      hint: 'Показать предыдущего студента',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      description:
+        'Предыдущая карточка: вход А — студент потока с тем же фильтром, вход Б — предыдущий поток человека.',
+      hint: 'Показать предыдущую карточку',
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     next: {
       label: 'След. ▶️',
-      description: 'Карточка следующего студента с тем же фильтром.',
-      hint: 'Показать следующего студента',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      description:
+        'Следующая карточка: вход А — студент потока с тем же фильтром, вход Б — следующий поток человека.',
+      hint: 'Показать следующую карточку',
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     progress: {
       label: '📊 Прогресс',
@@ -329,14 +436,14 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     result: {
       label: '🎯 Итог',
       description:
-        'Поставить итог показанному студенту; только тому, кто управляет потоком, и не выбывшему. После итога открывается следующий студент.',
+        'Поставить итог показанному студенту; только тому, кто управляет потоком записи, и не выбывшему. Вход А: после итога открывается следующий студент.',
       hint: 'Поставить итог по модулю',
       to: (): readonly AnyScreenDef[] => [StudentOutcomeScreenDef],
     },
     profile: {
       label: '👤 Профиль',
       description:
-        'Профиль показанного студента: имя, достижения, связь с ним; видна, когда профиль студента прочитан.',
+        'Вход А. Профиль показанного студента: имя, достижения, связь с ним; видна, когда профиль студента прочитан.',
       hint: 'Посмотреть профиль',
       to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
     },
@@ -346,51 +453,74 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       hint: 'Когда и какие шаги прошёл студент',
       to: (): readonly AnyScreenDef[] => [StudentHistoryScreenDef],
     },
+    reviews: {
+      label: '📥 Отзывы',
+      description:
+        'Отзывы о показанном студенте за поток записи в роли студента; видна, когда они есть.',
+      hint: 'Что пишут о студенте в этом потоке',
+      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
+    },
     compare: {
       label: '📋 Сравнить всех',
-      description: 'Таблица всех студентов потока с сортировками.',
+      description: 'Вход А. Таблица всех студентов потока с сортировками.',
       hint: 'Сравнить студентов потока',
       to: (): readonly AnyScreenDef[] => [StreamCompareScreenDef],
     },
     reinstate: {
       label: '↩️ Вернуть в поток',
       description:
-        'Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента.',
+        'Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только ментору потока записи, пока поток идёт. После возврата — карточка того же студента.',
       hint: 'Вернуть выбывшего студента в поток',
       uc: ReinstateStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
       confirm: {
         label: 'Вернуть студента в поток?',
         description:
           'Студент получит сообщение и продолжит с прежним прогрессом',
       },
     },
+    mentoring: {
+      label: '🧭 Менторство',
+      description:
+        'Вход Б. Окно «Менторство» того же человека; видно, если он вёл потоки.',
+      hint: 'Какие потоки вёл человек',
+      to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
+    },
+    authoring: {
+      label: '✍️ Авторство',
+      description:
+        'Вход Б. Окно «Авторство» того же человека; видно, если он писал курсы или модули.',
+      hint: 'Что написал человек',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
     showLeft: {
       label: '🚪 Показать выбывших',
-      description: 'Листание вместе с выбывшими; показанный студент остаётся.',
+      description:
+        'Вход А. Листание вместе с выбывшими; показанный студент остаётся.',
       hint: 'Посмотреть и тех, кто выбыл из потока',
     },
     hideLeft: {
       label: '🙈 Скрыть выбывших',
       description:
-        'Листание без выбывших; если показан выбывший — открывается первый из остальных.',
+        'Вход А. Листание без выбывших; если показан выбывший — открывается первый из остальных.',
       hint: 'Убрать выбывших из листания',
     },
     toStream: {
       label: '⬅️ К потоку',
-      description: 'Возврат в карточку потока.',
+      description: 'Вход А. Возврат в карточку потока.',
       hint: 'Вернуться к карточке потока',
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
   },
   catches: [StudentErrors.NOT_ABANDONED, StudentErrors.NOT_FOUND],
   examples: {
-    studying: {
+    byStreamStudying: {
       label: 'Учится (ментор)',
       description:
         'Студент в темпе, ментор потока: прогресс, итог, история и сравнение; листание в обе стороны.',
       params: { streamId: STREAM, studentId: record(2) },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 3 }),
@@ -400,11 +530,12 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(1, 3),
       },
     },
-    studyingGuest: {
+    byStreamStudyingGuest: {
       label: 'Учится (без права управлять)',
       description: 'Тот же студент без права управлять потоком: «Итог» скрыт.',
       params: { streamId: STREAM, studentId: record(2) },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 3 }),
@@ -419,12 +550,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(1, 3),
       },
     },
-    awaiting: {
+    byStreamAwaiting: {
       label: 'Ждёт итога',
       description:
         'Первый студент прошёл программу и ждёт итога: проекта и урока нет, итоги потока в шапке.',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({
@@ -447,12 +579,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 4),
       },
     },
-    outcome: {
+    byStreamOutcome: {
       label: 'Итог есть',
       description:
         'Последний в порядке студент с итогом «модуль пройден»: статуса и последнего занятия нет, «След.» скрыта.',
       params: { streamId: STREAM, studentId: record(4) },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({
@@ -465,6 +598,8 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canReinstate: false,
         student: closed(4, 'advanced', {
           mark: '✅',
+          graduatedAt: GRADUATED,
+          studyMs: 36_000_000,
           module: { completed: 20, total: 20 },
           projects: { completed: 5, total: 5 },
           currentProject: undefined,
@@ -473,12 +608,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(3, 4),
       },
     },
-    left: {
+    byStreamLeft: {
       label: 'Выбыл',
       description:
         'Выбывший показан по фильтру, поток идёт: причина ухода названа мягко, «Итог» скрыт, доступны «Вернуть в поток» и «Скрыть выбывших».',
       params: { streamId: STREAM, studentId: record(3), showLeft: true },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 2, left: 1 }),
@@ -493,12 +629,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(2, 3),
       },
     },
-    leftClosed: {
+    byStreamLeftClosed: {
       label: 'Выбыл, поток не идёт',
       description:
         'Выбывший показан по фильтру, но поток не идёт (набор или завершён): «Вернуть в поток» скрыта.',
       params: { streamId: STREAM, studentId: record(3), showLeft: true },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 2, left: 1 }),
@@ -513,11 +650,12 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(2, 3),
       },
     },
-    single: {
+    byStreamSingle: {
       label: 'Единственный студент',
       description: 'В потоке один студент: листания нет.',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 1, studying: 1 }),
@@ -527,11 +665,12 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 1),
       },
     },
-    noName: {
+    byStreamNoName: {
       label: 'Без профиля',
       description: 'У студента нет профиля: вместо имени — «Студент».',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
@@ -541,12 +680,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 2),
       },
     },
-    temporary: {
+    byStreamTemporary: {
       label: 'Временное имя',
       description:
         'Студент ещё не указал имя: показано как есть — «Без имени».',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
@@ -558,12 +698,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 2),
       },
     },
-    longest: {
+    byStreamLongest: {
       label: 'Самое длинное',
       description:
         'Длинные имя, проект и урок: блок остаётся в пределах сообщения.',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
@@ -588,12 +729,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 2),
       },
     },
-    waiting: {
+    byStreamWaiting: {
       label: 'Зачислен до старта',
       description:
         'Студент зачислен, поток ещё не запущен: статуса и последнего занятия нет.',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
@@ -610,12 +752,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         place: place(0, 2),
       },
     },
-    allLeft: {
+    byStreamAllLeft: {
       label: 'Все выбыли',
       description:
         'Все студенты выбыли и скрыты: блока нет, доступно «Показать выбывших».',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, left: 3 }),
@@ -623,16 +766,109 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canReinstate: false,
       },
     },
-    empty: {
+    byStreamEmpty: {
       label: 'Студентов нет',
       description: 'В потоке пока нет студентов: только «К потоку».',
       params: { streamId: STREAM },
       data: {
+        entry: 'stream',
         streamTitle: TITLE,
         statusLabel: '🔵 Идёт обучение',
         summary: summary({}),
         canManage: true,
         canReinstate: false,
+      },
+    },
+    withReviews: {
+      label: 'Есть отзывы',
+      description:
+        'Вход по потоку: о студенте за этот поток есть отзывы — число в блоке и кнопка «Отзывы»; без отзывов в блоке «Отзывов нет» и кнопки нет.',
+      params: { streamId: STREAM, studentId: record(2) },
+      data: {
+        entry: 'stream',
+        streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
+        summary: summary({ total: 3, studying: 3 }),
+        canManage: true,
+        canReinstate: false,
+        student: student(2, { reviews: 2, studyMs: 19_800_000 }),
+        place: place(1, 3),
+      },
+    },
+    byPerson: {
+      label: 'По человеку: живой поток',
+      description:
+        'Вход «Студенчество» профиля: рамка итогов учёбы человека — с какого дня, последнее занятие, дни и ритм; первая карточка из трёх, поток идёт; кнопки окон «Менторство» и «Авторство».',
+      params: { userId: PERSON },
+      data: {
+        entry: 'person',
+        streamTitle: TITLE,
+        canManage: false,
+        canReinstate: false,
+        frame: {
+          since: SINCE,
+          lastStudyAt: LAST_STUDY,
+          studyDays: 41,
+          rhythm: { periodWeeks: 36, activeWeeks: 24, longestStreak: 9 },
+        },
+        otherAchievements: ['mentor', 'author'],
+        student: student(1, {
+          person: undefined,
+          userId: PERSON,
+          studyMs: 19_800_000,
+          reviews: 1,
+        }),
+        place: place(0, 3),
+      },
+    },
+    byPersonFinished: {
+      label: 'По человеку: пройденный поток',
+      description:
+        'Вторая карточка человека: поток пройден — выпуск с датой, время на шагах, статуса и последнего занятия нет; рамка итогов на каждой карточке; «Итог» скрыт, управляющему потоком виден «Прогресс».',
+      params: { userId: PERSON, studentId: record(2) },
+      data: {
+        entry: 'person',
+        streamTitle: 'Основы JavaScript — весна',
+        canManage: true,
+        canReinstate: false,
+        frame: { since: SINCE, lastStudyAt: LAST_STUDY, studyDays: 41 },
+        student: closed(2, 'advanced', {
+          person: undefined,
+          userId: PERSON,
+          mark: '✅',
+          enrolledAt: SINCE,
+          graduatedAt: GRADUATED,
+          studyMs: 36_000_000,
+          module: { completed: 20, total: 20 },
+          projects: { completed: 5, total: 5 },
+          currentProject: undefined,
+          currentLesson: undefined,
+        }),
+        place: place(1, 3),
+      },
+    },
+    byPersonLeft: {
+      label: 'По человеку: ушёл из потока',
+      description:
+        'Последняя карточка человека: ушёл сам, поток идёт и читатель — его ментор: доступны «Вернуть в поток» и «Отзывы»; рамка только с началом учёбы.',
+      params: { userId: PERSON, studentId: record(3) },
+      data: {
+        entry: 'person',
+        streamTitle: 'Fullstack JavaScript — зима',
+        canManage: true,
+        canReinstate: true,
+        frame: { since: SINCE },
+        student: closed(3, 'left', {
+          person: undefined,
+          userId: PERSON,
+          mark: '🚫',
+          signs: ['left_voluntarily'],
+          module: { completed: 8, total: 20 },
+          medianMinutes: undefined,
+          category: undefined,
+          reviews: 1,
+        }),
+        place: place(2, 3),
       },
     },
   },

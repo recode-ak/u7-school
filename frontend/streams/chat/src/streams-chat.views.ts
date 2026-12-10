@@ -39,7 +39,7 @@ import { StreamDetailsView } from './view-stream/stream-details.view';
 import { StreamEditView } from './view-stream/stream-edit.view';
 import { StreamLeftView } from './view-stream/stream-left.view';
 import { StreamCompareView } from './view-stream-students/stream-compare.view';
-import { StreamStudentsView } from './view-stream-students/stream-students.view';
+import { StudentCardView } from './view-stream-students/student-card.view';
 // gen:imports
 
 /** Представления модуля `streams` в канале `chat`. */
@@ -74,7 +74,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   AlumniReviewDueView,
   StreamEditView,
   StreamNextChosenView,
-  StreamStudentsView,
+  StudentCardView,
   StreamCompareView,
   StudyOutcomeChangedView,
   EnrollmentRequestView,

@@ -5,7 +5,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { PageWindow, Visible } from '@u7-scl/fe-app';
-import { StreamCompareScreenDef, StreamStudentsScreenDef } from '@u7-scl/ui';
+import { StreamCompareScreenDef, StudentCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -72,7 +72,7 @@ export class StreamCompareScreenCode extends ScreenCode<Screen> {
     },
     toStudents: {
       done: ({ params }) =>
-        StreamStudentsScreenDef.at({
+        StudentCardScreenDef.at({
           streamId: params.streamId,
           ...(params.showLeft === true ? { showLeft: true } : {}),
         }),

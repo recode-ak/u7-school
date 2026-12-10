@@ -19,9 +19,9 @@ import {
 } from './student-uc.fixture';
 
 // Сводка «Учёба» человека: UC — только проводка. Читает записи человека из входа
-// (`findByUser(userId)`), подгружает потоки по записям и отдаёт сборку
-// `UserStudyDqs` на зоне школы и «сейчас». Что входит в строки и итоги, исход,
-// ритм, заявки — тесты DQS (user-study.dqs.test.ts); допуск `allowAll` — по построению.
+// (`findByUser(userId)`) и отдаёт сборку `UserStudyDqs` на зоне школы и
+// «сейчас». Что входит в строки и итоги, ритм, заявки — тесты DQS
+// (user-study.dqs.test.ts); допуск `allowAll` — по построению.
 
 const OWN = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const OTHERS = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
@@ -55,14 +55,15 @@ describe('GetUserStudyUc', () => {
     expect(res.streams[0]?.streamId).toBe(OTHER_STREAM);
   });
 
-  it('потоки записей подгружаются: строка получает название потока', async () => {
+  it('строка участия — только запись и поток: название, исход, даты и шаги читаются из getStudentProgress и getStream', async () => {
     env.seedStreams(streamOf('active', { title: 'Поток для сводки' }));
     env.seedStudents(studentState('active', { uuid: OWN }));
 
     const res = expectOk(await ask(USER));
 
-    expect(res.streams[0]?.title).toBe('Поток для сводки');
-    expect(res.streams[0]?.streamId).toBe(STREAM);
+    expect<unknown>(res.streams).toStrictEqual([
+      { studentId: OWN, streamId: STREAM },
+    ]);
   });
 
   it('зона школы применена: занятия в 18:30 и 19:30 UTC — два дня школы (в UTC был бы один)', async () => {

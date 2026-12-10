@@ -7,7 +7,22 @@ export { ModuleOutcomeWords } from './module-outcome-words';
 export type { ModuleOutcome } from './module-outcome-words.types';
 export { PageWindow } from './page-window';
 export type { PageWindowData } from './page-window.types';
+export { ProfileAchievements } from './profile-achievements';
+export type {
+  AchievementRead,
+  AchievementReadSkipAuthor,
+  AchievementReadSkipMentor,
+  AchievementReadSkipStudent,
+  AchievementSources,
+  AchievementsLoaded,
+} from './profile-achievements.types';
 export { ProfilePerson } from './profile-person';
+export { ProfileWindows } from './profile-windows';
+export type {
+  SwitchAvailability,
+  WindowAction,
+  WindowAvailability,
+} from './profile-windows.types';
 export { ProgramTitle } from './program-title';
 export { ProgressBar } from './progress-bar';
 export { ROW_LABEL_LIMIT, RowLabel } from './row-label';

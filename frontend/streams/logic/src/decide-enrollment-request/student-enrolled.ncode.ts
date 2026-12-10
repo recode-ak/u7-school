@@ -1,6 +1,6 @@
 import type { StudentEvents } from '@u7-scl/domain/stream/contract';
 import {
-  StreamStudentsScreenDef,
+  StudentCardScreenDef,
   type StudentEnrolledNotificationDef,
 } from '@u7-scl/ui';
 import type { EventOf } from 'dmg-core';
@@ -27,6 +27,6 @@ export class StudentEnrolledNotificationCode extends NotificationCode<Note> {
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
     const { streamId } = payload as Payload;
-    return [StreamStudentsScreenDef.at({ streamId })];
+    return [StudentCardScreenDef.at({ streamId })];
   }
 }

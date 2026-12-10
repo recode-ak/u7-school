@@ -30,11 +30,11 @@
 - Действие [К потоку](streamEnrolled.md#toStream) на экране [✅ Запись прошла](streamEnrolled.md) → [Карточка потока](streamCard.md)
 - Действие [К потоку](streamNext.md#toStream) на экране [🤔 Что дальше?](streamNext.md) → [Карточка потока](streamCard.md)
 - Действие [📋 К потоку](streamNextChosen.md#toStream) на экране [✅ Выбор записан](streamNextChosen.md) → [Карточка потока](streamCard.md)
-- Действие [⬅️ К потоку](streamStudents.md#toStream) на экране [👥 Студенты](streamStudents.md) → [Карточка потока](streamCard.md)
+- Действие [⬅️ К потоку](studentCard.md#toStream) на экране [🎓 Карточка студента](studentCard.md) → [Карточка потока](streamCard.md)
 
 ## Переходы
 
-- [Карточка потока](streamCard.md) → [📖 Программа модуля](../learning/streamProgram.md) (📖 Программа модуля), [📋 Мои потоки](../mentoring/mentorStreams.md) (📋 Мои потоки), [💬 Отзывы потока](../peer-review/scopeReviews.md) (💬 Отзывы), [👤 Профиль](../profile/profile.md) (👤 Ментор), [📨 Заявки](enrollmentRequests.md) (📨 Заявки), [📋 Детали потока](streamDetails.md) (📋 Детали), [✏️ Изменить поток](streamEdit.md) (✏️ Изменить), [📝 Запись на поток](streamEnroll.md) (📝 Записаться), [🚪 Вы покинули учёбу](streamLeft.md) (🚪 Покинуть учёбу), [🤔 Что дальше?](streamNext.md) (🤔 Что дальше?), [👥 Студенты](streamStudents.md) (👥 Студенты)
+- [Карточка потока](streamCard.md) → [📖 Программа модуля](../learning/streamProgram.md) (📖 Программа модуля), [📋 Мои потоки](../mentoring/mentorStreams.md) (📋 Мои потоки), [💬 Отзывы потока](../peer-review/scopeReviews.md) (💬 Отзывы), [👤 Профиль](../profile/profile.md) (👤 Ментор), [📨 Заявки](enrollmentRequests.md) (📨 Заявки), [📋 Детали потока](streamDetails.md) (📋 Детали), [✏️ Изменить поток](streamEdit.md) (✏️ Изменить), [📝 Запись на поток](streamEnroll.md) (📝 Записаться), [🚪 Вы покинули учёбу](streamLeft.md) (🚪 Покинуть учёбу), [🤔 Что дальше?](streamNext.md) (🤔 Что дальше?), [🎓 Карточка студента](studentCard.md) (👥 Студенты)
 - [✏️ Изменить поток](streamEdit.md) → [Карточка потока](streamCard.md) (🗑️ Убрать слово, ✏️ Описание, ✏️ Кодовое слово, ✏️ Дата старта, ⬅️ К потоку)
 - [🚪 Вы покинули учёбу](streamLeft.md) → [Карточка потока](streamCard.md) (К потоку)
 

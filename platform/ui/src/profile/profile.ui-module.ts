@@ -1,12 +1,14 @@
 import { UiModuleDef } from 'dmg-ui';
 import { EditProfileStoryDef } from './edit-profile/edit-profile.story';
 import { ProfileSettingsScreenDef } from './edit-profile/profile-settings.screen';
+import { ProfileAuthoringScreenDef } from './shared/profile-authoring.screen';
+import { ProfileMentoringScreenDef } from './shared/profile-mentoring.screen';
+import { ProfileReviewsScreenDef } from './shared/profile-reviews.screen';
+import { ViewAuthoringStoryDef } from './view-authoring/view-authoring.story';
+import { ViewMentoringStoryDef } from './view-mentoring/view-mentoring.story';
 import { ProfileScreenDef } from './view-profile/profile.screen';
-import { ProfileAuthoringScreenDef } from './view-profile/profile-authoring.screen';
-import { ProfileMentoringScreenDef } from './view-profile/profile-mentoring.screen';
-import { ProfileReviewsScreenDef } from './view-profile/profile-reviews.screen';
-import { ProfileStudyScreenDef } from './view-profile/profile-study.screen';
 import { ViewProfileStoryDef } from './view-profile/view-profile.story';
+import { ViewReviewsStoryDef } from './view-reviews/view-reviews.story';
 // gen:imports
 
 /** UI-модуль `profile`: карточка человека и его настройки. */
@@ -18,7 +20,6 @@ export const ProfileUiModuleDef = UiModuleDef.define({
   screens: [
     ProfileScreenDef,
     ProfileSettingsScreenDef,
-    ProfileStudyScreenDef,
     ProfileMentoringScreenDef,
     ProfileAuthoringScreenDef,
     ProfileReviewsScreenDef,
@@ -27,6 +28,9 @@ export const ProfileUiModuleDef = UiModuleDef.define({
   stories: [
     ViewProfileStoryDef,
     EditProfileStoryDef,
+    ViewMentoringStoryDef,
+    ViewAuthoringStoryDef,
+    ViewReviewsStoryDef,
     // gen:stories
   ],
   notifications: [

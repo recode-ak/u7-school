@@ -5,7 +5,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { StreamStudentsScreenDef, StudentOutcomeScreenDef } from '@u7-scl/ui';
+import { StudentCardScreenDef, StudentOutcomeScreenDef } from '@u7-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -131,7 +131,7 @@ export class StudentOutcomeScreenCode extends ScreenCode<
   }
 
   private cardOf(streamId: string, studentId: string): Transition {
-    return StreamStudentsScreenDef.at({ streamId, studentId });
+    return StudentCardScreenDef.at({ streamId, studentId });
   }
 
   private reread(params: Params): Transition {

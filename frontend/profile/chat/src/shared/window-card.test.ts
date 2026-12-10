@@ -2,34 +2,27 @@ import { describe, expect, test } from 'bun:test';
 import type {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-  ProfileStudyScreenDef,
 } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { ViewOption } from 'dmg-ui/chat-ui';
 import { action, linesOf, messageOf } from '../profile-view.test-kit';
-import { ProfileAuthoringView } from '../view-profile/profile-authoring.view';
-import { ProfileMentoringView } from '../view-profile/profile-mentoring.view';
-import { ProfileStudyView } from '../view-profile/profile-study.view';
+import { ProfileAuthoringView } from './profile-authoring.view';
+import { ProfileMentoringView } from './profile-mentoring.view';
 
-// Окна участия в беседе (общее — `WindowCard`) — листаемые карточки: «N из M» только при листании,
-// итоги «Студенчества» и «Авторства» только на первой карточке (у «Менторства» — на каждой), «◀️»/«▶️» одним рядом, кнопки других окон —
-// другим. Тексты карточек — снимки примеров оболочки
+// Окна участия в беседе (общее — `WindowCard`) — листаемые карточки «Менторство»
+// и «Авторство»: «N из M» только при листании, итоги «Авторства» только на
+// первой карточке (у «Менторства» — на каждой), «◀️»/«▶️» одним рядом, кнопки
+// других окон — другим. «Студенчество» окном профиля больше не является:
+// это вход Б карточки студента (`student-card.view.test.ts`); кнопка «study»
+// в этих окнах ведёт туда. Тексты карточек — снимки примеров оболочки
 // (`open-school-bot.preview.test.ts`); здесь — правила, которых снимки не
 // держат, и пустые окна. Что попадает в данные — код окон
 // (`profile-*.scode.test.ts`).
 
-type Study = DataOf<typeof ProfileStudyScreenDef>;
 type Mentoring = DataOf<typeof ProfileMentoringScreenDef>;
 type Authoring = DataOf<typeof ProfileAuthoringScreenDef>;
 
 const SEPTEMBER = Date.UTC(2026, 8, 1, 5);
-
-const STUDY: Study = {
-  row: { title: 'JS Core', status: 'active', enrolledAt: SEPTEMBER },
-  index: 0,
-  total: 2,
-  since: SEPTEMBER,
-};
 
 const BREAKDOWN = {
   total: 3,
@@ -80,13 +73,6 @@ const rowOf = (options: readonly ViewOption[], name: string) =>
 describe('окна участия — пустые', () => {
   test.each([
     [
-      'Студенчество',
-      ProfileStudyView,
-      { index: 0, total: 0 },
-      '🎓 Студенчество',
-      'Участий в потоках пока нет.',
-    ],
-    [
       'Менторство',
       ProfileMentoringView,
       { index: 0, total: 0, canManage: false },
@@ -109,13 +95,6 @@ describe('окна участия — пустые', () => {
 });
 
 describe('окна участия — номер карточки', () => {
-  test('учёба: «Поток 1 из 2», у единственного потока номера нет', () => {
-    expect(linesOf(ProfileStudyView, STUDY)).toContain('Поток 1 из 2');
-    expect(
-      linesOf(ProfileStudyView, { ...STUDY, total: 1 }).join('\n'),
-    ).not.toContain(' из 1');
-  });
-
   test('менторство: «Поток 2 из 2» на второй карточке', () => {
     expect(linesOf(ProfileMentoringView, { ...MENTORING, index: 1 })).toContain(
       'Поток 2 из 2',
@@ -127,18 +106,7 @@ describe('окна участия — номер карточки', () => {
   });
 });
 
-describe('окна «Студенчество» и «Авторство» — итоги только на первой карточке', () => {
-  test('учёба: «В учёбе с» на первой, на второй нет', () => {
-    const first = linesOf(ProfileStudyView, STUDY).join('\n');
-    const second = linesOf(ProfileStudyView, {
-      ...STUDY,
-      index: 1,
-      since: undefined,
-    }).join('\n');
-    expect(first).toContain('В учёбе с');
-    expect(second).not.toContain('В учёбе с');
-  });
-
+describe('окно «Авторство» — итоги только на первой карточке', () => {
   test('авторство: «Всего курсов: 1 · модулей: 1» на первой, на второй нет', () => {
     expect(linesOf(ProfileAuthoringView, AUTHORING)).toContain(
       'Всего курсов: 1 · модулей: 1',
@@ -151,7 +119,6 @@ describe('окна «Студенчество» и «Авторство» — и
 
 describe('окна участия — ряды кнопок', () => {
   test.each([
-    ['Студенчество', ProfileStudyView, STUDY],
     ['Менторство', ProfileMentoringView, MENTORING],
     ['Авторство', ProfileAuthoringView, AUTHORING],
   ] as const)(

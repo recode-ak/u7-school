@@ -14,7 +14,7 @@
 - → Публикует: [Студент возвращён в поток](events.md#student/reinstated)
 - → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Нельзя вернуть студента: он не выбывал](errors.md#student/STUDENT_NOT_ABANDONED), [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Вернуть студента можно, пока поток идёт](errors.md#student/STUDENT_RETURN_CLOSED)
 - → Работает с агрегатом: [Студент](student.md)
-- ← Вызывает UC: [↩️ Вернуть в поток](../../openSchoolUi/streams/streamStudents.md#reinstate)
+- ← Вызывает UC: [↩️ Вернуть в поток](../../openSchoolUi/streams/studentCard.md#reinstate)
 
 ## Свойства
 

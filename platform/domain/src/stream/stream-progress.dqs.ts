@@ -97,15 +97,12 @@ export class StreamProgressDqs {
     student: Student,
     lag: LagInfo,
   ): StreamProgressRow {
-    const { medianMinutes, dominant } = progress.computeAvgTime();
     return {
       studentId: student.uuid,
       userId: student.view().userId,
       standing: this.standingOf(progress, student, lag),
       progress: progress.computeProgress(),
       lag,
-      medianTimeMinutes: medianMinutes ?? undefined,
-      dominantCategory: dominant ?? undefined,
     };
   }
 

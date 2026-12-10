@@ -64,16 +64,13 @@ export const personOf = (extra: Partial<UserView> = {}): UserView => ({
   ...extra,
 });
 
-/** Участие в потоке номер `n`: учится, название по номеру. */
+/** Участие в потоке номер `n`: запись и поток. */
 export const studyRow = (
   n: number,
   extra: Partial<UserStudyRow> = {},
 ): UserStudyRow => ({
   studentId: `00000000-0000-4000-8000-0000000d${String(n).padStart(4, '0')}`,
   streamId: `00000000-0000-4000-8000-0000000e${String(n).padStart(4, '0')}`,
-  title: `Поток ${n}`,
-  enrolledAt: CREATED_AT,
-  status: 'active',
   ...extra,
 });
 

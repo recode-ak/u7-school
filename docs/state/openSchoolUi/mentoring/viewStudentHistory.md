@@ -12,7 +12,7 @@
 
 - Старт: [📜 История шагов](studentHistory.md)
 - Действие [📜 История шагов](../learning/studyProgress.md#history) на экране [📊 Прогресс студента](../learning/studyProgress.md) → [📜 История шагов](studentHistory.md)
-- Действие [📜 История шагов](../streams/streamStudents.md#history) на экране [👥 Студенты](../streams/streamStudents.md) → [📜 История шагов](studentHistory.md)
+- Действие [📜 История шагов](../streams/studentCard.md#history) на экране [🎓 Карточка студента](../streams/studentCard.md) → [📜 История шагов](studentHistory.md)
 
 ## Переходы
 

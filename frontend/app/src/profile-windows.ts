@@ -1,10 +1,10 @@
-import { Visible } from '@u7-scl/fe-app';
 import { ACHIEVEMENT_KINDS, type AchievementKind } from '@u7-scl/ui';
 import type {
   SwitchAvailability,
   WindowAction,
   WindowAvailability,
 } from './profile-windows.types';
+import { Visible } from './visible';
 
 /**
  * Окна достижений карточки: какая кнопка открывает окно какого достижения.

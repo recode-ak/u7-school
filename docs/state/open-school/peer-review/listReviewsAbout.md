@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Отзыв](review.md)
-- ← Читает UC: [🧭 Менторство](../../openSchoolUi/profile/profileMentoring.md), [📥 Отзывы](../../openSchoolUi/profile/profileReviews.md)
+- ← Читает UC: [🧭 Менторство](../../openSchoolUi/profile/profileMentoring.md), [📥 Отзывы](../../openSchoolUi/profile/profileReviews.md), [🎓 Карточка студента](../../openSchoolUi/streams/studentCard.md)
 
 ## Свойства
 

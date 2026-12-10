@@ -13,7 +13,7 @@
 - → Перехватывает ошибку: [Нельзя завершить студента: он не учится.](../../open-school/stream/errors.md#student/STUDENT_NOT_COMPLETABLE), [Студент не найден](../../open-school/stream/errors.md#student/STUDENT_NOT_FOUND), [Нельзя снять студента с учёбы: он уже не учится.](../../open-school/stream/errors.md#student/STUDENT_NOT_STUDYING)
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Итог студента](setStudentOutcome.md)
-- ← Ведёт на экран: [🎯 Итог](../learning/studyProgress.md#result), [🎯 Итог](../streams/streamStudents.md#result)
+- ← Ведёт на экран: [🎯 Итог](../learning/studyProgress.md#result), [🎯 Итог](../streams/studentCard.md#result)
 
 ## Состав
 
@@ -25,11 +25,11 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="abandon"></a>⛔ Снять с учёбы `openSchoolUi/mentoring/studentOutcome/abandon` | Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студентов. | hint: Снять студента с учёбы | → Вызывает UC: [Снять студента с учёбы](../../open-school/stream/markAbandoned.md)<br>→ Ведёт на экран: [👥 Студенты](../streams/streamStudents.md) |
-| <a id="advanced"></a>✅ Пройден `openSchoolUi/mentoring/studentOutcome/advanced` | Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студентов. | hint: Студент прошёл модуль | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [👥 Студенты](../streams/streamStudents.md) |
-| <a id="notAdvanced"></a>🟡 Пройден, но не освоен `openSchoolUi/mentoring/studentOutcome/notAdvanced` | Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов. | hint: Студент прошёл модуль, но не освоил его | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [👥 Студенты](../streams/streamStudents.md) |
-| <a id="toStudent"></a>⬅️ К студенту `openSchoolUi/mentoring/studentOutcome/toStudent` | Возврат к карточке студента в списке студентов потока. | hint: Вернуться к студенту | → Ведёт на экран: [👥 Студенты](../streams/streamStudents.md) |
-| <a id="unfinished"></a>❌ Не пройден `openSchoolUi/mentoring/studentOutcome/unfinished` | Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов. | hint: Студент не прошёл модуль | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [👥 Студенты](../streams/streamStudents.md) |
+| <a id="abandon"></a>⛔ Снять с учёбы `openSchoolUi/mentoring/studentOutcome/abandon` | Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студентов. | hint: Снять студента с учёбы | → Вызывает UC: [Снять студента с учёбы](../../open-school/stream/markAbandoned.md)<br>→ Ведёт на экран: [🎓 Карточка студента](../streams/studentCard.md) |
+| <a id="advanced"></a>✅ Пройден `openSchoolUi/mentoring/studentOutcome/advanced` | Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студентов. | hint: Студент прошёл модуль | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [🎓 Карточка студента](../streams/studentCard.md) |
+| <a id="notAdvanced"></a>🟡 Пройден, но не освоен `openSchoolUi/mentoring/studentOutcome/notAdvanced` | Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов. | hint: Студент прошёл модуль, но не освоил его | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [🎓 Карточка студента](../streams/studentCard.md) |
+| <a id="toStudent"></a>⬅️ К студенту `openSchoolUi/mentoring/studentOutcome/toStudent` | Возврат к карточке студента в списке студентов потока. | hint: Вернуться к студенту | → Ведёт на экран: [🎓 Карточка студента](../streams/studentCard.md) |
+| <a id="unfinished"></a>❌ Не пройден `openSchoolUi/mentoring/studentOutcome/unfinished` | Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов. | hint: Студент не прошёл модуль | → Вызывает UC: [Указать исход студента](../../open-school/stream/completeStudent.md)<br>→ Ведёт на экран: [🎓 Карточка студента](../streams/studentCard.md) |
 
 ## Свойства
 

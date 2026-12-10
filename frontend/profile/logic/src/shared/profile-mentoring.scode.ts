@@ -4,14 +4,18 @@ import {
   GetUserMentoringUcDef,
   type UserMentoringRow,
 } from '@u7-scl/domain/stream/contract';
-import { PageWindow, Visible } from '@u7-scl/fe-app';
+import {
+  PageWindow,
+  ProfileAchievements,
+  ProfileWindows,
+  Visible,
+} from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
   ProfileReviewsScreenDef,
-  ProfileStudyScreenDef,
   StreamCardScreenDef,
-  StreamStudentsScreenDef,
+  StudentCardScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -21,8 +25,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { ProfileAchievements } from './profile-achievements';
-import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileMentoringScreenDef;
 type Data = DataOf<Screen>;
@@ -66,7 +68,7 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
     },
     students: {
       done: ({ data }) =>
-        StreamStudentsScreenDef.at({
+        StudentCardScreenDef.at({
           streamId: ProfileMentoringScreenCode.shown(data).streamId,
         }),
     },
@@ -77,8 +79,7 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
         }),
     },
     study: {
-      done: ({ params }) =>
-        ProfileStudyScreenDef.at({ userId: params.userId, page: 0 }),
+      done: ({ params }) => StudentCardScreenDef.at({ userId: params.userId }),
     },
     authoring: {
       done: ({ params }) =>

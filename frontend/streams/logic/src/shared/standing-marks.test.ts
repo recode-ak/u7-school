@@ -32,6 +32,25 @@ describe('StandingMarks — значок положения', () => {
   });
 });
 
+describe('StandingMarks — положение записи без списка потока', () => {
+  test.each([
+    ['advanced', 'on_track', 'passed'],
+    ['notAdvanced', 'on_track', 'not_mastered'],
+    ['unfinished', 'critical', 'unfinished'],
+    ['left', 'critical', 'left'],
+    ['programDone', 'lagging', 'awaiting_outcome'],
+    ['waiting', 'on_track', 'on_track'],
+    ['studying', 'on_track', 'on_track'],
+    ['studying', 'lagging', 'lagging'],
+    ['studying', 'critical', 'critical'],
+  ] as const)(
+    'состояние %s, отставание %s — положение %s',
+    (state, lag, standing) => {
+      expect(StandingMarks.standingOf(state, lag)).toBe(standing);
+    },
+  );
+});
+
 describe('StandingMarks — значки легенды', () => {
   test('все положения — по одному значку в порядке таблицы', () => {
     expect(StandingMarks.legend(ALL)).toEqual(

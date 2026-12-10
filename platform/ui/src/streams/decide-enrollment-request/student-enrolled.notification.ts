@@ -15,7 +15,7 @@ import {
 } from '../shared/inactivity-data';
 import { MARKDOWN_STREAM_TITLE } from '../shared/stream-topic-data';
 import { MARKDOWN_NAME } from '../shared/student-group-data';
-import { StreamStudentsScreenDef } from '../view-stream-students/stream-students.screen';
+import { StudentCardScreenDef } from '../view-stream-students/student-card.screen';
 
 /**
  * Ментор узнаёт о новом студенте: человек записался в поток, который в наборе.
@@ -36,7 +36,7 @@ export const StudentEnrolledNotificationDef = NotificationDef.define({
   },
   reads: [GetUsersByIdsUcDef, GetStreamUcDef],
   data: v.object({ studentName: StudentName, streamTitle: StreamTitle }),
-  links: () => [StreamStudentsScreenDef],
+  links: () => [StudentCardScreenDef],
   examples: {
     enrolled: {
       label: 'Новый студент',

@@ -1,6 +1,16 @@
 import {
+  ListCoursesUcDef,
+  ListModulesUcDef,
+} from '@u7-scl/domain/course/contract';
+import {
+  ListReviewsAboutUcDef,
+  type ReviewSnapshot,
+} from '@u7-scl/domain/peer-review/contract';
+import {
   GetStreamProgressUcDef,
   GetStudentProgressUcDef,
+  GetUserStudyUcDef,
+  ListStreamsUcDef,
   type Standing,
   StreamErrors,
   type StreamProgressRow,
@@ -8,6 +18,7 @@ import {
   StudentErrors,
   type StudentStatus,
   type StudentView,
+  type UserStudySummary,
 } from '@u7-scl/domain/stream/contract';
 import {
   GetUsersByIdsUcDef,
@@ -24,8 +35,12 @@ import { refuse, StreamsWorld } from './streams-world.test-kit';
 // запись, расчёты и карточка согласованы с положением строки; чего тест не
 // задал, то взято по умолчанию. Имена — ответ `getUsersByIds` только по
 // запрошенным пользователям и только тем, у кого имя задано. Чтение состава
-// отвечает, чтобы его вызов был виден в журнале, а не обрывал экран. Имена
-// вымышленные.
+// отвечает, чтобы его вызов был виден в журнале, а не обрывал экран. Человек
+// с записями в нескольких потоках — семена с одним `user`; порядок его участий
+// для `getUserStudy` задаёт `withUserStudy` (порядок домена мир не пересчитывает).
+// Отзывы о студенте за поток — семя `reviews`: `listReviewsAbout` отдаёт столько
+// отзывов, сколько задано у записи человека в потоке. Достижения человека
+// (ментор, автор) — `withAchievements`. Имена вымышленные.
 
 /** Прогресс по шагам или проектам без процента: процент мир считает сам. */
 type Count = { readonly completed: number; readonly total: number };
@@ -57,15 +72,25 @@ export type StudentSeed = {
   readonly name?: string;
   /** Номер записи и пользователя; нет — место в списке потока. */
   readonly no?: number;
+  /** Номер пользователя записи; нет — как `no`. Одинаковый `user` у семян разных потоков — один человек. */
+  readonly user?: number;
+  /** Момент зачисления; нет — начало мира. */
+  readonly enrolledAt?: number;
+  /** Момент выпуска (`getStudentProgress.progress.graduatedAt`); нет — поля нет. */
+  readonly graduatedAt?: number;
+  /** Время на шагах, мс (`getStudentProgress.progress.studyMs`); нет — поля нет. */
+  readonly studyMs?: number;
+  /** Отзывов о студенте за этот поток в роли студента (`listReviewsAbout`); нет — 0. */
+  readonly reviews?: number;
   /** Часов с последней активности; нет — 0. */
   readonly hours?: number;
   /** Активности не было: часы ничего не означают. */
   readonly noActivity?: true;
   /** Причина отставания отстающего: пауза или темп ниже группы. */
   readonly lagReason?: 'pause' | 'pace';
-  /** Медиана минут на шаг; нет — шагов со временем нет. */
+  /** Медиана минут на шаг (карточка `getStudentProgress`); нет — шагов со временем нет. */
   readonly median?: number;
-  /** Преобладающая категория времени на шаг; нет — категории нет. */
+  /** Преобладающая категория времени на шаг (карточка `getStudentProgress`); нет — категории нет. */
   readonly category?: { readonly emoji: string; readonly name: string };
   /** Расчёты записи для `getStudentProgress`. */
   readonly detail?: StudentDetail;
@@ -92,6 +117,17 @@ const STATUS_OF: Readonly<Record<Standing, StudentStatus>> = {
 };
 
 const T0 = Date.UTC(2026, 7, 26, 10);
+
+/** Отзыв о человеке: содержимое экрана не интересует, важно число. */
+const reviewOf = (n: number): ReviewSnapshot => ({
+  reviewId: `00000000-0000-4000-8000-0000000a${String(n).padStart(4, '0')}`,
+  scopeId: '00000000-0000-4000-8000-0000000b0001',
+  campaignId: `00000000-0000-4000-8000-0000000c${String(n).padStart(4, '0')}`,
+  authorId: '00000000-0000-4000-8000-0000000a0002',
+  direction: 'mentor_student',
+  text: `Отзыв ${n}`,
+  createdAt: T0,
+});
 
 /** Запись студента мира по номеру (с нуля). */
 export const studentRecordOf = (i: number): string =>
@@ -159,6 +195,11 @@ export class StudentsWorld extends StreamsWorld {
   private readonly from = new Map<string, number>();
   /** `getStudentProgress` отвечает записью без расчётов по снимку потока. */
   private withoutCalc = false;
+  /** Участия человека для `getUserStudy`: номера записей в порядке домена. */
+  private userStudyOrder: readonly number[] = [];
+  private userStudySummary: UserStudySummary | undefined;
+  /** Достижения человека для `ProfileAchievements`: потоков ведёт, курсов и модулей написал. */
+  private achievements = { mentored: 0, courses: 0, modules: 0 };
 
   /**
    * Студенты потока `streamId` в порядке ответа `getStreamProgress`; записи
@@ -177,6 +218,25 @@ export class StudentsWorld extends StreamsWorld {
   /** Расчётов по снимку потока нет: `getStudentProgress` отдаёт одну запись. */
   withoutProgressCalc(): this {
     this.withoutCalc = true;
+    return this;
+  }
+
+  /**
+   * Участия человека — записи по номерам (`no`) в порядке ответа `getUserStudy`
+   * (живые первыми, затем свежие — порядок домена мир не пересчитывает) и итоги
+   * учёбы. Строка участия — только запись и поток.
+   */
+  withUserStudy(order: readonly number[], summary?: UserStudySummary): this {
+    this.userStudyOrder = order;
+    this.userStudySummary = summary;
+    return this;
+  }
+
+  /** Достижения человека: сколько потоков ведёт, курсов и модулей написал. */
+  withAchievements(
+    counts: Partial<{ mentored: number; courses: number; modules: number }>,
+  ): this {
+    this.achievements = { ...this.achievements, ...counts };
     return this;
   }
 
@@ -200,12 +260,73 @@ export class StudentsWorld extends StreamsWorld {
     kit.ucs.answer(GetUsersByIdsUcDef, (call) => {
       const { userIds } = call.input as { userIds: readonly string[] };
       const named = this.entries().flatMap(({ seed, no }) =>
-        seed.name !== undefined && userIds.includes(studentUserOf(no))
-          ? [studentProfileOf(no, seed.name)]
+        seed.name !== undefined &&
+        userIds.includes(studentUserOf(seed.user ?? no))
+          ? [studentProfileOf(seed.user ?? no, seed.name)]
           : [],
       );
       return ok([...named, ...this.requestProfiles(userIds)]);
     });
+    kit.ucs.answer(GetUserStudyUcDef, () =>
+      ok({
+        streams: this.userStudyOrder.map((no) => {
+          const entry = this.entries().find((item) => item.no === no);
+          return {
+            studentId: studentRecordOf(no),
+            streamId: entry?.streamId ?? '',
+          };
+        }),
+        ...(this.userStudySummary === undefined
+          ? {}
+          : { summary: this.userStudySummary }),
+      }),
+    );
+    kit.ucs.answer(ListReviewsAboutUcDef, (call) => {
+      const input = call.input as { userId: string; scopeId?: string };
+      const count = this.entries()
+        .filter(
+          ({ seed, no, streamId }) =>
+            studentUserOf(seed.user ?? no) === input.userId &&
+            (input.scopeId === undefined || input.scopeId === streamId),
+        )
+        .reduce((sum, { seed }) => sum + (seed.reviews ?? 0), 0);
+      return ok({
+        reviews: Array.from({ length: count }, (_, n) => reviewOf(n)),
+      });
+    });
+    kit.ucs.answer(ListStreamsUcDef, (call) => {
+      const input = call.input as { mentorId?: string; status?: string };
+      if (input.mentorId === undefined) {
+        return ok(
+          [...this.streams.values()].filter(
+            (stream) =>
+              input.status === undefined || stream.status === input.status,
+          ),
+        );
+      }
+      return ok(
+        Array.from({ length: this.achievements.mentored }, (_, n) => ({
+          uuid: `mentored-${n}`,
+        })),
+      );
+    });
+    kit.ucs.answer(ListCoursesUcDef, () =>
+      ok(
+        Array.from({ length: this.achievements.courses }, (_, n) => ({
+          uuid: `course-${n}`,
+          title: `Курс ${n + 1}`,
+          moduleIds: [],
+        })),
+      ),
+    );
+    kit.ucs.answer(ListModulesUcDef, () =>
+      ok(
+        Array.from({ length: this.achievements.modules }, (_, n) => ({
+          uuid: `module-${n}`,
+          title: `Модуль ${n + 1}`,
+        })),
+      ),
+    );
     kit.ucs.answer(GetStudentProgressUcDef, (call) => {
       const { studentId } = call.input as { studentId: string };
       const entry = this.entries().find(
@@ -245,7 +366,7 @@ export class StudentsWorld extends StreamsWorld {
     const percent = seed.percent ?? 50;
     return {
       studentId: studentRecordOf(no),
-      userId: studentUserOf(no),
+      userId: studentUserOf(seed.user ?? no),
       standing: seed.standing,
       progress: { completed: percent, total: 100, percent },
       lag: {
@@ -254,10 +375,6 @@ export class StudentsWorld extends StreamsWorld {
         hasActivity: seed.noActivity !== true,
         ...(seed.lagReason === undefined ? {} : { lagReason: seed.lagReason }),
       },
-      ...(seed.median === undefined ? {} : { medianTimeMinutes: seed.median }),
-      ...(seed.category === undefined
-        ? {}
-        : { dominantCategory: { ...seed.category, count: 1 } }),
     };
   }
 
@@ -269,8 +386,8 @@ export class StudentsWorld extends StreamsWorld {
     return {
       uuid: studentRecordOf(no),
       streamId,
-      userId: studentUserOf(no),
-      enrolledAt: T0,
+      userId: studentUserOf(seed.user ?? no),
+      enrolledAt: seed.enrolledAt ?? T0,
       status,
       currentStepId: '00000000-0000-4000-8000-0000000e0002',
       steps: [],
@@ -306,6 +423,10 @@ export class StudentsWorld extends StreamsWorld {
       module,
       projects: progressOf(detail.projects ?? { completed: 1, total: 4 }),
       awaitsOutcome: seed.standing === 'awaiting_outcome',
+      ...(seed.graduatedAt === undefined
+        ? {}
+        : { graduatedAt: seed.graduatedAt }),
+      ...(seed.studyMs === undefined ? {} : { studyMs: seed.studyMs }),
       card: {
         moduleProgress: module,
         ...(detail.project === undefined
@@ -321,6 +442,9 @@ export class StudentsWorld extends StreamsWorld {
           : { currentLesson: { title: detail.lesson } }),
         medianTimeMinutes: seed.median ?? null,
         timeCategories: category,
+        ...(seed.category === undefined
+          ? {}
+          : { dominantCategory: { ...seed.category, count: 1 } }),
         hoursSinceLastActivity: seed.hours ?? 0,
         lagLevel: this.lagLevelOf(seed),
         ...(seed.lagReason === undefined ? {} : { lagReason: seed.lagReason }),

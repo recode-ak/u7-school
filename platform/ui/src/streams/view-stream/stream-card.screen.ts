@@ -26,7 +26,7 @@ import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enroll
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
-import { StreamStudentsScreenDef } from '../view-stream-students/stream-students.screen';
+import { StudentCardScreenDef } from '../view-stream-students/student-card.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamEditScreenDef } from './stream-edit.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
@@ -119,7 +119,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       description:
         'Студенты потока: метрики и один студент с листанием, сравнение всех в таблице; видят все.',
       hint: 'Кто учится в потоке и как продвигается',
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },
     requests: {
       label: '📨 Заявки',

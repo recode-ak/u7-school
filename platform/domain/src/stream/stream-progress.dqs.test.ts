@@ -4,7 +4,7 @@ import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StreamProgressDqs } from './stream-progress.dqs';
 import { StudentAr } from './student/student.ar';
-import { closedSession, stored } from './student/student.fixture';
+import { stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 
 // Список студентов потока (`docs/stream.md` §8): `build(at)` —
@@ -101,38 +101,6 @@ describe('StreamProgressDqs.build: строки — состав строки', 
     const foreign = member(2, 'active', 1, 1, { streamId: OTHER_STREAM });
 
     expect(idsOf(member(1, 'active', 1), foreign)).toEqual([id(1)]);
-  });
-});
-
-describe('StreamProgressDqs.build: строки — темп', () => {
-  it('медиана минут на шаг и преобладающая категория — из `StudentProgressDqs`', () => {
-    const timed = member(1, 'active', 1, 1, {
-      steps: [
-        {
-          stepId: S1,
-          status: 'completed',
-          issuedAt: AT - HOUR - 3 * MIN,
-          completedAt: AT - HOUR,
-        },
-      ],
-      studySessions: [closedSession(AT - 2 * HOUR, AT, 'self')],
-    });
-
-    const [row] = rowsOf(timed);
-
-    expect(row?.medianTimeMinutes).toBe(3);
-    expect(row?.dominantCategory).toMatchObject({
-      emoji: '⚡',
-      name: 'Спринтер',
-      count: 1,
-    });
-  });
-
-  it('шаги вне занятий — времени нет: ни медианы, ни категории', () => {
-    const [row] = rowsOf(member(1, 'active', 2, 1));
-
-    expect(row?.medianTimeMinutes).toBeUndefined();
-    expect(row?.dominantCategory).toBeUndefined();
   });
 });
 

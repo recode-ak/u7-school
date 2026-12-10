@@ -67,7 +67,7 @@
 - **Место:**
   - `platform/ui/src/courses/shared/browse-data.ts` — `PlaceFields`
   - `platform/ui/src/learning/shared/program-data.ts` — `ProgramPlace`
-  - `platform/ui/src/streams/view-stream-students/stream-students.screen.ts` — `place` карточки студентов; позиция и соседи в данных экрана описаны трижды
+  - `platform/ui/src/streams/view-stream-students/student-card.screen.ts` — `place` карточки студента; позиция и соседи в данных экрана описаны трижды
 - **Признак:** `export const PlaceFields = |export const ProgramPlace = |^    place: v\.optional\(`
 - **Корень:** `platform/ui/src/**`
 - **Причина:** найдено ревью Ф4б трека `mentoring-dmg-ui` (2026-12-07): листание (`ListPlace`, `PlaceData` в `frontend/app`) общее, а схема места в описании экрана — своя у каждого модуля UI. Вынос — общая схема рядом с описанием набора (`platform/ui/src/shared`) и правка трёх экранов со снимками, вне объёма фазы.
@@ -132,9 +132,9 @@
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
 
 ### C-DEBT-83: карточка отзыва собирается трижды, листание отзывов школы — своё
-- **Место:** `frontend/profile/logic/src/view-profile/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
+- **Место:** `frontend/profile/logic/src/shared/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
 - **Признак:** `ReviewCard`
-- **Корень:** `frontend/profile/logic/src/view-profile/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
+- **Корень:** `frontend/profile/logic/src/shared/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
 - **Причина:** трек `my-profile_20261209`, Ф9 (Q-2 брифа `achievements` → А): сборка из `peer-review` модулю профиля недоступна (UI-30), вынос в общий код трогает `frontend/school` и `frontend/peer-review` соседнего трека `test-audit-u7`.
 - **Триггер:** четвёртая сборка карточки отзыва или правка листания отзывов школы (прежний триггер — слияние с `test-audit-u7` — сработал 2026-12-10; подходящего трека нет, Нурболат: пусть висит)
 - **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`

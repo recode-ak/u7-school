@@ -1,11 +1,16 @@
 import { GetUserUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson, Visible } from '@u7-scl/fe-app';
+import {
+  ProfileAchievements,
+  ProfilePerson,
+  ProfileWindows,
+  Visible,
+} from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
-  ProfileStudyScreenDef,
+  StudentCardScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -17,8 +22,6 @@ import {
 } from 'dmg-ui';
 import type { ProfileFacts } from '../profile-facts.types';
 import type { ProfileSubject } from '../profile-subject.types';
-import { ProfileAchievements } from './profile-achievements';
-import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileScreenDef;
 
@@ -35,8 +38,7 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
     rename: { done: () => ProfileScreenDef.exits.renamed.with() },
     settings: { done: () => ProfileSettingsScreenDef.at({}) },
     study: {
-      done: ({ data }) =>
-        ProfileStudyScreenDef.at({ userId: data.person.uuid, page: 0 }),
+      done: ({ data }) => StudentCardScreenDef.at({ userId: data.person.uuid }),
     },
     mentoring: {
       done: ({ data }) =>

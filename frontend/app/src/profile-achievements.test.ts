@@ -7,10 +7,9 @@ import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
 } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
 import { CoreErrors, err, ok } from 'dmg-core';
-import { OWNER, studyRow } from '../profile-world.test-kit';
 import { ProfileAchievements } from './profile-achievements';
+import { ReadStub } from './read-stub.test-kit';
 
 // Достижения человека — единственный владелец правил: какие виды по каким
 // источникам и в каком порядке (студент, ментор, автор — не порядок нахождения;
@@ -19,6 +18,14 @@ import { ProfileAchievements } from './profile-achievements';
 // (источники пропущенного вида не читаются), сколько участий за каждым видом
 // (сводка карточки). Карточка и окна проверяют только, что берут достижения
 // отсюда.
+
+const OWNER = '00000000-0000-4000-8000-0000000c0001';
+
+/** Участие номер `n`: запись и поток. */
+const studyRow = (n: number) => ({
+  studentId: `00000000-0000-4000-8000-0000000d${String(n).padStart(4, '0')}`,
+  streamId: `00000000-0000-4000-8000-0000000e${String(n).padStart(4, '0')}`,
+});
 
 const NONE = { student: false, mentor: false, courses: false, modules: false };
 

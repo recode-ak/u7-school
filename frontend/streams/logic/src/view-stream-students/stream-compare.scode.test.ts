@@ -405,9 +405,9 @@ describe('сравнение — переходы и состояния', () => 
     const toPlain = await act(plain, 'toStudents');
     const toShown = await act(shown, 'toStudents');
 
-    expect(toPlain).toEqual(movedTo('streamStudents', { streamId: STREAM }));
+    expect(toPlain).toEqual(movedTo('studentCard', { streamId: STREAM }));
     expect(toShown).toEqual(
-      movedTo('streamStudents', { streamId: STREAM, showLeft: true }),
+      movedTo('studentCard', { streamId: STREAM, showLeft: true }),
     );
   });
 

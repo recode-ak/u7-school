@@ -4,31 +4,34 @@
 
 Вид: Сторис (`story`) · id: `openSchoolUi/streams/viewStreamStudents`
 
-Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием и итогами потока, таблица сравнения с сортировками; открывает прогресс, итог и историю шагов студента или возвращается к потоку.
+Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием — по потоку (с итогами потока) или по человеку (с итогами его учёбы), таблица сравнения с сортировками; открывает прогресс, итог, историю шагов и отзывы о студенте или возвращается к потоку.
 
 Код: `platform/ui/src/streams/view-stream-students/view-stream-students.story.ts`
 
 ## Вход
 
-- Старт: [👥 Студенты](streamStudents.md)
-- Уведомление [Новый студент](studentEnrolled.md), событие [Студент зачислен](../../open-school/stream/events.md#student/enrolled) → [👥 Студенты](streamStudents.md)
-- Действие [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [✅ Пройден](../mentoring/studentOutcome.md#advanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [❌ Не пройден](../mentoring/studentOutcome.md#unfinished) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [👥 Студенты](../profile/profileMentoring.md#students) на экране [🧭 Менторство](../profile/profileMentoring.md) → [👥 Студенты](streamStudents.md)
-- Действие [👥 Студенты](streamCard.md#students) на экране [Карточка потока](streamCard.md) → [👥 Студенты](streamStudents.md)
+- Старт: [🎓 Карточка студента](studentCard.md)
+- Уведомление [Новый студент](studentEnrolled.md), событие [Студент зачислен](../../open-school/stream/events.md#student/enrolled) → [🎓 Карточка студента](studentCard.md)
+- Действие [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [✅ Пройден](../mentoring/studentOutcome.md#advanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [❌ Не пройден](../mentoring/studentOutcome.md#unfinished) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [🎓 Студенчество](../profile/profile.md#study) на экране [👤 Профиль](../profile/profile.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [🎓 Студенчество](../profile/profileAuthoring.md#study) на экране [✍️ Авторство](../profile/profileAuthoring.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [👥 Студенты](../profile/profileMentoring.md#students) на экране [🧭 Менторство](../profile/profileMentoring.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [🎓 Студенчество](../profile/profileMentoring.md#study) на экране [🧭 Менторство](../profile/profileMentoring.md) → [🎓 Карточка студента](studentCard.md)
+- Действие [👥 Студенты](streamCard.md#students) на экране [Карточка потока](streamCard.md) → [🎓 Карточка студента](studentCard.md)
 
 ## Переходы
 
-- [📋 Сравнение студентов](streamCompare.md) → [👥 Студенты](streamStudents.md) (⬅️ К студентам)
-- [👥 Студенты](streamStudents.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [👤 Профиль](../profile/profile.md) (👤 Профиль), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [👥 Студенты](streamStudents.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
+- [📋 Сравнение студентов](streamCompare.md) → [🎓 Карточка студента](studentCard.md) (⬅️ К студентам)
+- [🎓 Карточка студента](studentCard.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [👤 Профиль](../profile/profile.md) (👤 Профиль), [✍️ Авторство](../profile/profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](../profile/profileMentoring.md) (🧭 Менторство), [📥 Отзывы](../profile/profileReviews.md) (📥 Отзывы), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [🎓 Карточка студента](studentCard.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
 
 ## Связи
 
-- → Включает: [📋 Сравнение студентов](streamCompare.md), [👥 Студенты](streamStudents.md)
-- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
+- → Включает: [📋 Сравнение студентов](streamCompare.md), [🎓 Карточка студента](studentCard.md)
+- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Авторство человека](../profile/viewAuthoring.md), [Менторство человека](../profile/viewMentoring.md), [Профиль](../profile/viewProfile.md), [Отзывы о человеке](../profile/viewReviews.md), [Поток](viewStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Итог студента](../mentoring/setStudentOutcome.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 

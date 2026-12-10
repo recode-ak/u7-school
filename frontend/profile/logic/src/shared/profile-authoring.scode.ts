@@ -8,11 +8,16 @@ import {
   ListStreamsUcDef,
   type StreamView,
 } from '@u7-scl/domain/stream/contract';
-import { PageWindow, Visible } from '@u7-scl/fe-app';
+import {
+  PageWindow,
+  ProfileAchievements,
+  ProfileWindows,
+  Visible,
+} from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-  ProfileStudyScreenDef,
+  StudentCardScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -22,8 +27,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { ProfileAchievements } from './profile-achievements';
-import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileAuthoringScreenDef;
 type Item = NonNullable<DataOf<Screen>['item']>;
@@ -55,8 +58,7 @@ export class ProfileAuthoringScreenCode extends ScreenCode<Screen> {
         }),
     },
     study: {
-      done: ({ params }) =>
-        ProfileStudyScreenDef.at({ userId: params.userId, page: 0 }),
+      done: ({ params }) => StudentCardScreenDef.at({ userId: params.userId }),
     },
     mentoring: {
       done: ({ params }) =>

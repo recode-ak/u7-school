@@ -85,14 +85,15 @@ export {
 export { MENTORING_STATUSES } from './profile/shared/mentoring-data';
 export { ParticipationVo } from './profile/shared/participation-data';
 export { PersonContactVo, PersonVo } from './profile/shared/person-data';
-export { StudyOutcomeVo, StudyRowVo } from './profile/shared/study-data';
+export { ProfileAuthoringScreenDef } from './profile/shared/profile-authoring.screen';
+export { ProfileMentoringScreenDef } from './profile/shared/profile-mentoring.screen';
+export { ProfileReviewsScreenDef } from './profile/shared/profile-reviews.screen';
 export { TIME_ZONE_DATA } from './profile/shared/time-zone-data';
+export { ViewAuthoringStoryDef } from './profile/view-authoring/view-authoring.story';
+export { ViewMentoringStoryDef } from './profile/view-mentoring/view-mentoring.story';
 export { ProfileScreenDef } from './profile/view-profile/profile.screen';
-export { ProfileAuthoringScreenDef } from './profile/view-profile/profile-authoring.screen';
-export { ProfileMentoringScreenDef } from './profile/view-profile/profile-mentoring.screen';
-export { ProfileReviewsScreenDef } from './profile/view-profile/profile-reviews.screen';
-export { ProfileStudyScreenDef } from './profile/view-profile/profile-study.screen';
 export { ViewProfileStoryDef } from './profile/view-profile/view-profile.story';
+export { ViewReviewsStoryDef } from './profile/view-reviews/view-reviews.story';
 export { FillQuestionnaireStoryDef } from './questionnaire/fill-questionnaire/fill-questionnaire.story';
 export { QuestionnaireScreenDef } from './questionnaire/fill-questionnaire/questionnaire.screen';
 export { QuestionnaireClosedNotificationDef } from './questionnaire/fill-questionnaire/questionnaire-closed.notification';
@@ -160,6 +161,6 @@ export { StreamEditScreenDef } from './streams/view-stream/stream-edit.screen';
 export { StreamLeftScreenDef } from './streams/view-stream/stream-left.screen';
 export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
 export { StreamCompareScreenDef } from './streams/view-stream-students/stream-compare.screen';
-export { StreamStudentsScreenDef } from './streams/view-stream-students/stream-students.screen';
+export { StudentCardScreenDef } from './streams/view-stream-students/student-card.screen';
 export { ViewStreamStudentsStoryDef } from './streams/view-stream-students/view-stream-students.story';
 // gen:exports

@@ -112,7 +112,6 @@ describe('профиль — чья карточка и чьи действия'
   );
 
   test.each([
-    ['study', 'profileStudy'],
     ['mentoring', 'profileMentoring'],
     ['authoring', 'profileAuthoring'],
   ] as const)(
@@ -125,6 +124,14 @@ describe('профиль — чья карточка и чьи действия'
       expect(outcome).toEqual(movedTo(screenName, { userId: OWNER, page: 0 }));
     },
   );
+
+  test('окно «study» — карточка студента по человеку (вход Б): адрес — только userId человека карточки, без страницы и потока', async () => {
+    const screen = await open(fullWorld().kit(), VIEWER, OWNER);
+
+    const outcome = await screen.act({ action: 'study', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('studentCard', { userId: OWNER }));
+  });
 
   test('строки одинаковы: данные владельца и чужого равны по всем полям, кроме owner', async () => {
     const own = await open(fullWorld().kit(), OWNER);

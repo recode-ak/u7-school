@@ -411,7 +411,7 @@ describe('карточка потока — переходы и выходы', (
       trace,
     });
 
-    expect(outcome).toEqual(movedTo('streamStudents', { streamId: STREAM }));
+    expect(outcome).toEqual(movedTo('studentCard', { streamId: STREAM }));
   });
 
   test('«Записаться» — переход на экран записи этого потока: адрес — только поток, счёта попыток в нём нет', async () => {

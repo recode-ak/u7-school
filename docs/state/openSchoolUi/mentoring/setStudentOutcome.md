@@ -12,11 +12,11 @@
 
 - Старт: [🎯 Итог](studentOutcome.md)
 - Действие [🎯 Итог](../learning/studyProgress.md#result) на экране [📊 Прогресс студента](../learning/studyProgress.md) → [🎯 Итог](studentOutcome.md)
-- Действие [🎯 Итог](../streams/streamStudents.md#result) на экране [👥 Студенты](../streams/streamStudents.md) → [🎯 Итог](studentOutcome.md)
+- Действие [🎯 Итог](../streams/studentCard.md#result) на экране [🎓 Карточка студента](../streams/studentCard.md) → [🎯 Итог](studentOutcome.md)
 
 ## Переходы
 
-- [🎯 Итог](studentOutcome.md) → [👥 Студенты](../streams/streamStudents.md) (⛔ Снять с учёбы, ✅ Пройден, 🟡 Пройден, но не освоен, ⬅️ К студенту, ❌ Не пройден)
+- [🎯 Итог](studentOutcome.md) → [🎓 Карточка студента](../streams/studentCard.md) (⛔ Снять с учёбы, ✅ Пройден, 🟡 Пройден, но не освоен, ⬅️ К студенту, ❌ Не пройден)
 
 ## Связи
 

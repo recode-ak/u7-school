@@ -359,15 +359,9 @@ describe('окно «Менторство» — действия карточк�
 
     expect(available(own)).toContain('students');
     expect(available(foreign)).not.toContain('students');
-    expect(
-      await own.act({ action: 'students', revision: 1, trace }),
-    ).toMatchObject({
-      kind: 'moved',
-      address: {
-        screen: expect.stringMatching(/\/(studentCard|streamStudents)$/),
-        params: { streamId: streamIdOf(2) },
-      },
-    });
+    expect(await own.act({ action: 'students', revision: 1, trace })).toEqual(
+      movedTo('studentCard', { streamId: streamIdOf(2) }),
+    );
   });
 
   test('«Поток» — на карточку потока; виден всегда, когда карточка есть', async () => {
@@ -403,6 +397,19 @@ describe('окно «Менторство» — кнопки других око
 
     expect(available(screen)).toEqual(
       expect.arrayContaining(['study', 'authoring']),
+    );
+  });
+
+  test('«Студенчество» — карточка студента по человеку (вход Б): адрес — только userId', async () => {
+    const screen = await open(
+      new ProfileWorld()
+        .withMentoring(rowsOf(1))
+        .withStudy([studyRow(1)])
+        .kit(),
+    );
+
+    expect(await screen.act({ action: 'study', revision: 1, trace })).toEqual(
+      movedTo('studentCard', { userId: OWNER }),
     );
   });
 
