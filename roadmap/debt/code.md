@@ -4,7 +4,7 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-88
+**Последний выданный ID:** C-DEBT-90
 
 ---
 
@@ -170,3 +170,19 @@
 - **Причина:** прод его не импортирует — это оракул теста конвертера, ему место в `tests/helpers/`; найдено аудитом Ф8 трека `test-audit-u7` (2026-12-10), перенос — правка раскладки вне аудита
 - **Триггер:** следующая правка `runners/u7-bot/src/shared/markdown.ts`
 - **Критерий снятия:** валидатор в `runners/u7-bot/tests/helpers/`, в `src/` его нет; ссылки в комментариях `markdown.ts` — на новое место
+
+### C-DEBT-89: подсчёт шагов снимка модуля — две копии в `stream`
+- **Место:** `platform/domain/src/stream/student-progress.dqs.ts` — `countSteps`; `platform/domain/src/stream/course-usage.dqs.ts` — `CourseUsageDqs.stepsOf`
+- **Признак:** `function countSteps\(snapshot: ContentSnapshot\)`
+- **Корень:** `platform/domain/src/stream/**`
+- **Причина:** правило «что считать шагом снимка» (сумма `stepIds` всех уроков) принадлежит типу `ContentSnapshot` модуля `course`, а у него только схема `ContentSnapshotVo` без класса; появилось в Ф3 трека `profile-cards_20261210` (2026-12-10) вторым читателем, вынос — новый класс домена `course` вне объёма трека
+- **Триггер:** третий читатель числа шагов снимка или правка `content-snapshot.ts`
+- **Критерий снятия:** подсчёт — метод класса снимка в `platform/domain/src/course/`, обе копии в `stream` его вызывают; тест класса
+
+### C-DEBT-90: зона школы на экране «🕐 Часовой пояс» — первая строка списка городов
+- **Место:** `frontend/profile/logic/src/time-zone-choices.ts` — `TimeZoneChoices.school` берёт первую строку `TIME_ZONE_DATA`
+- **Признак:** `const \[first\] = TIME_ZONE_DATA`
+- **Корень:** `frontend/profile/**`
+- **Причина:** настоящая зона школы — `School.timeZone` (`runners/assembly/src/school/school.ts`, D-90), но экрану профиля её не передавали; Ф5 трека `profile-cards_20261210` (2026-12-10) провела `schoolName` в коды профиля, зона — следующий шаг тем же путём (ревью Ф4)
+- **Триггер:** вторая школа или правка списка `TIME_ZONE_DATA`, при которой Уральск перестаёт быть первым
+- **Критерий снятия:** зона школы приходит в коды профиля рядом с `schoolName`; `TimeZoneChoices.school` не читает порядок списка; тест «школа не первая в списке»
