@@ -329,7 +329,7 @@ export class StudentProgressDqs {
    */
   computeStudentCard(lag?: LagInfo): StudentCard {
     const position = this.stepPosition(this.student.currentStepId());
-    const { medianMinutes } = this.computeAvgTime();
+    const { medianMinutes, dominant } = this.computeAvgTime();
     return {
       moduleProgress: this.computeProgress(),
       currentProject: position
@@ -347,6 +347,7 @@ export class StudentProgressDqs {
       lagLevel: lag?.lagLevel ?? 'on_track',
       lagReason: lag?.lagReason,
       hasActivity: lag?.hasActivity ?? false,
+      ...(dominant ? { dominantCategory: dominant } : {}),
       sessions: this.student.sessionStats(),
     };
   }

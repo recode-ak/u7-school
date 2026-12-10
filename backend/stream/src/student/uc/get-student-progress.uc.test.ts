@@ -6,7 +6,9 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { GetStudentProgressUc } from './get-student-progress.uc';
 import {
+  anonymous,
   closedSession,
+  DAY,
   done,
   issued,
   MINUTE,
@@ -16,6 +18,7 @@ import {
   STEP_1,
   STEP_2,
   STUDENT,
+  stranger,
   streamOf,
   studentState,
   T0,
@@ -210,5 +213,50 @@ describe('GetStudentProgressUc — дни в обучении (days)', () => {
     env.seedStudents(studentState('active', { enrolledAt: ENROLLED }));
 
     expect(expectOk(await ask()).progress?.days).toBe(2);
+  });
+});
+
+// Данные карточки студента (С2): время, выпуск и преобладающая категория.
+// Правила расчёта — `StudentProgressDqs` и `StudentAr.graduatedAt`; здесь —
+// что UC их отдаёт и кому.
+
+describe('GetStudentProgressUc — данные карточки студента', () => {
+  /** Шаг за 5 минут внутри занятия: «Вдумчивый», медиана 5. */
+  const timedSteps = () =>
+    studentState('active', {
+      steps: [done(STEP_1, T0, T0 + 5 * MINUTE)],
+      studySessions: [closedSession(T0 - MINUTE, T0 + 60 * MINUTE, 'self')],
+    });
+
+  it('progress.studyMs — сумма времени на шагах; нет времени — поля нет', async () => {
+    env.seedStudents(timedSteps());
+    expect(expectOk(await ask()).progress?.studyMs).toBe(5 * MINUTE);
+
+    env.seedStudents(studentState('active', { steps: [issued(STEP_1)] }));
+    const bare = expectOk(await ask()).progress;
+    expect(bare).toBeDefined();
+    expect(bare && 'studyMs' in bare).toBe(false);
+  });
+
+  it('progress.graduatedAt — момент выпуска у выпускника; у живого и ушедшего поля нет', async () => {
+    env.seedStudents(studentState('advanced', { completedAt: T0 + DAY }));
+    expect(expectOk(await ask()).progress?.graduatedAt).toBe(T0 + DAY);
+
+    for (const status of ['active', 'abandoned'] as const) {
+      env.seedStudents(studentState(status));
+      const progress = expectOk(await ask()).progress;
+      expect(progress).toBeDefined();
+      expect(progress && 'graduatedAt' in progress).toBe(false);
+    }
+  });
+
+  it('прогресс «всё всем»: чужую запись читают посторонний user и guest, с типичным временем и категорией', async () => {
+    env.seedStudents(timedSteps());
+
+    for (const caller of [stranger, anonymous]) {
+      const card = expectOk(await ask({}, caller)).progress?.card;
+      expect(card?.medianTimeMinutes).toBe(5);
+      expect(card?.dominantCategory).toMatchObject({ name: 'Вдумчивый' });
+    }
   });
 });

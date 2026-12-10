@@ -56,6 +56,16 @@ export const GetStudentProgressUcDef = UseCaseDef.define({
               'Дней в обучении по дням школы: от дня зачисления (первый день) до конца участия, у живой записи — до сегодня; у заявки и отклонённой — нет',
             ),
           ),
+          studyMs: v.pipe(
+            v.optional(F.int('Время на шагах, мс')),
+            v.description(
+              'Сумма времени в занятиях по шагам; данных о времени нет — поля нет',
+            ),
+          ),
+          graduatedAt: v.pipe(
+            v.optional(F.timestamp('Момент выпуска')),
+            v.description('Момент выпуска; у живой и ушедшей записи поля нет'),
+          ),
           card: StudentCardVo,
           tree: NavigationTreeVo,
           step: v.optional(

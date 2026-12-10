@@ -56,6 +56,8 @@ export class GetStudentProgressUc extends UseCaseFromDef<
       .find((row) => row.studentId === student.uuid);
 
     const dqs = new StudentProgressDqs(stream.view().contentSnapshot, student);
+    const studyMs = dqs.studyTime();
+    const graduatedAt = student.graduatedAt();
     return ok({
       student: view,
       progress: {
@@ -63,6 +65,8 @@ export class GetStudentProgressUc extends UseCaseFromDef<
         projects: dqs.computeStreamProjectProgress(),
         awaitsOutcome: dqs.awaitsOutcome(),
         days: dqs.daysInStudy(new SchoolDay(schoolZone), this.now()),
+        ...(studyMs === undefined ? {} : { studyMs }),
+        ...(graduatedAt === undefined ? {} : { graduatedAt }),
         card: dqs.computeStudentCard(lag),
         tree: dqs.buildNavigationTree(),
         step:

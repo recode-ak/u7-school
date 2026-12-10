@@ -360,6 +360,23 @@ describe('StudentProgressDqs.computeStudentCard', () => {
     expect(card.hasActivity).toBe(false);
   });
 
+  it('dominantCategory — тот же computeAvgTime().dominant, что у строки списка', () => {
+    const student = timed([done(A, 2)], WHOLE);
+    const card = dqs(student).computeStudentCard();
+    expect(card.dominantCategory).toMatchObject({
+      emoji: '⚡',
+      name: 'Спринтер',
+    });
+    expect(card.dominantCategory).toEqual(
+      dqs(student).computeAvgTime().dominant ?? undefined,
+    );
+  });
+
+  it('нет шагов со временем — dominantCategory нет (поля нет)', () => {
+    const card = dqs(timed([open(A)], WHOLE)).computeStudentCard();
+    expect('dominantCategory' in card).toBe(false);
+  });
+
   it('текущего шага нет в снимке — без проекта и урока', () => {
     const card = dqs(
       studentOf([], { currentStepId: UNKNOWN }),

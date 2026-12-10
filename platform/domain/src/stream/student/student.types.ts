@@ -289,6 +289,12 @@ export const StudentCardVo = v.pipe(
         'Была ли активность; false — часы 0 не означают «только что»',
       ),
     ),
+    dominantCategory: v.pipe(
+      v.optional(TimeCategoryVo),
+      description(
+        'Преобладающая категория времени на шаг; шагов со временем нет — поля нет',
+      ),
+    ),
     sessions: SessionStatsVo,
   }),
   description('Карточка студента'),
