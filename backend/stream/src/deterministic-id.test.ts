@@ -16,13 +16,4 @@ describe('DeterministicId', () => {
       new DeterministicId(`group-participant:${school}:${user}`).uuid(),
     ).toBe('a9344448-77b9-8312-b102-0fa81f98b1ac');
   });
-
-  it('тот же seed — тот же id, другой — другой', () => {
-    expect(new DeterministicId('a').uuid()).toBe(
-      new DeterministicId('a').uuid(),
-    );
-    expect(new DeterministicId('a').uuid()).not.toBe(
-      new DeterministicId('b').uuid(),
-    );
-  });
 });

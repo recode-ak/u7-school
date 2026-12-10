@@ -4,7 +4,7 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   approvedBy,
   makeEnv,
@@ -12,8 +12,7 @@ import {
 } from '../../group-participant/group-participant-uc.fixture';
 import { ListGroupExclusionsUc } from './list-group-exclusions.uc';
 import {
-  mentor,
-  OTHER_STREAM,
+  type mentor,
   REQ,
   STUDENT,
   studentState,
@@ -103,19 +102,6 @@ describe('ListGroupExclusionsUc', () => {
     expect(expectOk(await ask())).toEqual([]);
   });
 
-  it('ушёл, но выпускник другого потока (тема не удалена) — пусто', async () => {
-    env.seedStudents(
-      studentState('abandoned'),
-      studentState('advanced', {
-        uuid: OTHER_STUDENT,
-        streamId: OTHER_STREAM,
-        completionDetails: { nextPreference: 'undecided' },
-      }),
-    );
-
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
   it('запись убрана организатором при пересмотре выпускников — исключение: выпуск основания больше не держит', async () => {
     env.seedStudents(
       studentState('advanced', {
@@ -127,15 +113,5 @@ describe('ListGroupExclusionsUc', () => {
     expect(expectOk(await ask())).toEqual([
       { community: STUDENT_GROUP_KEY, person: USER },
     ]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    const res = await ask(STUDENT, mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

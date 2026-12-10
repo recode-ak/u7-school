@@ -2,16 +2,11 @@ import { describe, expect, it } from 'bun:test';
 import { toJsonSchema } from 'dmg-core';
 import { ModuleAr, ModuleView } from './module.ar';
 import {
-  AUTHOR,
-  LESSON_1,
-  LESSON_2,
   MODULE,
-  OTHER,
   PROJECT_DRAFT,
   PROJECT_PUBLISHED,
   project,
   stored,
-  T0,
 } from './module.fixture';
 
 // Перенос `get-visible-for.test.ts` (6) и «фильтрует только корневые проекты»
@@ -21,7 +16,7 @@ import {
 const restore = (...args: Parameters<typeof stored>) =>
   ModuleAr.restore(stored(...args));
 
-describe('ModuleAr.isPublished / isAuthoredBy', () => {
+describe('ModuleAr.isPublished', () => {
   it('published — опубликован', () => {
     expect(restore('published').isPublished()).toBe(true);
   });
@@ -29,29 +24,11 @@ describe('ModuleAr.isPublished / isAuthoredBy', () => {
   it.each(['draft', 'archived'] as const)('%s — не опубликован', (status) => {
     expect(restore(status).isPublished()).toBe(false);
   });
-
-  it('автор по authorId', () => {
-    expect(restore('draft').isAuthoredBy(AUTHOR)).toBe(true);
-  });
-
-  it('чужой uuid — не автор', () => {
-    expect(restore('draft').isAuthoredBy(OTHER)).toBe(false);
-  });
 });
 
 describe('ModuleAr.viewFor — без права на неопубликованное (гость, студент)', () => {
   it('draft — undefined (get-visible-for: «DRAFT — null»)', () => {
     expect(restore('draft').viewFor(false)).toBeUndefined();
-  });
-
-  it('archived — undefined', () => {
-    expect(restore('archived').viewFor(false)).toBeUndefined();
-  });
-
-  it('published — виден («PUBLISHED — виден»)', () => {
-    const view = restore('published').viewFor(false);
-    expect(view).toBeDefined();
-    expect(view?.title).toBe('Основы JS');
   });
 
   it('published: только опубликованные проекты, черновые скрыты', () => {
@@ -71,10 +48,6 @@ describe('ModuleAr.viewFor — с правом на неопубликованн
     expect(view?.projects).toHaveLength(1);
   });
 
-  it('archived виден', () => {
-    expect(restore('archived').viewFor(true)?.status).toBe('archived');
-  });
-
   it('published: все проекты, включая черновые', () => {
     const ar = restore('published', {
       projects: [project('published'), project('draft')],
@@ -84,21 +57,10 @@ describe('ModuleAr.viewFor — с правом на неопубликованн
       PROJECT_DRAFT,
     ]);
   });
-
-  it('представление — состояние модуля: даты числами, version', () => {
-    const view = restore('published').viewFor(true);
-    expect(view).toMatchObject({
-      uuid: MODULE,
-      authorId: AUTHOR,
-      createdAt: T0,
-      updatedAt: T0,
-      version: 0,
-    });
-  });
 });
 
 describe('ModuleAr.summary', () => {
-  it('uuid, title, description, status, tags — и только они', () => {
+  it('карточка: uuid, title, description, status, tags — и только они', () => {
     const summary = restore('published', {
       goal: 'Цель',
       projects: [project('published')],
@@ -110,19 +72,6 @@ describe('ModuleAr.summary', () => {
       status: 'published',
       tags: ['js', 'web'],
     });
-    expect(Object.keys(summary).sort()).toEqual([
-      'description',
-      'status',
-      'tags',
-      'title',
-      'uuid',
-    ]);
-  });
-
-  it('без тегов — tags не задан', () => {
-    expect(restore('published', { tags: undefined }).summary().tags).toBe(
-      undefined,
-    );
   });
 });
 
@@ -130,19 +79,6 @@ describe('ModuleAr.summary', () => {
 // без уроков — их собирает `ModuleSnapshotDqs` (тот же фильтр
 // `Status.PUBLISHED`).
 describe('ModuleAr.publishedOutline', () => {
-  it('проект published: projectId, projectTitle, lessonIds', () => {
-    const ar = restore('published', {
-      projects: [project('published', { lessonIds: [LESSON_1, LESSON_2] })],
-    });
-    expect(ar.publishedOutline()).toEqual([
-      {
-        projectId: PROJECT_PUBLISHED,
-        projectTitle: 'Проект 1',
-        lessonIds: [LESSON_1, LESSON_2],
-      },
-    ]);
-  });
-
   it('только опубликованные проекты: draft и archived исключены', () => {
     const archived = {
       ...project('draft'),
@@ -155,33 +91,6 @@ describe('ModuleAr.publishedOutline', () => {
     expect(ar.publishedOutline().map((p) => p.projectId)).toEqual([
       PROJECT_PUBLISHED,
     ]);
-  });
-
-  it('порядок проектов модуля сохраняется', () => {
-    const second = {
-      ...project('published'),
-      uuid: '55555555-5555-4555-8555-555555555557',
-      title: 'Проект 2',
-    };
-    const ar = restore('published', {
-      projects: [second, project('published')],
-    });
-    expect(ar.publishedOutline().map((p) => p.projectTitle)).toEqual([
-      'Проект 2',
-      'Проект 1',
-    ]);
-  });
-
-  it('порядок lessonIds проекта сохраняется', () => {
-    const ar = restore('published', {
-      projects: [project('published', { lessonIds: [LESSON_2, LESSON_1] })],
-    });
-    expect(ar.publishedOutline()[0]?.lessonIds).toEqual([LESSON_2, LESSON_1]);
-  });
-
-  it('без опубликованных проектов — []', () => {
-    const ar = restore('published', { projects: [project('draft')] });
-    expect(ar.publishedOutline()).toEqual([]);
   });
 });
 

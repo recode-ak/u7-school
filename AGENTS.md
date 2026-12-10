@@ -20,6 +20,7 @@
 | что есть в коде | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
 | как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
+| как и чем тестировать X, что не повторять в тесте | скил `architecture` → скил пакета → пирамида (`testing.md` пакета: `node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`) |
 
 ## Код и платформа
 
@@ -51,5 +52,5 @@
 <!-- dmg-core:begin -->
 ## Фреймворк dmg-core
 
-Модули пишутся на `dmg-core@0.18.0`. Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; перед работой с модулем загрузи скил `dmg-architecture`.
+Модули пишутся на `dmg-core@0.19.0`. Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; перед работой с модулем загрузи скил `dmg-architecture`.
 <!-- dmg-core:end -->

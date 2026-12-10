@@ -16,7 +16,7 @@ type Loaded = { readonly campaign: ReviewCampaignAr };
 type Input = ParsedInputOf<typeof GetCampaignRecipientsUcDef>;
 
 /**
- * Адресаты автора в окне (ФР-7): кампанию и отзывы автора добывает UC, роль и
+ * Адресаты автора в окне: кампанию и отзывы автора добывает UC, роль и
  * адресатов — Ar и `CampaignFactsDqs`. Автор — субъект вызова; кому не
  * положено — отказ Policy.
  */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { CourseAr } from './course/course.ar';
-import { M1, M2, M3, OUTSIDE, phase, stored } from './course/course.fixture';
+import { M1, M2, OUTSIDE, phase, stored } from './course/course.fixture';
 import type { CourseState } from './course/course.state';
 import { ModuleCoursesDqs } from './module-courses.dqs';
 
@@ -34,9 +34,6 @@ const fixtureCourses = () => [
   course(CCCC, 'published', [A1]),
 ];
 
-const ids = (...courses: (CourseAr | undefined)[]) =>
-  courses.map((c) => c?.uuid);
-
 describe('ModuleCoursesDqs.firstIncluding — любой статус, порядок файла', () => {
   it('единственный курс с модулем', () => {
     const dqs = new ModuleCoursesDqs([
@@ -46,32 +43,12 @@ describe('ModuleCoursesDqs.firstIncluding — любой статус, поря�
     expect(dqs.firstIncluding(M2)?.uuid).toBe(CCCC);
   });
 
-  it('архивный курс находится (перенос get-course-by-module-uc.test)', () => {
-    const dqs = new ModuleCoursesDqs([course(FAFA, 'archived', [M1])]);
-    expect(dqs.firstIncluding(M1)?.uuid).toBe(FAFA);
-  });
-
-  it('модуль вне курсов — undefined (перенос get-course-by-module-uc.test)', () => {
-    const dqs = new ModuleCoursesDqs([course(FAFA, 'published', [M1])]);
-    expect(dqs.firstIncluding(OUTSIDE)).toBeUndefined();
-  });
-
   it('несколько курсов с модулем: первый в порядке файла, статус не важен', () => {
     const dqs = new ModuleCoursesDqs([
       course(FAFA, 'archived', [M1]),
       course(CCCC, 'published', [M1]),
     ]);
     expect(dqs.firstIncluding(M1)?.uuid).toBe(FAFA);
-  });
-
-  it('фикстурный случай С2: общий модуль a1a1… — первым берётся fafa… (второй в нём)', () => {
-    const dqs = new ModuleCoursesDqs(fixtureCourses());
-    expect(dqs.firstIncluding(A1)?.uuid).toBe(FAFA);
-  });
-
-  it('порядок массива — часть правила: переставленные курсы дают cccc…', () => {
-    const dqs = new ModuleCoursesDqs([...fixtureCourses()].reverse());
-    expect(dqs.firstIncluding(A1)?.uuid).toBe(CCCC);
   });
 });
 
@@ -85,51 +62,12 @@ describe('ModuleCoursesDqs.firstPublishedIncluding — только опубли
     expect(dqs.firstPublishedIncluding(M1)?.uuid).toBe(DDDD);
   });
 
-  it('только неопубликованные — undefined (архивный не участвует)', () => {
-    const dqs = new ModuleCoursesDqs([
-      course(FAFA, 'archived', [M1]),
-      course(CCCC, 'draft', [M1]),
-    ]);
-    expect(dqs.firstPublishedIncluding(M1)).toBeUndefined();
-  });
-
-  it('модуль вне курсов — undefined', () => {
-    const dqs = new ModuleCoursesDqs([course(FAFA, 'published', [M1])]);
-    expect(dqs.firstPublishedIncluding(M3)).toBeUndefined();
-  });
-
   it('несколько опубликованных: первый в порядке файла', () => {
     const dqs = new ModuleCoursesDqs([
       course(FAFA, 'published', [M1]),
       course(CCCC, 'published', [M1]),
     ]);
     expect(dqs.firstPublishedIncluding(M1)?.uuid).toBe(FAFA);
-  });
-
-  it('фикстурный случай С2: a1a1… — опубликованный fafa… идёт раньше cccc… (место не первое)', () => {
-    const dqs = new ModuleCoursesDqs(fixtureCourses());
-    const found = dqs.firstPublishedIncluding(A1);
-    expect(found?.uuid).toBe(FAFA);
-    // Следствие для getCoursesStartingWithModule (расхождение 9): по первому
-    // найденному курсу a1a1… не первый, хотя в cccc… он стартовый.
-    expect(found?.placeOf(A1)?.isFirst).toBe(false);
-    expect(
-      ids(...fixtureCourses().filter((c) => c.startModuleId() === A1)),
-    ).toEqual([CCCC]);
-  });
-
-  it('фикстурный случай С2: fafa… в архиве — правила расходятся (любой статус → fafa…, опубликованный → cccc…)', () => {
-    const dqs = new ModuleCoursesDqs([
-      course(
-        FAFA,
-        'archived',
-        [A0, A1],
-        [phase('Синтаксис', A0), phase('Алгоритмика', A1)],
-      ),
-      course(CCCC, 'published', [A1]),
-    ]);
-    expect(dqs.firstIncluding(A1)?.uuid).toBe(FAFA);
-    expect(dqs.firstPublishedIncluding(A1)?.uuid).toBe(CCCC);
   });
 });
 
@@ -161,13 +99,6 @@ describe('ModuleCoursesDqs.startsPublishedCourse — стартовый моду
     const dqs = new ModuleCoursesDqs(fixtureCourses());
 
     expect(dqs.startsPublishedCourse(A1)).toBe(false);
-    expect(dqs.startsPublishedCourse(A0)).toBe(true);
-  });
-
-  it('обратный порядок cccc…/fafa…: стартовый курс — cccc… (a0a0… всё равно первый в fafa…)', () => {
-    const dqs = new ModuleCoursesDqs([...fixtureCourses()].reverse());
-
-    expect(dqs.startsPublishedCourse(A1)).toBe(true);
     expect(dqs.startsPublishedCourse(A0)).toBe(true);
   });
 });

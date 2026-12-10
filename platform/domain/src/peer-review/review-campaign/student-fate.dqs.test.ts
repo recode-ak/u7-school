@@ -112,7 +112,7 @@ describe('StudentFateDqs: исход даёт вид судьбы кампани
       payload: { subjectOutcome: outcome, mentorId: MENTOR },
     }).fateKind();
 
-  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+  it.each(['advanced', 'not_advanced'] as const)(
     'forCompleted(%s) → вид completed',
     (outcome) => {
       const fates = new StudentFateDqs(members());

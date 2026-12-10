@@ -3,10 +3,10 @@ import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamInviteView } from './stream-invite.view';
 
 // Текст приглашения на поток: условие записи по признакам потока из данных.
-// Набор — как раньше («Запись свободная» / ключ), поток идёт — запись по
-// заявке (текст как на экране записи), вход закрыт (завершён, архив) — «набор
-// закрыт». Решение «идёт» вид не выводит из статуса: оно приходит данными
-// (`acceptsEntry`, `isEnrolling`, D-72).
+// Остальные ветки (набор, поток идёт с ключом, вход закрыт) показывает снимок
+// примера; здесь — ветка «идёт без ключа», которой в примерах нет. Решение
+// «идёт» вид не выводит из статуса: оно приходит данными (`acceptsEntry`,
+// `isEnrolling`, D-72).
 
 const base = {
   kind: 'course',
@@ -29,36 +29,10 @@ const linesOf = (data: Record<string, unknown>): string[] => {
 };
 
 describe('приглашение на поток — условие записи', () => {
-  test('набор без ключа — «Запись свободная.»', () => {
-    expect(linesOf(base)).toContain('Запись свободная.');
-  });
-
-  test('поток идёт — «Поток уже идёт — запись по заявке, решит ментор», «набор закрыт» нет', () => {
+  test('поток идёт без слова — про заявку сказано, про ключ нет', async () => {
     const text = linesOf({ ...base, isEnrolling: false }).join('\n');
 
-    expect(text).toContain('Поток уже идёт — запись по заявке, решит ментор');
-    expect(text).not.toContain('закрыт');
-  });
-
-  test('поток идёт со словом — про заявку сказано, слово названо', () => {
-    const text = linesOf({
-      ...base,
-      isEnrolling: false,
-      requiresEnrollmentKey: true,
-    }).join('\n');
-
-    expect(text).toContain('Поток уже идёт — запись по заявке, решит ментор');
-    expect(text).toContain('ключ');
-  });
-
-  test('вход закрыт (завершён или архив) — «🔒 Набор на поток закрыт.», про заявку ничего', () => {
-    const text = linesOf({
-      ...base,
-      isEnrolling: false,
-      acceptsEntry: false,
-    }).join('\n');
-
-    expect(text).toContain('🔒 Набор на поток закрыт.');
-    expect(text).not.toContain('по заявке');
+    expect(text).toContain('по заявке');
+    expect(text).not.toContain('ключ');
   });
 });

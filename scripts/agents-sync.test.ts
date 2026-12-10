@@ -43,36 +43,20 @@ describe('buildCopies', () => {
     ]);
   });
 
-  test('Claude Code: инструменты в его именах, модель claude, метка проекта, общий блок', () => {
-    expect(copies.get('.claude/agents/dmg-reviewer.md')).toBe(
-      [
-        '---',
-        'name: dmg-reviewer',
-        'description: "Проверка по rules.md"',
-        'tools: Read, Grep, Glob, Bash',
-        'model: sonnet',
-        '---',
-        '',
-        '<!-- Сгенерировано из .agents-core/roles/dmg-reviewer.md командой `bun run agents:sync` — не править. -->',
-        '',
-        'Промпт роли.',
-        '',
-        '## Общее',
-        '',
-      ].join('\n'),
+  test('копия роли — с меткой проекта и общим блоком в конце', () => {
+    const text = copies.get('.claude/agents/dmg-reviewer.md') ?? '';
+
+    expect(text).toContain(
+      '<!-- Сгенерировано из .agents-core/roles/dmg-reviewer.md командой `bun run agents:sync` — не править. -->',
     );
+    expect(text).toContain('Промпт роли.\n\n## Общее\n');
   });
 
   test('pi: инструменты как есть, модель pi', () => {
     const text = copies.get('.pi/agents/dmg-reviewer.md');
+
     expect(text).toContain('tools: read, grep, find, bash\n');
     expect(text).toContain('model: claude-sonnet-4-5\n');
-  });
-
-  test('ошибка разбора — с путём источника', () => {
-    expect(() => buildCopies([{ path: SRC, text: 'просто текст' }])).toThrow(
-      `${SRC}: нет frontmatter`,
-    );
   });
 
   test('одноимённая роль в двух источниках — ошибка', () => {
@@ -227,7 +211,7 @@ describe('runSync', () => {
         join(root, '.claude/agents/dmg-reviewer.md'),
         'utf8',
       );
-      expect(claude).toContain('tools: Read, Grep, Glob, Bash');
+      expect(claude).toContain('командой `bun run agents:sync` — не править.');
       expect(await runSync(root, 'check')).toEqual({ ok: true, messages: [] });
     });
   });

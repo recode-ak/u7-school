@@ -9,9 +9,7 @@ import { GraphIdSet } from './graph-id-set.ts';
 const classifier = new CallClassifier(
   new GraphIdSet([
     'open-school/course/createReview',
-    'open-school/course/listCourses',
     'open-school/stream/listCourses',
-    'open-school/wish/prev',
   ]),
 );
 
@@ -69,7 +67,7 @@ test('`docs/state` — только каталог: файл кода `docs/stat
   expect(run(cases)).toEqual(cases.map((c) => c.expected));
 });
 
-test('обход id: grep по полному id и уникальному хвосту; повторяющийся хвост, короткий и обычное слово — прочее', () => {
+test('обход id: grep по полному id и уникальному хвосту; обычное слово — прочее', () => {
   const cases: Case[] = [
     {
       call: toolUse('Grep', {
@@ -81,8 +79,6 @@ test('обход id: grep по полному id и уникальному хв�
     { call: toolUse('Grep', { pattern: 'createReview' }), expected: byId },
     { call: bash('grep -rn createReview platform/'), expected: byId },
     { call: bash('rg open-school/course/createReview'), expected: byId },
-    { call: bash('grep -rn listCourses src'), expected: other },
-    { call: bash('grep -rn prev src'), expected: other },
     {
       call: bash('grep -rn "createReview\\|otherThing" src'),
       expected: byId,

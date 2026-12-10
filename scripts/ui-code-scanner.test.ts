@@ -13,6 +13,7 @@ const file = (path: string, text: string) => ({ path, text });
 const CHANNEL = 'runners/u7-bot/src/ui/school/a.view.ts';
 const UI = 'platform/ui/src/school/explore-school/a.ts';
 const FRONT = 'frontend/school/chat/src/explore-school/a.view.ts';
+const FRONT_APP = 'frontend/app/src/card-guard.ts';
 
 /** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
 const RUNNER_PACKAGES = {
@@ -56,18 +57,13 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
     });
   });
 
-  it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
-    const text =
-      "import {\n  A,\n  B,\n} from '../../infra/x';\nexport * from '../../infra/y';";
-    const lines = scan(file(CHANNEL, text));
+  it('frontend/app/src — правила канала не применяются: выход за каталог не нарушение', () => {
+    const text = [
+      "import { clock } from '../../infra/x';",
+      "import type { Actor } from '@u7-scl/bot/src/infra/z';",
+    ].join('\n');
 
-    expect(lines).toHaveLength(2);
-    expect(at(lines, CHANNEL, 4)).toEqual([
-      expect.stringContaining("'../../infra/x'"),
-    ]);
-    expect(at(lines, CHANNEL, 5)).toEqual([
-      expect.stringContaining("'../../infra/y'"),
-    ]);
+    expect(scan(file(FRONT_APP, text))).toEqual([]);
   });
 
   it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
@@ -147,7 +143,7 @@ describe('UiCodeScanner: запреты текста — канал, описа�
     'const store = new AsyncLocalStorage();',
   ].join('\n');
 
-  for (const path of [CHANNEL, UI, FRONT]) {
+  for (const path of [CHANNEL, UI, FRONT, FRONT_APP]) {
     it(`${path}: MdText, init(resolve, поле x!:, AsyncLocalStorage — по строке`, () => {
       const lines = scan(file(path, TEXT));
 

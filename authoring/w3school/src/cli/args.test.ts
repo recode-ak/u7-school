@@ -2,22 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { parseArgs } from './args';
 
 describe('CLI Argument Parsing', () => {
-  test("should identify 'status' command", () => {
-    const args = ['status'];
-    const parsed = parseArgs(args);
-    expect(parsed.command).toBe('status');
-  });
-
-  test("should identify 'parse' command", () => {
-    const args = ['parse'];
-    const parsed = parseArgs(args);
+  test('should identify a known command and pass the rest as args', () => {
+    const parsed = parseArgs(['parse', 'html']);
     expect(parsed.command).toBe('parse');
-  });
-
-  test("should identify 'enrich' command", () => {
-    const args = ['enrich'];
-    const parsed = parseArgs(args);
-    expect(parsed.command).toBe('enrich');
+    expect(parsed.args).toEqual(['html']);
   });
 
   test('should return help for unknown command', () => {

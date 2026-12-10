@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StepDoneScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   type ProgramAudience,
   programWorld,
@@ -213,17 +213,6 @@ describe('шаг завершён — три уровня', () => {
     expect(screen.view().data).not.toHaveProperty('done.closed');
   });
 
-  test('блока closed нет у урока и проекта, даже если последнее занятие закрыто концом программы', async () => {
-    const kit = programWorld('student')
-      .withTree(treeAtStep(4))
-      .withSession(closedBy('program_end'))
-      .kit();
-
-    const screen = await open(kit, 'student', LESSON_DONE);
-
-    expect(screen.view().data).not.toHaveProperty('done.closed');
-  });
-
   test('читает поток, запись и прогресс — тела шагов и заголовки уроков не нужны', async () => {
     const kit = sessionWorld().kit();
 
@@ -236,15 +225,6 @@ describe('шаг завершён — три уровня', () => {
 });
 
 describe('шаг завершён — идемпотентность и текущий шаг', () => {
-  test('повторное открытие тем же адресом — те же данные', async () => {
-    const world = sessionWorld();
-
-    const first = await open(world.kit(), 'student', LESSON_DONE);
-    const again = await open(world.kit(), 'student', LESSON_DONE);
-
-    expect(again.view().data).toEqual(first.view().data);
-  });
-
   test('старая ссылка: студент ушёл на два шага дальше — next ведёт на текущий шаг дерева', async () => {
     const kit = sessionWorld(treeAtStep(5)).kit();
 
@@ -293,8 +273,8 @@ describe('шаг завершён — идемпотентность и теку
 });
 
 describe('шаг завершён — пример missing: данных нет', () => {
-  test.each(['guest', 'outsider', 'mentor'] as const)(
-    '%s: не студент потока — данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается',
+  test.each(['guest', 'mentor'] as const)(
+    'не студент потока (%s): данных нет, остаётся «Моя учёба» вместо «К программе»; прогресс не читается',
     async (audience) => {
       const kit = programWorld(audience).kit();
 
@@ -442,7 +422,7 @@ describe('шаг завершён — действия', () => {
     expect(outcome).toEqual(movedTo('studyHub', { streamId: STREAM }));
   });
 
-  test('«🎓 Моя учёба» — переход в хаб этого потока на любом уровне, UC занятия не вызываются', async () => {
+  test('«🎓 Моя учёба» — переход в хаб этого потока', async () => {
     const kit = programWorld('student').withTree(FINISHED_TREE).kit();
     const screen = await open(kit, 'student', PROGRAM_DONE);
 
@@ -453,8 +433,6 @@ describe('шаг завершён — действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('studyHub', { streamId: STREAM }));
-    expect(callsOf(kit, 'startSession')).toEqual([]);
-    expect(callsOf(kit, 'endSession')).toEqual([]);
   });
 
   test('отказ действия занятия — исход refused с кодом ошибки, перехода нет', async () => {

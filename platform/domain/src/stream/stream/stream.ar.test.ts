@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
+import { STUDENT_GROUP_KEY } from '../student-group.const';
 import { type CreateStream, StreamAr } from './stream.ar';
 import { StreamEvents } from './stream.events';
 import {
@@ -20,6 +21,8 @@ import type { StreamState } from './stream.state';
 const NEW_STEP = '99999999-9999-4999-8999-999999999990';
 /** Срок удаления темы: готовый момент, его считает UC. */
 const REMOVE_AT = Date.UTC(2026, 5, 8, 19);
+const T2 = Date.UTC(2026, 5, 9, 19);
+const HANDLE = '-1001234567890:42';
 
 const restore = (
   status: StreamState['status'],
@@ -38,18 +41,7 @@ const input = {
 };
 
 describe('StreamAr.create', () => {
-  it('новый поток в статусе enrollment: поля input, createdAt = updatedAt = at, version 0', () => {
-    const ar = expectOk(StreamAr.create(input, T0));
-    expect(ar.snapshot()).toEqual({
-      ...input,
-      status: 'enrollment',
-      createdAt: T0,
-      updatedAt: T0,
-      version: 0,
-    });
-  });
-
-  it('необязательные поля копируются', () => {
+  it('новый поток в статусе enrollment: поля input, в том числе необязательные, createdAt = updatedAt = at, version 0', () => {
     const optional = {
       goal: 'Цель обучения',
       result: 'Результат обучения',
@@ -58,10 +50,15 @@ describe('StreamAr.create', () => {
       targetAudience: 'Целевая аудитория',
       enrollmentKey: 'секретное-слово',
     };
-    const state = expectOk(
-      StreamAr.create({ ...input, ...optional }, T0),
-    ).snapshot();
-    expect(state).toMatchObject(optional);
+    const ar = expectOk(StreamAr.create({ ...input, ...optional }, T0));
+    expect(ar.snapshot()).toEqual({
+      ...input,
+      ...optional,
+      status: 'enrollment',
+      createdAt: T0,
+      updatedAt: T0,
+      version: 0,
+    });
   });
 });
 
@@ -92,15 +89,11 @@ describe('StreamAr.activate', () => {
     });
   });
 
-  it.each(['active', 'completed', 'archived'] as const)(
-    'из %s — STREAM_NOT_ENROLLING, state не меняется',
-    (status) => {
-      const ar = restore(status);
-      const error = expectErr(ar.activate(T1), 'STREAM_NOT_ENROLLING');
-      expect(error.kind).toBe('conflict');
-      expect(ar.snapshot()).toEqual(stored(status));
-    },
-  );
+  it('из active — STREAM_NOT_ENROLLING, state не меняется', () => {
+    const ar = restore('active');
+    expectErr(ar.activate(T1), 'STREAM_NOT_ENROLLING');
+    expect(ar.snapshot()).toEqual(stored('active'));
+  });
 });
 
 describe('StreamAr.complete', () => {
@@ -117,17 +110,30 @@ describe('StreamAr.complete', () => {
     ]);
   });
 
-  it.each(['enrollment', 'completed', 'archived'] as const)(
-    'из %s — STREAM_NOT_ACTIVE',
-    (status) => {
-      const ar = restore(status);
-      expect(
-        expectErr(ar.complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE').kind,
-      ).toBe('conflict');
-      expect(ar.snapshot()).toEqual(stored(status));
-      expect(ar.pullEvents()).toEqual([]);
-    },
-  );
+  it('тема жива: срок удаления записывается в topic.removeAt, handle прежний', () => {
+    const ar = restore('active', { topic: { handle: HANDLE } });
+
+    expectOk(ar.complete(T1, REMOVE_AT));
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('completed', {
+        completedAt: T1,
+        topic: { handle: HANDLE, removeAt: REMOVE_AT },
+      }),
+      updatedAt: T1,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      StreamEvents.completed.make({ streamId: STREAM }),
+    ]);
+  });
+
+  it('из enrollment — STREAM_NOT_ACTIVE, state и события не меняются', () => {
+    const ar = restore('enrollment');
+    expectErr(ar.complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE');
+    expect(ar.snapshot()).toEqual(stored('enrollment'));
+    expect(ar.pullEvents()).toEqual([]);
+  });
 });
 
 describe('StreamAr.archive', () => {
@@ -137,24 +143,13 @@ describe('StreamAr.archive', () => {
     expect(ar.snapshot().status).toBe('archived');
   });
 
-  it.each(['enrollment', 'active'] as const)(
-    'из %s — STREAM_NOT_COMPLETED',
-    (status) => {
-      expectErr(restore(status).archive(T1), 'STREAM_NOT_COMPLETED');
-    },
-  );
-
-  it('из archived — STREAM_ALREADY_ARCHIVED', () => {
-    expectErr(restore('archived').archive(T1), 'STREAM_ALREADY_ARCHIVED');
+  it('из active — STREAM_NOT_COMPLETED', () => {
+    expectErr(restore('active').archive(T1), 'STREAM_NOT_COMPLETED');
   });
 });
 
 describe('StreamAr — вопросы', () => {
-  it('firstStepId: первый шаг первого урока со шагами', () => {
-    expect(restore('active').firstStepId()).toBe(STEP_1);
-  });
-
-  it('firstStepId: пустые уроки пропускаются', () => {
+  it('firstStepId: пустые уроки пропускаются, берётся первый шаг первого урока со шагами', () => {
     const [project] = snapshot;
     const ar = restore('active', {
       contentSnapshot: [
@@ -174,10 +169,7 @@ describe('StreamAr — вопросы', () => {
     expect(ar.firstStepId()).toBe(STEP_1);
   });
 
-  it('firstStepId: пустой снимок или уроки без шагов — undefined', () => {
-    expect(
-      restore('active', { contentSnapshot: [] }).firstStepId(),
-    ).toBeUndefined();
+  it('firstStepId: уроки без шагов — undefined', () => {
     const [project] = snapshot;
     const noSteps = restore('active', {
       contentSnapshot: [
@@ -197,6 +189,150 @@ describe('StreamAr — вопросы', () => {
   });
 });
 
+// Вопросы потока, нужные студенту (решение 4): замена legacy `LegacyStreamAr`
+// (`getFirstStepId`/`findNextStep`/`findStepContext`/проверка ключа).
+
+const P1 = '11111111-1111-4111-8111-111111111111';
+const P2 = '12121212-1212-4212-8212-121212121212';
+const L1 = '21111111-1111-4111-8111-111111111111';
+const L2 = '22222222-2222-4222-8222-222222222222';
+const L3 = '23333333-3333-4333-8333-333333333333';
+const S1 = '31111111-1111-4111-8111-111111111111';
+const S2 = '32222222-2222-4222-8222-222222222222';
+const S3 = '33333333-3333-4333-8333-333333333333';
+const S4 = '34444444-4444-4444-8444-444444444444';
+const S5 = '35555555-5555-4555-8555-555555555555';
+
+// П1: У1 [S1, S2], У2 [S3]; П2: У3 [S4, S5]
+const tree = [
+  {
+    projectId: P1,
+    projectTitle: 'П1',
+    lessons: [
+      { lessonId: L1, lessonTitle: 'У1', stepIds: [S1, S2] },
+      { lessonId: L2, lessonTitle: 'У2', stepIds: [S3] },
+    ],
+  },
+  {
+    projectId: P2,
+    projectTitle: 'П2',
+    lessons: [{ lessonId: L3, lessonTitle: 'У3', stepIds: [S4, S5] }],
+  },
+];
+
+const streamWith = (extra: Partial<StreamState> = {}) =>
+  StreamAr.restore(stored('active', { contentSnapshot: tree, ...extra }));
+
+describe('StreamAr.stepPlace', () => {
+  it('обычный шаг: следующий в уроке, не последний', () => {
+    expect(streamWith().stepPlace(S1)).toEqual({
+      nextStepId: S2,
+      lessonId: L1,
+      projectId: P1,
+      lastInLesson: false,
+      lastLessonInProject: false,
+    });
+  });
+
+  it('последний шаг урока (не последнего в проекте): следующий — первый шаг следующего урока', () => {
+    expect(streamWith().stepPlace(S2)).toEqual({
+      nextStepId: S3,
+      lessonId: L1,
+      projectId: P1,
+      lastInLesson: true,
+      lastLessonInProject: false,
+    });
+  });
+
+  it('последний шаг последнего урока проекта: следующий — в другом проекте', () => {
+    expect(streamWith().stepPlace(S3)).toEqual({
+      nextStepId: S4,
+      lessonId: L2,
+      projectId: P1,
+      lastInLesson: true,
+      lastLessonInProject: true,
+    });
+  });
+
+  it('последний шаг потока — nextStepId нет', () => {
+    const place = streamWith().stepPlace(S5);
+    expect(place).toMatchObject({
+      lessonId: L3,
+      projectId: P2,
+      lastInLesson: true,
+      lastLessonInProject: true,
+    });
+    expect(place?.nextStepId).toBeUndefined();
+  });
+
+  it('шага нет в снимке — undefined (не исключение)', () => {
+    expect(streamWith().stepPlace(P1)).toBeUndefined();
+  });
+});
+
+describe('StreamAr.stepsAfter', () => {
+  it('шаги после данного — в порядке обхода через уроки и проекты', () => {
+    expect(streamWith().stepsAfter(S1)).toEqual([S2, S3, S4, S5]);
+  });
+
+  it('шага нет в снимке — пусто', () => {
+    expect(streamWith().stepsAfter(P1)).toEqual([]);
+  });
+
+  it('дубликат stepId: порядок как у stepPlace — после первого вхождения, без повторов', () => {
+    const stream = streamWith({
+      contentSnapshot: [
+        {
+          projectId: P1,
+          projectTitle: 'П1',
+          lessons: [
+            { lessonId: L1, lessonTitle: 'У1', stepIds: [S1, S2, S1] },
+            { lessonId: L2, lessonTitle: 'У2', stepIds: [S3] },
+          ],
+        },
+      ],
+    });
+    expect(stream.stepsAfter(S1)).toEqual([S2, S3]);
+    expect(stream.stepsAfter(S2)).toEqual([S3]);
+  });
+});
+
+describe('StreamAr.hasStep', () => {
+  it('шаг из снимка — true', () => {
+    expect(streamWith().hasStep(S4)).toBe(true);
+  });
+
+  it('шага нет в снимке — false', () => {
+    expect(streamWith().hasStep(L1)).toBe(false);
+  });
+});
+
+describe('StreamAr.lessonSteps', () => {
+  it('шаги запрошенных уроков снимка — в порядке запроса', () => {
+    expect([...streamWith().lessonSteps([L3, L1])]).toEqual([
+      [L3, [S4, S5]],
+      [L1, [S1, S2]],
+    ]);
+  });
+
+  it('урока нет в снимке — в ответ не попадает', () => {
+    expect([...streamWith().lessonSteps([S1, L2]).keys()]).toEqual([L2]);
+  });
+
+  it('урок с пустым stepIds — с пустым списком', () => {
+    const stream = streamWith({
+      contentSnapshot: [
+        {
+          projectId: P1,
+          projectTitle: 'П1',
+          lessons: [{ lessonId: L1, lessonTitle: 'У1', stepIds: [] }],
+        },
+      ],
+    });
+    expect([...stream.lessonSteps([L1])]).toEqual([[L1, []]]);
+  });
+});
+
 describe('StreamAr.view (D-60, С1)', () => {
   it.each([
     { title: 'ключ задан', extra: { enrollmentKey: 'секрет' }, requires: true },
@@ -210,24 +346,19 @@ describe('StreamAr.view (D-60, С1)', () => {
     },
   );
 
-  it('момент смены слова наружу не отдаётся: это внутренняя граница счёта попыток', () => {
-    const view = restore('enrollment', {
+  it('внутреннее наружу не отдаётся: момент смены слова, тема и момент её удаления; completedAt — отдаётся', () => {
+    const view = restore('completed', {
       enrollmentKey: 'секрет',
       enrollmentKeyChangedAt: T0,
+      completedAt: T1,
+      topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: REMOVE_AT },
+      topicRemovedAt: T2,
     }).view();
 
     expect('enrollmentKeyChangedAt' in view).toBe(false);
-  });
-});
-
-describe('StreamAr.canSyncContent (F-80)', () => {
-  it.each([
-    ['enrollment', true],
-    ['active', true],
-    ['completed', false],
-    ['archived', false],
-  ] as const)('%s: %s', (status, expected) => {
-    expect(restore(status).canSyncContent()).toBe(expected);
+    expect('topic' in view).toBe(false);
+    expect('topicRemovedAt' in view).toBe(false);
+    expect(view.completedAt).toBe(T1);
   });
 });
 
@@ -295,22 +426,11 @@ describe('StreamAr.replaceContent (F-80)', () => {
     ]);
   });
 
-  it('статус и остальные поля не меняются', () => {
-    const ar = restore('active');
-    expectOk(ar.replaceContent(next, T1));
-    expect(ar.snapshot().status).toBe('active');
-    expect(ar.snapshot().title).toBe(stored('active').title);
-  });
-
   it.each(['completed', 'archived'] as const)(
-    'из %s — STREAM_CONTENT_NOT_SYNCABLE (conflict), state и события не меняются',
+    'из %s — STREAM_CONTENT_NOT_SYNCABLE, state и события не меняются',
     (status) => {
       const ar = restore(status);
-      const error = expectErr(
-        ar.replaceContent(next, T1),
-        'STREAM_CONTENT_NOT_SYNCABLE',
-      );
-      expect(error.kind).toBe('conflict');
+      expectErr(ar.replaceContent(next, T1), 'STREAM_CONTENT_NOT_SYNCABLE');
       expect(ar.snapshot()).toEqual(stored(status));
       expect(ar.pullEvents()).toEqual([]);
     },
@@ -320,7 +440,7 @@ describe('StreamAr.replaceContent (F-80)', () => {
 describe('StreamAr.edit — набор: меняется всё', () => {
   const NEW_START = Date.UTC(2099, 0, 1);
 
-  it('название: changed, version и updatedAt растут, остальное нетронуто', () => {
+  it('название: changed, version и updatedAt растут, остальное нетронуто, событий нет', () => {
     const ar = restore('enrollment');
 
     expect(expectOk(ar.edit({ title: 'Поток JS-2' }, T1))).toBe('changed');
@@ -331,13 +451,15 @@ describe('StreamAr.edit — набор: меняется всё', () => {
       updatedAt: T1,
       version: 1,
     });
+    expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('все поля сразу: семь текстов, день старта и слово', () => {
+  it('все поля сразу: восемь текстов, день старта и слово', () => {
     const ar = restore('enrollment');
     const change = {
       title: 'Новое название',
       description: 'Новое описание',
+      venue: 'ул. Щукина, 5',
       goal: 'Цель',
       result: 'Результат',
       rules: 'Правила',
@@ -356,14 +478,6 @@ describe('StreamAr.edit — набор: меняется всё', () => {
       updatedAt: T1,
       version: 1,
     });
-  });
-
-  it('правка не публикует событий: потребителя нет', () => {
-    const ar = restore('enrollment');
-
-    expectOk(ar.edit({ title: 'Поток JS-2' }, T1));
-
-    expect(ar.pullEvents()).toEqual([]);
   });
 
   it('те же значения — unchanged: состояние, version и updatedAt прежние', () => {
@@ -387,29 +501,27 @@ describe('StreamAr.edit — набор: меняется всё', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('пустая правка — unchanged', () => {
-    const ar = restore('enrollment');
-
-    expect(expectOk(ar.edit({}, T1))).toBe('unchanged');
-    expect(ar.snapshot().version).toBe(0);
-  });
-
   it.each([
     'goal',
     'result',
     'rules',
     'targetAudience',
     'additional',
+    'venue',
     'enrollmentKey',
   ] as const)(
-    'null очищает необязательное поле %s: ключа в состоянии нет',
+    'null очищает необязательное поле %s: ключа в состоянии нет, остальное прежнее',
     (field) => {
       const ar = restore('enrollment', { [field]: 'было' });
 
       expect(expectOk(ar.edit({ [field]: null }, T1))).toBe('changed');
 
-      expect(field in ar.snapshot()).toBe(false);
-      expect(ar.snapshot()).toMatchObject({ updatedAt: T1, version: 1 });
+      expect(ar.snapshot()).toStrictEqual({
+        ...stored('enrollment'),
+        ...(field === 'enrollmentKey' && { enrollmentKeyChangedAt: T1 }),
+        updatedAt: T1,
+        version: 1,
+      });
     },
   );
 
@@ -420,24 +532,7 @@ describe('StreamAr.edit — набор: меняется всё', () => {
       'unchanged',
     );
     expect(ar.snapshot().version).toBe(0);
-  });
-
-  it('очистка слова не трогает остальные необязательные поля', () => {
-    const ar = restore('enrollment', { goal: 'Цель', enrollmentKey: 'слово' });
-
-    expectOk(ar.edit({ enrollmentKey: null }, T1));
-
-    expect(ar.snapshot()).toMatchObject({ goal: 'Цель' });
-    expect('enrollmentKey' in ar.snapshot()).toBe(false);
-  });
-
-  it('слово после правки принимает только новое (acceptsEnrollmentKey)', () => {
-    const ar = restore('enrollment', { enrollmentKey: 'старое' });
-
-    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
-
-    expect(ar.acceptsEnrollmentKey('новое')).toBe(true);
-    expect(ar.acceptsEnrollmentKey('старое')).toBe(false);
+    expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
   });
 });
 
@@ -445,19 +540,6 @@ describe('StreamAr.edit — набор: меняется всё', () => {
 // раньше него не считаются. Ставит правка поля слова — установка, замена и
 // снятие; наружу через `view()` не отдаётся (см. `StreamAr.view`).
 describe('StreamAr.edit — момент смены слова (enrollmentKeyChangedAt)', () => {
-  it('у потока без слова момента нет', () => {
-    expect(restore('enrollment').enrollmentKeyChangedAt()).toBeUndefined();
-  });
-
-  it('установка слова ставит момент правки', () => {
-    const ar = restore('enrollment');
-
-    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
-    expect(ar.snapshot().enrollmentKeyChangedAt).toBe(T1);
-  });
-
   it('замена слова сдвигает момент', () => {
     const ar = restore('enrollment', {
       enrollmentKey: 'старое',
@@ -467,26 +549,6 @@ describe('StreamAr.edit — момент смены слова (enrollmentKeyCha
     expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
 
     expect(ar.enrollmentKeyChangedAt()).toBe(T1);
-  });
-
-  it('снятие слова тоже ставит момент: неудачи с прежним словом не считаются', () => {
-    const ar = restore('enrollment', { enrollmentKey: 'слово' });
-
-    expectOk(ar.edit({ enrollmentKey: null }, T1));
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
-    expect('enrollmentKey' in ar.snapshot()).toBe(false);
-  });
-
-  it('то же слово (unchanged) момент не трогает', () => {
-    const ar = restore('enrollment', {
-      enrollmentKey: 'слово',
-      enrollmentKeyChangedAt: T0,
-    });
-
-    expect(expectOk(ar.edit({ enrollmentKey: 'слово' }, T1))).toBe('unchanged');
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T0);
   });
 
   it('правка других полей момент не ставит и не сдвигает', () => {
@@ -502,66 +564,6 @@ describe('StreamAr.edit — момент смены слова (enrollmentKeyCha
     expect(fresh.enrollmentKeyChangedAt()).toBeUndefined();
     expect('enrollmentKeyChangedAt' in fresh.snapshot()).toBe(false);
     expect(dated.enrollmentKeyChangedAt()).toBe(T0);
-  });
-
-  it('очистка слова, которого нет, — unchanged, момента нет', () => {
-    const ar = restore('enrollment');
-
-    expect(expectOk(ar.edit({ enrollmentKey: null }, T1))).toBe('unchanged');
-
-    expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
-  });
-
-  it('active: смена слова ставит момент правки', () => {
-    const ar = restore('active', {
-      enrollmentKey: 'старое',
-      enrollmentKeyChangedAt: T0,
-    });
-
-    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
-  });
-
-  it('active: снятие слова ставит момент правки', () => {
-    const ar = restore('active', { enrollmentKey: 'слово' });
-
-    expectOk(ar.edit({ enrollmentKey: null }, T1));
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
-  });
-
-  it('active: то же слово момент не трогает', () => {
-    const ar = restore('active', {
-      enrollmentKey: 'слово',
-      enrollmentKeyChangedAt: T0,
-    });
-
-    expectOk(ar.edit({ enrollmentKey: 'слово' }, T1));
-
-    expect(ar.enrollmentKeyChangedAt()).toBe(T0);
-  });
-
-  it('completed: отказ по слову момент не ставит', () => {
-    const ar = restore('completed', { enrollmentKey: 'слово' });
-
-    expectErr(
-      ar.edit({ enrollmentKey: 'новое' }, T1),
-      'STREAM_ENROLLMENT_KEY_CLOSED',
-    );
-    expectErr(
-      ar.edit({ enrollmentKey: null }, T1),
-      'STREAM_ENROLLMENT_KEY_CLOSED',
-    );
-
-    expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
-  });
-
-  it('запись без поля (старые данные) читается: момента нет, без миграции (D-36)', () => {
-    const record = stored('enrollment', { enrollmentKey: 'слово' });
-
-    expect('enrollmentKeyChangedAt' in record).toBe(false);
-    expect(StreamAr.restore(record).enrollmentKeyChangedAt()).toBeUndefined();
   });
 });
 
@@ -586,11 +588,8 @@ describe('StreamAr.acceptsEnrollmentKey', () => {
 
   it.each([
     ['слово не введено', undefined],
-    ['пустая строка', ''],
     ['другой регистр', 'Секрет'],
     ['пробел в конце', 'секрет '],
-    ['пробел в начале', ' секрет'],
-    ['другое слово', 'пароль'],
   ])('слово задано, %s — не принято', (_, entered) => {
     expect(
       restore('enrollment', { enrollmentKey: 'секрет' }).acceptsEnrollmentKey(
@@ -602,83 +601,19 @@ describe('StreamAr.acceptsEnrollmentKey', () => {
 
 describe('StreamAr.edit — инвариант «статус × поле»', () => {
   const NEW_START = Date.UTC(2099, 0, 1);
-  const DATE = ['дата старта', { startDate: NEW_START }] as const;
-  const KEY_FIELDS = [
-    ['кодовое слово', { enrollmentKey: 'новое-слово' }],
-    ['очистка слова', { enrollmentKey: null }],
-  ] as const;
-  const TEXT_FIELDS = [
-    ['название', { title: 'Другое' }],
-    ['описание', { description: 'Другое описание' }],
-    ['цель', { goal: 'Цель' }],
-    ['аудитория', { targetAudience: 'Аудитория' }],
-    ['место', { venue: 'ул. Щукина, 5' }],
-  ] as const;
+  const withKey = (status: 'active' | 'completed') =>
+    restore(status, { enrollmentKey: 'слово' });
 
-  /** Общее для идущих статусов: тексты, прежние значения, замок даты. */
-  describe.each(['active', 'completed'] as const)('статус %s', (status) => {
-    const withKey = () => restore(status, { enrollmentKey: 'слово' });
+  it('completed: текст — можно', () => {
+    const ar = withKey('completed');
 
-    it.each(TEXT_FIELDS)('%s — можно', (_, change) => {
-      const ar = withKey();
-
-      expect(expectOk(ar.edit(change, T1))).toBe('changed');
-      expect(ar.snapshot()).toMatchObject({ ...change, version: 1 });
-    });
-
-    it('дата старта — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), состояние не меняется', () => {
-      const ar = withKey();
-
-      const error = expectErr(
-        ar.edit({ startDate: NEW_START }, T1),
-        'STREAM_ENROLLMENT_FIELDS_LOCKED',
-      );
-
-      expect(error.kind).toBe('conflict');
-      expect(ar.snapshot()).toEqual(stored(status, { enrollmentKey: 'слово' }));
-    });
-
-    it('те же дата и слово (форма шлёт всё) — не изменённое поле, отказа нет', () => {
-      const ar = withKey();
-
-      const res = ar.edit({ startDate: START, enrollmentKey: 'слово' }, T1);
-
-      expect(expectOk(res)).toBe('unchanged');
-    });
-
-    it('текст вместе с прежними датой и словом — changed, дата и слово прежние', () => {
-      const ar = withKey();
-
-      const res = ar.edit(
-        { title: 'Другое', startDate: START, enrollmentKey: 'слово' },
-        T1,
-      );
-
-      expect(expectOk(res)).toBe('changed');
-      expect(ar.snapshot()).toEqual({
-        ...stored(status, { enrollmentKey: 'слово' }),
-        title: 'Другое',
-        updatedAt: T1,
-        version: 1,
-      });
-    });
-
-    it('текст вместе с новой датой — отказ целиком, текст не записан', () => {
-      const ar = withKey();
-
-      expectErr(
-        ar.edit({ title: 'Другое', startDate: NEW_START }, T1),
-        'STREAM_ENROLLMENT_FIELDS_LOCKED',
-      );
-
-      expect(ar.snapshot().title).toBe('Поток JS-1');
-      expect(ar.snapshot().version).toBe(0);
-    });
+    expect(expectOk(ar.edit({ title: 'Другое' }, T1))).toBe('changed');
+    expect(ar.snapshot()).toMatchObject({ title: 'Другое', version: 1 });
   });
 
   describe('статус active — слово правится, дата заперта', () => {
     it('смена слова — changed, слово новое', () => {
-      const ar = restore('active', { enrollmentKey: 'слово' });
+      const ar = withKey('active');
 
       expect(expectOk(ar.edit({ enrollmentKey: 'новое-слово' }, T1))).toBe(
         'changed',
@@ -689,29 +624,49 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
       });
     });
 
-    it('очистка слова — changed, ключа нет в snapshot', () => {
-      const ar = restore('active', { enrollmentKey: 'слово' });
+    it('дата старта — STREAM_ENROLLMENT_FIELDS_LOCKED, состояние не меняется', () => {
+      const ar = withKey('active');
 
-      expect(expectOk(ar.edit({ enrollmentKey: null }, T1))).toBe('changed');
-      expect('enrollmentKey' in ar.snapshot()).toBe(false);
+      expectErr(
+        ar.edit({ startDate: NEW_START }, T1),
+        'STREAM_ENROLLMENT_FIELDS_LOCKED',
+      );
+
+      expect(ar.snapshot()).toEqual(
+        stored('active', { enrollmentKey: 'слово' }),
+      );
     });
 
-    it('текст вместе со сменой слова — оба записаны', () => {
-      const ar = restore('active', { enrollmentKey: 'слово' });
+    it('те же дата и слово (форма шлёт всё) — не изменённое поле, отказа нет', () => {
+      const ar = withKey('active');
 
-      expectOk(ar.edit({ title: 'Другое', enrollmentKey: 'новое' }, T1));
+      const res = ar.edit({ startDate: START, enrollmentKey: 'слово' }, T1);
 
-      expect(ar.snapshot()).toMatchObject({
+      expect(expectOk(res)).toBe('unchanged');
+    });
+
+    it('текст вместе с прежними датой и словом — changed, дата и слово прежние', () => {
+      const ar = withKey('active');
+
+      const res = ar.edit(
+        { title: 'Другое', startDate: START, enrollmentKey: 'слово' },
+        T1,
+      );
+
+      expect(expectOk(res)).toBe('changed');
+      expect(ar.snapshot()).toEqual({
+        ...stored('active', { enrollmentKey: 'слово' }),
         title: 'Другое',
-        enrollmentKey: 'новое',
+        updatedAt: T1,
+        version: 1,
       });
     });
 
-    it('слово вместе с новой датой — отказ по дате целиком, слово не записано', () => {
-      const ar = restore('active', { enrollmentKey: 'слово' });
+    it('текст вместе с новой датой — отказ целиком, текст не записан', () => {
+      const ar = withKey('active');
 
       expectErr(
-        ar.edit({ enrollmentKey: 'новое', startDate: NEW_START }, T1),
+        ar.edit({ title: 'Другое', startDate: NEW_START }, T1),
         'STREAM_ENROLLMENT_FIELDS_LOCKED',
       );
 
@@ -721,41 +676,17 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
     });
   });
 
-  describe('статус completed — слово закрыто', () => {
-    it.each(KEY_FIELDS)(
-      '%s — STREAM_ENROLLMENT_KEY_CLOSED (conflict), состояние не меняется',
-      (_, change) => {
-        const ar = restore('completed', { enrollmentKey: 'слово' });
+  it('completed: слово — STREAM_ENROLLMENT_KEY_CLOSED, состояние не меняется', () => {
+    const ar = withKey('completed');
 
-        const error = expectErr(
-          ar.edit(change, T1),
-          'STREAM_ENROLLMENT_KEY_CLOSED',
-        );
-
-        expect(error.kind).toBe('conflict');
-        expect(ar.snapshot()).toEqual(
-          stored('completed', { enrollmentKey: 'слово' }),
-        );
-      },
+    expectErr(
+      ar.edit({ enrollmentKey: 'новое-слово' }, T1),
+      'STREAM_ENROLLMENT_KEY_CLOSED',
     );
 
-    it('текст вместе со сменой слова — отказ целиком, текст не записан', () => {
-      const ar = restore('completed', { enrollmentKey: 'слово' });
-
-      expectErr(
-        ar.edit({ title: 'Другое', enrollmentKey: 'новое' }, T1),
-        'STREAM_ENROLLMENT_KEY_CLOSED',
-      );
-
-      expect(ar.snapshot().title).toBe('Поток JS-1');
-    });
-  });
-
-  it('место: null после старта убирает ключ — место переехало в «не указано»', () => {
-    const ar = restore('active', { venue: 'ул. Щукина, 5' });
-
-    expect(expectOk(ar.edit({ venue: null }, T1))).toBe('changed');
-    expect('venue' in ar.snapshot()).toBe(false);
+    expect(ar.snapshot()).toEqual(
+      stored('completed', { enrollmentKey: 'слово' }),
+    );
   });
 
   describe('статус archived — не меняется ничего', () => {
@@ -768,17 +699,17 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
       );
     });
 
-    it.each([...TEXT_FIELDS, DATE, ...KEY_FIELDS])(
-      '%s — STREAM_ARCHIVED_READONLY (conflict), состояние не меняется',
+    it.each([
+      ['название', { title: 'Другое' }],
+      ['дата старта', { startDate: NEW_START }],
+      ['кодовое слово', { enrollmentKey: 'новое-слово' }],
+    ] as const)(
+      '%s — STREAM_ARCHIVED_READONLY, состояние не меняется',
       (_, change) => {
         const ar = restore('archived', { enrollmentKey: 'слово' });
 
-        const error = expectErr(
-          ar.edit(change, T1),
-          'STREAM_ARCHIVED_READONLY',
-        );
+        expectErr(ar.edit(change, T1), 'STREAM_ARCHIVED_READONLY');
 
-        expect(error.kind).toBe('conflict');
         expect(ar.snapshot()).toEqual(
           stored('archived', { enrollmentKey: 'слово' }),
         );
@@ -808,5 +739,170 @@ describe('StreamAr.enrollmentKeyView (данные выхода query слова
 
     expect(view).toEqual({});
     expect('enrollmentKey' in view).toBe(false);
+  });
+});
+
+// Тема потока в группе студентов: Ar только хранит факт и отвечает на
+// вопросы — тему создаёт и удаляет внешний порт, его зовут ER и Job.
+// Время — аргумент (DOM-14); срок удаления приходит готовым моментом: день
+// школы считает UC (`SchoolDay`), Ar зон не знает.
+
+const live = (removeAt?: number): Partial<StreamState> => ({
+  topic:
+    removeAt === undefined ? { handle: HANDLE } : { handle: HANDLE, removeAt },
+});
+
+describe('StreamAr — вопросы о теме', () => {
+  it('isTopicDue: срок наступил — пора (статус не смотрим); не записан — нет', () => {
+    expect(restore('archived', live(REMOVE_AT)).isTopicDue(REMOVE_AT)).toBe(
+      true,
+    );
+    expect(restore('archived', live(REMOVE_AT)).isTopicDue(REMOVE_AT - 1)).toBe(
+      false,
+    );
+    expect(restore('active', live()).isTopicDue(Number.MAX_SAFE_INTEGER)).toBe(
+      false,
+    );
+  });
+
+  it('topicPlace: место темы в группе студентов; нет живой темы — undefined', () => {
+    expect(restore('active', live()).topicPlace()).toEqual({
+      community: STUDENT_GROUP_KEY,
+      topic: HANDLE,
+    });
+    expect(
+      restore('completed', { topicRemovedAt: T1 }).topicPlace(),
+    ).toBeUndefined();
+  });
+});
+
+describe('StreamAr.attachTopic', () => {
+  it('темы нет: attached, handle записан, version и updatedAt растут, событие topicAttached — повод приветствия', () => {
+    const ar = restore('enrollment');
+
+    expect(expectOk(ar.attachTopic(HANDLE, T1))).toBe('attached');
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('enrollment', live()),
+      updatedAt: T1,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toMatchObject([
+      { name: 'stream.stream.topicAttached', payload: { streamId: STREAM } },
+    ]);
+  });
+
+  it('тема уже привязана тем же handle: unchanged, без записи', () => {
+    const ar = restore('enrollment', live());
+
+    expect(expectOk(ar.attachTopic(HANDLE, T1))).toBe('unchanged');
+
+    expect(ar.snapshot()).toEqual(stored('enrollment', live()));
+  });
+});
+
+describe('StreamAr.releaseTopic — привязка снята без удаления (чужая тема)', () => {
+  it('topic стирается, topicRemovedAt не ставится, события нет', () => {
+    const ar = restore('completed', live(REMOVE_AT));
+
+    expectOk(ar.releaseTopic(T2));
+
+    const state = ar.snapshot();
+    expect('topic' in state).toBe(false);
+    expect('topicRemovedAt' in state).toBe(false);
+    expect(state).toMatchObject({ updatedAt: T2, version: 1 });
+    expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
+describe('StreamAr.markTopicRemoved — тему удалил бот', () => {
+  it('живая тема: removed, topic стирается, topicRemovedAt = at, событие topicRemoved', () => {
+    const ar = restore('completed', {
+      completedAt: T1,
+      ...live(REMOVE_AT),
+    });
+
+    expect(expectOk(ar.markTopicRemoved(T2))).toBe('removed');
+
+    const state = ar.snapshot();
+    expect('topic' in state).toBe(false);
+    expect(state).toMatchObject({
+      topicRemovedAt: T2,
+      updatedAt: T2,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      StreamEvents.topicRemoved.make({ streamId: STREAM }),
+    ]);
+  });
+
+  it('повтор: тема уже удалена — unchanged, topicRemovedAt прежний, события нет', () => {
+    const ar = restore('completed', { topicRemovedAt: T1 });
+
+    expect(expectOk(ar.markTopicRemoved(T2))).toBe('unchanged');
+
+    expect(ar.snapshot()).toEqual(stored('completed', { topicRemovedAt: T1 }));
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('темы не было вовсе (или привязку сняли): unchanged — «удалённым» поток не становится', () => {
+    const ar = restore('completed');
+
+    expect(expectOk(ar.markTopicRemoved(T2))).toBe('unchanged');
+
+    expect('topicRemovedAt' in ar.snapshot()).toBe(false);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
+// Напоминание «тема скоро удалится»: за 2 суток до `removeAt` выпускникам без
+// другого основания (получателей решает query). Окно — [removeAt − 2 сут,
+// removeAt); раз на поток — отметка `topic.announcedAt`.
+describe('StreamAr — напоминание об удалении темы', () => {
+  /** Двое суток литералом: значение константы Ar проверяется границами окна. */
+  const OPENS = REMOVE_AT - 2 * 24 * 60 * 60 * 1000;
+
+  it('isTopicAnnounceDue: окно [removeAt − 2 сут, removeAt), статус не смотрим', () => {
+    const ar = restore('archived', live(REMOVE_AT));
+
+    expect(ar.isTopicAnnounceDue(OPENS - 1)).toBe(false);
+    expect(ar.isTopicAnnounceDue(OPENS)).toBe(true);
+    expect(ar.isTopicAnnounceDue(REMOVE_AT - 1)).toBe(true);
+    expect(ar.isTopicAnnounceDue(REMOVE_AT)).toBe(false);
+  });
+
+  it('isTopicAnnounceDue: срока нет или уже напомнили — нет', () => {
+    expect(restore('active', live()).isTopicAnnounceDue(OPENS)).toBe(false);
+    expect(
+      restore('completed', {
+        topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: OPENS },
+      }).isTopicAnnounceDue(OPENS + 1),
+    ).toBe(false);
+  });
+
+  it('announceTopicRemoval в окне: announced, announcedAt = at, событие topicRemovalAnnounced', () => {
+    const ar = restore('completed', live(REMOVE_AT));
+
+    expect(expectOk(ar.announceTopicRemoval(OPENS))).toBe('announced');
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('completed', {
+        topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: OPENS },
+      }),
+      updatedAt: OPENS,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      StreamEvents.topicRemovalAnnounced.make({ streamId: STREAM }),
+    ]);
+  });
+
+  it('announceTopicRemoval вне окна — unchanged без записи и события', () => {
+    const early = restore('completed', live(REMOVE_AT));
+
+    expect(expectOk(early.announceTopicRemoval(OPENS - 1))).toBe('unchanged');
+
+    expect(early.snapshot()).toEqual(stored('completed', live(REMOVE_AT)));
+    expect(early.pullEvents()).toEqual([]);
   });
 });

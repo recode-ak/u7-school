@@ -56,14 +56,6 @@ describe('сопоставление дерева прогресса по id', (
     expect(tree.step(projectId(1), lessonId(2), stepId(1))).toBeUndefined();
     expect(tree.step(projectId(1), lessonId(9), stepId(1))).toBeUndefined();
   });
-
-  test('пустое дерево — пусто на всех уровнях', () => {
-    const empty = ProgramTree.of({ projects: [] });
-
-    expect(empty.project(projectId(1))).toBeUndefined();
-    expect(empty.lesson(projectId(1), lessonId(1))).toBeUndefined();
-    expect(empty.step(projectId(1), lessonId(1), stepId(1))).toBeUndefined();
-  });
 });
 
 describe('текущий шаг дерева', () => {

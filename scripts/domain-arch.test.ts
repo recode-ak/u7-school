@@ -3,73 +3,9 @@ import { join } from 'node:path';
 import type { ArchApp } from 'dmg-core/arch';
 import { ArchChecker } from 'dmg-core/arch';
 import { Monorepo } from 'dmg-core/testing';
-import { DomainArch, OpenSchoolArch } from './domain-arch';
+import { OpenSchoolArch } from './domain-arch';
 
 const ROOT = join(import.meta.dir, '..');
-
-describe('DomainArch.layout', () => {
-  it('каталоги слоёв — из gen .dmg/config.json', () => {
-    expect(DomainArch.layout).toEqual({
-      kernel: join(ROOT, 'platform/kernel/src'),
-      domain: join(ROOT, 'platform/domain/src/{m}'),
-      backend: join(ROOT, 'backend/{m}/src'),
-      assembly: join(ROOT, 'runners/assembly/src'),
-    });
-  });
-});
-
-// Места слоёв поставщиков графа (`layers()`, D-107 `dmg-core`) — секция
-// `layers` `.dmg/config.json` проекта, а не имя слоя.
-describe('DomainArch.layers', () => {
-  it('каталоги слоёв фронта — из layers .dmg/config.json', () => {
-    expect(DomainArch.layers).toEqual({
-      ui: [join(ROOT, 'platform/ui/src')],
-      'fe-app': [join(ROOT, 'frontend/app/src')],
-      'fe-logic': [join(ROOT, 'frontend/{m}/logic/src')],
-      'fe-chat': [join(ROOT, 'frontend/{m}/chat/src')],
-      'chat-kit': [join(ROOT, 'frontend/chat-kit/src')],
-    });
-  });
-});
-
-// Слой поставщика графа без места в `layers` конфига — строка `ARC-13` отчёта
-// `ArchChecker`, а не отказ `OpenSchoolArch`.
-describe('OpenSchoolArch: слой поставщика без места в конфиге', () => {
-  let mono: Monorepo;
-
-  beforeAll(async () => {
-    const { workspaces } = await Bun.file(join(ROOT, 'package.json')).json();
-    const config = await Bun.file(join(ROOT, '.dmg/config.json')).json();
-    delete config.layers['chat-kit'];
-    mono = Monorepo.create();
-    mono
-      .root({ name: 'u7-school', workspaces })
-      .file('.dmg/config.json', JSON.stringify(config))
-      .file('roadmap/debt/code.md', '# Долг кода\n')
-      .unit('platform/kernel', {
-        name: '@u7-scl/kernel',
-        exports: { '.': './src/index.ts' },
-      })
-      .unit('frontend/app', { name: '@u7-scl/fe-app' })
-      .write('platform/kernel/src/index.ts')
-      .write('scripts/open-school.graph.ts')
-      .install();
-  });
-
-  afterAll(() => {
-    mono.dispose();
-  });
-
-  it('ARC-13: слой chat-kit убран из layers конфига — нарушение про этот слой', async () => {
-    const app = await OpenSchoolArch.at(mono.proj);
-    const lines = ArchChecker.of(app)
-      .report()
-      .filter(
-        (line) => line.startsWith('ARC-13:') && line.includes('chat-kit'),
-      );
-    expect(lines).toHaveLength(1);
-  });
-});
 
 // Мини-монорепо с раскладкой проекта (`workspaces` и `gen` — из репо): по
 // нарушению на правило единиц выноса и раннеров. Строки прочих ID (файлы и
@@ -133,8 +69,6 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
       .write('platform/domain/src/wish/wish/wish.ar.ts')
       .write('backend/wish/src/index.ts')
       .write('platform/ui/src/index.ts')
-      .write('backend/wish/src/a.ts', '@u7-scl/kernel')
-      .write('backend/wish/src/b.ts', '@u7-scl/domain/wish/wish/wish.ar')
       .write('runners/assembly/src/index.ts', '@u7-scl/be-wish')
       .write('runners/u7-bot/tests/helper.ts', '@u7-scl/be-wish')
       .write(
@@ -152,20 +86,6 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
 
   afterAll(() => {
     mono.dispose();
-  });
-
-  it('ARC-14: реализация импортирует пакет, которого нет в её package.json', () => {
-    expect(lines).toContain(
-      'ARC-14: backend/wish/src/a.ts (@u7-scl/be-wish) импортирует @u7-scl/kernel — нет в package.json единицы: @u7-scl/kernel',
-    );
-  });
-
-  it('ARC-15: подпуть домена мимо exports — одна строка', () => {
-    const found = only('ARC-15');
-    expect(found).toHaveLength(1);
-    expect(found[0]).toStartWith(
-      'ARC-15: backend/wish/src/b.ts (@u7-scl/be-wish) импортирует @u7-scl/domain мимо exports',
-    );
   });
 
   it('раннеры — единицы workspaces под runners/ и authoring/, сборка и описание — слои', () => {

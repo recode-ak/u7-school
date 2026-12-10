@@ -55,20 +55,6 @@ export function simplePool(
   };
 }
 
-/** Пул из одного вопроса q1 (yes/no). */
-export function onePool(): QuestionnairePool {
-  return {
-    inviteText: 'Приглашаем пройти опрос',
-    whyText: 'Это улучшит твои метрики',
-    questions: [
-      single('q1', [
-        ['yes', 'Да'],
-        ['no', 'Нет'],
-      ]),
-    ],
-  };
-}
-
 /** Пул: одиночный (q1) → множественный (q2) → текстовый (q3). */
 export function mixedPool(): QuestionnairePool {
   return {
@@ -130,23 +116,6 @@ export function lastOtherPool(): QuestionnairePool {
       {
         ...single('q1', [['yes', 'Да']]),
         answers: [{ answerCode: 'yes', answer: 'Да' }, OTHER_OPTION],
-      },
-    ],
-  };
-}
-
-/** Пул: q1 (a/b) → q2 (ok) → q3 (ok), показываемый только при q1 = a. */
-export function tailBranchPool(): QuestionnairePool {
-  return {
-    questions: [
-      single('q1', [
-        ['a', 'А'],
-        ['b', 'Б'],
-      ]),
-      single('q2', [['ok', 'OK']]),
-      {
-        ...single('q3', [['ok', 'OK']]),
-        condition: { questionCode: 'q1', answerCodes: ['a'] },
       },
     ],
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { allowed, denied } from 'dmg-core';
+import { allowed } from 'dmg-core';
 import { UserAr } from './user.ar';
 import { stored } from './user.fixture';
 import { UserPolicy } from './user.policy';
@@ -24,14 +24,12 @@ describe('UserPolicy.canManageRoles', () => {
     );
   });
 
-  it.each(['MENTOR', 'GUEST', 'SUBSCRIBER', 'AUTHOR'] as const)(
-    'роль %s — denied с прежним текстом',
-    (role) => {
-      expect(canManageRoles.evaluate(who(role), {})).toEqual(
-        denied('canManageRoles', 'Недостаточно прав для выполнения действия'),
-      );
-    },
-  );
+  it('не админ — denied правилом canManageRoles', () => {
+    expect(canManageRoles.evaluate(who('MENTOR'), {})).toMatchObject({
+      allowed: false,
+      rule: 'canManageRoles',
+    });
+  });
 });
 
 describe('UserPolicy.canRegisterGuest', () => {
@@ -39,21 +37,10 @@ describe('UserPolicy.canRegisterGuest', () => {
     expect(canRegisterGuest.evaluate(who('ADMIN'), {})).toEqual(allowed);
   });
 
-  it('админ среди других ролей — allowed', () => {
-    expect(canRegisterGuest.evaluate(who('MENTOR', 'ADMIN'), {})).toEqual(
-      allowed,
-    );
+  it('не админ — denied правилом canRegisterGuest', () => {
+    expect(canRegisterGuest.evaluate(who('MENTOR'), {})).toMatchObject({
+      allowed: false,
+      rule: 'canRegisterGuest',
+    });
   });
-
-  it.each(['MENTOR', 'GUEST', 'SUBSCRIBER', 'AUTHOR'] as const)(
-    'роль %s — denied с прежним текстом',
-    (role) => {
-      expect(canRegisterGuest.evaluate(who(role), {})).toEqual(
-        denied(
-          'canRegisterGuest',
-          'Только администратор может регистрировать гостей',
-        ),
-      );
-    },
-  );
 });

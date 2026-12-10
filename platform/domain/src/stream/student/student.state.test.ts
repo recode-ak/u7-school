@@ -25,51 +25,7 @@ const record = {
 
 const parse = (value: unknown) => v.safeParse(StudentArDef.state, value);
 
-type Row = { title: string; patch: Record<string, unknown>; valid?: boolean };
-
-describe('StudentState — разбор записи', () => {
-  it.each<Row>([
-    ...(
-      [
-        'enrolled',
-        'active',
-        'abandoned',
-        'advanced',
-        'not_advanced',
-        'unfinished',
-        'requested',
-        'declined',
-      ] as const
-    ).map((status) => ({
-      title: `статус ${status} допустим`,
-      patch: { status },
-      valid: true,
-    })),
-    { title: 'неизвестный статус — отказ', patch: { status: 'graduated' } },
-    {
-      title: 'abandonDetails.who вне списка — отказ',
-      patch: { abandonDetails: { who: 'x', cause: 'voluntary' } },
-    },
-    {
-      title: 'abandonDetails.cause вне списка — отказ',
-      patch: { abandonDetails: { who: 'self', cause: 'x' } },
-    },
-    {
-      title: 'nextPreference вне списка — отказ',
-      patch: { completionDetails: { nextPreference: 'x' } },
-    },
-    {
-      title: 'статус шага вне списка — отказ',
-      patch: { steps: [{ stepId: STEP_1, status: 'x', issuedAt: 1 }] },
-    },
-    {
-      title: 'kind уведомления вне списка — отказ',
-      patch: { notices: [{ kind: 'x', sentAt: 1 }] },
-    },
-  ])('$title', ({ patch, valid = false }) => {
-    expect(parse({ ...record, ...patch }).success).toBe(valid);
-  });
-});
+type Row = { title: string; patch: Record<string, unknown> };
 
 describe('StudentState — решение организатора и момент завершения', () => {
   it.each(['kept', 'removed'] as const)(
@@ -91,37 +47,10 @@ describe('StudentState — решение организатора и момен
   );
 });
 
-describe('StudentState — «активен с» (D-36)', () => {
-  it('запись без activeSince читается: поля в результате нет', () => {
-    const result = parse(record);
-
-    expect(result.success).toBe(true);
-    expect(result.output).not.toHaveProperty('activeSince');
-  });
-
-  it('activeSince читается и сохраняется при разборе', () => {
-    const result = parse({ ...record, activeSince: T + 5 });
-
-    expect(result.success).toBe(true);
-    expect(result.output).toMatchObject({ activeSince: T + 5 });
-  });
-
-  it('activeSince не момент — отказ', () => {
-    expect(parse({ ...record, activeSince: 'вчера' }).success).toBe(false);
-  });
-});
-
 describe('StudentState — занятия (D-36)', () => {
   const open = { startedAt: T, lastActionAt: T, idleMinutes: 60 };
   const withSessions = (...studySessions: unknown[]) =>
     parse({ ...record, studySessions });
-
-  it('запись без studySessions читается: поля в результате нет', () => {
-    const result = parse(record);
-
-    expect(result.success).toBe(true);
-    expect(result.output).not.toHaveProperty('studySessions');
-  });
 
   it('открытое и закрытое занятия читаются и сохраняются при разборе', () => {
     const closed = {

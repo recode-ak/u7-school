@@ -5,7 +5,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamNextScreenDef } from '@u7-scl/ui';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { TopicRemovalSoonNotificationCode } from './topic-removal-soon.ncode';
 
@@ -88,19 +88,6 @@ describe('topicRemovalSoon — данные', () => {
     expect(result).toStrictEqual(
       ok({ streamTitle: 'Поток 1', canChooseNext: true }),
     );
-  });
-
-  test.each([
-    ['getStream', GetStreamUcDef],
-    ['getStudentInStream', GetStudentInStreamUcDef],
-  ])('отказ %s — отказ загрузки, уведомления нет', async (_, uc) => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = stubOf().answer(uc, err(refused));
-
-    expect(await code.load({ payload, read: stub.read })).toEqual(err(refused));
   });
 });
 

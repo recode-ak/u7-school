@@ -8,20 +8,17 @@ import { GetStreamProgressUc } from './get-stream-progress.uc';
 import {
   anonymous,
   makeEnv,
-  mentor,
   REQ,
   STEP_1,
   STEP_2,
   STREAM,
   serveByStream,
   state,
-  student,
-  system,
   T0,
 } from './stream-uc.fixture';
 
-// Список студентов потока одним чтением (spec Р-6, Р-13, `docs/stream.md`
-// §8): UC читает поток и студентов потока по разу, остальное —
+// Список студентов потока одним чтением (`docs/stream.md` §8): UC читает
+// поток и студентов потока по разу, остальное —
 // `StreamProgressDqs` (порядок и сводка — в его тесте). Здесь: права,
 // `NOT_FOUND`, сквозная строка, момент `this.now()` и число чтений.
 
@@ -73,31 +70,12 @@ beforeEach(() => {
   env.streams.seed(state('active'));
 });
 
-describe('GetStreamProgressUc — права', () => {
-  it.each([
-    ['гость', anonymous],
-    ['студент', student],
-    ['ментор', mentor],
-  ])('%s видит список: он публичен', async (_, caller) => {
-    seed(member(1, 'active'));
-
-    expectOk(await ask(caller));
-  });
-
-  it('вызывающий system не допущен — UNAUTHORIZED', async () => {
-    const error = expectErr(await ask(system as never), 'UNAUTHORIZED');
-
-    expect(error.payload).toEqual({ callerKind: 'system' });
-  });
-});
-
 describe('GetStreamProgressUc — поток', () => {
   it('потока нет — STREAM_NOT_FOUND { streamId }', async () => {
     const other = '99999999-9999-4999-8999-999999999999';
 
     const error = expectErr(await ask(anonymous, other), 'STREAM_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ streamId: other });
   });
 
@@ -145,17 +123,6 @@ describe('GetStreamProgressUc — ответ', () => {
       },
     });
   });
-
-  it('отставание считается на момент запроса: часы сдвинулись — строка изменилась', async () => {
-    env.ctx.setNow(T0 + 3 * HOUR);
-
-    const { students } = expectOk(await ask());
-
-    expect(
-      students.find((row) => row.studentId === testUuid(1))?.lag
-        .hoursSinceLastActivity,
-    ).toBe(4);
-  });
 });
 
 describe('GetStreamProgressUc — заявки в идущий поток', () => {
@@ -175,49 +142,38 @@ describe('GetStreamProgressUc — заявки в идущий поток', () =
     ]);
     expect(summary).toMatchObject({ total: 2, studying: 1, left: 1 });
   });
-
-  it('в потоке только заявки — пустой список и нулевая сводка', async () => {
-    seed(member(1, 'requested'), member(2, 'declined'));
-
-    const res = expectOk(await ask());
-
-    expect(res.students).toEqual([]);
-    expect(res.summary.total).toBe(0);
-  });
 });
 
 describe('GetStreamProgressUc — одно чтение на весь список', () => {
-  it.each([2, 5, 8])(
-    'на %d студентах: findByStream = 1, findById = 0, findByUser = 0, streams.findById = 1',
-    async (count) => {
-      const states = Array.from({ length: count }, (_, i) =>
-        member(i + 1, 'active', [passed(STEP_1, 1 + i)]),
-      );
-      seed(...states);
-      const calls = { byStream: 0, byId: 0, byUser: 0, streamById: 0 };
-      const { findByStream, findById, findByUser } = env.students;
-      const streamById = env.streams.findById;
-      env.students.findByStream = (id) => {
-        calls.byStream++;
-        return findByStream(id);
-      };
-      env.students.findById = (id) => {
-        calls.byId++;
-        return findById(id);
-      };
-      env.students.findByUser = (id) => {
-        calls.byUser++;
-        return findByUser(id);
-      };
-      env.streams.findById = (id) => {
-        calls.streamById++;
-        return streamById(id);
-      };
+  // Три студента: при одном чтении «на каждого» счёт не отличить от одного.
+  it('на трёх студентах: findByStream = 1, findById = 0, findByUser = 0, streams.findById = 1', async () => {
+    const states = [1, 2, 3].map((n) =>
+      member(n, 'active', [passed(STEP_1, n)]),
+    );
+    seed(...states);
+    const calls = { byStream: 0, byId: 0, byUser: 0, streamById: 0 };
+    const { findByStream, findById, findByUser } = env.students;
+    const streamById = env.streams.findById;
+    env.students.findByStream = (id) => {
+      calls.byStream++;
+      return findByStream(id);
+    };
+    env.students.findById = (id) => {
+      calls.byId++;
+      return findById(id);
+    };
+    env.students.findByUser = (id) => {
+      calls.byUser++;
+      return findByUser(id);
+    };
+    env.streams.findById = (id) => {
+      calls.streamById++;
+      return streamById(id);
+    };
 
-      const { students } = expectOk(await ask());
+    const { students } = expectOk(await ask());
 
-      expect(students).toHaveLength(count);
-      expect(calls).toEqual({ byStream: 1, byId: 0, byUser: 0, streamById: 1 });
-    },
-  );
+    expect(students).toHaveLength(3);
+    expect(calls).toEqual({ byStream: 1, byId: 0, byUser: 0, streamById: 1 });
+  });
 });

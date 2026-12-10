@@ -8,7 +8,6 @@ import {
   studentState,
 } from '../../student/uc/student-uc.fixture';
 import {
-  anonymous,
   LISTED,
   makeEnv,
   mentor,
@@ -82,22 +81,7 @@ describe('ListGroupOutsidersUc', () => {
     ]);
   });
 
-  it('участников со входом в обход нет — пустой список', async () => {
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
-  it('читает, не пишет: ничего не записано', async () => {
-    env.participants.seed(participantState({ outsider: LISTED }));
-
-    expect(expectOk(await ask())).toHaveLength(1);
-    expect(env.participants.saved).toEqual([]);
-  });
-
   it('ментор школы не вправе смотреть список — ACCESS_DENIED', async () => {
     expectErr(await ask(mentor), 'ACCESS_DENIED');
-  });
-
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
   });
 });

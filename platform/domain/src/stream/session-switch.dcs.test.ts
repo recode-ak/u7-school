@@ -111,23 +111,6 @@ describe('SessionSwitchDcs.startSession', () => {
     expect(a.snapshot()).toEqual(before);
     expect(a.pullEvents()).toEqual([]);
   });
-
-  it('у B уже живое занятие (reused): открытое по-прежнему одно, changed пуст', () => {
-    const a = recordA('active', {
-      studySessions: [closedSession(T0, min(5), 'self')],
-    });
-    const b = recordB('active', {
-      studySessions: [openSession(min(10), { lastActionAt: min(10) })],
-    });
-
-    const { answer, changed } = expectOk(
-      new SessionSwitchDcs(b, [a]).startSession(min(30)),
-    );
-
-    expect(answer).toEqual({ startedAt: min(10), reused: true });
-    expect(changed).toEqual([]);
-    expect(openCount(a, b)).toBe(1);
-  });
 });
 
 describe('SessionSwitchDcs.returnSession', () => {

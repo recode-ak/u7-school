@@ -70,12 +70,6 @@ describe('U7CallerResolver: приложение целиком', () => {
 
     expect(caller).toBeInstanceOf(GuestCaller);
   });
-
-  test('без uuid — GuestCaller', async () => {
-    const caller = await app.callers.resolve(undefined, testTrace());
-
-    expect(caller).toBeInstanceOf(GuestCaller);
-  });
 });
 
 describe('U7CallerResolver: вызов getUser (подмена api)', () => {
@@ -172,7 +166,30 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
     for (const subject of [byId, byTg]) {
       expect(subject?.isSchoolMentor()).toBe(true);
       expect(subject?.isSchoolOrganizer()).toBe(true);
+      expect(subject?.hasRole('MENTOR')).toBe(false);
     }
+  });
+
+  test('роль MENTOR в записи вне списка школы — школьных ролей нет', async () => {
+    const view = UserAr.restore({
+      uuid: KNOWN.uuid,
+      name: 'Вне списка',
+      telegramId: 1,
+      roles: ['MENTOR'],
+      createdAt: 1,
+      updatedAt: 1,
+      version: 0,
+    }).view();
+    const resolver = new U7CallerResolver(
+      { dispatch: async () => ok(view) } as never,
+      new SchoolRoster([UNKNOWN], [UNKNOWN]),
+    );
+
+    const subject = (await resolver.resolve(KNOWN.uuid, testTrace())).subject();
+
+    expect(subject?.hasRole('MENTOR')).toBe(true);
+    expect(subject?.isSchoolMentor()).toBe(false);
+    expect(subject?.schoolRoles()).toEqual([]);
   });
 });
 

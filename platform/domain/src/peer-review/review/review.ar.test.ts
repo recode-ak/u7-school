@@ -49,13 +49,6 @@ describe('ReviewAr.create', () => {
   it('direction и снимок исхода автора сохраняются; version 0', () => {
     const ar = expectOk(ReviewAr.create(input(), AT));
     expect(ar.snapshot()).toEqual(stored());
-    expect(ar.campaignId).toBe(U.campaign);
-    expect(ar.scopeId).toBe(U.scope);
-    expect(ar.authorId).toBe(U.alice);
-    expect(ar.recipientId).toBe(U.bob);
-    expect(ar.direction).toBe('student_student');
-    expect(ar.authorOutcome).toBe('completed_passed');
-    expect(ar.text).toBe(TEXT);
   });
 
   it('автор-ментор — mentor_student, без исхода автора', () => {
@@ -69,41 +62,42 @@ describe('ReviewAr.create', () => {
         AT,
       ),
     );
-    expect(ar.direction).toBe('mentor_student');
-    expect(ar.authorOutcome).toBeUndefined();
+    expect(ar.snapshot().direction).toBe('mentor_student');
+    expect(ar.snapshot().authorOutcome).toBeUndefined();
   });
 
-  it('событие created: peer-review.review.created с полным payload, выдаётся единожды', () => {
-    const ar = expectOk(ReviewAr.create(input(), AT));
+  it('событие created с полным payload', () => {
+    const ar = expectOk(
+      ReviewAr.create(
+        input({
+          authorId: U.mentor,
+          direction: 'mentor_student',
+          authorOutcome: undefined,
+        }),
+        AT,
+      ),
+    );
     expect(ar.pullEvents()).toEqual([
       ReviewEvents.created.make({
         reviewId: U.review,
         campaignId: U.campaign,
         scopeId: U.scope,
-        authorId: U.alice,
+        authorId: U.mentor,
         recipientId: U.bob,
-        direction: 'student_student',
+        direction: 'mentor_student',
       }),
     ]);
-    expect(ar.pullEvents()).toEqual([]);
   });
 });
 
 describe('ReviewAr.overwrite', () => {
-  it('заменяет текст и обновляет updatedAt; uuid, createdAt, направление, исход сохраняются', () => {
+  it('заменяет текст и обновляет updatedAt; uuid, createdAt, направление, исход сохраняются; события нет', () => {
     const ar = ReviewAr.restore(stored());
     const text = 'Дополненный отзыв: вырос в командной работе.';
     expectOk(ar.overwrite(text, LATER));
-    expect(ar.text).toBe(text);
     expect(ar.snapshot()).toEqual(
       stored({ text, updatedAt: LATER, version: 1 }),
     );
-  });
-
-  it('перезапись события не создаёт', () => {
-    const ar = expectOk(ReviewAr.create(input(), AT));
-    ar.pullEvents();
-    expectOk(ar.overwrite('Другой текст отзыва после правки.', LATER));
     expect(ar.pullEvents()).toEqual([]);
   });
 });

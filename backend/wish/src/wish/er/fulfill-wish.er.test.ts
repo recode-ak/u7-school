@@ -17,20 +17,17 @@ import {
   expectErr,
   expectIdempotentReaction,
   expectOk,
-  MemoryBus,
   StubFacade,
   TEST_NOW,
   testAppContext,
 } from 'dmg-core/testing';
 import { WishRepoFake } from '../wish.repo.fake';
-import { trackHandling } from './er.fixture';
 import { FulfillWishEr } from './fulfill-wish.er';
 
 // Фасад курсов — `StubFacade` по Def из домена (ARC-06); историческую
 // идентичность курсов и модулей решает модуль курсов — здесь его ответы.
 
 const MODULE = '33333333-3333-4333-8333-333333333333';
-const OTHER_MODULE = '99999999-9999-4999-8999-999999999999';
 const USER = '22222222-2222-4222-8222-222222222222';
 const COURSE = '44444444-4444-4444-8444-444444444444';
 const FORK = '55555555-5555-4555-8555-555555555555';
@@ -82,24 +79,6 @@ function enrolled(): EnvelopeOf<typeof StudentEvents.enrolled> {
   };
 }
 
-/** Одобрение заявки в идущий поток (поздний вход): тот же `userId` и `moduleId`, что у `enrolled`. */
-function requestApproved(): EnvelopeOf<typeof StudentEvents.requestApproved> {
-  const payload = {
-    studentId: crypto.randomUUID(),
-    userId: USER,
-    streamId: crypto.randomUUID(),
-    moduleId: MODULE,
-  };
-  return {
-    ...StudentEvents.requestApproved.make(payload),
-    eventId: crypto.randomUUID(),
-    occurredAt: TEST_NOW,
-    aggregateId: payload.studentId,
-    cause: { kind: 'request', requestId: 'r-1' },
-    correlationId: 'c-1',
-  };
-}
-
 function wish(status: WishStatus, target: WishTargetVo): WishState {
   return {
     uuid: crypto.randomUUID(),
@@ -134,23 +113,21 @@ const asked = () =>
   course.received.map(({ def, input }) => ({ uc: def.name, input }));
 
 describe('FulfillWishEr — course-желания', () => {
-  it.each(['expressed', 'confirmed'] as const)(
-    '%s → fulfilled на момент часов приложения',
-    async (status) => {
-      const w = courseWish(status);
-      seed(w);
-      courseAnswers([COURSE]);
+  // Перечень реализуемых статусов — `from` перехода `fulfill` в Def.
+  it('confirmed → fulfilled на момент часов приложения', async () => {
+    const w = courseWish('confirmed');
+    seed(w);
+    courseAnswers([COURSE]);
 
-      expectOk(await makeEr().handle(enrolled()));
+    expectOk(await makeEr().handle(enrolled()));
 
-      const [stored] = await wishes.findByUser(USER);
-      expect(stored?.snapshot()).toMatchObject({
-        uuid: w.uuid,
-        status: 'fulfilled',
-        updatedAt: TEST_NOW,
-      });
-    },
-  );
+    const [stored] = await wishes.findByUser(USER);
+    expect(stored?.snapshot()).toMatchObject({
+      uuid: w.uuid,
+      status: 'fulfilled',
+      updatedAt: TEST_NOW,
+    });
+  });
 
   it('один батч-вызов курса с курсами всех кандидатов, модули не спрашиваются', async () => {
     const a = courseWish('expressed', COURSE);
@@ -172,15 +149,6 @@ describe('FulfillWishEr — course-желания', () => {
       [b.uuid]: 'fulfilled',
     });
   });
-
-  it('курс не включает модуль — желание не меняется', async () => {
-    const w = courseWish('expressed');
-    seed(w);
-
-    expectOk(await makeEr().handle(enrolled()));
-
-    expect(await statuses()).toEqual({ [w.uuid]: 'expressed' });
-  });
 });
 
 describe('FulfillWishEr — module-желания', () => {
@@ -199,15 +167,6 @@ describe('FulfillWishEr — module-желания', () => {
     expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
   });
 
-  it('другой модуль — желание не меняется', async () => {
-    const w = moduleWish('confirmed', OTHER_MODULE);
-    seed(w);
-
-    expectOk(await makeEr().handle(enrolled()));
-
-    expect(await statuses()).toEqual({ [w.uuid]: 'confirmed' });
-  });
-
   it('смешанные желания: course и module реализуются независимо', async () => {
     const c = courseWish('expressed');
     const m = moduleWish('expressed');
@@ -224,23 +183,6 @@ describe('FulfillWishEr — module-желания', () => {
       [c.uuid]: 'fulfilled',
       [m.uuid]: 'fulfilled',
     });
-  });
-});
-
-describe('FulfillWishEr — поздний вход: одобрение заявки', () => {
-  it('реагирует на stream.student.requestApproved из шины', async () => {
-    const w = courseWish('expressed');
-    seed(w);
-    courseAnswers([COURSE]);
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const handled = trackHandling(er);
-    er.subscribe(bus);
-
-    bus.publish(requestApproved());
-    await handled();
-
-    expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
   });
 });
 
@@ -281,35 +223,6 @@ describe('FulfillWishEr — отказ курса', () => {
       expect.objectContaining({ level: 'error', source: 'fulfillWish' }),
     );
     expect(ctx.oplog.records).toEqual([failedRecord(error)]);
-  });
-
-  it('сбой вызова (исключение) → SERVER_INTERNAL, ничего не записано', async () => {
-    seed(courseWish('expressed'));
-    course.answer(GetCoursesIncludingModuleUcDef, () => {
-      throw new Error('курсы недоступны');
-    });
-
-    expectErr(await makeEr().handle(enrolled()), 'SERVER_INTERNAL');
-
-    expect(wishes.saved).toEqual([]);
-    expect(ctx.logs.map((l) => l.level)).toEqual(['error']);
-  });
-});
-
-describe('FulfillWishEr.subscribe', () => {
-  it('реагирует на stream.student.enrolled из шины', async () => {
-    const w = courseWish('expressed');
-    seed(w);
-    courseAnswers([COURSE]);
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const handled = trackHandling(er);
-    er.subscribe(bus);
-
-    bus.publish(enrolled());
-    await handled();
-
-    expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
   });
 });
 

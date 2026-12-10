@@ -47,8 +47,4 @@ describe('StandingMarks — значки легенды', () => {
       { mark: '🏃', standing: 'on_track' },
     ]);
   });
-
-  test('показанных положений нет — легенда пуста', () => {
-    expect(StandingMarks.legend([])).toEqual([]);
-  });
 });

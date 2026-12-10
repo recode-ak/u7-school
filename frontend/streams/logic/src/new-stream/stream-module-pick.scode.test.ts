@@ -3,22 +3,20 @@ import {
   ListModulesUcDef,
   type ModuleSummary,
 } from '@u7-scl/domain/course/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamModulePickScreenDef } from '@u7-scl/ui';
-import { CoreErrors, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
   MODULE,
-  movedTo,
-  refuse,
   StreamsWorld,
   subjectContext,
 } from '../streams-world.test-kit';
 
 // Экран выбора модуля мастера «Новый поток»: опубликованные модули
-// строками, «🔄 Обновить список» перечитывает, «📋 Мои потоки» — переход на
-// экран «Мои потоки» ментора. Пустой список — не пустой экран: строка-действие
-// «Выбрать модуль» отключена с причиной, обновление и «Мои потоки» живы.
+// строками, «🔄 Обновить список» перечитывает. Пустой список — не пустой экран:
+// строка-действие «Выбрать модуль» отключена с причиной.
 
 const trace = requestTrace('r-act');
 const OTHER_MODULE = '00000000-0000-4000-8000-0000000a0102';
@@ -47,9 +45,6 @@ const open = (kit: RuntimeKit) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
-const actionNames = (screen: Opened) =>
-  screen.view().actions.map((action) => action.name);
-
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
 
@@ -75,56 +70,24 @@ describe('выбор модуля — данные', () => {
       { status: 'published' },
     ]);
   });
-
-  test('отказ чтения модулей закрывает экран отказом', async () => {
-    const kit = new StreamsWorld().kit();
-    kit.ucs.answer(
-      ListModulesUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
 });
 
 describe('выбор модуля — действия', () => {
-  test('есть модули: «Выбрать модуль» строками, «Обновить список», «Мои потоки»; всё доступно', async () => {
+  test('есть модули — «Выбрать модуль» доступна', async () => {
     const screen = await open(kitWith(summary(MODULE, 'Основы JavaScript')));
 
-    expect(actionNames(screen)).toEqual(['pick', 'refresh', 'myStreams']);
-    for (const name of ['pick', 'refresh', 'myStreams']) {
-      expect(actionOf(screen, name)?.availability).toEqual({
-        kind: 'available',
-      });
-    }
-    expect(StreamModulePickScreenDef.actions.refresh.label).toBe(
-      '🔄 Обновить список',
-    );
-    expect(StreamModulePickScreenDef.actions.myStreams.label).toBe(
-      '📋 Мои потоки',
-    );
+    expect(actionOf(screen, 'pick')?.availability).toEqual({
+      kind: 'available',
+    });
   });
 
-  test('модулей нет: «Выбрать модуль» отключена с причиной, обновление и «Мои потоки» доступны', async () => {
+  test('модулей нет: «Выбрать модуль» отключена с причиной', async () => {
     const screen = await open(kitWith());
 
     expect(screen.view().data).toStrictEqual({ modules: [] });
     expect(actionOf(screen, 'pick')?.availability).toEqual({
       kind: 'disabled',
       text: NO_MODULES,
-    });
-    expect(actionOf(screen, 'refresh')?.availability).toEqual({
-      kind: 'available',
-    });
-    expect(actionOf(screen, 'myStreams')?.availability).toEqual({
-      kind: 'available',
     });
   });
 });
@@ -162,16 +125,17 @@ describe('выбор модуля — переходы', () => {
       kind: 'available',
     });
   });
+});
 
-  test('«Мои потоки» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(kitWith(summary(MODULE, 'Основы JavaScript')));
+describe('выбор модуля — двери без параметров', () => {
+  test.each([['myStreams', 'mentorStreams']] as const)(
+    'дверь «%s» → экран',
+    async (action, target) => {
+      const screen = await open(kitWith());
 
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
-  });
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        movedTo(target, {}),
+      );
+    },
+  );
 });

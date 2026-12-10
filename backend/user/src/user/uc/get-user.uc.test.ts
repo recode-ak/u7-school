@@ -11,8 +11,6 @@ import {
   userState,
 } from './user-uc.fixture';
 
-// Перенос `api/user/get-user-uc.test.ts` (2 теста).
-
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetUserUc(env.deps, UserModuleDef);
 
@@ -35,7 +33,6 @@ describe('GetUserUc', () => {
       'USER_NOT_FOUND',
     );
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ uuid: MISSING_ID });
   });
 });

@@ -8,11 +8,12 @@
 
 - **lint** — `biome.json` корня (`overrides`; у пакета — свой `biome.json` в его репо), плагины — `node_modules/dmg-core/biome-plugins/*.grit` (правила DMG принадлежат пакету; корень подключает их из установленного пакета); тест правил проекта — `scripts/lint-rules.test.ts` на фикстурах `lint-fixtures/`, правил на коде пакета — `scripts/lint-rules.test.ts` на `lint-fixtures/` в репо пакета.
 - **test** — `bun run arch:check` (`scripts/arch-check.ts`, конфиг проверок из входа графа, `scripts/domain-arch.ts`) и контрактные тесты; всё входит в `bun run check`.
+- **снимок** — `bun run docs:gen --check`: объявленное (состав модуля, `callers`, переходы, метки) держит `docs/state/`, тест его не переписывает (тест состава модуля в u7-school не пишется — снимок есть); diff снимка читает ревью.
 - **review** — роль `dmg-reviewer` (`node_modules/dmg-core/agents/roles/dmg-reviewer.md` + общий блок проекта).
 
 ## Что блокирует, что нет
 
-Блокируют проверки всего кода проекта: домен, модули, корень сборки, раннеры, описание и пакеты фронта (`platform/ui`, `frontend/*/*`) и оболочка канала (CODE-02 — lint и на них); код пакета проверяется в его репо. ARC-04, ARC-06…08, ARC-13…16 и UI-28…UI-34 (слои `dmg-ui`) — `arch:check` (`LayerChecker`, `UnitChecker` пакета), lint их не дублирует; CODE-02 на старом коде раннеров не включён — `C-DEBT-60`. В UI (stories, рендереры) DOM-01 проверяется review: stories и экраны принимают решения только через доменный API, поля state/`view()` — только для рендеринга (D-72, DOM-18 — review).
+Блокируют проверки всего кода проекта: домен, модули, корень сборки, раннеры, описание и пакеты фронта (`platform/ui`, `frontend/*/*`) и оболочка канала (CODE-02 — lint и на них); код пакета проверяется в его репо. ARC-04, ARC-06…08, ARC-13…16 и UI-28…UI-34 (слои `dmg-ui`) — `arch:check` (`LayerChecker`, `UnitChecker` пакета), lint их не дублирует. В UI (stories, рендереры) DOM-01 проверяется review: stories и экраны принимают решения только через доменный API, поля state/`view()` — только для рендеринга (D-72, DOM-18 — review).
 
 ## Привязка правил к пакетам проекта
 
@@ -31,8 +32,21 @@
 | NM-01 | имена и места файлов UI — `scripts/ui-file-names.test.ts` (`UiNamesLayout`: описание, код, канал `chat`, оболочка `runners/u7-bot/src/ui`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
-| TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 — ревью |
+| TST-08 | лишние тесты — признаки Б-n [каталога](../roadmap/debt/README.md) § 3.1; что и на каком уровне проверять — пирамида пакета (`testing.md`); каждое удаление — строкой «что защищал → где покрыто / почему не нужно» |
+| TST-09 | тесты `*.ui-app.test.ts`, `*.scode.test.ts`, `*.ncode.test.ts` не читают Def как данные (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 (состав, `callers`, метки, переходы) — снимок `docs/state/` и ревью, признаки Б-7, Б-21, Б-22 — [каталог](../roadmap/debt/README.md) § 3.1 |
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 
 Тестирование бота — [ui-module.md](../docs/architecture/ui-module.md) § 3 и [test-worlds.md](test-worlds.md).
+
+## Новая проверка проекта
+
+Какой уровень выбрать для нового свойства (тип, линтер, `arch:check`, снимок, тест, ревью) — правило выбора в разделе «Уровни проверки» [rules.md](../node_modules/dmg-core/docs/reference/rules.md) пакета. Общее для потребителей пакета — правило пакета (ID пакета); решение проекта ложится так:
+
+1. Решение `D-OS-<n>` в [decisions.md](../docs/decisions.md) — признак, зона, проверка, цена, как переиграть.
+2. Класс-сканер `scripts/<имя>-scanner.ts` (строки — наследник `LineScanner`, разбор импортов — `ImportTargets`) и его тест на файлах в памяти, не на настоящем дереве: дерево проверяет один шаг `arch:check`.
+3. Вызов в `runProjectChecks` (`scripts/arch-check.ts`).
+4. Строка в таблице «Привязка правил к пакетам проекта» выше — ID правила пакета или `D-OS-<n>`.
+5. Линтер — вместо шагов 2–3: `override` в `biome.json` и фикстура в `lint-fixtures/` (`scripts/lint-rules.test.ts`).
+
+Кандидат в машинную проверку — запись в [discussion.md](../roadmap/discussion.md) (DISC-OS-12) со счётом повторов; третье замечание ревью одного вида — повод вернуться к правилу выбора.

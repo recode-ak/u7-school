@@ -7,7 +7,6 @@ import { SetNextPreferenceUc } from './set-next-preference.uc';
 import {
   MODULE,
   makeEnv,
-  OTHER_ID,
   OTHER_STREAM,
   owner,
   REQ,
@@ -25,7 +24,6 @@ import {
 // поиск записи, запись и событие, повтор без записи; выбор записи среди
 // нескольких потока — `own-student.dqs.test.ts`. Право — `allowAll`.
 
-const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const LIVE_ELSEWHERE = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
@@ -112,17 +110,6 @@ describe('SetNextPreferenceUc — выбор', () => {
     },
   );
 
-  it('смена выбора: «дальше» → «не решил» — changed: true, второе событие с новым значением', async () => {
-    env.seedStudents(graduate('advanced', 'wants_next'));
-
-    expect(expectOk(await choose('undecided'))).toEqual({ changed: true });
-
-    expect(stored().completionDetails?.nextPreference).toBe('undecided');
-    expect(env.ctx.published.map((e) => e.payload)).toMatchObject([
-      { preference: 'undecided' },
-    ]);
-  });
-
   it('повтор того же значения — changed: false, ничего не записано и события нет', async () => {
     env.seedStudents(graduate('advanced', 'wants_repeat'));
 
@@ -161,23 +148,6 @@ describe('SetNextPreferenceUc — запись находится по субъ�
 
     nothingWritten();
     expect(stored().completionDetails?.nextPreference).toBe('undecided');
-  });
-
-  it('у вызывающего своя запись и есть чужая в том же потоке — пишется только своя', async () => {
-    env.seedStudents(
-      graduate(),
-      graduate('advanced', 'undecided', {
-        uuid: OTHER_STUDENT,
-        userId: OTHER_ID,
-      }),
-    );
-
-    expectOk(await choose('wants_next'));
-
-    expect(stored().completionDetails?.nextPreference).toBe('wants_next');
-    expect(stored(OTHER_STUDENT).completionDetails?.nextPreference).toBe(
-      'undecided',
-    );
   });
 });
 

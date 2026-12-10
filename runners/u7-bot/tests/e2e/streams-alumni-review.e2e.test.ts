@@ -19,13 +19,16 @@ import {
 } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 
-// Пересмотр выпускников: Job `requestGroupReview` раз в
-// срок спрашивает организаторов одним сообщением со ссылкой на экран «Пересмотр
-// выпускников»; на экране организатор отмечает людей и жмёт «Убрать выбранных»
-// (с подтверждением; бот исключает из группы студентов тех, у кого не осталось
-// оснований) или «Оставить выбранных» (исключения нет, срок считается заново).
-// Ветки оснований, срока и текстов — тесты домена, DQS, видов и кода экрана;
-// здесь — цепочка Job → уведомление → экран → UC → событие → Telegram.
+// Пересмотр выпускников. Путь (Д/П): Job `requestGroupReview` по часам мира →
+// организатору уведомление «Пора пересмотреть выпускников» → ссылка → экран
+// «Пересмотр выпускников» → отметить → «Убрать выбранных» → «Да» → событие →
+// исключение из группы студентов в Telegram (бан и сразу разбан, ровно один раз).
+// Срок пересмотра школы (`alumniReviewMonths`, 6 мес.) читает только этот
+// сценарий: строки экрана и пояснение «через 6 мес.» (якорь Ф7, M33).
+// Граница: тексты — снимки, ветки — код экрана. Получатели уведомления
+// (`ListSchoolOrganizersUc`), повтор Job в тот же день, «Оставить выбранных»
+// и новый срок, «Отметить всех», основания (решение организатора, выпуск) —
+// тесты UC, Job, DQS и кода экрана `alumni-review.scode.test.ts`.
 //
 // Мир: срок школы — 6 месяцев, «сегодня» — якорь мира (23.09.2026). Три
 // выпускника старше срока: Айгуль (выбора нет), Бауржан («дальше»), Диана
@@ -33,16 +36,12 @@ import { deterministicUuid } from '../worlds/uuid';
 // ментор школы с записью выпускника (основание — роль, пересмотру не подлежит).
 // Выпуск записан в мире (`completedAt`): срок идёт от него, выбор «дальше»
 // и «повторить» делается на часах «сегодня» и срок не двигает. «Организатор» — только организатор школы; Алексей (`dev`) —
-// и организатор, и ментор потоков: его сообщение одно (критерий 9).
-// Группа студентов — `TEST_SCHOOL.studentGroup.id`. «Ничего не придёт» — по
-// тишине `QUIET_MS`. Подпись переключателя выбора («☑️ Отметить выпускника»)
-// бриф не называет — выбрана здесь, экран обязан ей следовать.
+// и организатор, и ментор потоков.
+// Группа студентов — `TEST_SCHOOL.studentGroup.id`. Подпись переключателя выбора
+// («☑️ Отметить выпускника») бриф не называет — выбрана здесь, экран обязан ей следовать.
 
 const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
 const QUIET_MS = 200;
-
-const ANCHOR = Date.UTC(2026, 8, 23, 12);
-const DAY = 24 * 60 * 60 * 1000;
 
 const ANDREY_TG = 1003; // «Андрей» — студент идущего потока 2
 const MENTOR_TG = 1004; // «Алексей» — ментор потоков мира и организатор школы
@@ -56,10 +55,7 @@ const ERLAN_TG = 1054; // выпускник моложе срока
 const id = (prefix: string, key: string) =>
   deterministicUuid(`${prefix}:${key}`);
 const STREAM_OLD = id('stream', 'stream-old');
-const AIGUL = id('person', 'aigul');
-const BAURZHAN = id('person', 'baurzhan');
 const DIANA = id('person', 'diana');
-const ERLAN = id('person', 'erlan');
 
 const OLD_TITLE = 'JS Core — Давний поток';
 
@@ -70,15 +66,11 @@ const DIANA_DAY = '06.01.2026';
 
 const HEAD = '🎓 Пересмотр выпускников';
 const DUE_HEAD = '🎓 Пора пересмотреть выпускников';
-const DUE_ASK = 'Реши, кто остаётся в группе студентов.';
 const LINK = 'Пересмотр выпускников';
 const TOGGLE = '☑️ Отметить выпускника';
 const SELECT_ALL = '☑️ Отметить всех';
 const DISMISS = '🚪 Убрать выбранных';
-const KEEP = '✅ Оставить выбранных';
 const YES = 'Да';
-const REQUEST_LINK = 'Заявка в группу студентов';
-const APPROVE = '✅ Принять';
 
 const learner = (key: string, name: string, telegramId: number): PersonDef => ({
   key,
@@ -174,13 +166,6 @@ describe('E2E: пересмотр выпускников', () => {
   let world: BotWorld;
 
   const organizer = () => world.person(ORGANIZER_TG);
-  const alexey = () => world.person(MENTOR_TG);
-
-  const clock = () => {
-    const { clock: current } = world.app;
-    if (current === undefined) throw new Error('у мира нет часов');
-    return current;
-  };
 
   const caller = (tg: number) => world.app.userByTelegramId(tg);
 
@@ -274,46 +259,11 @@ describe('E2E: пересмотр выпускников', () => {
     await world.cleanup();
   });
 
-  test('мир: на пересмотре трое старше срока — давние первыми; молодой, студент идущего потока и ментор школы не в списке', async () => {
-    expect(await listed()).toEqual([AIGUL, BAURZHAN, DIANA]);
-  });
-
-  test('Job: организатору одно сообщение «Пора пересмотреть выпускников» с числом и ссылкой на экран; Алексей — организатор и ментор — получает одно; прочим тишина; повтор Job в тот же день пуст', async () => {
+  test('уведомление «Пора пересмотреть» с числом → экран по ссылке: строки с выпуском и выбором по порядку, пояснение внизу; отметить двоих → «Убрать выбранных» → подтверждение → оба исключены (бан и разбан), третий, молодой, студент и ментор не тронуты', async () => {
     await askOrganizers(1);
-    await waitUntil(() => noticesOf(MENTOR_TG).length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(noticesOf(ORGANIZER_TG)).toHaveLength(1);
-    const notice = noticesOf(ORGANIZER_TG)[0] as BotChatLine;
-    expect(notice.text).toContain(DUE_HEAD);
-    expect(notice.text).toContain('Выпускников на пересмотр: 3.');
-    expect(notice.text).toContain(DUE_ASK);
-    expect(labelsOf(notice)).toEqual([LINK]);
-    expect(organizer().lines()).toHaveLength(1);
-    expect(noticesOf(MENTOR_TG)).toHaveLength(1);
-    expect(alexey().lines()).toHaveLength(1);
-    for (const tg of [
-      MENTOR2_TG,
-      ANDREY_TG,
-      ERLAN_TG,
-      AIGUL_TG,
-      BAURZHAN_TG,
-      DIANA_TG,
-    ]) {
-      expect(world.person(tg).lines()).toEqual([]);
-    }
-
-    const journal = world.api.journal.length;
-    await runReview();
-    await Bun.sleep(QUIET_MS);
-
-    expect(organizer().lines()).toHaveLength(1);
-    expect(alexey().lines()).toHaveLength(1);
-    expect(world.api.journal).toHaveLength(journal);
-  }, 15_000);
-
-  test('экран по ссылке: строки с выпуском и выбором по порядку, пояснение внизу; отметить двоих → «Убрать выбранных» → подтверждение → оба исключены (бан и разбан), третий, молодой, студент и ментор не тронуты', async () => {
-    await askOrganizers(1);
+    expect(noticesOf(ORGANIZER_TG)[0]?.text).toContain(
+      'Выпускников на пересмотр: 3.',
+    );
 
     await openScreen();
 
@@ -364,103 +314,4 @@ describe('E2E: пересмотр выпускников', () => {
     expect(screenText()).not.toContain('Айгуль');
     expect(screenText()).not.toContain('Бауржан');
   }, 15_000);
-
-  test('«Оставить выбранных»: исключений нет, из списка ушли; через срок снова в списке и в новом уведомлении', async () => {
-    await askOrganizers(1);
-    await openScreen();
-
-    await mark('Айгуль', 'Бауржан');
-    await organizer().press(KEEP);
-    await Bun.sleep(QUIET_MS);
-
-    expect(bans()).toEqual([]);
-    expect(await listed()).toEqual([DIANA]);
-    expect(screenText()).toContain('— Диана,');
-    expect(screenText()).not.toContain('Айгуль');
-
-    // 190 суток от якоря: срок (6 месяцев) вышел у оставленных, у Дианы, кого не
-    // спросили, и у Ерлана — он стал старше срока позже вопроса
-    clock().set(ANCHOR + 190 * DAY);
-    await askOrganizers(2);
-
-    expect(noticesOf(ORGANIZER_TG)).toHaveLength(2);
-    expect(noticesOf(ORGANIZER_TG)[1]?.text).toContain(
-      'Выпускников на пересмотр: 4.',
-    );
-    expect((await listed()).toSorted()).toEqual(
-      [AIGUL, BAURZHAN, DIANA, ERLAN].toSorted(),
-    );
-    expect(bans()).toEqual([]);
-
-    await openScreen();
-
-    expect(organizer().last().text).toContain('— Айгуль,');
-    expect(organizer().last().text).toContain('— Ерлан,');
-  }, 15_000);
-
-  test('«Отметить всех» отмечает всю пачку: «Убрать выбранных» исключает всех троих', async () => {
-    await askOrganizers(1);
-    await openScreen();
-
-    await organizer().press(SELECT_ALL);
-    await organizer().press(DISMISS);
-    await organizer().press(YES);
-    await waitUntil(() =>
-      [AIGUL_TG, BAURZHAN_TG, DIANA_TG].every(
-        (tg) => exclusionsOf('unbanChatMember', tg).length > 0,
-      ),
-    );
-    await Bun.sleep(QUIET_MS);
-
-    expect(bans()).toHaveLength(3);
-    expect(await listed()).toEqual([]);
-    expect(screenText()).toContain('✅ Выпускников для пересмотра нет.');
-  }, 15_000);
-
-  test('убранный не возвращается в пересмотр и через неделю; вернулся по заявке и принят организатором — остаётся: основание по решению организатора, повторного исключения нет', async () => {
-    await askOrganizers(1);
-    await openScreen();
-    await mark('Айгуль');
-    await organizer().press(DISMISS);
-    await organizer().press(YES);
-    await waitUntil(() => exclusionsOf('unbanChatMember', AIGUL_TG).length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    clock().set(ANCHOR + 7 * DAY);
-    await runReview();
-    await Bun.sleep(QUIET_MS);
-
-    expect(noticesOf(ORGANIZER_TG)).toHaveLength(1);
-    expect(await listed()).toEqual([BAURZHAN, DIANA]);
-
-    await world.receive(world.updates.joinRequest(STUDENT_GROUP, AIGUL_TG));
-    await waitUntil(() =>
-      organizer()
-        .lines()
-        .some((line) => line.text.includes(REQUEST_LINK)),
-    );
-    await organizer().press(REQUEST_LINK);
-    await organizer().press(APPROVE);
-    await waitUntil(() =>
-      world.api.journal.some(
-        (call) => call.method === 'approveChatJoinRequest',
-      ),
-    );
-    await Bun.sleep(QUIET_MS);
-
-    // 200 суток: срок вышел у Бауржана и Дианы (их спросили в начале) и у Ерлана
-    // (стал старше срока позже вопроса); Айгуль — нет: основание теперь по
-    // решению организатора, а выпуск убран
-    clock().set(ANCHOR + 200 * DAY);
-    await askOrganizers(2);
-
-    expect(noticesOf(ORGANIZER_TG)[1]?.text).toContain(
-      'Выпускников на пересмотр: 3.',
-    );
-    expect((await listed()).toSorted()).toEqual(
-      [BAURZHAN, DIANA, ERLAN].toSorted(),
-    );
-    expect(exclusionsOf('banChatMember', AIGUL_TG)).toHaveLength(1);
-    expect(exclusionsOf('unbanChatMember', AIGUL_TG)).toHaveLength(1);
-  }, 20_000);
 });

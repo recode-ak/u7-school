@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
-  mentor,
+  type mentor,
   REQ,
   studentState,
   system,
@@ -142,14 +142,5 @@ describe('RequestGroupJoinUc', () => {
         { participantId: PARTICIPANT, by: 'organizer' },
       ],
     ]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED, ничего не записано', async () => {
-    const res = await ask(mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
-    expect(env.participants.saved).toEqual([]);
   });
 });

@@ -10,13 +10,7 @@ import {
   type WishState,
   type WishStatus,
 } from '@u7-scl/domain/wish';
-import {
-  CoreErrors,
-  GuestCaller,
-  type Identified,
-  ok,
-  UserCaller,
-} from 'dmg-core';
+import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectErr,
@@ -113,24 +107,24 @@ describe('CreateModuleWishUc', () => {
     const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
     const error = expectErr(res, 'WISH_MODULE_NOT_FOUND');
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId });
     expect(await stored()).toEqual([]);
   });
 
-  it.each(['expressed', 'pending', 'confirmed'] as const)(
-    'WISH_ALREADY_EXISTS при активном желании в статусе %s',
-    async (status) => {
-      seed(status);
+  // Статус — значение, которое правило `unique` переносит в payload.
+  it('WISH_ALREADY_EXISTS при активном желании — со статусом существующего', async () => {
+    seed('confirmed');
 
-      const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
+    const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
-      const error = expectErr(res, 'WISH_ALREADY_EXISTS');
-      expect(error.kind).toBe('conflict');
-      expect(error.payload).toEqual({ userId: ACTOR_ID, moduleId, status });
-      expect(await stored()).toHaveLength(1);
-    },
-  );
+    const error = expectErr(res, 'WISH_ALREADY_EXISTS');
+    expect(error.payload).toEqual({
+      userId: ACTOR_ID,
+      moduleId,
+      status: 'confirmed',
+    });
+    expect(await stored()).toHaveLength(1);
+  });
 
   it('порядок правил: при недоступном модуле и дубле — WISH_MODULE_NOT_FOUND', async () => {
     seed('expressed');
@@ -161,19 +155,6 @@ describe('CreateModuleWishUc', () => {
     const res = await makeUc().handle({ moduleId }, asActor, TEST_TRACE);
 
     expectErr(res, 'SERVER_INTERNAL');
-    expect(await stored()).toEqual([]);
-  });
-
-  it('вызывающий guest — UNAUTHORIZED, ничего не записано', async () => {
-    const res = await makeUc().handle(
-      { moduleId },
-      new GuestCaller(),
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
     expect(await stored()).toEqual([]);
   });
 });

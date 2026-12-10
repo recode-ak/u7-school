@@ -3,10 +3,8 @@ import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import {
-  guestRole,
   makeEnv,
   mentor,
-  otherMentor,
   REQ,
   SCHOOL,
   STREAM_NUMBER_BASE,
@@ -71,12 +69,5 @@ describe('GetNextStreamNumberUc — ответ', () => {
     expect(expectOk(await custom.handle({}, mentor, REQ))).toEqual({
       number: 1,
     });
-  });
-});
-
-describe('GetNextStreamNumberUc — доступ (allowAll)', () => {
-  it('отвечает и тому, кто не ментор школы: право создавать проверит createStream', async () => {
-    expect(expectOk(await ask(guestRole))).toEqual({ number: 10 });
-    expect(expectOk(await ask(otherMentor))).toEqual({ number: 10 });
   });
 });

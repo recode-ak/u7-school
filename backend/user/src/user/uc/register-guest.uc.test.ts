@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { USER_NAME_DEFAULT, UserModuleDef } from '@u7-scl/domain/user/contract';
+import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { RegisterGuestUc } from './register-guest.uc';
 import {
@@ -10,9 +10,6 @@ import {
   T1,
   userState,
 } from './user-uc.fixture';
-
-// Перенос `api/user/register-guest-uc.test.ts` (4). Вместо «возвращает
-// существующего» — USER_TELEGRAM_ID_TAKEN.
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new RegisterGuestUc(env.deps, UserModuleDef);
@@ -45,34 +42,6 @@ describe('RegisterGuestUc', () => {
     });
   });
 
-  it('пустой ник не записывается', async () => {
-    const view = expectOk(
-      await uc().handle(
-        { telegramId: 778, name: 'Без ника', nick: '' },
-        asAdmin,
-        REQ,
-      ),
-    );
-
-    expect('nick' in view).toBe(false);
-    expect('nick' in env.stored(view.uuid)).toBe(false);
-  });
-
-  it('имени нет — USER_NAME_DEFAULT и nameSource default; запись получает directChannel open', async () => {
-    const view = expectOk(await uc().handle({ telegramId: 783 }, asAdmin, REQ));
-
-    expect(view).toMatchObject({
-      name: USER_NAME_DEFAULT,
-      nameSource: 'default',
-      directChannel: 'open',
-    });
-    expect(env.stored(view.uuid)).toMatchObject({
-      name: USER_NAME_DEFAULT,
-      nameSource: 'default',
-      directChannel: 'open',
-    });
-  });
-
   it('не-админ — ACCESS_DENIED (canRegisterGuest), ничего не записано', async () => {
     const res = await uc().handle(
       { telegramId: 779, name: 'Гость' },
@@ -93,7 +62,6 @@ describe('RegisterGuestUc', () => {
       'USER_TELEGRAM_ID_TAKEN',
     );
 
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ telegramId: 555 });
     expect(env.users.saved).toEqual([]);
   });

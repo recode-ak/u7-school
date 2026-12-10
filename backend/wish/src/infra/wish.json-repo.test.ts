@@ -1,318 +1,101 @@
-import { afterAll, describe, expect, test } from 'bun:test';
-import type { WishState, WishTargetVo } from '@u7-scl/domain/wish';
+import type { WishState } from '@u7-scl/domain/wish';
 import { WishAr } from '@u7-scl/domain/wish';
-import { VersionConflict } from 'dmg-core/app';
-import { expectOk, TempDir } from 'dmg-core/testing';
-import { ValiError } from 'valibot';
+import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
+import type { WishRepo } from '../wish/wish.repo';
+import { WishRepoFake } from '../wish/wish.repo.fake';
 import { WishJsonRepo } from './wish.json-repo';
 
-const tmpDir = TempDir.create('wish-json-repo-test-');
+const USER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+const STRANGER = '1c7a3d2f-9b5e-4a4c-8d3f-2e6b8c0f4a21';
+const COURSE = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
+const OTHER_COURSE = '3b2a1f0e-8d7c-4b6a-9f5e-4d3c2b1a0f9e';
+const T0 = Date.UTC(2026, 4, 1, 12);
+const U1 = testUuid(1);
+const U2 = testUuid(2);
+const U3 = testUuid(3);
+const U4 = testUuid(4);
+const U5 = testUuid(5);
 
-function filePath(filename = 'wishes.json'): string {
-  return tmpDir.file(filename);
-}
-
-function makeTarget(courseId = crypto.randomUUID()): WishTargetVo {
-  return { kind: 'course', courseId };
-}
-
-function makeState(overrides: Partial<WishState> = {}): WishState {
-  return {
-    uuid: crypto.randomUUID(),
-    userId: crypto.randomUUID(),
-    target: makeTarget(),
-    status: 'expressed',
-    createdAt: Date.UTC(2026, 4, 1, 12),
-    updatedAt: Date.UTC(2026, 4, 1, 12),
-    version: 0,
-    ...overrides,
-  };
-}
-
-/**
- * Новый агрегат (ещё не записанный): `expressed` или `pending` — через
- * `WishAr.create`. Остальные статусы фабрика не подменяет: их строят
- * переходами Ar или `WishAr.restore(makeState({ status }))` явно.
- */
-function makeWish(
-  overrides: Partial<
-    Pick<WishState, 'uuid' | 'userId' | 'target' | 'createdAt'>
-  > & {
-    status?: 'expressed' | 'pending';
-  } = {},
-): WishAr {
-  const s = makeState(overrides);
-  return expectOk(
-    WishAr.create(
-      {
-        uuid: s.uuid,
-        userId: s.userId,
-        target: s.target,
-        status: overrides.status ?? 'expressed',
-      },
-      s.createdAt,
-    ),
-  );
-}
-
-/** Записывает состояния «как есть» (не через агрегат) и возвращает репозиторий. */
-async function repoWith(name: string, rows: unknown[]): Promise<WishJsonRepo> {
-  const path = filePath(name);
-  await Bun.write(path, JSON.stringify(rows));
-  return new WishJsonRepo(path);
-}
-
-describe('WishJsonRepo', () => {
-  afterAll(() => {
-    tmpDir.dispose();
-  });
-
-  describe('save и findById', () => {
-    test('сохраняет и находит желание по uuid', async () => {
-      const repo = new WishJsonRepo(filePath());
-      const wish = makeWish();
-
-      await repo.save(wish);
-      const found = await repo.findById(wish.uuid);
-
-      expect(found?.snapshot()).toEqual(wish.snapshot());
-      expect(found?.snapshot().status).toBe('expressed');
-    });
-
-    test('findById возвращает undefined для несуществующего', async () => {
-      const repo = new WishJsonRepo(filePath());
-
-      const found = await repo.findById('550e8400-e29b-41d4-a716-446655440099');
-      expect(found).toBeUndefined();
-    });
-
-    test('save перезаписывает существующее желание', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-update.json'));
-      await repo.save(
-        makeWish({ uuid: '550e8400-e29b-41d4-a716-446655440001' }),
-      );
-
-      const loaded = await repo.findById(
-        '550e8400-e29b-41d4-a716-446655440001',
-      );
-      if (!loaded) throw new Error('запись не найдена');
-      expectOk(loaded.cancel(Date.now()));
-      await repo.save(loaded);
-
-      const found = await repo.findById('550e8400-e29b-41d4-a716-446655440001');
-      expect(found?.snapshot().status).toBe('cancelled');
-      expect(found?.snapshot().version).toBe(1);
-    });
-  });
-
-  describe('версия (D-36)', () => {
-    test('запись по устаревшей версии — VersionConflict', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-stale.json'));
-      const wish = makeWish();
-      await repo.save(wish);
-
-      const first = await repo.findById(wish.uuid);
-      const second = await repo.findById(wish.uuid);
-      if (!first || !second) throw new Error('запись не найдена');
-      expectOk(first.cancel(Date.now()));
-      expectOk(second.fulfill(Date.now()));
-      await repo.save(first);
-
-      await expect(repo.save(second)).rejects.toBeInstanceOf(VersionConflict);
-      expect((await repo.findById(wish.uuid))?.snapshot().status).toBe(
-        'cancelled',
-      );
-    });
-
-    test('create с занятым uuid — VersionConflict, запись не изменена', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-busy-uuid.json'));
-      const wish = makeWish();
-      await repo.save(wish);
-      const before = await Bun.file(filePath('wishes-busy-uuid.json')).text();
-
-      const clash = makeWish({ uuid: wish.uuid });
-      await expect(repo.save(clash)).rejects.toBeInstanceOf(VersionConflict);
-
-      expect(await Bun.file(filePath('wishes-busy-uuid.json')).text()).toBe(
-        before,
-      );
-    });
-
-    test('восстановленный агрегат, записи нет — VersionConflict', async () => {
-      const path = filePath('wishes-restored-missing.json');
-      const repo = new WishJsonRepo(path);
-      const restored = WishAr.restore(makeState({ version: 1 }));
-
-      await expect(repo.save(restored)).rejects.toBeInstanceOf(VersionConflict);
-      expect(await Bun.file(path).exists()).toBe(false);
-    });
-
-    test('параллельные записи разных желаний не теряют друг друга', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-parallel.json'));
-      const userId = crypto.randomUUID();
-      await Promise.all([
-        repo.save(makeWish({ userId })),
-        repo.save(makeWish({ userId })),
-      ]);
-      expect(await repo.findByUser(userId)).toHaveLength(2);
-    });
-  });
-
-  describe('записи без updatedAt и version', () => {
-    test('читает запись без updatedAt и version: updatedAt = createdAt, version 0', async () => {
-      const uuid = crypto.randomUUID();
-      const repo = await repoWith('wishes-legacy.json', [
-        {
-          uuid,
-          userId: crypto.randomUUID(),
-          target: makeTarget(),
-          status: 'expressed',
-          createdAt: Date.UTC(2026, 4, 1, 12),
-        },
-      ]);
-
-      const found = (await repo.findById(uuid))?.snapshot();
-
-      expect(found?.createdAt).toBe(Date.UTC(2026, 4, 1, 12));
-      expect(found?.updatedAt).toBe(Date.UTC(2026, 4, 1, 12));
-      expect(found?.version).toBe(0);
-    });
-
-    test('запись без updatedAt и version читается после save другой записи', async () => {
-      const uuid = crypto.randomUUID();
-      const target = makeTarget();
-      const repo = await repoWith('wishes-legacy-save.json', [
-        {
-          uuid,
-          userId: crypto.randomUUID(),
-          target,
-          status: 'expressed',
-          createdAt: Date.UTC(2026, 4, 1, 12),
-        },
-      ]);
-      const other = makeWish();
-
-      await repo.save(other);
-      const found = (await repo.findById(uuid))?.snapshot();
-
-      expect(found?.target).toEqual(target);
-      expect(found?.status).toBe('expressed');
-      expect(found?.createdAt).toBe(Date.UTC(2026, 4, 1, 12));
-      expect(found?.updatedAt).toBe(Date.UTC(2026, 4, 1, 12));
-      expect(found?.version).toBe(0);
-      expect((await repo.findById(other.uuid))?.uuid).toBe(other.uuid);
-    });
-  });
-
-  describe('битая запись', () => {
-    test('невалидная запись — ValiError, файл не изменён', async () => {
-      const path = filePath('wishes-broken.json');
-      const text = JSON.stringify([
-        makeState(),
-        { uuid: 'not-a-uuid', status: 'nonsense' },
-      ]);
-      await Bun.write(path, text);
-      const repo = new WishJsonRepo(path);
-
-      await expect(repo.findByUser(crypto.randomUUID())).rejects.toBeInstanceOf(
-        ValiError,
-      );
-      await expect(repo.save(makeWish())).rejects.toBeInstanceOf(ValiError);
-
-      expect(await Bun.file(path).text()).toBe(text);
-    });
-
-    test('невалидный JSON — исключение, файл не изменён', async () => {
-      const path = filePath('wishes-bad-json.json');
-      const text = '[{"uuid": ';
-      await Bun.write(path, text);
-      const repo = new WishJsonRepo(path);
-
-      await expect(repo.findById(crypto.randomUUID())).rejects.toThrow();
-      await expect(repo.save(makeWish())).rejects.toThrow();
-
-      expect(await Bun.file(path).text()).toBe(text);
-    });
-
-    test('корень файла не массив — ValiError, файл не изменён', async () => {
-      const path = filePath('wishes-not-array.json');
-      const text = JSON.stringify({ wishes: [] });
-      await Bun.write(path, text);
-      const repo = new WishJsonRepo(path);
-
-      await expect(repo.findById(crypto.randomUUID())).rejects.toBeInstanceOf(
-        ValiError,
-      );
-      await expect(repo.save(makeWish())).rejects.toBeInstanceOf(ValiError);
-
-      expect(await Bun.file(path).text()).toBe(text);
-    });
-  });
-
-  describe('findAllByUserAndTarget', () => {
-    test('возвращает все желания пары в любом статусе', async () => {
-      const userId = crypto.randomUUID();
-      const target = makeTarget();
-      const repo = await repoWith('wishes-all-pair.json', [
-        makeState({ userId, target, status: 'cancelled' }),
-        makeState({ userId, target, status: 'expressed' }),
-        makeState({ userId }),
-        makeState({ target }),
-      ]);
-
-      expect(await repo.findAllByUserAndTarget(userId, target)).toHaveLength(2);
-    });
-  });
-
-  describe('findAllByUserAndTarget: module', () => {
-    test('цель module не смешивается с course того же id', async () => {
-      const userId = crypto.randomUUID();
-      const id = crypto.randomUUID();
-      const asModule = makeState({
-        userId,
-        target: { kind: 'module', moduleId: id },
-      });
-      const repo = await repoWith('wishes-all-module.json', [
-        asModule,
-        makeState({ userId, target: { kind: 'course', courseId: id } }),
-        makeState({
-          userId,
-          target: { kind: 'module', moduleId: crypto.randomUUID() },
-        }),
-      ]);
-
-      const found = await repo.findAllByUserAndTarget(userId, {
-        kind: 'module',
-        moduleId: id,
-      });
-      expect(found.map((w) => w.uuid)).toEqual([asModule.uuid]);
-    });
-  });
-
-  describe('findByUser', () => {
-    test('возвращает все желания пользователя', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-by-user.json'));
-      const userId = crypto.randomUUID();
-
-      await repo.save(makeWish({ userId }));
-      await repo.save(makeWish({ userId }));
-      await repo.save(makeWish({ userId: crypto.randomUUID() }));
-
-      expect(await repo.findByUser(userId)).toHaveLength(2);
-    });
-  });
-
-  describe('findAllByKind', () => {
-    test('возвращает все желания заданного вида (все статусы)', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-kind-all.json'));
-      await repo.save(makeWish({ target: makeTarget() }));
-      await repo.save(
-        makeWish({ target: { kind: 'module', moduleId: crypto.randomUUID() } }),
-      );
-
-      const found = await repo.findAllByKind('module');
-      expect(found).toHaveLength(1);
-      expect(found[0]?.snapshot().target.kind).toBe('module');
-    });
-  });
+const courseTarget = (courseId: string): WishState['target'] => ({
+  kind: 'course',
+  courseId,
 });
+const moduleTarget = (moduleId: string): WishState['target'] => ({
+  kind: 'module',
+  moduleId,
+});
+
+const row = (
+  uuid: string,
+  target: WishState['target'],
+  userId = USER,
+  status: WishState['status'] = 'expressed',
+): WishState => ({
+  uuid,
+  userId,
+  target,
+  status,
+  createdAt: T0,
+  updatedAt: T0,
+  version: 0,
+});
+
+new RepoContract<WishAr, WishState, WishRepo>({
+  name: 'WishJsonRepo',
+  real: (path) => new WishJsonRepo(path),
+  fake: () => new WishRepoFake(),
+  sample: (uuid) =>
+    expectOk(
+      WishAr.createForModule({ uuid, userId: USER, moduleId: COURSE }, T0),
+    ),
+  restore: WishAr.restore,
+  queries: [
+    {
+      name: 'findAllByUserAndTarget',
+      rows: [
+        row(U1, courseTarget(COURSE), USER, 'cancelled'),
+        row(U2, courseTarget(COURSE)),
+        row(U3, courseTarget(COURSE), STRANGER),
+        row(U4, courseTarget(OTHER_COURSE)),
+      ],
+      ask: (repo) => repo.findAllByUserAndTarget(USER, courseTarget(COURSE)),
+      expect: [U1, U2],
+      order: 'any',
+    },
+    {
+      name: 'findAllByUserAndTarget: module',
+      rows: [
+        row(U1, moduleTarget(COURSE)),
+        row(U2, courseTarget(COURSE)),
+        row(U3, moduleTarget(OTHER_COURSE)),
+      ],
+      ask: (repo) => repo.findAllByUserAndTarget(USER, moduleTarget(COURSE)),
+      expect: [U1],
+      order: 'any',
+    },
+    {
+      name: 'findByUser',
+      rows: [
+        row(U1, courseTarget(COURSE)),
+        row(U2, moduleTarget(COURSE), USER, 'cancelled'),
+        row(U3, courseTarget(COURSE), STRANGER),
+      ],
+      ask: (repo) => repo.findByUser(USER),
+      expect: [U1, U2],
+      order: 'any',
+    },
+    {
+      name: 'findAllByKind',
+      rows: [
+        row(U1, moduleTarget(COURSE)),
+        row(U2, courseTarget(COURSE)),
+        row(U3, moduleTarget(OTHER_COURSE), STRANGER, 'cancelled'),
+        row(U4, courseTarget(OTHER_COURSE)),
+        row(U5, moduleTarget(OTHER_COURSE)),
+      ],
+      ask: (repo) => repo.findAllByKind('module'),
+      expect: [U1, U3, U5],
+      order: 'any',
+    },
+  ],
+}).describe();

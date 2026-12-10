@@ -6,7 +6,7 @@ model:
   claude: sonnet
 ---
 
-<!-- dmg-core@0.18.0: сгенерировано `dmg-core sync` — не править -->
+<!-- dmg-core@0.19.0: сгенерировано `dmg-core sync` — не править -->
 
 # Роль: dmg-data-keeper
 

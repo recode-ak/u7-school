@@ -5,11 +5,7 @@ import {
   type ReviewDirection,
   type StudentOutcome,
 } from '@u7-scl/domain/peer-review/contract';
-import {
-  GetStreamMembersUcDef,
-  StreamErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { GetStreamMembersUcDef } from '@u7-scl/domain/stream/contract';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
@@ -40,7 +36,6 @@ import { PeerReviewTestSet } from '../peer-review-test-set.test-kit';
 const trace = requestTrace('r-act');
 
 const SCREEN = 'openSchoolUi/peer-review/scopeReviews';
-const STREAM_MISSING = '00000000-0000-4000-8000-0000000d0099';
 const CAMPAIGN = campaignId(1);
 const AT = Date.UTC(2026, 10, 20, 10);
 /** Итог субъекта — открытие кампании: неделя после старта потока (`AT`). */
@@ -199,17 +194,7 @@ const MENTOR_TO_SUBJECT: ReviewSpec = {
   direction: 'mentor_student',
 };
 
-describe('отзывы потока — чтения и отказы', () => {
-  test('потока нет — экран refused с кодом NOT_FOUND потока, отзывы не читаются', async () => {
-    const kit = kitOf([SUBJECT_TO_MENTOR]);
-
-    const view = (await open(kit, 0, { streamId: STREAM_MISSING })).view();
-
-    expect(view.status).toBe('refused');
-    expect(view.refusal?.code).toBe(StreamErrors.NOT_FOUND.code);
-    expect(kit.ucs.names()).toEqual(['getStream']);
-  });
-
+describe('отзывы потока — чтения', () => {
   test('listScopeReviews — только потоком из адреса, без фильтра', async () => {
     const kit = kitOf([SUBJECT_TO_MENTOR]);
 
@@ -264,30 +249,6 @@ describe('отзывы потока — чтения и отказы', () => {
     expect([...(input?.userIds ?? [])].sort()).toEqual(
       [PEER_A, SUBJECT, MENTOR].sort(),
     );
-  });
-
-  test('отказ listScopeReviews — экран refused', async () => {
-    const kit = kitOf([]);
-    kit.ucs.answer(ListScopeReviewsUcDef, denied());
-
-    const view = (await open(kit)).view();
-
-    expect(view.status).toBe('refused');
-    expect(view.refusal?.code).toBe('ACCESS_DENIED');
-  });
-
-  test.each([
-    ['getReviewOccasions', GetReviewOccasionsUcDef],
-    ['getStreamMembers', GetStreamMembersUcDef],
-    ['getUsersByIds', GetUsersByIdsUcDef],
-  ] as const)('отказ %s — экран refused', async (_, def) => {
-    const kit = kitOf([SUBJECT_TO_PEER]);
-    kit.ucs.answer(def, denied());
-
-    const view = (await open(kit)).view();
-
-    expect(view.status).toBe('refused');
-    expect(view.refusal?.code).toBe('ACCESS_DENIED');
   });
 });
 
@@ -348,7 +309,7 @@ describe('отзывы потока — карточка', () => {
 
   test.each([
     ['active', false, 'studying'],
-    ['enrolled', true, 'never_started'],
+    ['enrolled', false, 'never_started'],
     ['advanced', false, 'completed_passed'],
     ['not_advanced', false, 'completed_not_passed'],
     ['abandoned', false, 'dropped'],

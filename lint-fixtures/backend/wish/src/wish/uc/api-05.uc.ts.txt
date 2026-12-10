@@ -1,0 +1,5 @@
+// expect: API-05 error
+class Base {}
+export class A extends Base {
+  protected execute = async () => 1;
+}

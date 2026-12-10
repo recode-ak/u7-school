@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import {
-  GetRespondentViewUcDef,
-  QuestionnaireModuleDef,
-} from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GetRespondentViewUc } from './get-respondent-view.uc';
 import {
@@ -17,6 +13,7 @@ import {
   REQ,
   respondent,
   state,
+  T0,
 } from './questionnaire-uc.fixture';
 
 // UC `getRespondentView`: то, что видит респондент — вид `RespondentView`, не
@@ -60,18 +57,44 @@ describe('GetRespondentViewUc', () => {
     });
   });
 
-  it('выход проходит схему выхода Def', async () => {
-    env.seed(state('in_progress'));
-    expect(
-      v.safeParse(GetRespondentViewUcDef.output, expectOk(await run())).success,
-    ).toBe(true);
-  });
-
-  it('чтение ничего не пишет и не публикует', async () => {
-    env.seed(state('in_progress'));
-    expectOk(await run());
-    expect(env.questionnaires.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
+  it('на втором вопросе с «Другое» в ожидании уточнения: withText, clarifying и hasPrevious проходят схему выхода', async () => {
+    env.seed(
+      state('in_progress', {
+        currentQuestionCode: 'q2',
+        questionPool: {
+          questions: [
+            {
+              question: 'Q1',
+              questionCode: 'q1',
+              type: 'choice',
+              multiple: false,
+              answers: [{ answer: 'Да', answerCode: 'yes' }],
+            },
+            {
+              question: 'Q2',
+              questionCode: 'q2',
+              type: 'choice',
+              multiple: false,
+              answers: [
+                { answer: 'Другое', answerCode: 'other', withText: true },
+              ],
+            },
+          ],
+        },
+        answers: [
+          { questionCode: 'q1', answerCode: 'yes', answeredAt: T0 - 2000 },
+          { questionCode: 'q2', answerCode: 'other', answeredAt: T0 - 1000 },
+        ],
+        awaitingClarification: true,
+      }),
+    );
+    const { question } = expectOk(await run());
+    expect(question).toMatchObject({
+      code: 'q2',
+      options: [{ code: 'other', label: 'Другое', withText: true }],
+      clarifying: true,
+      hasPrevious: true,
+    });
   });
 
   it('администратор читает чужую анкету', async () => {
@@ -82,11 +105,6 @@ describe('GetRespondentViewUc', () => {
   it('чужой человек — ACCESS_DENIED', async () => {
     env.seed(state('in_progress'));
     expectErr(await run(outsider), 'ACCESS_DENIED');
-  });
-
-  it('гость — UNAUTHORIZED', async () => {
-    env.seed(state('in_progress'));
-    expectErr(await run(new GuestCaller()), 'UNAUTHORIZED');
   });
 
   it('анкеты нет — QUESTIONNAIRE_NOT_FOUND с payload', async () => {

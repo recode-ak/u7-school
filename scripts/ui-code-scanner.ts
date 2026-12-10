@@ -8,8 +8,9 @@
 import type { SourceFile } from 'dmg-core/arch';
 import { ImportTargets } from './import-targets';
 
-/** Описание и пакеты фронта: только запреты текста. */
-const FRONT_ZONE = /^(platform\/ui|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
+/** Описание, пакеты фронт-модулей и общий `frontend/app`: только запреты текста. */
+const FRONT_ZONE =
+  /^(platform\/ui|frontend\/app|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
 /** Канал раннера: группа — каталог канала `runners/<r>/src/ui/`. */
 const CHANNEL_ZONE = /^(runners\/[^/]+\/src\/ui\/).+\.ts$/;
 /** Файл тестов или тестовых данных: ему открыты тестовые входы. */

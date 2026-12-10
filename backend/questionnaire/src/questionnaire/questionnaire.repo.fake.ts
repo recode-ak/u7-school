@@ -12,8 +12,9 @@ import type {
 
 /**
  * Фейк порта `QuestionnaireRepo` для тестов UC и Job: запись — память базы,
- * `findById` — по uuid из памяти, выборки — ответ, который задаёт тест
- * присваиванием поля.
+ * выборки — `where` по ключам снимка и вопросы Ar (`isOpen`, `idleFor`), как
+ * у `QuestionnaireJsonRepo` (сверяет `RepoContract`, D-128). Тест вправе
+ * присвоить ответ полем — присваивание заменяет реализованную выборку.
  */
 export class QuestionnaireRepoFake
   extends MemoryRepo<QuestionnaireAr, QuestionnaireState>
@@ -24,11 +25,19 @@ export class QuestionnaireRepoFake
   }
 
   findById = async (uuid: string) => this.restored(uuid);
-  findByRespondent = this.unanswered<
-    [userId: string, filter?: QuestionnaireFilter],
-    QuestionnaireAr[]
-  >('findByRespondent');
-  findIdle = this.unanswered<[params: QuestionnaireIdle], QuestionnaireAr[]>(
-    'findIdle',
-  );
+  findByRespondent = async (
+    userId: string,
+    { status, kind, courseId }: QuestionnaireFilter = {},
+  ) =>
+    this.where(
+      (s) =>
+        s.respondentId === userId &&
+        (status === undefined || s.status === status) &&
+        (kind === undefined || s.kind === kind) &&
+        (courseId === undefined || s.ownerInfo.courseId === courseId),
+    );
+  findIdle = async ({ idleMs, at, kinds }: QuestionnaireIdle) =>
+    this.where((s) => kinds === undefined || kinds.includes(s.kind)).filter(
+      (ar) => ar.isOpen() && ar.idleFor(at) >= idleMs,
+    );
 }

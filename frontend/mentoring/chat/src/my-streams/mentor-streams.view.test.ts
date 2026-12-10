@@ -2,10 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { MentorStreamsView } from './mentor-streams.view';
 
-// Текст «Мои потоки» в беседе: заголовок, «Показаны:» с фильтром, «Страница»
-// при нескольких, легенда значков статуса или слова о пустом списке. Строки,
-// фильтры и листание — варианты экрана; что в списке — код экрана
-// (`mentor-streams.scode.test.ts`).
+// Текст «Мои потоки» в беседе: слова фильтров и пустого списка, у которых нет
+// примера экрана, и расстановка кнопок. Тексты примеров — снимки превью; что в
+// списке — код экрана (`mentor-streams.scode.test.ts`).
 
 const ROW = { streamId: '00000000-0000-4000-8000-0000000b0001', label: '🟡 А' };
 
@@ -24,38 +23,19 @@ const linesOf = (data: Record<string, unknown>): string[] =>
     .filter((line) => line.trim() !== '');
 
 describe('мои потоки — текст', () => {
-  test('поток есть: заголовок, фильтр, легенда статусов, «Страницы» нет', () => {
-    const lines = linesOf({});
-
-    expect(lines[0]).toBe('📋 Мои потоки');
-    expect(lines[1]).toBe('Показаны: набор и идущие');
-    expect(lines.at(-1)).toContain('🟡 — идёт набор');
-    expect(lines.some((line) => line.startsWith('Страница'))).toBe(false);
+  // Остальные ветки (фильтры «набор и идущие», «завершённые», «все»; страницы;
+  // легенда; пусто у «набор и идущие») показывают примеры экрана — снимки
+  // превью mentorStreams live / completed / all / empty.
+  test('фильтр «в архиве» — «Показаны: в архиве» (примера у фильтра нет)', () => {
+    expect(linesOf({ filter: 'archived' })).toContain('Показаны: в архиве');
   });
 
   test.each([
-    ['live', 'набор и идущие'],
-    ['completed', 'завершённые'],
-    ['archived', 'в архиве'],
-    ['all', 'все'],
-  ])('фильтр %s — «Показаны: %s»', (filter, words) => {
-    expect(linesOf({ filter })).toContain(`Показаны: ${words}`);
-  });
-
-  test('страниц несколько — «Страница k из n»', () => {
-    expect(linesOf({ page: 1, pages: 3 })).toContain('Страница: 2 из 3');
-  });
-
-  test.each([
-    ['live', 'Потоков, которые ты ведёшь, пока нет'],
     ['all', 'Потоков, которые ты ведёшь, пока нет'],
     ['completed', 'Завершённых потоков нет'],
     ['archived', 'В архиве потоков нет'],
-  ])('потоков нет, фильтр %s — «%s», легенды нет', (filter, words) => {
-    const lines = linesOf({ filter, streams: [] });
-
-    expect(lines).toContain(words);
-    expect(lines.some((line) => line.includes('идёт набор'))).toBe(false);
+  ])('потоков нет, фильтр %s — «%s» (примера нет)', (filter, words) => {
+    expect(linesOf({ filter, streams: [] })).toContain(words);
   });
 });
 

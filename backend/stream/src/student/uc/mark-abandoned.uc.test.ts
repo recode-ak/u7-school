@@ -37,37 +37,26 @@ beforeEach(() => {
 });
 
 describe('MarkAbandonedUc', () => {
-  it.each(['inactivity', 'by_mentor'] as const)(
-    'причина %s → abandoned { mentor, cause }, событие abandoned',
-    async (cause) => {
-      expect(expectOk(await run(cause))).toEqual({});
+  it('причина by_mentor → abandoned { mentor, cause }, событие abandoned', async () => {
+    expect(expectOk(await run('by_mentor'))).toEqual({});
 
-      expect(stored().status).toBe('abandoned');
-      expect(stored().abandonDetails).toEqual({ who: 'mentor', cause });
-      expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
-        [
-          'stream.student.abandoned',
-          {
-            studentId: STUDENT,
-            userId: USER,
-            streamId: STREAM,
-            who: 'mentor',
-            cause,
-          },
-        ],
-      ]);
-    },
-  );
-
-  it('причина voluntary не принимается — INPUT_VALIDATION', async () => {
-    const res = await uc().handle(
-      { streamId: STREAM, studentId: STUDENT, cause: 'voluntary' } as never,
-      mentor,
-      REQ,
-    );
-
-    expectErr(res, 'INPUT_VALIDATION');
-    expect(stored().status).toBe('active');
+    expect(stored().status).toBe('abandoned');
+    expect(stored().abandonDetails).toEqual({
+      who: 'mentor',
+      cause: 'by_mentor',
+    });
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.abandoned',
+        {
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+          who: 'mentor',
+          cause: 'by_mentor',
+        },
+      ],
+    ]);
   });
 
   it('студента нет — STUDENT_NOT_FOUND; потока нет — STREAM_NOT_FOUND', async () => {

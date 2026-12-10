@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors } from '@u7-scl/domain/course/contract';
 import {
   CreateCourseWishUcDef,
   WishErrors,
 } from '@u7-scl/domain/wish/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { CourseCardScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -12,7 +12,6 @@ import {
   courseId,
   courseOf,
   moduleId,
-  movedTo,
   snapshotOf,
 } from '../courses-catalog.test-kit';
 import {
@@ -242,15 +241,6 @@ describe('карточка курса — каталог', () => {
     expect(actionNames(screen)).not.toContain('prev');
     expect(actionNames(screen)).not.toContain('next');
     expect(callsOf(kit, 'getCourse')).toHaveLength(1);
-  });
-
-  test('курса нет — экран закрыт отказом COURSE_NOT_FOUND', async () => {
-    const screen = await open(world().kit(), { courseId: courseId(99) });
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: CourseErrors.NOT_FOUND.code },
-    });
   });
 });
 

@@ -4,9 +4,7 @@ import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import {
-  anonymous,
   approvedBy,
-  DECLINED,
   eventsOf,
   makeEnv,
   mentor,
@@ -75,36 +73,24 @@ describe('DeclineJoinRequestUc', () => {
     expect(env.participants.saved).toEqual([]);
   });
 
-  it.each([
-    ['уже одобрена', approvedBy('organizer')],
-    ['уже отклонена', DECLINED],
-  ])(
-    'заявка %s — GROUP_PARTICIPANT_REQUEST_NOT_PENDING, запись не пишется',
-    async (_, request) => {
-      env.participants.seed(participantState({ request }));
+  it('заявка уже решена — ошибка Ar GROUP_PARTICIPANT_REQUEST_NOT_PENDING, запись не пишется', async () => {
+    env.participants.seed(
+      participantState({ request: approvedBy('organizer') }),
+    );
 
-      expectErr(await ask(), 'GROUP_PARTICIPANT_REQUEST_NOT_PENDING');
-
-      expect(env.participants.saved).toEqual([]);
-      expect(eventsOf(env)).toEqual([]);
-    },
-  );
-
-  it('ментор школы не вправе решать — ACCESS_DENIED, ничего не записано', async () => {
-    expectErr(await ask(mentor), 'ACCESS_DENIED');
+    expectErr(await ask(), 'GROUP_PARTICIPANT_REQUEST_NOT_PENDING');
 
     expect(env.participants.saved).toEqual([]);
+    expect(eventsOf(env)).toEqual([]);
   });
 
-  it('ментор школы и несуществующий участник — всё равно ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
+  it('ментор школы не вправе решать — ACCESS_DENIED, ничего не записано; несуществующему участнику тоже ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
+    expectErr(await ask(mentor), 'ACCESS_DENIED');
     expectErr(
       await ask(mentor, '99999999-9999-4999-8999-999999999990'),
       'ACCESS_DENIED',
     );
-  });
 
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
     expect(env.participants.saved).toEqual([]);
   });
 });

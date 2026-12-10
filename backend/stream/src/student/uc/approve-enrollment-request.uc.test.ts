@@ -4,7 +4,6 @@ import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { ApproveEnrollmentRequestUc } from './approve-enrollment-request.uc';
-import { GetStudentInactivityUc } from './get-student-inactivity.uc';
 import {
   admin,
   DAY,
@@ -13,8 +12,6 @@ import {
   makeEnv,
   mentor,
   OTHER_STREAM,
-  otherMentor,
-  owner,
   REQ,
   STEP_1,
   STREAM,
@@ -25,7 +22,7 @@ import {
   USER,
 } from './student-uc.fixture';
 
-// Одобрение заявки в идущий поток (ФР-1, критерий 2). Заявка — запись
+// Одобрение заявки в идущий поток. Заявка — запись
 // `requested`; решает только ментор потока (`canDecideRequest`). Правила
 // `streamOpen` и `streamHasSteps` — те же, что при записи; живая запись в
 // другом потоке одобрению не мешает (несколько курсов одновременно); допуск
@@ -92,30 +89,11 @@ describe('ApproveEnrollmentRequestUc — одобрение', () => {
 
     expect(env.course.received).toEqual([]);
   });
-
-  it('первый шаг выдан в момент одобрения: через 5 дней getStudentInactivity = 5, хотя заявка подана на 10 дней раньше', async () => {
-    expectOk(await approve());
-    env.ctx.setNow(APPROVED_AT + 5 * DAY);
-
-    const res = expectOk(
-      await new GetStudentInactivityUc(env.deps, StreamModuleDef).handle(
-        { streamId: STREAM, studentId: STUDENT },
-        owner,
-        REQ,
-      ),
-    );
-
-    expect(res).toMatchObject({ inProgress: true, inactiveDays: 5 });
-  });
 });
 
 describe('ApproveEnrollmentRequestUc — отказы', () => {
-  it.each([
-    ['сам подавший заявку', owner],
-    ['ментор чужого потока', otherMentor],
-    ['админ, не ментор потока', admin],
-  ] as const)('%s — ACCESS_DENIED, ничего не записано', async (_, caller) => {
-    expectErr(await approve(caller), 'ACCESS_DENIED');
+  it('админ, не ментор потока — ACCESS_DENIED, ничего не записано', async () => {
+    expectErr(await approve(admin), 'ACCESS_DENIED');
 
     expect(stored().status).toBe('requested');
     untouched();
@@ -140,9 +118,8 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
     const afterFirst = stored();
     const published = env.ctx.published.length;
 
-    const error = expectErr(await approve(), 'STUDENT_REQUEST_NOT_PENDING');
+    expectErr(await approve(), 'STUDENT_REQUEST_NOT_PENDING');
 
-    expect(error.kind).toBe('conflict');
     expect(stored()).toEqual(afterFirst);
     expect(env.ctx.published).toHaveLength(published);
   });
@@ -159,9 +136,8 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
   it('поток завершён — STUDENT_ENROLLMENT_CLOSED (гонка с completeStream), заявка остаётся, ничего не записано', async () => {
     env.seedStreams(streamOf('completed'));
 
-    const error = expectErr(await approve(), 'STUDENT_ENROLLMENT_CLOSED');
+    expectErr(await approve(), 'STUDENT_ENROLLMENT_CLOSED');
 
-    expect(error.kind).toBe('conflict');
     expect(stored().status).toBe('requested');
     untouched();
   });

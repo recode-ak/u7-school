@@ -76,9 +76,9 @@ async function runnerExtraCode(root: string): Promise<SourceFile[]> {
 
 /**
  * Проверки проекта сверх `ArchChecker`: поля записей долга, код UI (D-OS-7),
- * чтение роли MENTOR записи (D-OS-12), тесты `*.ui-app.test.ts` (TST-09),
- * снятые пути старого UI (D-OS-14). Читают исходники раскладки долга;
- * D-OS-14 — ещё тесты и скрипты раннеров. Возвращает строки нарушений.
+ * чтение роли MENTOR записи (D-OS-12), тесты приложения UI, кода экрана и
+ * уведомления (TST-09), снятые пути старого UI (D-OS-14). Читают исходники
+ * раскладки долга; D-OS-14 — ещё тесты и скрипты раннеров. Возвращает строки нарушений.
  */
 export async function runProjectChecks(root = '.'): Promise<string[]> {
   const input = await DebtChecker.read(root, DEBT_LAYOUT);
@@ -96,7 +96,9 @@ export async function runProjectChecks(root = '.'): Promise<string[]> {
 }
 
 if (import.meta.main) {
-  const code = reportArchCheck(ARCH_APPS, console.log);
+  const code = reportArchCheck(ARCH_APPS, console.log, {
+    strict: process.argv.includes('--strict'),
+  });
   const project = await runProjectChecks();
   console.log(`arch:check project: нарушений — ${project.length}`);
   for (const line of project) console.log(line);

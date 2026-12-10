@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { GroupRequestScreenDef } from '@u7-scl/ui';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   APPLICANT,
   APPLICANT_NAME,
@@ -71,18 +71,6 @@ describe('groupJoinRequest — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect(result).toStrictEqual(ok({}));
-  });
-
-  test('отказ getUsersByIds — отказ загрузки, уведомления нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = new ReadStub().answer(GetUsersByIdsUcDef, err(refused));
-
-    const result = await code.load({ payload, read: stub.read });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

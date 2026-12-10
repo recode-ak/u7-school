@@ -56,7 +56,7 @@ export class U7CallerResolver {
       this.system,
       trace,
     );
-    return this.#personOf(res, 'user.getUser');
+    return this.personOf(res, 'user.getUser');
   }
 
   /**
@@ -73,11 +73,11 @@ export class U7CallerResolver {
       this.system,
       trace,
     );
-    return this.#personOf(res, 'user.getUserByTelegramId');
+    return this.personOf(res, 'user.getUserByTelegramId');
   }
 
   /** Разбор результата чтения пользователя: `Ok` → человек, `NOT_FOUND` → гость. */
-  #personOf<E extends { code: string }>(
+  private personOf<E extends { code: string }>(
     res: Result<UserView, E>,
     uc: string,
   ): PersonCaller<ReadonlyAr<UserAr>> {

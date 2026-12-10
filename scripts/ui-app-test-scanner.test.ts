@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { UiAppTestScanner } from './ui-app-test-scanner';
 
-// TST-09: тест рядом с `*.ui-app.ts` не читает Def как данные (состав и схема).
+// TST-09: тесты приложения UI, кода экрана и кода уведомления
+// (`*.ui-app.test.ts`, `*.scode.test.ts`, `*.ncode.test.ts`) не читают Def
+// как данные (состав и схема).
 // Файлы в памяти; тест фиксирует `path:line` и ID, формулировку — нет.
 
 const file = (path: string, text: string) => ({ path, text });
@@ -45,6 +47,23 @@ describe('UiAppTestScanner: нарушения', () => {
   });
 });
 
+describe('UiAppTestScanner: тесты кода экрана и уведомления', () => {
+  it.each([
+    'frontend/school/logic/src/explore-school/school-hub.scode.test.ts',
+    'frontend/streams/logic/src/manage-stream/candidate-notice.ncode.test.ts',
+  ])('%s — нарушение TST-09', (path) => {
+    const text = [
+      'const ok = SchoolHubScreenDef.at({});',
+      'const a = Object.keys(SchoolHubScreenDef.actions);',
+    ].join('\n');
+
+    const lines = scan(file(path, text));
+
+    expect(lines).toHaveLength(1);
+    expect(at(lines, path, 2)[0]).toContain('TST-09');
+  });
+});
+
 describe('UiAppTestScanner: без нарушений', () => {
   it('Def.at(…) — адрес для сценария', () => {
     const text = [
@@ -65,6 +84,8 @@ describe('UiAppTestScanner: без нарушений', () => {
         file('runners/u7-bot/src/ui/open-school-bot.ui-app.ts', text),
         file('runners/u7-bot/src/ui/ui-app.test.ts', text),
         file('runners/u7-bot/src/infra/infra.const.test.ts', text),
+        file('runners/u7-bot/src/ui/school-hub.scode.ts', text),
+        file('runners/u7-bot/src/ui/school-hub.ncode.ts', text),
       ),
     ).toEqual([]);
   });

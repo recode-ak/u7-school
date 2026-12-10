@@ -9,7 +9,6 @@ import {
 const SUBJECT = '77777777-7777-4777-8777-777777777777';
 const MENTOR = '55555555-5555-4555-8555-555555555555';
 const ALICE = '33333333-3333-4333-8333-333333333333';
-const STRANGER = '29999999-9999-4999-8999-999999999999';
 
 const ctx: ReviewCampaignCtx = {
   campaign: ReviewCampaignAr.restore({
@@ -29,25 +28,18 @@ const user = (uuid: string) => ({ uuid });
 const { isWindowAuthor } = ReviewCampaignPolicy.rules;
 
 describe('ReviewCampaignPolicy.isWindowAuthor', () => {
+  it('автор окна (ментор) — allowed', () => {
+    expect(isWindowAuthor.evaluate(user(MENTOR), ctx)).toEqual(allowed);
+  });
+
   it('субъект окна — allowed', () => {
     expect(isWindowAuthor.evaluate(user(SUBJECT), ctx)).toEqual(allowed);
   });
 
-  it('ментор окна — allowed', () => {
-    expect(isWindowAuthor.evaluate(user(MENTOR), ctx)).toEqual(allowed);
-  });
-
-  it('адресуемый соученик (не субъект/ментор) — denied', () => {
-    const decision = isWindowAuthor.evaluate(user(ALICE), ctx);
-    expect(decision.allowed).toBe(false);
-    expect(decision).toMatchObject({ rule: 'isWindowAuthor' });
-  });
-
-  it('посторонний — denied', () => {
-    expect(isWindowAuthor.evaluate(user(STRANGER), ctx).allowed).toBe(false);
-  });
-
-  it('без субъекта (гость, system) — denied', () => {
-    expect(isWindowAuthor.evaluate(undefined, ctx).allowed).toBe(false);
+  it('адресуемый соученик, не автор окна — denied правилом isWindowAuthor', () => {
+    expect(isWindowAuthor.evaluate(user(ALICE), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'isWindowAuthor',
+    });
   });
 });

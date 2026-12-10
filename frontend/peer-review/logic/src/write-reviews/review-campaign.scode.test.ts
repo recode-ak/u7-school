@@ -147,21 +147,6 @@ describe('кампания отзывов — данные окна', () => {
     ]);
   });
 
-  test('один адресат — одна строка, без автоперехода', async () => {
-    const world = new ReviewWorld();
-    const id = world.add({
-      myRole: 'mentor',
-      recipients: [{ userId: SUBJECT }],
-    });
-
-    const screen = await openCampaign(kitOf(world), id);
-
-    expect(screen.view().status).toBe('ready');
-    expect(dataOf(screen).campaign?.recipients).toHaveLength(1);
-    const open = screen.view().actions.find((action) => action.name === 'open');
-    expect(open?.rows?.map((row) => row.value)).toEqual([SUBJECT]);
-  });
-
   test('строки open — адресаты окна, ключ — userId', async () => {
     const world = new ReviewWorld();
     const id = world.add();

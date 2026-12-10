@@ -20,12 +20,25 @@ import { type BotPerson, BotWorld, buttonData } from '../helpers/bot-world';
 import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
-// Запись на поток и уход из него в беседе: «📝 Записаться» карточки и
-// приглашения ведёт на экран записи, слово набирают сообщением, «Покинуть
-// учёбу» — с подтверждением и прощанием. Сценарии экранов (тексты отказов,
-// доступность) проверены в `frontend/streams`, счёт неверных слов — в домене;
-// здесь — лимит попыток сквозь настоящий домен и часы, слово идёт беседе и
-// страж секрета: кодовое слово нигде вне данных потока не остаётся.
+// Запись на поток в беседе. Пути, которых нет ниже:
+// - гость: карточка → «📝 Записаться» → экран записи → «Записаться» → «Вы
+//   записаны» с кнопкой-ссылкой школы на группу студентов (П; `inviteUrl`
+//   сборки — якорь проводки);
+// - приглашение по желанию: курс → новый поток → «Приглашение на поток» →
+//   экран записи → запись (Д);
+// - кодовое слово сообщением: три неверных — счёт и блокировка на часах мира,
+//   граница окна блокировки (Н); слово после ссылки `/link` идёт беседе (С);
+//   страж секрета — слова нет в
+//   файлах бесед, ссылок и в логе (Н);
+// - заявка в идущий поток: ментору «Заявка в поток» → «✅ Принять» → студенту
+//   «Ментор принял тебя» → карточка с группой (Д); отказ с причиной на экране
+//   заявки → студенту «Ментор отклонил» (Д);
+// - студент покинул учёбу → ментору «покинул учёбу» → ментор возвращает
+//   выбывшего → студенту «Ментор вернул тебя» → карточка с группой (Д).
+// Граница: тексты — снимки, ветки — код экрана. Подтверждения и «Нет»,
+// доступность кнопок по правам, отказы UC (ментор своего потока), экраны
+// «Вы записаны» и «Моя учёба» — `frontend/streams`, `frontend/learning` и UC;
+// счёт неверных слов — домен; `/start` посреди ввода — `peer-review-write.e2e.test.ts`.
 
 const GUEST_TG = 1001; // «Гость» — записывается
 const CANDIDATE_TG = 1002; // «Кандидат» — открывает ссылку и приглашение
@@ -39,7 +52,6 @@ const PLAIN_STREAM = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
 const GROUP_LINK = 'https://t.me/+test_enrollment_group';
 /** «JS Core — Поток 5»: набор, слово `secret123`. */
 const KEYED_ROW = '🟡 JS Core — Поток 5';
-const KEYED_TITLE = 'JS Core — Поток 5';
 const KEYED_STREAM = 'e4e4e4e4-e4e4-e4e4-e4e4-e4e4e4e4e4e4';
 const KEY = 'secret123';
 /** «JS Core — Поток 2»: идёт обучение, в нём учится Андрей; id потока — `ACTIVE_STREAM`. */
@@ -61,8 +73,6 @@ const MINUTE = 60 * 1000;
 const LOCK_NOTE = 'Попробуй снова после';
 /** Ответ на слово текстом в блокировке — причина отключения `enterKey` (без времени). */
 const LOCK_REASON = 'Слишком много неверных слов — запись закрыта на 15 минут.';
-const MENTOR_REFUSAL =
-  'Ты ведёшь этот поток — записаться в него студентом нельзя';
 const INVITE_LINK = 'Приглашение на поток';
 const LINK_PREFIX = 'start=';
 
@@ -164,97 +174,6 @@ describe('E2E: запись на поток (экран беседы)', () => {
       'Здесь — школа, курсы и учёба. Выбери раздел.',
     );
   });
-
-  test('1а. «Вы записаны» → «🎓 Моя учёба»: хаб с новой записью, заметка выхода «Открываю твою учёбу.»', async () => {
-    await openCard(guest, PLAIN_ROW);
-    await guest.press(ENROLL);
-    await guest.press(ENROLL);
-    expect(guest.last().text).toContain(ENROLLED);
-
-    await guest.press('🎓 Моя учёба');
-
-    expect(guest.last().text).toContain('Моя учёба');
-    expect(guest.last().text).toContain(PLAIN_TITLE);
-    expect(
-      guest.lines().some((l) => l.text.includes('Открываю твою учёбу.')),
-    ).toBe(true);
-  });
-
-  test('2. поток со словом: экран просит слово; верное слово сообщением — «Вы записаны», студент в этом потоке', async () => {
-    await openEnroll(guest, KEYED_ROW);
-
-    expect(guest.last().text.toLowerCase()).toContain('кодовое слово');
-    expect(labelsOfLast(guest)).not.toContain(ENROLL);
-
-    await guest.say(KEY);
-
-    expect(guest.last().text).toContain(ENROLLED);
-    expect(guest.last().text).toContain(KEYED_TITLE);
-    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
-      streamId: KEYED_STREAM,
-    });
-  });
-
-  test('4. ментор открывает экран записи своего потока по ссылке: «Записаться» — отказ на экране, студента нет', async () => {
-    await openEnroll(guest, PLAIN_ROW);
-    await guest.say('/link');
-    const code = linkCodeOf(guest.last().text);
-    expect(code).toHaveLength(22);
-    const mentor = world.person(MENTOR_TG);
-
-    await mentor.say(`/start ${code}`);
-    expect(labelsOfLast(mentor)).toContain(ENROLL);
-    await mentor.press(ENROLL);
-
-    expect(mentor.last().text).toContain(MENTOR_REFUSAL);
-    expect(await studentIn(world, MENTOR_TG, PLAIN_STREAM)).toBeUndefined();
-  });
-
-  test('5. «Покинуть учёбу»: подтверждение, «Да» — прощание, студент abandoned, ментору уведомление `studentLeft`', async () => {
-    const andrey = world.person(ANDREY_TG);
-    await openCard(andrey, ACTIVE_ROW);
-    expect(labelsOfLast(andrey)).toContain(DROP);
-    expect(labelsOfLast(andrey)).not.toContain(ENROLL);
-
-    await andrey.press(DROP);
-
-    expect(andrey.last().text).toContain('Покинуть учёбу?');
-    expect(labelsOfLast(andrey)).toEqual(expect.arrayContaining(['Да', 'Нет']));
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'active',
-    });
-
-    await andrey.press('Да');
-
-    expect(andrey.last().text).toContain('Ты покинул учёбу');
-    expect(labelsOfLast(andrey)).toEqual(
-      expect.arrayContaining([TO_STREAM, MAIN_MENU]),
-    );
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'abandoned',
-    });
-    const mentor = world.person(MENTOR_TG);
-    await waitUntil(() =>
-      mentor.lines().some((line) => line.text.includes('покинул учёбу')),
-    );
-    const notice = mentor
-      .lines()
-      .find((line) => line.text.includes('покинул учёбу'));
-    expect(notice?.text).toContain(ACTIVE_TITLE);
-  });
-
-  test('5а. «Нет» на подтверждении — карточка как была, запись жива', async () => {
-    const andrey = world.person(ANDREY_TG);
-    await openCard(andrey, ACTIVE_ROW);
-    await andrey.press(DROP);
-
-    await andrey.press('Нет');
-
-    expect(labelsOfLast(andrey)).toContain(DROP);
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'active',
-    });
-  });
 });
 
 describe('E2E: приглашение → запись', () => {
@@ -352,21 +271,6 @@ describe('E2E: лимит попыток кодового слова', () => {
     expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 
-  test('3а. «К потоку» → «Записаться» блокировку не снимает (поведение «заново» отменено): экран прежний, верное слово не принято', async () => {
-    await openEnroll(guest, KEYED_ROW);
-    for (const word of ['wrong-1', 'wrong-2', 'wrong-3']) await guest.say(word);
-
-    await guest.press(TO_STREAM);
-    expect(guest.last().text).toContain(KEYED_TITLE);
-    await guest.press(ENROLL);
-
-    expect(guest.last().text).toContain(LOCK_NOTE);
-    expect(guest.last().text).not.toContain('Осталось попыток');
-    await guest.say(KEY);
-    expect(guest.last().text).toContain(LOCK_REASON);
-    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
-  });
-
   test('3б. за минуту до конца блокировки — ещё закрыто; через 15 минут экран снова просит слово, верное слово записывает', async () => {
     await openEnroll(guest, KEYED_ROW);
     for (const word of ['wrong-1', 'wrong-2', 'wrong-3']) await guest.say(word);
@@ -413,23 +317,6 @@ describe('E2E: слово идёт беседе', () => {
     expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
       streamId: KEYED_STREAM,
     });
-  });
-
-  test('8. на экране записи /start — меню беседы; слово после этого — «Выбери вариант.», запись не создана', async () => {
-    world = await BotWorld.create('streams-enroll-start-e2e');
-    const guest = world.person(GUEST_TG);
-    await openEnroll(guest, KEYED_ROW);
-
-    await guest.say('/start');
-
-    expect(guest.last().text).toContain(
-      'Здесь — школа, курсы и учёба. Выбери раздел.',
-    );
-
-    await guest.say(KEY);
-
-    expect(guest.last().text).toBe('Выбери вариант.');
-    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 });
 
@@ -504,11 +391,7 @@ describe('E2E: страж секрета — кодового слова нет 
   });
 });
 
-const REQUEST_SENT =
-  '📨 Заявка отправлена ментору — бот напишет, когда он решит';
 const APPROVE = '✅ Принять';
-const APPROVE_REPLY = '✅ Заявка принята';
-const RUNNING_NOTE = 'Поток уже идёт — запись по заявке, решит ментор';
 
 describe('E2E: вход в идущий поток заявкой', () => {
   let world: BotWorld;
@@ -538,42 +421,6 @@ describe('E2E: вход в идущий поток заявкой', () => {
     if (line === undefined) throw new Error(`нет сообщения с «${label}»`);
     return line;
   };
-
-  test('10. идущий поток: «Записаться» на карточке видна; экран записи — «запись по заявке», «набор закрыт» нет; «Записаться» — «Заявка отправлена», группы и «Моей учёбы» нет, студента-живой записи нет', async () => {
-    await openCard(guest, ACTIVE_ROW);
-    expect(labelsOfLast(guest)).toContain(ENROLL);
-
-    await guest.press(ENROLL);
-
-    expect(guest.last().text).toContain(RUNNING_NOTE);
-    expect(guest.last().text).not.toContain('закрыт');
-
-    await guest.press(ENROLL);
-
-    expect(guest.last().text).toContain(REQUEST_SENT);
-    expect(guest.last().text).toContain(ACTIVE_TITLE);
-    expect(labelsOfLast(guest)).not.toContain('🎓 Моя учёба');
-    expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
-    expect(await studentIn(world, GUEST_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'requested',
-    });
-  });
-
-  test('11. ментору пришло уведомление «Заявка в поток» с «✅ Принять»; нажатие принимает заявку: ответ-тост, студент учится', async () => {
-    await openCard(guest, ACTIVE_ROW);
-    await guest.press(ENROLL);
-    await guest.press(ENROLL);
-
-    const notice = await mentorLineWith(APPROVE);
-
-    expect(notice.text).toContain(`Заявка в поток «${ACTIVE_TITLE}»`);
-    await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
-    expect(world.lastAnswer()).toContain(APPROVE_REPLY);
-    expect(await studentIn(world, GUEST_TG, ACTIVE_STREAM)).toMatchObject({
-      streamId: ACTIVE_STREAM,
-      status: 'active',
-    });
-  });
 
   test('12. студент получил «Ментор принял тебя» и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
     await openCard(guest, ACTIVE_ROW);
@@ -639,8 +486,6 @@ const STUDENTS = '👥 Студенты';
 const SHOW_LEFT = '🚪 Показать выбывших';
 const PREV = '◀️ Пред.';
 const REINSTATE = '↩️ Вернуть в поток';
-const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
-const OTHER_MENTOR_TG = 1009; // «Виктор» — ментор школы, потока 2 не ведёт
 
 describe('E2E: возврат выбывшего в идущий поток', () => {
   let world: BotWorld;
@@ -689,57 +534,6 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     await toLeftCard(mentor);
   };
 
-  test('14. ментор открывает выбывшего: «↩️ Вернуть в поток» есть; у учащегося её нет', async () => {
-    await mentor.say('/start');
-    await mentor.press(MENTORING);
-    await mentor.press(ACTIVE_ROW);
-    await mentor.press(STUDENTS);
-    expect(mentor.last().text).toContain('Андрей');
-    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
-    await andreyLeaves();
-
-    await mentorToLeftCard();
-
-    expect(labelsOfLast(mentor)).toContain(REINSTATE);
-  });
-
-  test('15. нажатие — подтверждение «Вернуть студента в поток?»; «Нет» запись не меняет', async () => {
-    await andreyLeaves();
-    await mentorToLeftCard();
-
-    await mentor.press(REINSTATE);
-
-    expect(mentor.last().text).toContain('Вернуть студента в поток?');
-    expect(mentor.last().text).toContain(
-      'Студент получит сообщение и продолжит с прежним прогрессом',
-    );
-    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'abandoned',
-    });
-
-    await mentor.press('Нет');
-
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      status: 'abandoned',
-    });
-  });
-
-  test('16. «Да» возвращает запись: студент учится, карточка Андрея перечитана без кнопки возврата', async () => {
-    await andreyLeaves();
-    await mentorToLeftCard();
-    await mentor.press(REINSTATE);
-
-    await mentor.press('Да');
-
-    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
-      streamId: ACTIVE_STREAM,
-      status: 'active',
-    });
-    expect(mentor.last().text).toContain('Андрей');
-    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
-  });
-
   test('17. студент получил «Ментор вернул тебя» с прогрессом и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
     await andreyLeaves();
     await mentorToLeftCard();
@@ -766,24 +560,5 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     expect(andrey.last().text).toContain('Поток идёт с');
     expect(urlOf(andrey, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
     expect(labelsOfLast(andrey)).toContain('🎓 Моя учёба');
-  });
-
-  test('18. администратор и ментор другого потока не видят «Вернуть в поток» на чужом потоке', async () => {
-    await andreyLeaves();
-    const catalog = async (person: BotPerson) => {
-      await person.say('/start');
-      await person.press('🏫 Школа');
-      await person.press('📚 Потоки');
-      await person.press(ACTIVE_ROW);
-      await toLeftCard(person);
-    };
-    const admin = world.person(ADMIN_TG);
-    const other = world.person(OTHER_MENTOR_TG);
-
-    await catalog(admin);
-    await catalog(other);
-
-    expect(labelsOfLast(admin)).not.toContain(REINSTATE);
-    expect(labelsOfLast(other)).not.toContain(REINSTATE);
   });
 });

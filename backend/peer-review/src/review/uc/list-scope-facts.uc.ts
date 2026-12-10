@@ -8,7 +8,7 @@ import type { PeerReviewDeps } from '../../peer-review.module';
 
 type Input = ParsedInputOf<typeof ListScopeFactsUcDef>;
 
-/** Факты отзывов скоупа (ФР-8): есть ли и сколько. */
+/** Факты отзывов скоупа: есть ли и сколько. */
 export class ListScopeFactsUc extends UseCaseFromDef<
   typeof ListScopeFactsUcDef,
   PeerReviewDeps,

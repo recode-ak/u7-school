@@ -1,27 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { cleanupFixtures, loadFixtures } from './fixture-loader';
 
 describe('FixtureLoader (powered by Test Worlds)', () => {
-  it('создает изолированные копии для разных тегов', async () => {
-    const f1 = await loadFixtures('test-tag-1');
-    const f2 = await loadFixtures('test-tag-2');
+  // Изоляция копий по тегу — `materializer.test.ts` (copy-on-write); здесь
+  // только то, чего там нет: `cleanupFixtures` снимает каталог копии.
+  it('cleanupFixtures снимает каталог копии', async () => {
+    const fixtures = await loadFixtures('cleanup-check');
+    expect(existsSync(fixtures.dbDir)).toBe(true);
 
-    expect(f1.dbDir).not.toBe(f2.dbDir);
-    expect(existsSync(f1.users)).toBe(true);
-    expect(existsSync(f2.users)).toBe(true);
+    await cleanupFixtures(fixtures);
 
-    // Модификация копии 1 не затрагивает копию 2
-    await writeFile(f1.users, JSON.stringify([{ modified: true }]));
-    const content2 = await readFile(f2.users, 'utf-8');
-    expect(content2).not.toContain('modified');
-
-    await cleanupFixtures(f1);
-    await cleanupFixtures(f2);
-
-    expect(existsSync(f1.dbDir)).toBe(false);
-    expect(existsSync(f2.dbDir)).toBe(false);
+    expect(existsSync(fixtures.dbDir)).toBe(false);
   });
 
   it('предоставляет все ожидаемые пути и сущности', async () => {

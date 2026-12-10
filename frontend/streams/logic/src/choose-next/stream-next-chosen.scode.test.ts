@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamNextChosenScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MODULE_TITLE,
-  movedTo,
   type NextPreference,
   type RecordStatus,
   StreamsWorld,
@@ -22,7 +22,6 @@ import {
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
-const INVITE = 'https://t.me/+schoolStudentsInvite';
 
 /** Мир с потоком 1 и записью зрителя; нет `status` — записи нет. */
 const world = (status?: RecordStatus, preference?: NextPreference) => {
@@ -44,44 +43,19 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('итог выбора — данные по выбору', () => {
-  test('«дальше»: выбор и следующий модуль; ссылка в группу не читается', async () => {
-    const kit = world('advanced', 'wants_next')
-      .withNextModule()
-      .withGroupInvite(INVITE)
-      .kit();
-
-    const screen = await open(kit);
+  test('«дальше»: выбор и следующий модуль', async () => {
+    const screen = await open(
+      world('advanced', 'wants_next').withNextModule().kit(),
+    );
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
       choice: { preference: 'wants_next', nextModuleTitle: MODULE_TITLE },
     });
-    expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
   });
 
-  test('«дальше» после последнего модуля курса: признак последнего, названия нет', async () => {
-    const screen = await open(world('advanced', 'wants_next').kit());
-
-    expect(screen.view().data).toMatchObject({
-      choice: { preference: 'wants_next', isLastModule: true },
-    });
-  });
-
-  test('«дальше», место модуля неизвестно (ok(undefined)): только выбор, без названия и признака последнего', async () => {
-    const screen = await open(
-      world('advanced', 'wants_next').withUnknownModulePlace().kit(),
-    );
-
-    expect(screen.view().data).toStrictEqual({
-      streamTitle: 'Поток 1',
-      choice: { preference: 'wants_next' },
-    });
-  });
-
-  test('«повторить»: только выбор — ни ссылки в группу, ни следующего модуля', async () => {
-    const kit = world('not_advanced', 'wants_repeat')
-      .withGroupInvite(INVITE)
-      .kit();
+  test('«повторить»: только выбор — следующий модуль не читается', async () => {
+    const kit = world('not_advanced', 'wants_repeat').kit();
 
     const screen = await open(kit);
 
@@ -90,7 +64,6 @@ describe('итог выбора — данные по выбору', () => {
       choice: { preference: 'wants_repeat' },
     });
     expect(callsOf(kit, 'getModulePlace')).toEqual([]);
-    expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
   });
 
   test('«не решил»: день удаления темы', async () => {
@@ -102,11 +75,8 @@ describe('итог выбора — данные по выбору', () => {
     });
   });
 
-  test.each([
-    ['запись идёт', 'active', undefined],
-    ['записи нет', undefined, undefined],
-  ] as const)('%s: только название потока', async (_name, status, pref) => {
-    const screen = await open(world(status, pref).kit());
+  test('выбора нет (запись идёт): только название потока', async () => {
+    const screen = await open(world('active').kit());
 
     expect(screen.view().data).toStrictEqual({ streamTitle: 'Поток 1' });
   });

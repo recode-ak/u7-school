@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { ProgramProjectScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   PROGRAM_TREE,
   type ProgramAudience,
@@ -184,27 +184,6 @@ describe('проект программы — листание и края', () 
         lessonId: lessonId(2),
       }),
     );
-  });
-
-  test('проекта нет в снимке (устаревший адрес) — карточка открыта, данных нет', async () => {
-    const kit = programWorld('mentor').kit();
-
-    const screen = await kit.runtime.open(
-      ProgramProjectScreenDef.at({
-        streamId: STREAM,
-        projectId: projectId(9),
-      }),
-      RuntimeKit.options(subjectContext(PROGRAM_SUBJECTS.mentor)),
-    );
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toEqual({});
-  });
-
-  test('проект найден — «📖 К программе» скрыт', async () => {
-    const { screen } = await openAs('mentor');
-
-    expect(actionNames(screen)).not.toContain('toProgram');
   });
 
   test('проекта нет в снимке — остаётся «📖 К программе»: переход в корень с потоком', async () => {

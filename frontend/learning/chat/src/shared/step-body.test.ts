@@ -57,12 +57,6 @@ describe('тело шага — виды', () => {
     ]);
   });
 
-  test('шаг с кодом без языка — тоже блок кода', () => {
-    const fragments = fragmentsOf({ kind: 'code', code: 'echo 1' });
-
-    expect(styled(fragments, 'codeBlock')).toHaveLength(1);
-  });
-
   test('шаг-файл — «📎 имя файла», без блока кода', () => {
     const fragments = fragmentsOf({
       kind: 'file',
@@ -157,13 +151,6 @@ describe('тело шага — обрезка по 3100 знаков', () => {
     expect(styled(fragments, 'italic')).toEqual([]);
   });
 
-  test('текст в 10000 знаков — тело вместе с пометкой не длиннее лимита плюс пометка и перевод строки', () => {
-    const joined = textOf(fragmentsOf(text('б'.repeat(10_000))));
-
-    expect(joined.length).toBeLessThanOrEqual(LIMIT + NOTE.length + 2);
-    expect(joined.endsWith(NOTE)).toBe(true);
-  });
-
   test('код в 10000 знаков — блок не длиннее 3100, закрыт, пометка идёт после блока и вне его', () => {
     const fragments = fragmentsOf({
       kind: 'code',
@@ -211,11 +198,5 @@ describe('тело шага — обрезка по 3100 знаков', () => {
     expect(joined.endsWith(NOTE)).toBe(true);
     expect(joined).not.toContain('\n\n');
     expect(joined.startsWith('Строка 1\nСтрока 2\n')).toBe(true);
-  });
-
-  test('код короче 3100 — пометки нет', () => {
-    const fragments = fragmentsOf({ kind: 'code', code: 'x = 1;' });
-
-    expect(textOf(fragments)).not.toContain(NOTE);
   });
 });

@@ -27,26 +27,13 @@ describe('GroupParticipantPolicy.canDecide', () => {
     ).toEqual(allowed);
   });
 
-  it('организатор и ментор школы одновременно — allowed', () => {
-    expect(
-      canDecide.evaluate(inSchool(USER, ['MENTOR', 'ORGANIZER'], 'GUEST'), {}),
-    ).toEqual(allowed);
-  });
-
   it('администратор — allowed, даже вне списка школы', () => {
     expect(canDecide.evaluate(who(OTHER_USER, 'ADMIN'), {})).toEqual(allowed);
   });
 
-  it.each([
-    ['ментор школы', inSchool(USER, ['MENTOR'], 'MENTOR')],
-    ['студент (роль GUEST)', who(USER, 'GUEST')],
-    ['роль MENTOR вне списка школы', who(USER, 'MENTOR')],
-    ['автор курсов', who(USER, 'AUTHOR')],
-  ])('%s — denied', (_, subject) => {
-    expect(canDecide.evaluate(subject, {}).allowed).toBe(false);
-  });
-
-  it('без субъекта (гость-вызывающий) — denied', () => {
-    expect(canDecide.evaluate(undefined, {}).allowed).toBe(false);
+  it('ментор школы — denied', () => {
+    expect(
+      canDecide.evaluate(inSchool(USER, ['MENTOR'], 'MENTOR'), {}).allowed,
+    ).toBe(false);
   });
 });

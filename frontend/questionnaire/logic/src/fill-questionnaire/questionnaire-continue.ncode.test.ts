@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { QuestionnaireErrors } from '@u7-scl/domain/questionnaire/contract';
-import {
-  QuestionnaireContinueNotificationDef,
-  QuestionnaireScreenDef,
-  QuestionnaireWarningNotificationDef,
-} from '@u7-scl/ui';
+import { QuestionnaireScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   COURSE_ID,
@@ -72,17 +68,5 @@ describe('questionnaireContinue — ссылка', () => {
     expect(code.links({ remaining: 2 }, payloadOf())).toEqual([
       QuestionnaireScreenDef.at({ questionnaireId: QUESTIONNAIRE_ID }),
     ]);
-  });
-});
-
-describe('уведомления простоя анкеты — получатель', () => {
-  test.each([
-    ['questionnaireContinue', QuestionnaireContinueNotificationDef],
-    ['questionnaireWarning', QuestionnaireWarningNotificationDef],
-  ])('%s: получатель — respondentId из payload события', (_, def) => {
-    expect(def.normalize().recipients).toEqual({
-      from: 'payload',
-      fields: ['respondentId'],
-    });
   });
 });

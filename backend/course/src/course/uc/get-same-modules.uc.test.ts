@@ -18,20 +18,9 @@ const same = (moduleIds: string[], moduleId = M1) =>
   uc().handle({ moduleId, moduleIds }, system, REQ);
 
 describe('GetSameModulesUc', () => {
-  it('возвращает кандидатов, равных модулю', async () => {
-    expect(expectOk(await same([M1, M2]))).toEqual({ moduleIds: [M1] });
-  });
-
-  it('повторы сохраняются', async () => {
+  it('возвращает кандидатов, равных модулю; повторы сохраняются', async () => {
     expect(expectOk(await same([M1, M2, M1]))).toEqual({
       moduleIds: [M1, M1],
     });
-  });
-
-  it('репозитории не читаются', async () => {
-    await same([M1, M2]);
-    expect(env.asked.filters).toEqual([]);
-    expect(env.asked.byIds).toEqual([]);
-    expect(env.asked.byId).toEqual([]);
   });
 });

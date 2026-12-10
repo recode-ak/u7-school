@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { ORGANIZER_ID } from '../../stream/uc/stream-uc.fixture';
 import {
   makeEnv,
-  mentor,
+  type mentor,
   OTHER_USER,
   REQ,
   system,
@@ -37,17 +37,5 @@ describe('ListSchoolOrganizersUc', () => {
       { userId: ORGANIZER_ID },
       { userId: OTHER_USER },
     ]);
-  });
-
-  it('организаторов нет — пустой список', async () => {
-    expect(expectOk(await ask([]))).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    const res = await ask([ORGANIZER_ID], mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

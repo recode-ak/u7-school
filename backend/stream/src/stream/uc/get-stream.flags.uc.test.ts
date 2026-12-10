@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamAr } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { userSubject } from '@u7-scl/domain/user/testing';
+import { UserCaller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import { GetStreamUc } from './get-stream.uc';
 import {
@@ -22,6 +24,14 @@ import {
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
 // canEditDescription = право правки (ментор потока, организатор,
 // админ) И поток не в архиве; canEditEnrollment — право правки И слово правится (набор или идёт).
+
+/** Ментор школы по роли, но не ментор этого потока. */
+const schoolMentor = new UserCaller(
+  userSubject(
+    { uuid: '99999999-9999-4999-8999-999999999990', roles: ['GUEST'] },
+    ['MENTOR'],
+  ),
+);
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
@@ -45,20 +55,25 @@ describe('GetStreamUc — признаки для UI', () => {
     });
   });
 
-  it('неуправляющий (чужой ментор): canActivate/canComplete/canArchive false', async () => {
-    env.streams.seed(state('active'));
+  // Каждый признак — своя строка `canManage && …`: статус подобран так, чтобы
+  // вопрос Ar был «да», а право — нет.
+  it.each([
+    ['enrollment', 'canActivate'],
+    ['active', 'canComplete'],
+    ['completed', 'canArchive'],
+  ] as const)(
+    'неуправляющий (чужой ментор), поток %s: %s false при допустимом переходе',
+    async (status, flag) => {
+      env.streams.seed(state(status));
 
-    const view = expectOk(
-      await uc().handle({ streamId: STREAM }, otherMentor, REQ),
-    );
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, otherMentor, REQ),
+      );
 
-    expect(view).toMatchObject({
-      canManage: false,
-      canActivate: false,
-      canComplete: false,
-      canArchive: false,
-    });
-  });
+      expect(view.canManage).toBe(false);
+      expect(view[flag]).toBe(false);
+    },
+  );
 
   it('студент, поток в наборе: isEnrolling true без права управления', async () => {
     env.streams.seed(state('enrollment'));
@@ -76,27 +91,6 @@ describe('GetStreamUc — признаки для UI', () => {
 });
 
 describe('GetStreamUc — acceptsEntry: вход по записи или заявке', () => {
-  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
-  const ROWS: ReadonlyArray<readonly [Status, boolean, boolean]> = [
-    ['enrollment', true, true],
-    ['active', true, false],
-    ['completed', false, false],
-    ['archived', false, false],
-  ];
-
-  it.each(ROWS)(
-    'статус %s: acceptsEntry=%s, isEnrolling=%s (isEnrolling не меняется)',
-    async (status, acceptsEntry, isEnrolling) => {
-      env.streams.seed(state(status));
-
-      const view = expectOk(
-        await uc().handle({ streamId: STREAM }, student, REQ),
-      );
-
-      expect(view).toMatchObject({ acceptsEntry, isEnrolling });
-    },
-  );
-
   it('признак от Ar, не от права: ментор и студент видят одно и то же в идущем потоке', async () => {
     env.streams.seed(state('active'));
 
@@ -112,9 +106,27 @@ describe('GetStreamUc — acceptsEntry: вход по записи или зая
   });
 });
 
-describe('GetStreamUc — canDecideRequests и canReinstate: только ментор потока', () => {
-  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
+describe('GetStreamUc — isEnrolling и acceptsEntry по статусам', () => {
+  it.each([
+    ['enrollment', true, true],
+    ['active', false, true],
+    ['completed', false, false],
+    ['archived', false, false],
+  ] as const)(
+    'статус %s: isEnrolling=%s, acceptsEntry=%s',
+    async (status, isEnrolling, acceptsEntry) => {
+      env.streams.seed(state(status));
 
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, student, REQ),
+      );
+
+      expect(view).toMatchObject({ isEnrolling, acceptsEntry });
+    },
+  );
+});
+
+describe('GetStreamUc — canDecideRequests и canReinstate: только ментор потока', () => {
   it('ментор потока в идущем потоке: оба true', async () => {
     env.streams.seed(state('active'));
 
@@ -141,8 +153,8 @@ describe('GetStreamUc — canDecideRequests и canReinstate: только мен
   it.each([
     ['студент', student],
     ['гость', anonymous],
-    ['чужой ментор', otherMentor],
     ['организатор школы', organizer],
+    ['ментор школы, не потока', schoolMentor],
   ] as const)('%s в идущем потоке: оба false', async (_, caller) => {
     env.streams.seed(state('active'));
 
@@ -154,7 +166,7 @@ describe('GetStreamUc — canDecideRequests и canReinstate: только мен
     });
   });
 
-  it.each<Status>(['enrollment', 'completed', 'archived'])(
+  it.each(['completed', 'archived'] as const)(
     'ментор, поток %s (не идёт): canReinstate false, canDecideRequests true',
     async (status) => {
       env.streams.seed(state(status));
@@ -180,55 +192,57 @@ describe('GetStreamUc — canDecideRequests и canReinstate: только мен
 });
 
 describe('GetStreamUc — признаки правки', () => {
-  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
-  const STATUSES: ReadonlyArray<readonly [Status, boolean, boolean]> = [
-    ['enrollment', true, true],
-    ['active', true, true],
-    ['completed', true, false],
-    ['archived', false, false],
-  ];
+  // Матрица статусов — у `StreamAr.edit` (замки правки), роли — `StreamPolicy.canEdit`;
+  // здесь — какой замок к какому признаку подключён.
+  it('поток завершён: текст правится, слово — нет', async () => {
+    env.streams.seed(state('completed'));
 
-  describe.each([
-    ['ментор потока', mentor],
-    ['организатор школы', organizer],
-    ['админ', admin],
-  ] as const)('%s вправе править', (_, caller) => {
-    it.each(STATUSES)(
-      'статус %s: canEditDescription=%s, canEditEnrollment=%s',
-      async (status, description, enrollment) => {
-        env.streams.seed(state(status));
+    const view = expectOk(await uc().handle({ streamId: STREAM }, mentor, REQ));
 
-        const view = expectOk(
-          await uc().handle({ streamId: STREAM }, caller, REQ),
-        );
-
-        expect(view).toMatchObject({
-          canEditDescription: description,
-          canEditEnrollment: enrollment,
-        });
-      },
-    );
+    expect(view).toMatchObject({
+      canEditDescription: true,
+      canEditEnrollment: false,
+    });
   });
 
+  // Право есть у ментора потока, админа и организатора: статус закрывает
+  // признак — по строке на различие вопросов Ar (`isDescriptionEditable`,
+  // `isEnrollmentKeyEditable`) и на подмену роли через `||`.
   it.each([
-    ['чужой ментор', otherMentor],
-    ['студент', student],
-    ['гость', anonymous],
+    ['ментор потока', 'enrollment', true, true, mentor],
+    ['ментор потока', 'active', true, true, mentor],
+    ['ментор потока', 'completed', true, false, mentor],
+    ['ментор потока', 'archived', false, false, mentor],
+    ['админ', 'archived', false, false, admin],
+    ['организатор школы', 'archived', false, false, organizer],
   ] as const)(
-    '%s не вправе: оба признака false даже в наборе',
-    async (_, caller) => {
-      env.streams.seed(state('enrollment'));
+    '%s вправе править, статус %s: признаки правки по замкам Ar',
+    async (_who, status, text, key, caller) => {
+      env.streams.seed(state(status));
 
       const view = expectOk(
         await uc().handle({ streamId: STREAM }, caller, REQ),
       );
 
       expect(view).toMatchObject({
-        canEditDescription: false,
-        canEditEnrollment: false,
+        canEditDescription: text,
+        canEditEnrollment: key,
       });
     },
   );
+
+  it('чужой ментор не вправе: оба признака false даже в наборе', async () => {
+    env.streams.seed(state('enrollment'));
+
+    const view = expectOk(
+      await uc().handle({ streamId: STREAM }, otherMentor, REQ),
+    );
+
+    expect(view).toMatchObject({
+      canEditDescription: false,
+      canEditEnrollment: false,
+    });
+  });
 
   it('система (уведомление в место): только чтение — все признаки false', async () => {
     env.streams.seed(state('enrollment'));

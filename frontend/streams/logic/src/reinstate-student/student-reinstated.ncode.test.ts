@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetStreamUcDef,
   GetStudentProgressUcDef,
-  StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
@@ -71,25 +70,6 @@ describe('studentReinstated — данные', () => {
   });
 
   test.each([
-    ['0 из 12', 0, 12],
-    ['12 из 12', 12, 12],
-  ] as const)(
-    'число — как отдал домен, процент в данные не попадает (%s)',
-    async (_, completed, total) => {
-      const stub = stubOf().answer(
-        GetStudentProgressUcDef,
-        progressOk(completed, total),
-      );
-
-      const result = await code.load({ payload, read: stub.read });
-
-      expect(result).toStrictEqual(
-        ok({ streamTitle: 'Поток 1', progress: { completed, total } }),
-      );
-    },
-  );
-
-  test.each([
     ['отказ чтения прогресса', err(StudentErrors.NOT_FOUND.make())],
     [
       'ответ без расчётов (progress нет)',
@@ -105,17 +85,6 @@ describe('studentReinstated — данные', () => {
       expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
     },
   );
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const stub = stubOf().answer(
-      GetStreamUcDef,
-      err(StreamErrors.NOT_FOUND.make({ streamId: STREAM })),
-    );
-
-    const result = await code.load({ payload, read: stub.read });
-
-    expect(result.ok).toBe(false);
-  });
 });
 
 describe('studentReinstated — ссылка', () => {

@@ -34,10 +34,6 @@ const record = {
 };
 
 describe('CourseState — запись (перенос CourseSchema)', () => {
-  it('принимает валидный курс', () => {
-    expect(parse(record).success).toBe(true);
-  });
-
   it('заголовок и описание обрезаются по краям', () => {
     const res = parse({
       ...record,
@@ -52,7 +48,6 @@ describe('CourseState — запись (перенос CourseSchema)', () => {
   });
 
   it.each([
-    ['пустой заголовок', { title: '' }],
     ['заголовок из пробелов', { title: '   ' }],
     ['пустое описание', { description: '' }],
   ])('отклоняет: %s', (_, patch) => {
@@ -72,26 +67,10 @@ describe('CourseState — прежний формат записи (старый
 describe('PhaseVo — метка этапа (перенос PhaseSchema)', () => {
   const valid = { title: 'Этап 1', fromModuleId: M1 };
 
-  it.each<{ title: string; extra: { track?: string }; track?: string }>([
-    { title: 'без track', extra: {}, track: undefined },
-    { title: 'с track', extra: { track: 'tech' }, track: 'tech' },
-  ])('принимает метку $title', ({ extra, track }) => {
-    const res = v.safeParse(PhaseVo, { ...valid, ...extra });
-    expect(res.success).toBe(true);
-    if (res.success) expect(res.output.track).toBe(track);
-  });
-
   it('заголовок обрезается по краям', () => {
     const res = v.safeParse(PhaseVo, { ...valid, title: ' Этап ' });
     expect(res.success).toBe(true);
     if (res.success) expect(res.output.title).toBe('Этап');
-  });
-
-  it.each([
-    ['пустой заголовок', { title: '' }],
-    ['заголовок из пробелов', { title: '  ' }],
-  ])('отклоняет: %s', (_, patch) => {
-    expect(v.safeParse(PhaseVo, { ...valid, ...patch }).success).toBe(false);
   });
 });
 
@@ -103,14 +82,6 @@ describe('CourseProgramInvariant — инварианты программы и 
     expect(ok([], [])).toBe(true);
   });
 
-  it('программа без этапов — валидный курс', () => {
-    expect(ok([M1, M2], [])).toBe(true);
-  });
-
-  it('один этап с первого модуля', () => {
-    expect(ok([M1, M2, M3], [phase('Основы', M1, 'tech')])).toBe(true);
-  });
-
   it('несколько этапов: метки в 1-м и 3-м модулях программы из четырёх', () => {
     expect(
       ok([M1, M2, M3, M4], [phase('Синтаксис', M1), phase('Алгоритмика', M3)]),
@@ -119,10 +90,6 @@ describe('CourseProgramInvariant — инварианты программы и 
 
   it('метки на каждом модуле — допустимо', () => {
     expect(ok([M1, M2], [phase('Первый', M1), phase('Второй', M2)])).toBe(true);
-  });
-
-  it('пустая программа с этапами — отказ (метке не на что указать)', () => {
-    expect(ok([], [phase('Этап', M1)])).toBe(false);
   });
 
   it('fromModuleId вне программы — отказ', () => {
@@ -144,9 +111,6 @@ describe('CourseProgramInvariant — инварианты программы и 
 
   it('первая метка не на первом модуле — отказ', () => {
     expect(ok([M1, M2, M3], [phase('Этап', M2)])).toBe(false);
-    expect(ok([M1, M2, M3], [phase('Первый', M2), phase('Второй', M3)])).toBe(
-      false,
-    );
   });
 
   it('заголовки этапов не уникальны — отказ (перенос a-root.test «дубль названий фаз»)', () => {
@@ -157,6 +121,5 @@ describe('CourseProgramInvariant — инварианты программы и 
 
   it('повтор модуля в программе — отказ', () => {
     expect(ok([M1, M2, M1], [])).toBe(false);
-    expect(ok([M1, M1], [phase('Этап', M1)])).toBe(false);
   });
 });

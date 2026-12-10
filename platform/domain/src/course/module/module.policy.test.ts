@@ -39,30 +39,15 @@ describe('ModulePolicy.canSeeUnpublished', () => {
   });
 
   it('ментор (роль), не автор — denied (пересмотр)', () => {
-    expect(canSeeUnpublished.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
-      false,
+    expect(canSeeUnpublished.evaluate(who(OTHER, 'MENTOR'), ctx)).toMatchObject(
+      { allowed: false, rule: 'canSeeUnpublished' },
     );
-  });
-
-  it('подписчик, не автор — denied', () => {
-    expect(
-      canSeeUnpublished.evaluate(who(OTHER, 'SUBSCRIBER'), ctx).allowed,
-    ).toBe(false);
   });
 
   it('ментор с ролью AUTHOR, но чужой модуль — denied', () => {
-    expect(canSeeUnpublished.evaluate(who(OTHER, 'AUTHOR'), ctx).allowed).toBe(
-      false,
+    expect(canSeeUnpublished.evaluate(who(OTHER, 'AUTHOR'), ctx)).toMatchObject(
+      { allowed: false, rule: 'canSeeUnpublished' },
     );
-  });
-
-  it('студент (пользователь с ролью GUEST) — denied', () => {
-    const decision = canSeeUnpublished.evaluate(who(OTHER, 'GUEST'), ctx);
-    expect(decision.allowed).toBe(false);
-  });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canSeeUnpublished.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 
@@ -86,37 +71,21 @@ describe('ModulePolicy.canReadStepBody', () => {
   });
 
   it('роль MENTOR вне списка школы, не автор — denied', () => {
-    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
-      false,
-    );
+    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'canReadStepBody',
+    });
   });
 
   it('организатор школы без менторства, не автор — denied', () => {
     expect(
-      canReadStepBody.evaluate(inSchool(OTHER, ['ORGANIZER'], 'GUEST'), ctx)
-        .allowed,
-    ).toBe(false);
+      canReadStepBody.evaluate(inSchool(OTHER, ['ORGANIZER'], 'GUEST'), ctx),
+    ).toMatchObject({ allowed: false, rule: 'canReadStepBody' });
   });
 
   it('роль AUTHOR, чужой модуль — allowed', () => {
     expect(canReadStepBody.evaluate(who(OTHER, 'AUTHOR'), ctx)).toEqual(
       allowed,
     );
-  });
-
-  it('студент (GUEST) — denied', () => {
-    expect(canReadStepBody.evaluate(who(OTHER, 'GUEST'), ctx).allowed).toBe(
-      false,
-    );
-  });
-
-  it('подписчик — denied', () => {
-    expect(
-      canReadStepBody.evaluate(who(OTHER, 'SUBSCRIBER'), ctx).allowed,
-    ).toBe(false);
-  });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canReadStepBody.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });

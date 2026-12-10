@@ -6,7 +6,6 @@ import type { StreamUser } from '../../stream.module';
 import { GetStudentHistoryUc } from './get-student-history.uc';
 import {
   admin,
-  anonymous,
   closedSession,
   done,
   issued,
@@ -25,7 +24,7 @@ import {
   T0,
 } from './student-uc.fixture';
 
-// История шагов студента (spec Р-8, Р-20, `docs/stream.md` §8): вход
+// История шагов студента (`docs/stream.md` §8): вход
 // `{ streamId, studentId }`, выход — массив по шагам по возрастанию выдачи,
 // история публична. Расчёт — `StudentProgressDqs.buildStepHistory` (его тест
 // — в домене), здесь — отбор записи, права и сборка ответа.
@@ -59,23 +58,9 @@ beforeEach(() => {
   );
 });
 
-describe('GetStudentHistoryUc — права', () => {
-  it.each([
-    ['гость', anonymous],
-    ['пользователь', owner],
-  ])('%s читает историю: она публична', async (_, caller) => {
-    expectOk(await ask(caller));
-  });
-});
-
 describe('GetStudentHistoryUc — отбор записи', () => {
   it('студента с таким идентификатором нет — STUDENT_NOT_FOUND', async () => {
-    const error = expectErr(
-      await ask(admin, { studentId: UNKNOWN }),
-      'STUDENT_NOT_FOUND',
-    );
-
-    expect(error.kind).toBe('not_found');
+    expectErr(await ask(admin, { studentId: UNKNOWN }), 'STUDENT_NOT_FOUND');
   });
 
   it('потока нет — STREAM_NOT_FOUND { streamId }', async () => {

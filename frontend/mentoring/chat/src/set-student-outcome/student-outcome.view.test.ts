@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { StudentOutcomeScreenDef } from '@u7-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StudentOutcomeView } from './student-outcome.view';
 
-// Текст экрана «Итог» в беседе: заголовок «Итог» или «Сменить итог», студент и
-// поток, строка «Сейчас:» теми же словами, что кнопки, слова о положении
-// записи и о правах. Что доступно — код экрана (`student-outcome.scode.test.ts`).
+// Текст экрана «Итог» в беседе: строка «Сейчас:» теми же словами, что кнопки.
+// Остальные тексты — снимки превью; что доступно — код экрана
+// (`student-outcome.scode.test.ts`).
 
 const base = {
   streamTitle: 'Fullstack JavaScript — осень',
@@ -27,48 +28,20 @@ const linesOf = (data: Record<string, unknown>): string[] =>
     .filter((line) => line.trim() !== '');
 
 describe('итог — текст', () => {
-  test('итога нет: заголовок «Итог», студент и поток, строки «Сейчас» нет', () => {
-    const lines = linesOf({ state: 'studying' });
-
-    expect(lines).toEqual([
-      '🎯 Итог',
-      'Студент: Алия Сеитова',
-      'Поток: «Fullstack JavaScript — осень»',
-    ]);
-  });
-
+  // Примеры экрана (снимки превью studentOutcome studying / completed (✅) /
+  // enrolled / left / noName / viewer) держат заголовок, слова о положении
+  // записи, права и имя по умолчанию. Здесь — соответствие итога его кнопке
+  // для итогов, которых в примерах нет.
   test.each([
-    ['advanced', '✅ Пройден'],
-    ['not_advanced', '🟡 Пройден, но не освоен'],
-    ['unfinished', '❌ Не пройден'],
-  ])('итог %s: «Сменить итог» и «Сейчас: %s»', (current, words) => {
-    const lines = linesOf({ state: 'completed', current });
+    ['not_advanced', StudentOutcomeScreenDef.actions.notAdvanced.label],
+    ['unfinished', StudentOutcomeScreenDef.actions.unfinished.label],
+  ] as const)(
+    'итог %s: «Сменить итог» и «Сейчас:» словами кнопки',
+    (current, label) => {
+      const lines = linesOf({ state: 'completed', current });
 
-    expect(lines[0]).toBe('🎯 Сменить итог');
-    expect(lines).toContain(`Сейчас: ${words}`);
-  });
-
-  test('имени нет — «Студент»', () => {
-    expect(linesOf({ state: 'studying', studentName: undefined })).toContain(
-      'Студент: Студент',
-    );
-  });
-
-  test('зачислен и не начал: слова о том, что итог ставить рано', () => {
-    expect(linesOf({ state: 'enrolled' })).toContain(
-      'Студент ещё не начал учиться: итог поставить нельзя, снять с учёбы можно.',
-    );
-  });
-
-  test('ушёл: слова о том, что действий нет', () => {
-    expect(linesOf({ state: 'left' })).toContain(
-      'Студент ушёл с учёбы: итог и снятие не нужны.',
-    );
-  });
-
-  test('прав нет: итог ставит ментор потока', () => {
-    expect(linesOf({ state: 'studying', canManage: false })).toContain(
-      'Итог ставит ментор потока.',
-    );
-  });
+      expect(lines[0]).toBe('🎯 Сменить итог');
+      expect(lines).toContain(`Сейчас: ${label}`);
+    },
+  );
 });

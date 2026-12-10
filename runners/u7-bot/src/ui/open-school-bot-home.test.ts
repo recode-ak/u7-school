@@ -11,13 +11,11 @@ import { OpenSchoolBotViews } from './open-school-bot-views';
 
 // Главное меню в беседе. Снимки примеров по составам людей: роль задаёт
 // `context.subject` (доступность «Менторинга» читается с субъекта). Мир
-// `core-education` на боевой сборке: что видит гость, студент, ментор и админ
-// после `/start`, правка сообщения при переходе в школу и при «❓ Помощь»,
-// сбой чтения записей скрывает только «Моя учёба». Дверь «👤 Профиль» — у
+// `core-education` на боевой сборке: что видит гость, студент и ментор
+// после `/start`, правка сообщения при «❓ Помощь», сбой чтения записей
+// скрывает только «Моя учёба». Дверь «👤 Профиль» — у
 // всех, перед «❓ Помощь»; состав дверей по ролям (в том числе админа) —
 // `home-menu.scode.test.ts`, здесь — боевой путь прав.
-
-const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 
 /** Люди мира `core-education`: у Андрея записи студента есть, у ментора — нет. */
 const GUEST_TG = 1001;
@@ -126,26 +124,6 @@ describe('«Главное меню» на Telegram', () => {
       expect(person.labels()).toEqual(labels);
     },
   );
-
-  test('«🏫 Школа» правит то же сообщение: на экране хаб школы', async () => {
-    const person = world.person(GUEST_TG);
-    await person.say('/start');
-    const menu = person.place();
-
-    await person.press('🏫 Школа');
-
-    expect(person.calls().at(-1)).toEqual(
-      expect.objectContaining({
-        method: 'editMessageText',
-        params: expect.objectContaining({
-          chat_id: GUEST_TG,
-          message_id: menu.message_id,
-        }),
-      }),
-    );
-    expect(person.place().message_id).toBe(menu.message_id);
-    expect(person.place().text).toContain(HUB_TITLE);
-  });
 
   test('«❓ Помощь» правит то же сообщение — «Как со мной работать:»; повторное нажатие блок скрывает', async () => {
     const person = world.person(STUDENT_TG);

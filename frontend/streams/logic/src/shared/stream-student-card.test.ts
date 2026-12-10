@@ -29,7 +29,7 @@ const stubOf = () =>
 const sortedCalls = (stub: ReadStub) =>
   [...stub.calls].sort((a, b) => a.uc.localeCompare(b.uc));
 
-describe('leftStudentCard — данные', () => {
+describe('StreamStudentCard — данные', () => {
   test('имя ушедшего и название потока — из чтений; читаются getStream по streamId и getUsersByIds по userId', async () => {
     const stub = stubOf();
 
@@ -74,7 +74,7 @@ describe('leftStudentCard — данные', () => {
   });
 });
 
-describe('leftStudentCard — ссылка', () => {
+describe('StreamStudentCard — ссылка', () => {
   test('карточка потока из payload', () => {
     expect(StreamStudentCard.links(payload)).toEqual([
       StreamCardScreenDef.at({ streamId: STREAM }),

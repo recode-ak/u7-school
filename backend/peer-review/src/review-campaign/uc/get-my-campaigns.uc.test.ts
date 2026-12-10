@@ -43,7 +43,7 @@ function makeUc(at = T0) {
   );
 }
 
-describe('GetMyCampaignsUc (ФР-7)', () => {
+describe('GetMyCampaignsUc', () => {
   it('различает myRole: субъект', async () => {
     const own = campaign();
     answer([own]);

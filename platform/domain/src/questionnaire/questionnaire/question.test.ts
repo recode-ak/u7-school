@@ -1,59 +1,37 @@
 import { describe, expect, test } from 'bun:test';
 import * as v from 'valibot';
-import type { QuestionnairePool } from './question';
 import { QuestionnairePoolSchema } from './question';
 
-const minimal: QuestionnairePool = {
-  questions: [
-    {
-      question: 'Q1',
-      questionCode: 'q1',
-      type: 'choice',
-      multiple: false,
-      answers: [{ answer: 'A', answerCode: 'a' }],
-    },
-  ],
+// Пороги длины схемы пула: пустой список вопросов, пустой текст и код вопроса,
+// вопрос с выбором без вариантов. Приём валидного пула и обязательность полей —
+// разбор платформы.
+
+const choice = {
+  question: 'Q1',
+  questionCode: 'q1',
+  type: 'choice',
+  multiple: false,
+  answers: [{ answer: 'A', answerCode: 'a' }],
 };
 
-type Row = { title: string; value: unknown; valid?: boolean };
-
-describe('QuestionnairePool', () => {
-  test.each<Row>([
+describe('QuestionnairePoolSchema — пороги длины', () => {
+  test.each([
+    { title: 'пустой список вопросов', questions: [] },
     {
-      title: 'принимает пул с минимальными полями',
-      value: minimal,
-      valid: true,
+      title: 'пустой текст вопроса',
+      questions: [{ ...choice, question: '' }],
     },
     {
-      title: 'принимает пул со всеми необязательными текстами',
-      value: {
-        inviteText: 'Приглашаем пройти опрос',
-        whyText: 'Это поможет улучшить метрики',
-        completionText: 'Спасибо за ответы!',
-        questions: minimal.questions,
-      },
-      valid: true,
+      title: 'пустой код вопроса',
+      questions: [{ ...choice, questionCode: '' }],
     },
     {
-      title: 'отклоняет пул без questions',
-      value: { inviteText: 'Test' },
+      title: 'вопрос с выбором без вариантов ответа',
+      questions: [{ ...choice, answers: [] }],
     },
-    { title: 'отклоняет пустой questions', value: { questions: [] } },
-    {
-      title: 'отклоняет битый вопрос в пуле',
-      value: {
-        questions: [
-          {
-            question: '',
-            questionCode: '',
-            type: 'choice',
-            multiple: false,
-            answers: [],
-          },
-        ],
-      },
-    },
-  ])('$title', ({ value, valid = false }) => {
-    expect(v.safeParse(QuestionnairePoolSchema, value).success).toBe(valid);
+  ])('$title — отклоняется', ({ questions }) => {
+    expect(v.safeParse(QuestionnairePoolSchema, { questions }).success).toBe(
+      false,
+    );
   });
 });

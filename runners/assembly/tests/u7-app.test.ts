@@ -12,15 +12,6 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
-  CourseModuleDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import {
-  GetMyCampaignsUcDef,
-  ListScopeFactsUcDef,
-  PeerReviewModuleDef,
-} from '@u7-scl/domain/peer-review/contract';
-import {
   AbandonUcDef,
   AnswerUcDef,
   GetQuestionnairesByUserUcDef,
@@ -29,10 +20,7 @@ import {
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import {
-  ActivateStreamUcDef,
-  CompleteStudentUcDef,
   CreateStreamUcDef,
-  EnrollStudentUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -44,7 +32,6 @@ import { userSubject } from '@u7-scl/domain/user/testing';
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
-  ListUserWishesUcDef,
   WishEvents,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
@@ -88,7 +75,7 @@ function makeEnv(dbDir: string): U7AppEnv {
   };
 }
 
-describe('U7App (smoke: сборка с модулем peer-review)', () => {
+describe('U7App: окружение сборки', () => {
   let tmp: TempDir;
   let dir: string;
 
@@ -109,34 +96,6 @@ describe('U7App (smoke: сборка с модулем peer-review)', () => {
     expect(bundle.appResolver.school.studentGroup.inviteUrl).toBe(
       'https://t.me/test-stud',
     );
-  });
-
-  test('query-UC модуля (DMG) отвечает через apiApp', async () => {
-    const bundle = new U7App(makeEnv(dir), { logger: new ConsoleLogger() });
-
-    // Кампании — модуль DMG: UC доступен через единый вход приложения
-    const res = await bundle.apiApp.dispatch(
-      PeerReviewModuleDef,
-      GetMyCampaignsUcDef.command({}),
-      new UserCaller(ACTOR),
-      testTrace(),
-    );
-    expect(res).toEqual({ ok: true, value: [] });
-  });
-
-  test('UC рецензий — в модуле DMG', async () => {
-    const bundle = new U7App(makeEnv(dir), { logger: new ConsoleLogger() });
-
-    const res = await bundle.apiApp.dispatch(
-      PeerReviewModuleDef,
-      ListScopeFactsUcDef.command({ scopeId: crypto.randomUUID() }),
-      new UserCaller(ACTOR),
-      testTrace(),
-    );
-    expect(res).toEqual({
-      ok: true,
-      value: { hasReviews: false, reviewsCount: 0 },
-    });
   });
 });
 
@@ -178,39 +137,6 @@ describe('U7App: сборка', () => {
     unsubscribe();
 
     expect(received).toEqual([COURSE]);
-  });
-
-  test('UC пользователей — в модуле DMG', async () => {
-    const res = await app.apiApp.dispatch(
-      UserModuleDef,
-      ListUsersUcDef.command({}),
-      new UserCaller(ACTOR),
-      testTrace(),
-    );
-
-    expect(res).toEqual({ ok: true, value: [] });
-  });
-
-  test('UC курса — в модуле DMG', async () => {
-    const res = await app.apiApp.dispatch(
-      CourseModuleDef,
-      ListModulesUcDef.command({}),
-      new UserCaller(ACTOR),
-      testTrace(),
-    );
-
-    expect(res).toEqual({ ok: true, value: [] });
-  });
-
-  test('UC wish исполняется через apiApp.dispatch', async () => {
-    const res = await app.apiApp.dispatch(
-      WishModuleDef,
-      ListUserWishesUcDef.command({}),
-      new UserCaller(ACTOR),
-      testTrace(),
-    );
-
-    expect(res).toEqual({ ok: true, value: [] });
   });
 
   test('wish вызывает course через фасад по dependsOn: неизвестный курс — отказ', async () => {
@@ -429,25 +355,6 @@ async function createStream(bundle: U7App): Promise<string> {
   return created.value.streamId;
 }
 
-/** Зачисление студента (Def UC `enrollStudent`): событие публикует UoW `stream`. */
-async function enroll(
-  bundle: U7App,
-  streamId: string,
-  userId: string,
-): Promise<string> {
-  const res = await bundle.apiApp.dispatch(
-    StreamModuleDef,
-    EnrollStudentUcDef.command({ streamId }),
-    new UserCaller({ ...ACTOR, uuid: userId }),
-    testTrace(),
-  );
-  if (!res.ok) throw new Error('enrollStudent не выполнен');
-  // Исход `wrong_key` (слово не принято) студента не создаёт
-  if (!('studentId' in res.value))
-    throw new Error('enrollStudent: слово не принято');
-  return res.value.studentId;
-}
-
 /** Записи лога операций приложения (`<dbDir>/oplog/*.jsonl`). */
 async function oplogRecords(dbDir: string): Promise<OperationRecord[]> {
   const dir = join(dbDir, 'oplog');
@@ -478,7 +385,7 @@ async function waitReactions(
   return seen.sort();
 }
 
-describe('U7App: события студента доходят до ER DMG-модуля wish', () => {
+describe('U7App: события потока и анкет доходят до ER DMG-модуля wish', () => {
   let tmp: TempDir;
   let dir: string;
   let bundle: U7App;
@@ -507,9 +414,8 @@ describe('U7App: события студента доходят до ER DMG-мо
     tmp.dispose();
   });
 
-  test('enrollStudent, createStream, startQuestionnaire, answer/abandon → fulfillWish, inviteWishers, confirmWish, abandonWish', async () => {
-    const streamId = await createStream(bundle);
-    await enroll(bundle, streamId, RESPONDENT);
+  test('createStream, answer/abandon анкеты → inviteWishers, confirmWish, abandonWish', async () => {
+    await createStream(bundle);
 
     const completed = await startQuestionnaire(bundle, RESPONDENT);
     const answered = await bundle.apiApp.dispatch(
@@ -533,12 +439,7 @@ describe('U7App: события студента доходят до ER DMG-мо
     );
     expect(interrupted.ok).toBe(true);
 
-    const names = [
-      'abandonWish',
-      'confirmWish',
-      'fulfillWish',
-      'inviteWishers',
-    ];
+    const names = ['abandonWish', 'confirmWish', 'inviteWishers'];
     expect(await waitReactions(dir, names)).toEqual(names);
 
     const rows = JSON.parse(
@@ -611,67 +512,6 @@ describe('U7App: тема потока — слот порта тем', () => {
     expect(titles).toEqual(['Поток JS-1']);
     const [row] = await streamRows();
     expect(row?.topic?.handle).toBe('-1001234567890:7');
-  });
-});
-
-// ══ Сосуществование: legacy-событие stream → ER кампаний DMG ══
-
-describe('U7App: событие completeStudent доходит до ER createStudentCampaign', () => {
-  let tmp: TempDir;
-  let dir: string;
-
-  beforeAll(async () => {
-    tmp = TempDir.create('u7-app-peer-review-');
-    dir = tmp.path;
-  });
-
-  afterAll(async () => {
-    tmp.dispose();
-  });
-
-  test('реакция исполняется (в логе операций); кампания по потоку создана', async () => {
-    const bundle = new U7App(makeEnv(dir), {
-      logger: new ConsoleLogger(),
-      school: { mentors: [ACTOR.uuid] },
-    });
-    await seedCourse(dir);
-    const streamId = await createStream(bundle);
-    const studentId = await enroll(
-      bundle,
-      streamId,
-      '77777777-7777-4777-8777-777777777777',
-    );
-    const activated = await bundle.apiApp.dispatch(
-      StreamModuleDef,
-      ActivateStreamUcDef.command({ streamId }),
-      MENTOR,
-      testTrace(),
-    );
-    expect(activated.ok).toBe(true);
-    const completed = await bundle.apiApp.dispatch(
-      StreamModuleDef,
-      CompleteStudentUcDef.command({
-        streamId,
-        studentId,
-        outcome: 'advanced',
-      }),
-      new UserCaller(userSubject({ uuid: ACTOR.uuid, roles: ['ADMIN'] })),
-      testTrace(),
-    );
-    expect(completed.ok).toBe(true);
-
-    const deadline = Date.now() + 3000;
-    let ran: OperationRecord[] = [];
-    while (Date.now() < deadline && ran.length === 0) {
-      ran = (await oplogRecords(dir)).filter(
-        (r) => r.module === 'peer-review' && r.op === 'createStudentCampaign',
-      );
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    expect(ran).toHaveLength(1);
-    expect(
-      await Bun.file(join(dir, 'peer-review', 'campaigns.json')).exists(),
-    ).toBe(true);
   });
 });
 

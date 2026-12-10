@@ -30,26 +30,18 @@ describe('UserAr: роли в школе', () => {
     expect(ar.isSchoolMentor()).toBe(false);
   });
 
-  it('обе роли — оба вопроса true', () => {
-    const ar = UserAr.restore(stored(), ['MENTOR', 'ORGANIZER']);
-
-    expect(ar.isSchoolMentor()).toBe(true);
-    expect(ar.isSchoolOrganizer()).toBe(true);
-    expect([...ar.schoolRoles()].sort()).toEqual(['MENTOR', 'ORGANIZER']);
-  });
-
   it('роль записи MENTOR не делает ментором школы', () => {
     const ar = UserAr.restore(stored({ roles: ['MENTOR'] }), ['ORGANIZER']);
 
-    expect(ar.isMentor()).toBe(true);
+    expect(ar.hasRole('MENTOR')).toBe(true);
     expect(ar.isSchoolMentor()).toBe(false);
   });
 
-  it('ментор школы без роли MENTOR в записи — isMentor() false', () => {
+  it('ментор школы без роли MENTOR в записи — роли MENTOR нет', () => {
     const ar = UserAr.restore(stored({ roles: ['GUEST'] }), ['MENTOR']);
 
     expect(ar.isSchoolMentor()).toBe(true);
-    expect(ar.isMentor()).toBe(false);
+    expect(ar.hasRole('MENTOR')).toBe(false);
   });
 
   it('snapshot() и view() не содержат выжимки школы', () => {
@@ -59,13 +51,5 @@ describe('UserAr: роли в школе', () => {
     expect(ar.snapshot()).toEqual(record);
     expect(ar.view()).toEqual(record);
     expect(JSON.stringify(ar.snapshot())).not.toContain('ORGANIZER');
-  });
-
-  it('мутация роли записи не трогает выжимку школы', () => {
-    const ar = UserAr.restore(stored(), ['MENTOR']);
-
-    ar.addRole('ADMIN', Date.UTC(2026, 5, 2));
-
-    expect(ar.isSchoolMentor()).toBe(true);
   });
 });

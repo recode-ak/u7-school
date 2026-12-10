@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStudentInStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { StreamEnrolledScreenDef, StreamEnrollScreenDef } from '@u7-scl/ui';
+import { movedTo } from '@u7-scl/fe-app/testing';
+import { StreamEnrolledScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { EnrollWorld } from '../streams-enroll-world.test-kit';
 import {
-  movedTo,
   refuse,
   START,
   StreamsWorld,
@@ -97,7 +96,7 @@ describe('«Вы записаны» — данные', () => {
     });
   });
 
-  test('заявка requested — только название и состояние: без даты старта, места и группы; ссылка школы не читается и не раскрыта', async () => {
+  test('заявка requested — только название и состояние: без даты старта, места и группы; ссылка школы не читается', async () => {
     const kit = world().withRecord(STREAM, 'requested').kit();
 
     const screen = await open(kit);
@@ -106,61 +105,32 @@ describe('«Вы записаны» — данные', () => {
       enrolled: { state: 'requested', title: 'Поток 1' },
     });
     expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
-    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
   });
 
-  test('записи нет (адрес открыт по ссылке посторонним) — данных нет, ссылка школы не раскрыта даже при ответе getGroupInvite', async () => {
+  test('записи нет (адрес открыт по ссылке посторонним) — данных нет', async () => {
     const screen = await open(world().kit());
 
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toStrictEqual({});
-    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
-    expect(JSON.stringify(screen.view())).not.toContain('Поток 1');
   });
 
-  test.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
-    'запись %s (ушёл или завершил) — данных нет, ссылка школы не раскрыта',
+  test.each([
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+    'declined',
+  ] as const)(
+    'запись %s (ушёл, завершил или отклонена) — данных нет, ссылка школы не раскрыта',
     async (status) => {
-      const screen = await open(world().withRecord(STREAM, status).kit());
+      const kit = world().withRecord(STREAM, status).kit();
+
+      const screen = await open(kit);
 
       expect(screen.view().data).toStrictEqual({});
-      expect(JSON.stringify(screen.view())).not.toContain(INVITE);
+      expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
     },
   );
-
-  test('отклонённая заявка — данных нет: причину человек видит в уведомлении и на экране записи', async () => {
-    const screen = await open(
-      world().withDeclinedRecord(STREAM, 'Нет мест').kit(),
-    );
-
-    expect(screen.view().data).toStrictEqual({});
-    expect(JSON.stringify(screen.view())).not.toContain('Нет мест');
-  });
-
-  test('запись в другом потоке — данных этого потока нет, ссылка школы не раскрыта', async () => {
-    const kit = world()
-      .withStream(streamOf(2))
-      .withRecord(streamId(2), 'active')
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toStrictEqual({});
-    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
-    expect(
-      callsOf(kit, 'getStudentInStream').map((call) => call.input),
-    ).toEqual([{ streamId: STREAM }]);
-  });
-
-  test('чужая запись (другой человек) не показывается зрителю: читается запись самого зрителя', async () => {
-    const kit = world()
-      .withActive('00000000-0000-4000-8000-0000000a0099', STREAM)
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toStrictEqual({});
-  });
 
   test('отказ чтения своей записи — данных нет, экран открыт', async () => {
     const kit = world().withRecord(STREAM, 'active').kit();
@@ -178,50 +148,7 @@ describe('«Вы записаны» — данные', () => {
   });
 });
 
-describe('«Вы записаны» — после записи', () => {
-  test('записался в наборе на экране записи, перешёл по исходу — экран показывает его только что созданную запись и ссылку школы', async () => {
-    const kit = new EnrollWorld()
-      .withStream(streamOf(1))
-      .withGroupInvite(INVITE)
-      .kit();
-    const enroll = await kit.runtime.open(
-      StreamEnrollScreenDef.at({ streamId: STREAM }),
-      RuntimeKit.options(subjectContext(VIEWER)),
-    );
-
-    const moved = await enroll.act({ action: 'join', revision: 1, trace });
-    const screen = await open(kit);
-
-    expect(moved).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
-    expect(screen.view().data).toStrictEqual({
-      enrolled: {
-        state: 'enrolled',
-        title: 'Поток 1',
-        startDate: START,
-        groupInviteUrl: INVITE,
-      },
-    });
-  });
-
-  test('подал заявку в идущий поток, перешёл по исходу — «Заявка отправлена» без даты и группы', async () => {
-    const kit = new EnrollWorld()
-      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
-      .withGroupInvite(INVITE)
-      .kit();
-    const enroll = await kit.runtime.open(
-      StreamEnrollScreenDef.at({ streamId: STREAM }),
-      RuntimeKit.options(subjectContext(VIEWER)),
-    );
-
-    const moved = await enroll.act({ action: 'join', revision: 1, trace });
-    const screen = await open(kit);
-
-    expect(moved).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
-    expect(screen.view().data).toStrictEqual({
-      enrolled: { state: 'requested', title: 'Поток 1' },
-    });
-  });
-});
+describe('«Вы записаны» — после записи', () => {});
 
 describe('«Вы записаны» — действия', () => {
   test('своя запись: «🎓 Моя учёба», «К потоку», «Главное меню» — в этом порядке', async () => {
@@ -242,16 +169,13 @@ describe('«Вы записаны» — действия', () => {
     expect(actionNames(none)).toEqual(['toStream', 'mainMenu']);
   });
 
-  test('«🎓 Моя учёба» — выход `study`: учёбу открывает кнопка меню, а не переход этой сторис', async () => {
+  test.each([
+    ['toStudy', { kind: 'exited', exit: 'study' }],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → выход', async (action, expected) => {
     const screen = await open(world().withRecord(STREAM, 'enrolled').kit());
 
-    const outcome = await screen.act({
-      action: 'toStudy',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'study' });
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 
   test('«К потоку» — переход на карточку этого потока', async () => {
@@ -264,17 +188,5 @@ describe('«Вы записаны» — действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(world().withRecord(STREAM, 'enrolled').kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

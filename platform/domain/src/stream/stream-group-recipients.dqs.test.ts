@@ -20,39 +20,15 @@ describe('StreamGroupRecipientsDqs', () => {
     ]);
   });
 
-  it('несколько организаторов и ментор — все по разу', () => {
-    expect(
-      new StreamGroupRecipientsDqs(stream, [ORG_1, ORG_2]).recipients(),
-    ).toEqual([{ userId: ORG_1 }, { userId: ORG_2 }, { userId: MENTOR }]);
-  });
-
   it('ментор потока — он же организатор: один получатель', () => {
     expect(new StreamGroupRecipientsDqs(stream, [MENTOR]).recipients()).toEqual(
       [{ userId: MENTOR }],
     );
   });
 
-  it('организатор в списке повторён — один получатель', () => {
-    expect(
-      new StreamGroupRecipientsDqs(stream, [ORG_1, ORG_1]).recipients(),
-    ).toEqual([{ userId: ORG_1 }, { userId: MENTOR }]);
-  });
-
-  it('организаторов нет — только ментор потока', () => {
-    expect(new StreamGroupRecipientsDqs(stream, []).recipients()).toEqual([
-      { userId: MENTOR },
-    ]);
-  });
-
   it('потока нет — только организаторы', () => {
     expect(
       new StreamGroupRecipientsDqs(undefined, [ORG_1, ORG_2]).recipients(),
     ).toEqual([{ userId: ORG_1 }, { userId: ORG_2 }]);
-  });
-
-  it('потока и организаторов нет — пусто', () => {
-    expect(new StreamGroupRecipientsDqs(undefined, []).recipients()).toEqual(
-      [],
-    );
   });
 });

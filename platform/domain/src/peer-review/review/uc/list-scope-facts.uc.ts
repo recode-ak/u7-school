@@ -2,7 +2,7 @@ import { allowAll, F, type OutputOf, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { ReviewArDef } from '../review.ar';
 
-/** Факты отзывов скоупа (ФР-8): есть ли отзывы и сколько. Читает всё — `allowAll`. */
+/** Факты отзывов скоупа: есть ли отзывы и сколько. Читает всё — `allowAll`. */
 export const ListScopeFactsUcDef = UseCaseDef.define({
   name: 'listScopeFacts',
   label: 'Факты отзывов скоупа',

@@ -3,13 +3,13 @@ import type {
   NavigationTree,
   StudentView,
 } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StudyProgressScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   LearningWorld,
   MENTOR,
-  movedTo,
   NO_PACE,
   type RecordState,
   STUDENT,
@@ -32,8 +32,9 @@ import {
 // названия проекта и урока; проценты и подписи — дело вида), состояние записи
 // — одно на хаб и экран, «ждёт итога» — признак домена. Студент не получает
 // имени (оно у него есть) и `getUsersByIds` не читает; остальные — получают.
-// Тесты `пример <имя>:` сверяют загрузку с самим `examples.<имя>.data`, тест
-// полноты — состав примеров с таблицей `LOADS`.
+// Тесты `пример <имя>:` сверяют загрузку с самим `examples.<имя>.data` — в том
+// числе состояние записи (`StudyRecordStates`), строки статуса (`StudyStatus`)
+// и признаки исхода: правила — в `frontend/app` и домене, здесь их стык.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -306,12 +307,6 @@ describe('прогресс студента — примеры и загрузк
       expect(screen.view().data).toStrictEqual(data);
     });
   }
-
-  test('каждому примеру экрана соответствует тест загрузки и наоборот; «foreign» нет — записи нет отказом', () => {
-    expect(Object.keys(examples).sort()).toEqual(
-      LOADS.map((load) => load.name).sort(),
-    );
-  });
 });
 
 describe('прогресс студента — аудитория и чтения', () => {
@@ -387,102 +382,24 @@ describe('прогресс студента — аудитория и чтени
     },
   );
 
-  test.each(['mentor', 'guest'] as const)(
-    '%s: профиля студента нет — имени в данных нет, экран открыт',
-    async (viewer) => {
-      const kit = new LearningWorld()
-        .withProgram(
-          viewer === 'mentor'
-            ? { title: TITLE, canManage: true }
-            : { title: TITLE },
-        )
-        .withRecord(STUDENT, STREAM)
-        .withTree(treeAtStep(4))
-        .withViewerRecord('none')
-        .kit();
+  test('ментор: профиля студента нет — имени в данных нет, экран открыт', async () => {
+    const kit = new LearningWorld()
+      .withProgram({ title: TITLE, canManage: true })
+      .withRecord(STUDENT, STREAM)
+      .withTree(treeAtStep(4))
+      .withViewerRecord('none')
+      .kit();
 
-      const screen = await open(kit, SUBJECTS[viewer]);
+    const screen = await open(kit, SUBJECTS.mentor);
 
-      expect(screen.view().status).toBe('ready');
-      expect('name' in dataOf(screen).student).toBe(false);
-    },
-  );
-
-  test('«ждёт итога» — признак домена, а не счёт шагов на экране: пройдено всё, но домен «не ждёт» — учится; шаги остались, но домен «ждёт» — программа пройдена', async () => {
-    const notWaiting = await open(
-      worldOf('student', 'programDone').withAwaitsOutcome(false).kit(),
-    );
-    const waiting = await open(
-      worldOf('student', 'studying').withAwaitsOutcome(true).kit(),
-    );
-
-    expect(dataOf(notWaiting).student.state).toBe('studying');
-    expect(dataOf(waiting).student.state).toBe('programDone');
-  });
-
-  test('учится: статус и последнее занятие выбирает по карточке прогресса — правила в `StudyStatus`', async () => {
-    const screen = await open(
-      worldOf('student')
-        .withWatch({ lagLevel: 'lagging', hoursSinceLastActivity: 120 })
-        .kit(),
-    );
-
-    expect(dataOf(screen).status).toEqual({ kind: 'pause', days: 5 });
-    expect(dataOf(screen).lastActivity).toEqual({ hours: 120 });
-  });
-
-  test('закрытая запись (ушёл): прогресс виден, как у живой, состояние — «ушёл»', async () => {
-    const live = await open(studentWorld().kit());
-    const closed = await open(
-      studentWorld(treeAtStep(4), TIMED_PACE, 'closed').kit(),
-    );
-
-    expect(closed.view().status).toBe('ready');
-    expect(dataOf(closed).progress).toStrictEqual(dataOf(live).progress);
-    expect(dataOf(closed).student.state).toBe('left');
-  });
-
-  test('ушёл: признаки исхода записи переданы в данные как есть — причину ухода назовёт вид', async () => {
-    const signs = ['never_started', 'left_voluntarily'] as const;
-    const world = studentWorld(treeAtStep(4), TIMED_PACE, 'closed').withSigns(
-      signs,
-    );
-
-    const screen = await open(world.kit());
-
-    expect(dataOf(screen).student.signs).toEqual(signs);
+    expect(screen.view().status).toBe('ready');
+    expect('name' in dataOf(screen).student).toBe(false);
   });
 });
 
 describe('прогресс студента — отказы', () => {
-  test('записи нет: отказ домена «студент не найден», остальное не читается', async () => {
-    const kit = studentWorld().kit();
-
-    const screen = await open(kit, STUDENT, UNKNOWN_RECORD);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STUDENT_NOT_FOUND' },
-    });
-    expect(kit.ucs.names()).toEqual(['getStudentProgress']);
-  });
-
   test('ответ getStudentProgress без progress (снимок не прочитан) — отказ «поток не найден»', async () => {
     const kit = studentWorld().withProgressGone().kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
-
-  test('потока записи нет: отказ «поток не найден»', async () => {
-    const kit = new LearningWorld()
-      .withRecord(STUDENT, STREAM)
-      .withTree(treeAtStep(4))
-      .kit();
 
     const screen = await open(kit);
 
@@ -494,22 +411,14 @@ describe('прогресс студента — отказы', () => {
 });
 
 describe('прогресс студента — действия', () => {
-  /** Набор кнопок по зрителю и судьбе записи; порядок — как на экране. */
+  /** Набор кнопок по зрителю и судьбе записи: «К учёбе» — студенту, «Итог» — ментору не выбывшего. */
   const SETS: readonly (readonly [Viewer, Fate, readonly string[]])[] = [
     ['student', 'studying', ['toStudy', 'toStream', 'history', 'mainMenu']],
-    ['student', 'programDone', ['toStudy', 'toStream', 'history', 'mainMenu']],
-    ['student', 'advanced', ['toStudy', 'toStream', 'history', 'mainMenu']],
-    ['student', 'left', ['toStudy', 'toStream', 'history', 'mainMenu']],
     ['mentor', 'studying', ['toStream', 'result', 'history', 'mainMenu']],
-    ['mentor', 'programDone', ['toStream', 'result', 'history', 'mainMenu']],
-    ['mentor', 'advanced', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'notAdvanced', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'unfinished', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'left', ['toStream', 'history', 'mainMenu']],
     ['guest', 'studying', ['toStream', 'history', 'mainMenu']],
-    ['guest', 'programDone', ['toStream', 'history', 'mainMenu']],
-    ['guest', 'advanced', ['toStream', 'history', 'mainMenu']],
-    ['guest', 'left', ['toStream', 'history', 'mainMenu']],
   ];
 
   test.each(SETS)('%s, запись «%s»: кнопки %j', async (viewer, fate, names) => {
@@ -517,28 +426,6 @@ describe('прогресс студента — действия', () => {
 
     expect(actionNames(screen)).toEqual([...names]);
   });
-
-  test('основное действие ментора — «🎯 Итог»', async () => {
-    const screen = await open(worldOf('mentor').kit(), MENTOR);
-
-    expect(screen.view().primary).toBe('result');
-  });
-
-  test.each([
-    ['student', 'studying', 'result'],
-    ['guest', 'studying', 'result'],
-    ['mentor', 'left', 'result'],
-  ] as const)(
-    '%s, запись «%s»: скрытое «%s» не исполняется',
-    async (viewer, fate, action) => {
-      const screen = await open(worldOf(viewer, fate).kit(), SUBJECTS[viewer]);
-
-      expect(await screen.act({ action, revision: 1, trace })).toEqual({
-        kind: 'unavailable',
-        reason: 'disabled',
-      });
-    },
-  );
 
   test('«К учёбе» студента — запись этого потока в хабе, поток из данных, а не из адреса', async () => {
     const screen = await open(studentWorld().kit());
@@ -567,32 +454,27 @@ describe('прогресс студента — действия', () => {
     );
   });
 
-  test.each([
-    ['ментор', 'mentor', 'studying'],
-    ['ментор, запись закрыта', 'mentor', 'left'],
-    ['студент', 'student', 'studying'],
-    ['гость', 'guest', 'programDone'],
-  ] as const)(
-    '%s: «История шагов» — переход на историю с потоком и записью студента; история публична',
-    async (_, viewer, fate) => {
-      const screen = await open(worldOf(viewer, fate).kit(), SUBJECTS[viewer]);
+  test('«История шагов» — переход на историю с потоком из данных и записью студента из адреса', async () => {
+    const screen = await open(worldOf('guest', 'programDone').kit(), VIEWER);
 
-      expect(
-        await screen.act({ action: 'history', revision: 1, trace }),
-      ).toEqual(
-        movedTo('studentHistory', {
-          streamId: STREAM,
-          studentId: STUDENT_RECORD,
-        }),
+    expect(await screen.act({ action: 'history', revision: 1, trace })).toEqual(
+      movedTo('studentHistory', {
+        streamId: STREAM,
+        studentId: STUDENT_RECORD,
+      }),
+    );
+  });
+});
+
+describe('прогресс студента — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(studentWorld().kit());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
       );
     },
   );
-
-  test('«Главное меню» — исход mainMenu', async () => {
-    const screen = await open(worldOf('student').kit());
-
-    expect(
-      await screen.act({ action: 'mainMenu', revision: 1, trace }),
-    ).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
 });

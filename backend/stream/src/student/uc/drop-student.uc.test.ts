@@ -12,7 +12,6 @@ import {
   STUDENT,
   stranger,
   streamOf,
-  studentState,
   USER,
   withStep,
 } from './student-uc.fixture';
@@ -34,31 +33,27 @@ beforeEach(() => {
 });
 
 describe('DropStudentUc', () => {
-  it.each(['enrolled', 'active'] as const)(
-    'из %s → abandoned { self, voluntary }, событие abandoned',
-    async (status) => {
-      env.seedStudents(studentState(status));
-      expect(expectOk(await run())).toEqual({});
+  it('из active → abandoned { self, voluntary }, событие abandoned', async () => {
+    expect(expectOk(await run())).toEqual({});
 
-      expect(stored().status).toBe('abandoned');
-      expect(stored().abandonDetails).toEqual({
-        who: 'self',
-        cause: 'voluntary',
-      });
-      expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
-        [
-          'stream.student.abandoned',
-          {
-            studentId: STUDENT,
-            userId: USER,
-            streamId: STREAM,
-            who: 'self',
-            cause: 'voluntary',
-          },
-        ],
-      ]);
-    },
-  );
+    expect(stored().status).toBe('abandoned');
+    expect(stored().abandonDetails).toEqual({
+      who: 'self',
+      cause: 'voluntary',
+    });
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.abandoned',
+        {
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+          who: 'self',
+          cause: 'voluntary',
+        },
+      ],
+    ]);
+  });
 
   it('студента нет — STUDENT_NOT_FOUND', async () => {
     expectErr(

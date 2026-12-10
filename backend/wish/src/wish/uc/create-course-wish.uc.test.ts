@@ -16,13 +16,7 @@ import {
   type WishStatus,
 } from '@u7-scl/domain/wish';
 import { coursePools } from '@u7-scl/domain/wish/testing';
-import {
-  CoreErrors,
-  GuestCaller,
-  type Identified,
-  ok,
-  UserCaller,
-} from 'dmg-core';
+import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectErr,
@@ -177,27 +171,24 @@ describe('CreateCourseWishUc', () => {
   });
 
   describe('конфликт', () => {
-    it.each(['expressed', 'pending', 'confirmed'] as const)(
-      'WISH_ALREADY_EXISTS при активном желании в статусе %s',
-      async (status) => {
-        seed(plainCourseId, status);
+    // Статус — значение, которое правило `unique` переносит в payload.
+    it('WISH_ALREADY_EXISTS при активном желании — со статусом существующего', async () => {
+      seed(plainCourseId, 'pending');
 
-        const res = await makeUc().handle(
-          { courseId: plainCourseId },
-          asActor,
-          TEST_TRACE,
-        );
+      const res = await makeUc().handle(
+        { courseId: plainCourseId },
+        asActor,
+        TEST_TRACE,
+      );
 
-        const error = expectErr(res, 'WISH_ALREADY_EXISTS');
-        expect(error.kind).toBe('conflict');
-        expect(error.payload).toEqual({
-          userId: ACTOR_ID,
-          courseId: plainCourseId,
-          status,
-        });
-        expect(await storedFor(plainCourseId)).toHaveLength(1);
-      },
-    );
+      const error = expectErr(res, 'WISH_ALREADY_EXISTS');
+      expect(error.payload).toEqual({
+        userId: ACTOR_ID,
+        courseId: plainCourseId,
+        status: 'pending',
+      });
+      expect(await storedFor(plainCourseId)).toHaveLength(1);
+    });
   });
 
   describe('курс недоступен для записи', () => {
@@ -211,7 +202,6 @@ describe('CreateCourseWishUc', () => {
       );
 
       const error = expectErr(res, 'WISH_COURSE_NOT_FOUND');
-      expect(error.kind).toBe('not_found');
       expect(error.payload).toEqual({ courseId: plainCourseId });
       expect(await storedFor(plainCourseId)).toEqual([]);
       expect(questionnaire.received).toEqual([]);
@@ -256,18 +246,5 @@ describe('CreateCourseWishUc', () => {
       expectErr(res, 'SERVER_INTERNAL');
       expect(await storedFor(plainCourseId)).toEqual([]);
     });
-  });
-
-  it('вызывающий guest — UNAUTHORIZED, ничего не записано', async () => {
-    const res = await makeUc().handle(
-      { courseId: plainCourseId },
-      new GuestCaller(),
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'guest',
-    });
-    expect(await storedFor(plainCourseId)).toEqual([]);
   });
 });

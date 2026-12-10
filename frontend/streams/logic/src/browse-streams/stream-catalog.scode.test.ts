@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
+import { StreamStatusMarks } from '@u7-scl/fe-app';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCatalogScreenDef } from '@u7-scl/ui';
-import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
-  movedTo,
-  refuse,
   StreamsWorld,
   streamId,
   streamOf,
@@ -18,9 +16,6 @@ import {
 // один раз на модуль.
 
 const trace = requestTrace('r-act');
-
-const LEGEND =
-  '🟡 — идёт набор   🔵 — идёт обучение   🟢 — завершён   ⚫ — в архиве';
 
 /** Мир со всеми четырьмя статусами; архивный поток объявлен первым — порядок не по миру. */
 const fullWorld = () =>
@@ -69,7 +64,7 @@ describe('каталог потоков — данные', () => {
         { streamId: streamId(1), label: '🟡 Осень' },
         { streamId: streamId(2), label: '🔵 Лето' },
       ],
-      legend: LEGEND,
+      legend: StreamStatusMarks.legend(),
       moreCompleted: true,
       moreArchived: true,
       onlyActual: false,
@@ -130,23 +125,6 @@ describe('каталог потоков — данные', () => {
       onlyActual: true,
     });
   });
-
-  test('отказ чтения потоков закрывает экран отказом', async () => {
-    const kit = fullWorld().kit();
-    kit.ucs.answer(
-      ListStreamsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
 });
 
 describe('каталог потоков — действия', () => {
@@ -173,20 +151,6 @@ describe('каталог потоков — действия', () => {
     const screen = await open(world.kit());
 
     expect(toggles(screen)).toEqual([]);
-    expect(actionNames(screen)).toContain('mainMenu');
-  });
-
-  test('каталог пуст — данные без строк и переключателей, остаётся выход в меню', async () => {
-    const screen = await open(new StreamsWorld().kit());
-
-    expect(dataOf(screen)).toMatchObject({
-      streams: [],
-      moreCompleted: false,
-      moreArchived: false,
-      onlyActual: false,
-    });
-    expect(toggles(screen)).toEqual([]);
-    expect(actionNames(screen)).toContain('mainMenu');
   });
 
   test('набора и идущих нет, есть завершённые — пустой список и переключатель завершённых', async () => {
@@ -230,19 +194,16 @@ describe('каталог потоков — действия', () => {
     );
   });
 
-  test('«Только активные» — канонический адрес без флагов', async () => {
+  test.each([
+    ['onlyActual', movedTo('streamCatalog', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
     const screen = await open(fullWorld().kit(), {
       completed: true,
       archived: true,
     });
 
-    const outcome = await screen.act({
-      action: 'onlyActual',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('streamCatalog', {}));
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 
   test('строка списка — карточка этого потока', async () => {
@@ -256,17 +217,5 @@ describe('каталог потоков — действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: streamId(2) }));
-  });
-
-  test('«Главное меню» — выход mainMenu', async () => {
-    const screen = await open(fullWorld().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

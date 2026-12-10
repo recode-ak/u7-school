@@ -5,7 +5,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { studentState } from '../../student/uc/student-uc.fixture';
 import {
-  anonymous,
   approvedBy,
   EXCLUDED,
   eventsOf,
@@ -77,27 +76,20 @@ describe('ExcludeOutsiderUc', () => {
     expect(env.participants.saved).toEqual([]);
   });
 
-  it.each([
-    ['входа в обход нет', participantState()],
-    ['уже исключён', participantState({ outsider: EXCLUDED })],
-  ])(
-    '%s — GROUP_PARTICIPANT_NOT_OUTSIDER, запись не пишется',
-    async (_, state) => {
-      env.participants.seed(state);
+  it('уже исключён — ошибка Ar GROUP_PARTICIPANT_NOT_OUTSIDER, запись не пишется', async () => {
+    env.participants.seed(participantState({ outsider: EXCLUDED }));
 
-      expectErr(await ask(), 'GROUP_PARTICIPANT_NOT_OUTSIDER');
+    expectErr(await ask(), 'GROUP_PARTICIPANT_NOT_OUTSIDER');
 
-      expect(env.participants.saved).toEqual([]);
-      expect(eventsOf(env)).toEqual([]);
-    },
-  );
+    expect(env.participants.saved).toEqual([]);
+    expect(eventsOf(env)).toEqual([]);
+  });
 
   it('у участника появилась живая запись студента — GROUP_PARTICIPANT_HAS_BASIS: записи читаются по userId участника, а не вызывающего', async () => {
     env.seedStudents(studentState('active'));
 
-    const error = expectErr(await ask(), 'GROUP_PARTICIPANT_HAS_BASIS');
+    expectErr(await ask(), 'GROUP_PARTICIPANT_HAS_BASIS');
 
-    expect(error.kind).toBe('conflict');
     expect(env.participants.saved).toEqual([]);
     expect(eventsOf(env)).toEqual([]);
   });
@@ -128,21 +120,13 @@ describe('ExcludeOutsiderUc', () => {
     expect(env.participants.saved).toEqual([]);
   });
 
-  it('ментор школы не вправе исключать — ACCESS_DENIED, ничего не записано', async () => {
+  it('ментор школы не вправе исключать — ACCESS_DENIED, ничего не записано; несуществующему участнику тоже ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
     expectErr(await ask(mentor), 'ACCESS_DENIED');
-
-    expect(env.participants.saved).toEqual([]);
-  });
-
-  it('ментор школы и несуществующий участник — всё равно ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
     expectErr(
       await ask(mentor, {}, '99999999-9999-4999-8999-999999999990'),
       'ACCESS_DENIED',
     );
-  });
 
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
     expect(env.participants.saved).toEqual([]);
   });
 });

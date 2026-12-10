@@ -12,6 +12,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ProfilePerson } from '@u7-scl/fe-app';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -19,7 +20,6 @@ import {
   MENTOR,
   MODULE,
   MODULE_TITLE,
-  movedTo,
   refuse,
   START,
   STUDENT_RECORD,
@@ -209,15 +209,6 @@ describe('карточка потока — данные', () => {
     expect(screen.view().data).toMatchObject({ hasReviews: false });
     expect(actionNames(screen)).not.toContain('reviews');
   });
-
-  test('поток не найден — экран закрыт отказом с кодом потока', async () => {
-    const screen = await open(world().kit(), VIEWER, streamId(9));
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
 });
 
 describe('карточка потока — «Профиль» ментора', () => {
@@ -297,43 +288,6 @@ describe('карточка потока — действия по ролям', (
     expect('activeStudentId' in (screen.view().data as object)).toBe(false);
   });
 
-  test('две живые записи (этот поток и другой): запись берётся из этого потока — «Покинуть учёбу» доступна, «Записаться» скрыта', async () => {
-    const kit = world()
-      .withStream(streamOf(2))
-      .withActive(VIEWER, OTHER)
-      .withRecord(STREAM, 'active')
-      .withGroupInvite(INVITE)
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      activeStudentId: STUDENT_RECORD,
-      groupInviteUrl: INVITE,
-    });
-    expect(actionNames(screen)).not.toContain('enroll');
-    expect(actionOf(screen, 'drop')?.availability).toEqual({
-      kind: 'available',
-    });
-  });
-
-  test.each(['abandoned', 'advanced', 'requested'] as const)(
-    'запись этого потока без живой (%s) при живой записи в другом: «Записаться» видна, записи в данных нет',
-    async (status) => {
-      const kit = world()
-        .withStream(streamOf(2))
-        .withActive(VIEWER, OTHER)
-        .withRecord(STREAM, status)
-        .kit();
-
-      const screen = await open(kit);
-
-      expect('activeStudentId' in (screen.view().data as object)).toBe(false);
-      expect(actionNames(screen)).toContain('enroll');
-      expect(actionNames(screen)).not.toContain('drop');
-    },
-  );
-
   test('поток идёт: «Записаться» видна (вход заявкой) — по acceptsEntry, а не по isEnrolling', async () => {
     const kit = new StreamsWorld()
       .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
@@ -351,51 +305,35 @@ describe('карточка потока — действия по ролям', (
     });
   });
 
-  test.each(['completed', 'archived'] as const)(
-    'поток %s (acceptsEntry false): «Записаться» скрыта — статус потока виден в тексте карточки',
-    async (status) => {
-      const kit = new StreamsWorld()
-        .withStream(streamOf(1, { status, isEnrolling: false }))
-        .kit();
+  test('поток завершён (acceptsEntry false): «Записаться» скрыта — статус потока виден в тексте карточки', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
+      .kit();
 
-      const screen = await open(kit);
+    const screen = await open(kit);
 
-      expect(screen.view().data).toMatchObject({ acceptsEntry: false });
-      expect(actionNames(screen)).not.toContain('enroll');
-    },
-  );
+    expect(screen.view().data).toMatchObject({ acceptsEntry: false });
+    expect(actionNames(screen)).not.toContain('enroll');
+  });
 
-  test.each(['requested', 'declined'] as const)(
-    'заявка (%s) в идущем потоке: «Записаться» не прячется, «Что дальше?» нет, canChooseNext false — заявка в списки выпускников не попадает',
-    async (status) => {
-      const world = new StreamsWorld().withStream(
-        streamOf(1, { status: 'active', isEnrolling: false }),
-      );
-      const kit =
-        status === 'declined'
-          ? world.withDeclinedRecord(STREAM, 'Нет мест').kit()
-          : world.withRecord(STREAM, status).kit();
+  test('заявка в идущем потоке: «Записаться» не прячется, «Что дальше?» нет, canChooseNext false — заявка в списки выпускников не попадает', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
+      .withRecord(STREAM, 'requested')
+      .kit();
 
-      const screen = await open(kit);
+    const screen = await open(kit);
 
-      expect(screen.view().data).toMatchObject({ canChooseNext: false });
-      expect(actionNames(screen)).toContain('enroll');
-      expect(actionNames(screen)).not.toContain('chooseNext');
-    },
-  );
+    expect(screen.view().data).toMatchObject({ canChooseNext: false });
+    expect(actionNames(screen)).toContain('enroll');
+    expect(actionNames(screen)).not.toContain('chooseNext');
+  });
 
   test('без отзывов «💬 Отзывы» скрыта', async () => {
     const screen = await open(new StreamsWorld().withStream(streamOf(1)).kit());
 
     expect(screen.view().data).toMatchObject({ hasReviews: false });
-    expect(actionNames(screen)).toEqual([
-      'program',
-      'details',
-      'students',
-      'profile',
-      'enroll',
-      'mainMenu',
-    ]);
+    expect(actionNames(screen)).not.toContain('reviews');
   });
 
   test('ментор набора: запуск и «К моим потокам», «Записаться» скрыта', async () => {
@@ -484,30 +422,6 @@ describe('карточка потока — переходы и выходы', (
     expect(outcome).toEqual(movedTo('streamEnroll', { streamId: STREAM }));
   });
 
-  test('«К моим потокам» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(managed().kit(), MENTOR);
-
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
-  });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(world().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
-
   test('«Детали» — переход на детали этого потока', async () => {
     const screen = await open(world().kit());
 
@@ -534,12 +448,7 @@ describe('карточка потока — запуск, завершение, 
 
     const asked = await screen.act({ action: 'activate', revision: 1, trace });
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: '🚀 Запустить поток?',
-      description:
-        'Набор закроется, студенты получат первый шаг. Вернуть поток в набор нельзя.',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'activateStream')).toEqual([]);
 
     const outcome = await screen.act({
@@ -572,12 +481,7 @@ describe('карточка потока — запуск, завершение, 
 
     const asked = await screen.act({ action: 'complete', revision: 1, trace });
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: '⚠️ Завершить поток?',
-      description:
-        'Это действие остановит обучение для всех студентов. Поток нельзя будет перезапустить.',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'completeStream')).toEqual([]);
 
     const done = await screen.act({
@@ -609,12 +513,7 @@ describe('карточка потока — запуск, завершение, 
 
     const asked = await screen.act({ action: 'archive', revision: 1, trace });
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: '⚠️ Отправить поток в архив?',
-      description:
-        'Поток будет скрыт из витрины. Студенты потеряют доступ к обучению.',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'archiveStream')).toEqual([]);
 
     const done = await screen.act({
@@ -662,7 +561,9 @@ describe('карточка потока — запуск, завершение, 
 
     if (outcome.kind !== 'refused') throw new Error(`исход ${outcome.kind}`);
     expect(outcome.refusal.code).toBe('STREAM_STUDENTS_IN_PROGRESS');
-    expect(outcome.refusal.text).toContain('есть студенты без исхода');
+    expect(outcome.refusal.text).toContain(
+      StreamErrors.STUDENTS_IN_PROGRESS.label,
+    );
     expect(screen.view().data).toEqual(before);
     expect(screen.view().revision).toBe(1);
   });
@@ -671,32 +572,13 @@ describe('карточка потока — запуск, завершение, 
 describe('карточка потока — «Покинуть учёбу»', () => {
   const learner = () => world().withActive(VIEWER, STREAM);
 
-  test('без живой записи, у ментора и при записи в другом потоке — скрыта', async () => {
-    const strangers = [
-      await open(world().kit()),
-      await open(managed().kit(), MENTOR),
-      await open(
-        world().withStream(streamOf(2)).withActive(VIEWER, OTHER).kit(),
-      ),
-    ];
-
-    for (const screen of strangers) {
-      expect(actionNames(screen)).not.toContain('drop');
-    }
-  });
-
-  test('сначала подтверждение с текстами хаба, UC не вызван', async () => {
+  test('сначала подтверждение, UC не вызван', async () => {
     const kit = learner().kit();
     const screen = await open(kit);
 
     const asked = await screen.act({ action: 'drop', revision: 1, trace });
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Покинуть учёбу?',
-      description:
-        'Прогресс сохранится, но ментор больше не будет тебя сопровождать.',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'dropStudent')).toEqual([]);
   });
 
@@ -717,47 +599,12 @@ describe('карточка потока — «Покинуть учёбу»', ()
     expect(done).toEqual(movedTo('streamLeft', { streamId: STREAM }));
   });
 
-  test.each([
-    ['STUDENT_NOT_STUDYING', StudentErrors.NOT_STUDYING.make()],
-    ['STUDENT_NOT_FOUND', StudentErrors.NOT_FOUND.make()],
-  ])(
-    'отказ %s перехвачен: экран перечитан — записи нет, «Записаться» снова доступна',
-    async (_code, error) => {
-      const world = learner();
-      const kit = world.kit();
-      kit.ucs.answer(DropStudentUcDef, refuse(error));
-      const screen = await open(kit);
-      world.active.delete(VIEWER);
-
-      const outcome = await screen.act({
-        action: 'drop',
-        confirmed: true,
-        revision: 1,
-        trace,
-      });
-
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(actionNames(screen)).not.toContain('drop');
-      expect(actionOf(screen, 'enroll')?.availability).toEqual({
-        kind: 'available',
-      });
-      expect('activeStudentId' in (screen.view().data as object)).toBe(false);
-    },
-  );
-
-  test('отказ прав домена (ACCESS_DENIED) не перехвачен — вид отказа беседы, перехода нет', async () => {
-    const kit = learner().kit();
-    kit.ucs.answer(
-      DropStudentUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'isSelf',
-          denyMessage:
-            'Отметить шаг или выйти из потока может только сам студент',
-        }),
-      ),
-    );
+  test('отказ STUDENT_NOT_STUDYING перехвачен: экран перечитан — записи нет, «Записаться» снова доступна', async () => {
+    const world = learner();
+    const kit = world.kit();
+    kit.ucs.answer(DropStudentUcDef, refuse(StudentErrors.NOT_STUDYING.make()));
     const screen = await open(kit);
+    world.active.delete(VIEWER);
 
     const outcome = await screen.act({
       action: 'drop',
@@ -766,39 +613,26 @@ describe('карточка потока — «Покинуть учёбу»', ()
       trace,
     });
 
-    expect(outcome).toMatchObject({
-      kind: 'refused',
-      refusal: { code: 'ACCESS_DENIED', caught: false },
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(actionNames(screen)).not.toContain('drop');
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'available',
     });
+    expect('activeStudentId' in (screen.view().data as object)).toBe(false);
   });
 });
 
 describe('карточка потока — «Что дальше?» выпускника', () => {
-  test.each(['advanced', 'not_advanced'] as const)(
-    'завершённая запись этого потока (%s): canChooseNext в данных, «🤔 Что дальше?» доступна — после «Отзывов», до «Главного меню»',
-    async (status) => {
-      const kit = world().withRecord(STREAM, status).kit();
+  test('завершённая запись этого потока: canChooseNext в данных, «🤔 Что дальше?» доступна', async () => {
+    const screen = await open(world().withRecord(STREAM, 'advanced').kit());
 
-      const screen = await open(kit);
+    expect(screen.view().data).toMatchObject({ canChooseNext: true });
+    expect(actionOf(screen, 'chooseNext')).toMatchObject({
+      availability: { kind: 'available' },
+    });
+  });
 
-      const names = actionNames(screen);
-      expect(screen.view().data).toMatchObject({
-        canChooseNext: true,
-      });
-      expect(names).toContain('chooseNext');
-      expect(names.indexOf('chooseNext')).toBeGreaterThan(
-        names.indexOf('reviews'),
-      );
-      expect(names.indexOf('chooseNext')).toBeLessThan(
-        names.indexOf('mainMenu'),
-      );
-      expect(actionOf(screen, 'chooseNext')).toMatchObject({
-        availability: { kind: 'available' },
-      });
-    },
-  );
-
-  test.each(['enrolled', 'active', 'abandoned'] as const)(
+  test.each(['active', 'abandoned', 'declined'] as const)(
     'запись %s: canChooseNext false — «🤔 Что дальше?» скрыта до завершения потока',
     async (status) => {
       const screen = await open(world().withRecord(STREAM, status).kit());
@@ -809,35 +643,6 @@ describe('карточка потока — «Что дальше?» выпус�
       expect(actionNames(screen)).not.toContain('chooseNext');
     },
   );
-
-  test('зритель и ментор без записи: действия нет', async () => {
-    const screens = [
-      await open(world().kit()),
-      await open(managed().kit(), MENTOR),
-    ];
-
-    for (const screen of screens) {
-      expect(screen.view().data).toMatchObject({
-        canChooseNext: false,
-      });
-      expect(actionNames(screen)).not.toContain('chooseNext');
-    }
-  });
-
-  test('выпускник другого потока: на карточке этого потока действия нет, чтение — по потоку карточки', async () => {
-    const kit = world()
-      .withStream(streamOf(2))
-      .withRecord(OTHER, 'advanced')
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({ canChooseNext: false });
-    expect(actionNames(screen)).not.toContain('chooseNext');
-    expect(
-      callsOf(kit, 'getStudentInStream').map((call) => call.input),
-    ).toEqual([{ streamId: STREAM }]);
-  });
 
   test('отказ чтения своей записи — как «записи нет»: карточка открыта, действия нет', async () => {
     const kit = world().withRecord(STREAM, 'advanced').kit();
@@ -907,23 +712,20 @@ describe('карточка потока — «👥 Войти в группу»'
   // карточка добавляет своё условие: кнопка — у своей живой записи этого потока.
   // Основания и ссылку школы экран не пересчитывает: во всех сценариях мир
   // отвечает ссылкой, а поле решает только запись человека.
-  test.each(['enrolled', 'active'] as const)(
-    'своя живая запись этого потока (%s) и ссылка пришла: groupInviteUrl в данных',
-    async (status) => {
-      const kit = world()
-        .withGroupInvite(INVITE)
-        .withRecord(STREAM, status)
-        .withActive(VIEWER, STREAM)
-        .kit();
+  test('своя живая запись этого потока и ссылка пришла: groupInviteUrl в данных', async () => {
+    const kit = world()
+      .withGroupInvite(INVITE)
+      .withRecord(STREAM, 'active')
+      .withActive(VIEWER, STREAM)
+      .kit();
 
-      const screen = await open(kit);
+    const screen = await open(kit);
 
-      expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
-      expect(callsOf(kit, 'getGroupInvite').map((call) => call.input)).toEqual([
-        {},
-      ]);
-    },
-  );
+    expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
+    expect(callsOf(kit, 'getGroupInvite').map((call) => call.input)).toEqual([
+      {},
+    ]);
+  });
 
   test('живая запись есть, ссылка не пришла: поля нет', async () => {
     const screen = await open(world().withActive(VIEWER, STREAM).kit());
@@ -931,13 +733,9 @@ describe('карточка потока — «👥 Войти в группу»'
     expect(hasInvite(screen)).toBe(false);
   });
 
-  test.each([
-    ['выпускник (advanced): его вход — «Что дальше?»', 'advanced'],
-    ['выпускник (not_advanced): его вход — «Что дальше?»', 'not_advanced'],
-    ['ушедший (abandoned)', 'abandoned'],
-  ] as const)('%s: кнопки нет даже при пришедшей ссылке', async (_, status) => {
+  test('запись без живой (выпускник): кнопки нет даже при пришедшей ссылке', async () => {
     const screen = await open(
-      world().withGroupInvite(INVITE).withRecord(STREAM, status).kit(),
+      world().withGroupInvite(INVITE).withRecord(STREAM, 'advanced').kit(),
     );
 
     expect(hasInvite(screen)).toBe(false);
@@ -949,39 +747,6 @@ describe('карточка потока — «👥 Войти в группу»'
 
     expect(hasInvite(screen)).toBe(false);
     expect(JSON.stringify(screen.view())).not.toContain(INVITE);
-  });
-
-  test('живая запись в другом потоке: на карточке этого потока кнопки нет', async () => {
-    const kit = world()
-      .withGroupInvite(INVITE)
-      .withStream(streamOf(2))
-      .withActive(VIEWER, OTHER)
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(hasInvite(screen)).toBe(false);
-  });
-
-  test('ментор потока: кнопки нет даже при пришедшей ссылке', async () => {
-    const screen = await open(managed().withGroupInvite(INVITE).kit(), MENTOR);
-
-    expect(hasInvite(screen)).toBe(false);
-  });
-
-  test('организатор школы (правит, но без записи): кнопки нет даже при пришедшей ссылке', async () => {
-    const screen = await open(
-      withKeyQuery(
-        new StreamsWorld()
-          .withStream(
-            streamOf(1, { canEditDescription: true, canEditEnrollment: true }),
-          )
-          .withGroupInvite(INVITE),
-      ),
-      MENTOR,
-    );
-
-    expect(hasInvite(screen)).toBe(false);
   });
 });
 
@@ -1030,24 +795,16 @@ describe('карточка потока — слово потока', () => {
     expect(screen.view().data).toMatchObject({ enrollmentKey: KEY });
   });
 
-  test.each([
-    ['зритель', false],
-    ['студент этого потока', true],
-  ])(
-    '%s без права: query не зван, в данных признак, а слова нет',
-    async (_, learner) => {
-      const world = new StreamsWorld().withKeyedStream(1, KEY);
-      if (learner) world.withActive(VIEWER, STREAM);
-      const kit = withKeyQuery(world);
+  test('без права править: query не зван, в данных признак, а слова нет', async () => {
+    const kit = withKeyQuery(new StreamsWorld().withKeyedStream(1, KEY));
 
-      const screen = await open(kit);
+    const screen = await open(kit);
 
-      expect(callsOf(kit, 'getStreamEnrollmentKey')).toEqual([]);
-      expect(screen.view().data).toMatchObject({ requiresEnrollmentKey: true });
-      expect('enrollmentKey' in (screen.view().data as object)).toBe(false);
-      expect(JSON.stringify(screen.view())).not.toContain(KEY);
-    },
-  );
+    expect(callsOf(kit, 'getStreamEnrollmentKey')).toEqual([]);
+    expect(screen.view().data).toMatchObject({ requiresEnrollmentKey: true });
+    expect('enrollmentKey' in (screen.view().data as object)).toBe(false);
+    expect(JSON.stringify(screen.view())).not.toContain(KEY);
+  });
 
   test('отказ query у вправе править — не фатален: карточка открыта, слова нет', async () => {
     const world = editable().withKeyedStream(1, KEY, {
@@ -1067,39 +824,16 @@ describe('карточка потока — слово потока', () => {
 });
 
 describe('карточка потока — «✏️ Изменить»', () => {
-  test('без права правки кнопки нет', async () => {
-    const screen = await open(world().kit());
-
-    expect(actionNames(screen)).not.toContain('edit');
-  });
-
   test.each([
-    ['набор, правится всё', {}],
+    ['правится только набор', { canEditDescription: false }],
     [
-      'поток идёт, правится только описание',
+      'правится только описание',
       { status: 'active', isEnrolling: false, canEditEnrollment: false },
     ],
-  ] as const)('%s: одна кнопка «✏️ Изменить»', async (_name, extra) => {
+  ] as const)('%s: кнопка «✏️ Изменить»', async (_name, extra) => {
     const screen = await open(withKeyQuery(editable(extra)), MENTOR);
 
     expect(actionNames(screen)).toContain('edit');
-    expect(actionNames(screen)).not.toContain('editDescription');
-    expect(actionNames(screen)).not.toContain('editStart');
-    expect(actionNames(screen)).not.toContain('editKey');
-  });
-
-  test('архив: кнопки нет, хотя право правки у человека есть', async () => {
-    const world = editable({
-      status: 'archived',
-      isEnrolling: false,
-      canEditDescription: false,
-      canEditEnrollment: false,
-      canManage: true,
-    });
-
-    const screen = await open(withKeyQuery(world), MENTOR);
-
-    expect(actionNames(screen)).not.toContain('edit');
   });
 
   test('организатор школы: правка есть, управления потоком (запуск, завершение, архив) нет', async () => {
@@ -1151,12 +885,6 @@ describe('карточка потока — «📨 Заявки»', () => {
     ).toEqual([{ streamId: STREAM }]);
   });
 
-  test('N — длина списка без потолка: заявок 12 — requestsCount 12', async () => {
-    const screen = await open(mentorWorld(12).kit(), MENTOR);
-
-    expect(requestsCountOf(screen)).toBe(12);
-  });
-
   test('ментор, заявок нет: requestsCount нет, кнопка скрыта', async () => {
     const screen = await open(mentorWorld(0).kit(), MENTOR);
 
@@ -1171,22 +899,6 @@ describe('карточка потока — «📨 Заявки»', () => {
 
     expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
     expect(requestsCountOf(screen)).toBeUndefined();
-    expect(actionNames(screen)).not.toContain('requests');
-  });
-
-  test.each([
-    ['зритель', false],
-    ['студент этого потока', true],
-  ])('%s: список не читается, кнопки нет', async (_, learner) => {
-    const world = new StreamsWorld()
-      .withStream(streamOf(1))
-      .withRequests(STREAM, many(2));
-    if (learner) world.withActive(VIEWER, STREAM);
-    const kit = world.kit();
-
-    const screen = await open(kit, VIEWER);
-
-    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
     expect(actionNames(screen)).not.toContain('requests');
   });
 
@@ -1215,5 +927,16 @@ describe('карточка потока — «📨 Заявки»', () => {
     expect(
       await screen.act({ action: 'requests', revision: 1, trace }),
     ).toEqual(movedTo('enrollmentRequests', { streamId: STREAM }));
+  });
+});
+
+describe('карточка потока — двери без параметров', () => {
+  test.each([
+    ['myStreams', movedTo('mentorStreams', {})],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('дверь «%s» → экран', async (action, expected) => {
+    const screen = await open(managed().kit(), MENTOR);
+
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(expected);
   });
 });

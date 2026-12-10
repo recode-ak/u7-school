@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamProgramScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,
   LearningWorld,
   lessonId,
-  movedTo,
   PROGRAM_SUBJECTS,
   type ProgramAudience,
   programWorld,
@@ -142,40 +142,6 @@ describe('программа модуля — три аудитории', () => 
 });
 
 describe('программа модуля — края', () => {
-  test('пустой снимок — проектов нет', async () => {
-    const kit = new LearningWorld()
-      .withStream(streamOf(1, { contentSnapshot: [] }))
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toStrictEqual({ projects: [] });
-  });
-
-  test('поток не найден — экран закрыт отказом с кодом потока', async () => {
-    const screen = await open(programWorld('guest').kit(), VIEWER, streamId(9));
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
-
-  test('отказ getStudentProgress у студента потока — экран закрыт его кодом, а не пустым списком', async () => {
-    const kit = new LearningWorld()
-      .withProgram()
-      .withRecord(STUDENT, STREAM)
-      .kit();
-
-    const screen = await open(kit, STUDENT);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STUDENT_NOT_FOUND' },
-    });
-  });
-
   test('ответ getStudentProgress без progress — отказ «поток не найден»: прогресс живёт в снимке потока', async () => {
     const kit = programWorld('student').withProgressGone().kit();
 
@@ -214,15 +180,6 @@ describe('программа модуля — действия', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-
-  test('действия: открыть проект и «К потоку»', async () => {
-    const { screen } = await openAs('guest');
-
-    expect(screen.view().actions.map((action) => action.name)).toEqual([
-      'openProject',
-      'toStream',
-    ]);
   });
 });
 

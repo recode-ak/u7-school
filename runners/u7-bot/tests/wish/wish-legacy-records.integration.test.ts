@@ -1,17 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import {
-  CancelWishUcDef,
-  ListUserWishesUcDef,
-  WishModuleDef,
-} from '@u7-scl/domain/wish/contract';
+import { CancelWishUcDef, WishModuleDef } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { TestApp } from '../helpers/test-app';
 import { createTestApp, type TestActor } from '../helpers/test-app';
 
 /**
- * Интеграционный тест чтения и перезаписи записей желаний без `updatedAt` и
- * `version`: сырой файл `wish/wishes.json` (createdAt — число, мс UTC) → приложение разбирает запись схемой state, а после перехода
- * (cancel-wish) переписывает весь файл в формате spec (числа, version).
+ * Наследные записи желаний без `updatedAt` и `version` (сырой
+ * `wish/wishes.json`, createdAt — число): переход cancel-wish читает такую
+ * запись и переписывает файл в формате spec, соседняя запись не теряется.
+ * Чтение без `updatedAt`/`version` как таковое — `dmg-core`
+ * (`aggregate-def.test.ts`, `repository.test.ts`).
  */
 describe('Wish: записи без updatedAt и version в wishes.json (интеграционный)', () => {
   let app: TestApp;
@@ -57,26 +55,8 @@ describe('Wish: записи без updatedAt и version в wishes.json (инт�
     await app.cleanup();
   });
 
-  /** След запроса: в тестах — новый requestId на вызов. */
-
   const rawRows = async (): Promise<Array<Record<string, unknown>>> =>
     JSON.parse(await Bun.file(wishesPath).text());
-
-  test('чтение: запись без updatedAt и version видна, createdAt как есть', async () => {
-    const wishes = expectOk(
-      await app.apiApp.dispatch(
-        WishModuleDef,
-        ListUserWishesUcDef.command({}),
-        guest,
-        testTrace(),
-      ),
-    );
-
-    const wish = wishes.find((w) => w.uuid === TARGET_UUID);
-    expect(wish).toBeDefined();
-    expect(wish!.status).toBe('expressed');
-    expect(wish!.createdAt).toBe(CREATED_AT);
-  });
 
   test('cancel-wish: файл переписан в формате spec, соседняя запись не потеряна', async () => {
     expectOk(

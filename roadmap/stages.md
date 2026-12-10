@@ -67,6 +67,6 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./content-management.md), [course-module-history.md](./course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](../conductor/tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./dmg-ui-tg-rich.md), аудит тестов — [test-audit.md](./test-audit.md), дискуссионное и отложенное — [deferred-features.md](./deferred-features.md), логика экрана — [ui-screen-logic.md](./ui-screen-logic.md).
+Кандидаты в треки (`[?]` в [tracks.md](../conductor/tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./dmg-ui-tg-rich.md), дискуссионное и отложенное — [deferred-features.md](./deferred-features.md), логика экрана — [ui-screen-logic.md](./ui-screen-logic.md).
 
 Треки — [tracks.md](../conductor/tracks.md), завершённые — `conductor/archive/` (spec, summary и summary-tails).

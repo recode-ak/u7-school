@@ -14,8 +14,6 @@ import {
 } from './questionnaire-uc.fixture';
 import { StartByInviteUc } from './start-by-invite.uc';
 
-// Перенос `api/module.test.ts` (start-by-invite). Событие started НЕ публикуется (Т5).
-
 let env: ReturnType<typeof makeEnv>;
 const run = (
   caller: Caller<QuestionnaireUser> = respondent,
@@ -40,10 +38,7 @@ describe('StartByInviteUc', () => {
       currentQuestionCode: 'q1',
       updatedAt: T0,
     });
-  });
-
-  it('не публикует started (Т5)', async () => {
-    await run();
+    // Т5: started при запуске по приглашению не публикуется.
     expect(env.ctx.published).toEqual([]);
   });
 

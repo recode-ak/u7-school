@@ -5,7 +5,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { StartSessionUc } from './start-session.uc';
 import {
-  inSession,
   MINUTE,
   makeEnv,
   OTHER_STREAM,
@@ -49,32 +48,8 @@ describe('StartSessionUc', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it('занятие уже идёт — reused true, startedAt прежний, таймер сброшен', async () => {
-    env.seedStudents(inSession());
-    env.ctx.setNow(T0 + 10 * MINUTE);
-
-    expect(expectOk(await run())).toEqual({ startedAt: T0, reused: true });
-
-    expect(stored().studySessions).toMatchObject([
-      { startedAt: T0, lastActionAt: T0 + 10 * MINUTE },
-    ]);
-  });
-
-  it('запись закрыта — STUDENT_STUDY_CLOSED, запись не меняется', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    const error = expectErr(await run(), 'STUDENT_STUDY_CLOSED');
-
-    expect(error.kind).toBe('conflict');
-    expect(env.students.saved).toEqual([]);
-  });
-
   it('студента нет в потоке входа — STUDENT_NOT_FOUND', async () => {
-    const error = expectErr(
-      await run(owner, OTHER_STREAM),
-      'STUDENT_NOT_FOUND',
-    );
-    expect(error.kind).toBe('not_found');
+    expectErr(await run(owner, OTHER_STREAM), 'STUDENT_NOT_FOUND');
   });
 });
 

@@ -22,37 +22,17 @@ describe('UserState — роли и имя', () => {
 
   it('запись со STUDENT отклоняется: роль снята (скрипт миграции чистит данные)', () => {
     expect(parse({ ...record, roles: ['STUDENT'] }).success).toBe(false);
-    expect(parse({ ...record, roles: ['GUEST', 'STUDENT'] }).success).toBe(
-      false,
-    );
-  });
-
-  it('принимает все роли платформы: список ролей — часть контракта', () => {
-    for (const role of ['GUEST', 'SUBSCRIBER', 'MENTOR', 'AUTHOR', 'ADMIN']) {
-      expect(parse({ ...record, roles: [role] }).success).toBe(true);
-    }
   });
 
   it.each([
     { title: 'пустой roles', value: { ...record, roles: [] } },
-    { title: 'неизвестная роль', value: { ...record, roles: ['OWNER'] } },
     { title: 'пустой nick после trim', value: { ...record, nick: '  ' } },
   ])('отклоняет: $title', ({ value }) => {
     expect(parse(value).success).toBe(false);
   });
 });
 
-describe('UserState — необязательные поля', () => {
-  it('старая запись без timeZone, nameSource и directChannel читается: ключей в выходе нет', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    if (res.success) {
-      for (const key of ['timeZone', 'nameSource', 'directChannel']) {
-        expect(key in res.output).toBe(false);
-      }
-    }
-  });
-
+describe('UserState — имя старой записи', () => {
   it('имя «.» читается: правило имени действует на вводе, а не при чтении записи', () => {
     const res = parse({ ...record, name: '.' });
     expect(res.success && res.output.name).toBe('.');

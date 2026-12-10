@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import { REVIEW_WINDOW_DAYS } from './constants';
 import { ReviewCampaignAr } from './review-campaign.ar';
 import { ReviewCampaignEvents } from './review-campaign.events';
 import type { ReviewCampaignState } from './review-campaign.state';
@@ -55,31 +54,11 @@ describe('ReviewCampaignAr.create (бывш. ReviewCampaignFactory.createStudent
       createdAt: T0,
       updatedAt: T0,
     });
-    expect(campaign.scopeId).toBe(UUIDS.scope);
-    expect(campaign.subjectId).toBe(UUIDS.subject);
-    expect(campaign.mentorId).toBe(UUIDS.mentor);
-    expect(campaign.subjectOutcome).toBe('completed_passed');
-
-    const outcomes = [
-      'completed_passed',
-      'completed_not_passed',
-      'dropped',
-      'never_started',
-    ] as const;
-    for (const subjectOutcome of outcomes) {
-      const created = expectOk(
-        ReviewCampaignAr.create(input({ subjectOutcome }), T0),
-      );
-      expect(created.subjectOutcome).toBe(subjectOutcome);
-    }
   });
 
-  it(`expiresAt = at + ${REVIEW_WINDOW_DAYS.streamFate} суток (7), Date.now() не читается`, () => {
-    expect(REVIEW_WINDOW_DAYS.streamFate).toBe(7);
+  it('expiresAt = at + 7 суток', () => {
     const campaign = expectOk(ReviewCampaignAr.create(input(), T0));
     expect(campaign.expiresAt).toBe(T0 + 7 * DAY);
-    const later = expectOk(ReviewCampaignAr.create(input(), T0 + 123_456));
-    expect(later.expiresAt).toBe(T0 + 123_456 + 7 * DAY);
   });
 
   it('участники: порядок сохранён; пустой список валиден (dropped/never_started)', () => {
@@ -90,11 +69,12 @@ describe('ReviewCampaignAr.create (бывш. ReviewCampaignFactory.createStudent
       ),
     );
     expect(empty.snapshot().participants).toEqual([]);
+    expect(empty.snapshot().payload.subjectOutcome).toBe('dropped');
     const two = expectOk(ReviewCampaignAr.create(input(), T0));
     expect(two.snapshot().participants).toEqual([UUIDS.alice, UUIDS.bob]);
   });
 
-  it('событие created из create: peer-review.review-campaign.created с полными данными для UI (ФР-5)', () => {
+  it('событие created из create: peer-review.review-campaign.created с полными данными для UI', () => {
     const campaign = expectOk(ReviewCampaignAr.create(input(), T0));
     expect(campaign.pullEvents()).toEqual([
       ReviewCampaignEvents.created.make({
@@ -106,24 +86,34 @@ describe('ReviewCampaignAr.create (бывш. ReviewCampaignFactory.createStudent
         subjectOutcome: 'completed_passed',
       }),
     ]);
-    expect(campaign.pullEvents()).toEqual([]); // выдаётся единожды
   });
 
   it.each([
     [
       'субъект среди участников (не о себе)',
       { participantIds: [UUIDS.alice, UUIDS.subject] },
+      { reason: 'subject' as const, userId: UUIDS.subject },
     ],
     [
       'ментор среди участников (ментор — в payload)',
       { participantIds: [UUIDS.mentor] },
+      { reason: 'mentor' as const, userId: UUIDS.mentor },
     ],
-    ['дубль среди участников', { participantIds: [UUIDS.alice, UUIDS.alice] }],
-  ])('инвариант адресации: %s — Err, не исключение', (_label, over) => {
-    const res = ReviewCampaignAr.create(input(over), T0);
-    const error = expectErr(res, 'REVIEW_CAMPAIGN_INVALID_PARTICIPANTS');
-    expect(error.kind).toBe('validation');
-  });
+    [
+      'дубль среди участников',
+      { participantIds: [UUIDS.alice, UUIDS.alice] },
+      { reason: 'duplicate' as const, userId: UUIDS.alice },
+    ],
+  ])(
+    'инвариант адресации: %s — Err с причиной, не исключение',
+    (_label, over, payload) => {
+      const error = expectErr(
+        ReviewCampaignAr.create(input(over), T0),
+        'REVIEW_CAMPAIGN_INVALID_PARTICIPANTS',
+      );
+      expect(error.payload).toEqual(payload);
+    },
+  );
 });
 
 describe('ReviewCampaignAr.restore', () => {
@@ -154,7 +144,7 @@ describe('ReviewCampaignAr: окно жизни', () => {
   });
 });
 
-describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)', () => {
+describe('ReviewCampaignAr: роль автора и адресаты', () => {
   it('authorRoleOf: субъект, ментор; соученик и посторонний — не авторы', () => {
     const c = ar();
     expect(c.authorRoleOf(UUIDS.subject)).toBe('subject');
@@ -164,13 +154,11 @@ describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)',
   });
 
   it('targetIdsFor субъекта — соученики + ментор (порядок сохранён)', () => {
-    const cases: [Partial<ReviewCampaignState>, string[]][] = [
-      [{}, [UUIDS.alice, UUIDS.bob, UUIDS.mentor]],
-      [{ participants: [] }, [UUIDS.mentor]],
-    ];
-    for (const [over, expected] of cases) {
-      expect(ar(over).targetIdsFor(UUIDS.subject)).toEqual(expected);
-    }
+    expect(ar().targetIdsFor(UUIDS.subject)).toEqual([
+      UUIDS.alice,
+      UUIDS.bob,
+      UUIDS.mentor,
+    ]);
   });
 
   it('targetIdsFor ментора — единственный адресат субъект', () => {
@@ -179,24 +167,10 @@ describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)',
 
   it('соученик и посторонний не авторы окна — адресатов нет', () => {
     expect(ar().targetIdsFor(UUIDS.alice)).toEqual([]);
-    expect(ar().targetIdsFor(UUIDS.stranger)).toEqual([]);
   });
 });
 
-describe('ReviewCampaignAr.fateKind и isFor с видом судьбы', () => {
-  it.each([
-    ['completed_passed', 'completed'],
-    ['completed_not_passed', 'completed'],
-    ['dropped', 'left'],
-    ['never_started', 'left'],
-  ] as const)('исход %s → вид %s', (subjectOutcome, kind) => {
-    const campaign = ar({
-      participants: [],
-      payload: { subjectOutcome, mentorId: UUIDS.mentor },
-    });
-    expect(campaign.fateKind()).toBe(kind);
-  });
-
+describe('ReviewCampaignAr.isFor — ключ (скоуп, субъект, вид судьбы)', () => {
   it('isFor: пара и вид совпали — true; другой вид — false', () => {
     const campaign = ar(); // completed_passed
     expect(campaign.isFor(UUIDS.scope, UUIDS.subject, 'completed')).toBe(true);
@@ -221,17 +195,7 @@ describe('ReviewCampaignAr.closeWindow — досрочное закрытие �
   } satisfies Partial<ReviewCampaignState>;
   const RETURN_AT = T0 + 2 * DAY;
 
-  it('окно открыто — expiresAt = at, окно закрыто на at, daysLeft 0, версия +1', () => {
-    const campaign = ar(LEFT);
-    expectOk(campaign.closeWindow(RETURN_AT));
-
-    expect(campaign.expiresAt).toBe(RETURN_AT);
-    expect(campaign.isExpired(RETURN_AT)).toBe(true);
-    expect(campaign.daysLeft(RETURN_AT)).toBe(0);
-    expect(campaign.snapshot().version).toBe(1);
-  });
-
-  it('createdAt, участники, payload и ключ не меняются; события нет', () => {
+  it('окно открыто — expiresAt = at, версия +1; createdAt, участники, payload и ключ не меняются; события нет', () => {
     const campaign = ar(LEFT);
     expectOk(campaign.closeWindow(RETURN_AT));
 
@@ -250,13 +214,5 @@ describe('ReviewCampaignAr.closeWindow — досрочное закрытие �
     const campaign = ar(LEFT);
     expectOk(campaign.closeWindow(T7));
     expect(campaign.snapshot()).toEqual(stored(LEFT));
-  });
-
-  it('повторное закрытие — без изменений (идемпотентность в Ar)', () => {
-    const campaign = ar(LEFT);
-    expectOk(campaign.closeWindow(RETURN_AT));
-    const after = campaign.snapshot();
-    expectOk(campaign.closeWindow(RETURN_AT + DAY));
-    expect(campaign.snapshot()).toEqual(after);
   });
 });

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
-// Каталог и карточка потоков в беседе: от хаба школы до отзывов и
-// обратно, «Студенты» — публичная карточка беседы: метрики потока и один
-// студент, листание, переход в его прогресс и сравнение всех, ссылка `/link`
-// на экран. Экраны, права и тексты проверены в `frontend/streams`;
-// здесь — проводка сборки.
+// Каталог и карточка потоков в беседе. Пути: гость — школа → потоки →
+// карточка → отзывы → «К потоку» → «Назад» до каталога (П); `/link` на
+// карточке — та же карточка у другого человека (С, ссылка снаружи).
+// Граница: тексты — снимки, ветки — код экрана. Экраны «Студенты», прогресс,
+// сравнение — `frontend/streams` (`stream-students`, `stream-compare`) и
+// `frontend/learning` (`study-progress`); здесь их не повторяем.
 
 const GUEST_TG = 1001; // «Гость» — читатель каталога
 const CANDIDATE_TG = 1002; // чужой человек, открывающий ссылку
@@ -66,55 +67,6 @@ describe('E2E: каталог и карточка потоков', () => {
     expect(labelsOfLast(guest)).toContain(STREAM_ROW);
   });
 
-  test('«👥 Студенты» карточки — карточка студентов беседы: шапка, сводка, первый студент и «i/N»; кнопок на студентов нет, «Итога» нет', async () => {
-    await guest.press('📚 Потоки');
-    await guest.press(STREAM_ROW);
-
-    await guest.press('👥 Студенты');
-
-    expect(guest.last().text).toContain(`👥 Студенты — «${STREAM_TITLE}»`);
-    expect(guest.last().text).toContain('Студентов 3, учатся 1, выбыли 0');
-    expect(guest.last().text).toContain('Андрей');
-    expect(guest.last().text).toContain('1/3');
-    const labels = labelsOfLast(guest);
-    expect(labels).toEqual(
-      expect.arrayContaining([
-        '📊 Прогресс',
-        '📜 История шагов',
-        '📋 Сравнить всех',
-        'След. ▶️',
-        '⬅️ К потоку',
-      ]),
-    );
-    expect(labels).not.toContain('🎯 Итог');
-    expect(labels).not.toContain('◀️ Пред.');
-    expect(labels).not.toContain('🚪 Показать выбывших');
-    expect(labels.some((label) => /— \d+%$/.test(label))).toBe(false);
-  });
-
-  test('«📊 Прогресс» карточки — прогресс этого студента', async () => {
-    await guest.press('📚 Потоки');
-    await guest.press(STREAM_ROW);
-    await guest.press('👥 Студенты');
-
-    await guest.press('📊 Прогресс');
-
-    expect(guest.last().text).toContain('Прогресс');
-    expect(guest.last().text).toContain('Андрей');
-    expect(guest.last().text).toContain(STREAM_TITLE);
-  });
-
-  test('«📋 Сравнить всех» карточки — открывает сравнение: таблица текстом по всем студентам', async () => {
-    await guest.press('📚 Потоки');
-    await guest.press(STREAM_ROW);
-    await guest.press('👥 Студенты');
-
-    await guest.press('📋 Сравнить всех');
-
-    expect(guest.last().text).toMatch(/✅ Марина — \d+%/);
-    expect(guest.last().text).toMatch(/🟡 Олег — \d+%/);
-  });
-
   test('/link на карточке — ссылка; у другого человека та же карточка', async () => {
     await guest.press('📚 Потоки');
     await guest.press(STREAM_ROW);
@@ -130,12 +82,12 @@ describe('E2E: каталог и карточка потоков', () => {
   });
 });
 
-// Программа модуля: карточка → «📖 Программа модуля» → проект → урок → шаг →
-// «Назад» до карточки, для трёх аудиторий потока «JS Core — Поток 2»: ментор
-// и гость видят все шаги (гость — без тел), студент — только выданные.
+// Программа модуля: ментор — карточка → «📖 Программа модуля» → проект →
+// урок → шаг с телом → «След. шаг» → «Назад» до карточки (П). Что видят
+// студент (выданные шаги) и гость (без тел) — `program-lesson.scode.test.ts`
+// и UC шагов потока; здесь не повторяем.
 
 const MENTOR_TG = 1004; // ментор `dev` потока
-const STUDENT_TG = 1003; // Андрей: студент потока 2 с одним выданным шагом
 const PROGRAM_BUTTON = '📖 Программа модуля';
 const NUMBERED = /^\d+\. /;
 const FIRST_STEP_BODY = 'рекомендуется объявлять переменные через const';
@@ -205,47 +157,5 @@ describe('E2E: программа модуля', () => {
     }
     expect(mentor.last().text).toContain(STREAM_TITLE);
     expect(labelsOfLast(mentor)).toContain(PROGRAM_BUTTON);
-  });
-
-  test('студент потока: статусы и (c/t), кнопка выданного шага; закрытого шага кнопки нет', async () => {
-    const student = await openCard(STUDENT_TG);
-
-    await student.press(PROGRAM_BUTTON);
-    expect(
-      labelsOfLast(student).some((text) =>
-        /^1\. Введение \(\d+\/\d+\)$/.test(text),
-      ),
-    ).toBe(true);
-    expect(student.last().text).not.toContain('(2 урока)');
-
-    await pressMatching(student, /^1\. Введение/);
-    await pressMatching(student, /^1\. Переменные и типы/);
-
-    const stepButtons = labelsOfLast(student).filter((text) =>
-      NUMBERED.test(text),
-    );
-    expect(stepButtons).toHaveLength(1);
-    expect(student.last().text).toContain('🔒');
-    expect(student.last().text).toContain('Примитивные типы данных');
-
-    await pressMatching(student, NUMBERED);
-    expect(student.last().text).toContain(FIRST_STEP_BODY);
-    expect(labelsOfLast(student)).not.toContain('След. шаг ▶️');
-    expect(student.last().text).not.toContain(SECOND_STEP_BODY);
-  });
-
-  test('гость: проекты и уроки видны, шаги — «Шаг N» без кнопок и без тел', async () => {
-    const guest = await openCard(GUEST_TG);
-
-    await guest.press(PROGRAM_BUTTON);
-    await pressMatching(guest, /^1\. Введение$/);
-    await pressMatching(guest, /^1\. Переменные и типы$/);
-
-    expect(guest.last().text).toContain('Шаг 1');
-    expect(guest.last().text).toContain('Шаг 2');
-    expect(guest.last().text).not.toContain(FIRST_STEP_BODY);
-    expect(labelsOfLast(guest).filter((text) => NUMBERED.test(text))).toEqual(
-      [],
-    );
   });
 });

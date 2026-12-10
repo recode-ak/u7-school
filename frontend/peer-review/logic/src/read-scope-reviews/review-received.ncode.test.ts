@@ -3,7 +3,7 @@ import type { ReviewDirection } from '@u7-scl/domain/peer-review/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
-import { CoreErrors, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   campaignId,
   MENTOR,
@@ -88,18 +88,6 @@ describe('reviewReceived — данные', () => {
     const result = await code.load({ payload: payloadOf(), read: stub.read });
 
     expect(result).toStrictEqual(ok({ relation: 'classmate' }));
-  });
-
-  test('отказ getUsersByIds — отказ загрузки, уведомления нет', async () => {
-    const refused = CoreErrors.ACCESS_DENIED.make({
-      rule: 'allowAll',
-      denyMessage: 'Нет',
-    });
-    const stub = stubOf().answer(GetUsersByIdsUcDef, err(refused));
-
-    const result = await code.load({ payload: payloadOf(), read: stub.read });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

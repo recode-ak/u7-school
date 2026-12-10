@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamLeftScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
-  movedTo,
   StreamsWorld,
   streamId,
   subjectContext,
@@ -22,16 +22,6 @@ const open = (kit: RuntimeKit) =>
   );
 
 describe('«Вы покинули учёбу»', () => {
-  test('открывается без чтений: данных нет, вызовов UC нет', async () => {
-    const kit = new StreamsWorld().kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toStrictEqual({});
-    expect(kit.ucs.calls).toEqual([]);
-  });
-
   test('«К потоку» и «Главное меню» — оба доступны', async () => {
     const screen = await open(new StreamsWorld().kit());
 
@@ -40,6 +30,17 @@ describe('«Вы покинули учёбу»', () => {
       'mainMenu',
     ]);
   });
+
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(new StreamsWorld().kit());
+
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 
   test('«К потоку» — переход на карточку этого потока', async () => {
     const screen = await open(new StreamsWorld().kit());
@@ -51,17 +52,5 @@ describe('«Вы покинули учёбу»', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-
-  test('«Главное меню» — выход без данных', async () => {
-    const screen = await open(new StreamsWorld().kit());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

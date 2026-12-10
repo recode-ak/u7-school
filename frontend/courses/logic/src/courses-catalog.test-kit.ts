@@ -1,4 +1,3 @@
-import { expect } from 'bun:test';
 import {
   type ContentSnapshot,
   CourseErrors,
@@ -165,9 +164,3 @@ export class CatalogWorld {
     return kit;
   }
 }
-
-/** Ожидаемый исход «перешёл на экран `screen` модуля с этими параметрами». */
-export const movedTo = (screen: string, params: Record<string, unknown>) => ({
-  kind: 'moved' as const,
-  address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
-});

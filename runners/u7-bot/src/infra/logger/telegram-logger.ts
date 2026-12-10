@@ -30,31 +30,31 @@ const TOP_LEVEL_SOURCES: string[] = [];
  * Per-source уровни можно переопределить через setSourceLevel.
  */
 export class TelegramLogger implements Logger {
-  readonly #bot: Bot<BotContext>;
-  readonly #adminIds: number[];
-  #level: LogLevel = LogLevel.WARN; // по умолчанию — только WARN/ERROR; INFO — per-source
-  readonly #sourceLevels = new Map<string, LogLevel>();
+  private readonly bot: Bot<BotContext>;
+  private readonly adminIds: number[];
+  private level: LogLevel = LogLevel.WARN; // по умолчанию — только WARN/ERROR; INFO — per-source
+  private readonly sourceLevels = new Map<string, LogLevel>();
 
   constructor(bot: Bot<BotContext>, adminIds: number[]) {
-    this.#bot = bot;
-    this.#adminIds = adminIds;
+    this.bot = bot;
+    this.adminIds = adminIds;
 
     // По умолчанию: INFO только от top-level источников
     for (const src of TOP_LEVEL_SOURCES) {
-      this.#sourceLevels.set(src, LogLevel.INFO);
+      this.sourceLevels.set(src, LogLevel.INFO);
     }
   }
 
   setLogLevel(level: LogLevel): void {
-    this.#level = level;
+    this.level = level;
   }
 
   getLogLevel(): LogLevel {
-    return this.#level;
+    return this.level;
   }
 
   setSourceLevel(source: string, level: LogLevel): void {
-    this.#sourceLevels.set(source, level);
+    this.sourceLevels.set(source, level);
   }
 
   debug(
@@ -66,25 +66,25 @@ export class TelegramLogger implements Logger {
   }
 
   info(source: string, message: string, meta?: Record<string, unknown>): void {
-    if (LogLevel.INFO < this.#effectiveLevel(source)) return;
-    this.#send(LogLevel.INFO, source, message, meta);
+    if (LogLevel.INFO < this.effectiveLevel(source)) return;
+    this.send(LogLevel.INFO, source, message, meta);
   }
 
   warn(source: string, message: string, meta?: Record<string, unknown>): void {
-    if (LogLevel.WARN < this.#effectiveLevel(source)) return;
-    this.#send(LogLevel.WARN, source, message, meta);
+    if (LogLevel.WARN < this.effectiveLevel(source)) return;
+    this.send(LogLevel.WARN, source, message, meta);
   }
 
   error(source: string, message: string, meta?: Record<string, unknown>): void {
-    if (LogLevel.ERROR < this.#effectiveLevel(source)) return;
-    this.#send(LogLevel.ERROR, source, message, meta);
+    if (LogLevel.ERROR < this.effectiveLevel(source)) return;
+    this.send(LogLevel.ERROR, source, message, meta);
   }
 
-  #effectiveLevel(source: string): LogLevel {
-    return this.#sourceLevels.get(source) ?? this.#level;
+  private effectiveLevel(source: string): LogLevel {
+    return this.sourceLevels.get(source) ?? this.level;
   }
 
-  #send(
+  private send(
     level: LogLevel,
     source: string,
     message: string,
@@ -93,16 +93,16 @@ export class TelegramLogger implements Logger {
     const emoji = LEVEL_EMOJI[level];
     const label = LEVEL_LABEL[level];
     const fullMessage = [
-      `${emoji} <b>${this.#escapeHtml(label)}</b>`,
-      `<b>Источник:</b> <code>${this.#escapeHtml(source)}</code>`,
-      `<b>Сообщение:</b> ${this.#escapeHtml(message)}`,
+      `${emoji} <b>${this.escapeHtml(label)}</b>`,
+      `<b>Источник:</b> <code>${this.escapeHtml(source)}</code>`,
+      `<b>Сообщение:</b> ${this.escapeHtml(message)}`,
       meta
-        ? `<b>Мета:</b> <code>${this.#escapeHtml(JSON.stringify(meta))}</code>`
+        ? `<b>Мета:</b> <code>${this.escapeHtml(JSON.stringify(meta))}</code>`
         : '',
     ].join('\n');
 
-    for (const adminId of this.#adminIds) {
-      this.#bot.api
+    for (const adminId of this.adminIds) {
+      this.bot.api
         .sendMessage(adminId, fullMessage, { parse_mode: 'HTML' })
         .catch((err) => {
           console.error(
@@ -113,7 +113,7 @@ export class TelegramLogger implements Logger {
     }
   }
 
-  #escapeHtml(text: string): string {
+  private escapeHtml(text: string): string {
     return text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

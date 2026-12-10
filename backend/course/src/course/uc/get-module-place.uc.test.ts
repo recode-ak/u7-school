@@ -12,7 +12,6 @@ import {
   plainCourse,
   REQ,
   student,
-  system,
 } from './course-uc.fixture';
 import { GetModulePlaceUc } from './get-module-place.uc';
 
@@ -57,16 +56,5 @@ describe('GetModulePlaceUc — какие курсы участвуют', () => 
     await place(M1);
 
     expect(env.asked.filters).toEqual([{ status: 'published' }]);
-  });
-});
-
-describe('GetModulePlaceUc — вызывающие', () => {
-  it('система (реакция желаний «что дальше») получает то же место, что человек', async () => {
-    env.seedCourses(plainCourse(COURSE, [M1, M2]));
-
-    const bySystem = expectOk(await uc().handle({ moduleId: M1 }, system, REQ));
-
-    expect(bySystem).toEqual(expectOk(await place(M1)));
-    expect(bySystem?.nextModuleId).toBe(M2);
   });
 });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GoBackUc } from './go-back.uc';
@@ -8,7 +8,6 @@ import {
   admin,
   MISSING,
   makeEnv,
-  outsider,
   QUESTIONNAIRE,
   REQ,
   respondent,
@@ -17,7 +16,7 @@ import {
 } from './questionnaire-uc.fixture';
 
 // UC `goBack`: возврат к предыдущему вопросу маршрута. Policy — `isRespondent`.
-// Решения по маршруту — в агрегате (`questionnaire.ar.back.test.ts`); здесь —
+// Решения по маршруту — в агрегате (`questionnaire.ar.test.ts`); здесь —
 // проводка: загрузка, запись, вход, доступ (TST-03).
 
 let env: ReturnType<typeof makeEnv>;
@@ -57,11 +56,7 @@ describe('GoBackUc', () => {
 
   it('первый вопрос — QUESTIONNAIRE_NO_PREVIOUS_QUESTION, ничего не записано', async () => {
     env.seed(state('in_progress'));
-    const error = expectErr(
-      await run(to('q1')),
-      'QUESTIONNAIRE_NO_PREVIOUS_QUESTION',
-    );
-    expect(error.kind).toBe('conflict');
+    expectErr(await run(to('q1')), 'QUESTIONNAIRE_NO_PREVIOUS_QUESTION');
     untouched();
   });
 
@@ -75,28 +70,10 @@ describe('GoBackUc', () => {
   });
 });
 
-describe('GoBackUc — вход (INPUT_VALIDATION)', () => {
-  it.each([
-    ['пустой код вопроса', to('')],
-    ['код вопроса не задан', { questionnaireId: QUESTIONNAIRE }],
-    ['анкета — не uuid', { ...to('q2'), questionnaireId: 'не-uuid' }],
-  ])('%s — INPUT_VALIDATION, ничего не записано', async (_, input) => {
-    expectErr(await run(input), 'INPUT_VALIDATION');
-    untouched();
-  });
-});
-
 describe('GoBackUc — доступ (isRespondent)', () => {
-  it.each([
-    ['чужой человек', outsider],
-    ['администратор', admin],
-  ])('%s — ACCESS_DENIED, ничего не записано', async (_, who) => {
-    expectErr(await run(to('q2'), who), 'ACCESS_DENIED');
-    untouched();
-  });
-
-  it('гость — UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await run(to('q2'), new GuestCaller()), 'UNAUTHORIZED');
+  // Чужого человека не пускает и `canAccess`; администратора — только `isRespondent`.
+  it('администратор — ACCESS_DENIED, ничего не записано', async () => {
+    expectErr(await run(to('q2'), admin), 'ACCESS_DENIED');
     untouched();
   });
 });

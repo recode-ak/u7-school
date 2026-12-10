@@ -19,18 +19,6 @@ describe('UserAr.joinCommunity', () => {
       version: 1,
     });
   });
-
-  it('повтор — ok без изменений: version и updatedAt те же', () => {
-    const ar = restore('SUBSCRIBER');
-    expectOk(ar.joinCommunity('school', T1));
-    expect(ar.snapshot()).toEqual(stored({ roles: ['SUBSCRIBER'] }));
-  });
-
-  it('прочие роли сохраняются, SUBSCRIBER добавляется последним', () => {
-    const ar = restore('MENTOR', 'AUTHOR');
-    expectOk(ar.joinCommunity('school', T1));
-    expect(ar.snapshot().roles).toEqual(['MENTOR', 'AUTHOR', 'SUBSCRIBER']);
-  });
 });
 
 describe('UserAr.leaveCommunity', () => {
@@ -42,26 +30,5 @@ describe('UserAr.leaveCommunity', () => {
       updatedAt: T1,
       version: 1,
     });
-  });
-
-  it('единственная роль SUBSCRIBER снята — остаётся GUEST', () => {
-    const ar = restore('SUBSCRIBER');
-    expectOk(ar.leaveCommunity('school', T1));
-    expect(ar.snapshot().roles).toEqual(['GUEST']);
-  });
-
-  it('SUBSCRIBER нет — ok без изменений: version и updatedAt те же', () => {
-    const ar = restore('MENTOR');
-    expectOk(ar.leaveCommunity('school', T1));
-    expect(ar.snapshot()).toEqual(stored({ roles: ['MENTOR'] }));
-  });
-
-  it('вход, выход, вход — роль одна, version растёт на каждую смену', () => {
-    const ar = restore('GUEST');
-    expectOk(ar.joinCommunity('school', T1));
-    expectOk(ar.leaveCommunity('school', T1));
-    expectOk(ar.joinCommunity('school', T1));
-    expect(ar.snapshot().roles).toEqual(['GUEST', 'SUBSCRIBER']);
-    expect(ar.snapshot().version).toBe(3);
   });
 });

@@ -1,41 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 import * as contract from './contract';
 
-describe('StreamModuleDef — поверхность контракта (D-45)', () => {
-  it('контракт не экспортирует классы и DQS (D-45)', () => {
-    for (const name of [
-      'StudentAr',
-      'StreamAr',
-      'StudentProgressDqs',
-      'StreamMembersDqs',
-      'StreamProgressDqs',
-      'StreamLaunchDcs',
-      'StepCompletionDcs',
-      'StreamContentSyncDcs',
-      'SnapshotDiffDqs',
-      'GroupBasesDqs',
-      'StreamTopicLeaversDqs',
-      'OwnStudentDqs',
-      'UserStudyDqs',
-      'UserMentoringDqs',
-      'StudyCalendar',
-      'EnrollmentAttemptAr',
-      'GroupParticipantAr',
-      'GroupReviewAr',
-      'GroupParticipantArDef',
-      'GroupParticipantState',
-      'GroupReviewArDef',
-      'GroupReviewState',
-      'StreamNumeratorAr',
-      'StreamNumeratorArDef',
-      'StreamNumeratorState',
-      'GroupAdmissionDcs',
-      'GroupOutsidersDqs',
-      'AlumniReviewDqs',
-      'SessionSwitchDcs',
-      'SchoolStudentDqs',
-    ]) {
-      expect(name in contract).toBe(false);
-    }
+// D-69: в контракте нет DCS, Def агрегатов и state; Ar и DQS — только по нужде
+// зависимых модулей, с JSDoc «кто и зачем» (D-74). ARC-04 проверяет, кто
+// импортирует, а не что экспортирует контракт: состав — ревью, этот тест — от
+// возврата внутреннего в контракт под любым новым именем.
+const INTERNAL_NAME = /(Dcs|ArDef|State)$/;
+
+describe('StreamModule — контракт', () => {
+  it('контракт не экспортирует DCS, Def агрегатов и state (D-69)', () => {
+    const internal = Object.keys(contract).filter((name) =>
+      INTERNAL_NAME.test(name),
+    );
+
+    expect(internal).toEqual([]);
   });
 });

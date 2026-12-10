@@ -11,18 +11,20 @@ import {
 import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import type { TestApp } from '../helpers/test-app';
 import { UiChatWorld } from '../helpers/ui-chat-world';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Уведомления о желаниях на `dmg-ui`: желающий
-// получает приглашение ссылкой на экран, менторы курса — «желание
-// подтверждено», автор желания — нет. Доставку проверяем по чату
-// `MemoryBotApi`, а не по записи наблюдателя `notified` (вывод спайка
-// запись есть и при отсеве повтора, и без собеседника).
+// Уведомления о желаниях на сборке `OpenSchoolBot` (доставку читаем по чату
+// `MemoryBotApi`, а не по записи наблюдателя `notified`):
+// - Д (`wishInvited`): желание и открытие набора ментором → ER `inviteWishers`
+//   → желающему приглашение → ссылка → экран приглашения от его имени;
+// - Д (`wishConfirmed`): желание подтверждено → менторам курса (получатели —
+//   `ListCourseMentorsUc`) по одному сообщению, автору — ничего.
+// Граница: тексты — снимки и коды уведомлений `frontend/courses`; исключение
+// автора-ментора — `CourseMentorsDqs`, его вход — снимок `docs/state`.
 
 const COURSE_ID = 'fafafafa-baba-4aba-8aba-babababababa'; // «Основы программирования»
 const COURSE_TITLE = 'Основы программирования';
@@ -35,7 +37,6 @@ const MENTOR_TG = 1004; // «Алексей», ментор всех поток�
 const MENTOR2_TG = 1009; // «Виктор»: в `core-education` без потоков
 const MARINA_TG = 1007; // «Марина», не ментор
 
-const MENTOR_UUID = '44444444-4444-4444-4444-444444444444';
 const MARINA_UUID = '77777777-7777-4777-8777-777777777777';
 
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
@@ -117,19 +118,6 @@ describe('приглашение на поток (UiChatWorld)', () => {
     await world.cleanup();
   });
 
-  test('желание → открытие набора: желающему одно сообщение с курсом, потоком и ссылкой на приглашение', async () => {
-    const wisher = world.person(WISHER_TG);
-
-    await openEnrollment(world.app);
-    await waitUntil(() => wisher.lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(wisher.lines()).toHaveLength(1);
-    expect(wisher.place().text).toContain(COURSE_TITLE);
-    expect(wisher.place().text).toContain(STREAM_TITLE);
-    expect(wisher.labels()).toEqual([INVITE_LINK]);
-  });
-
   test('нажатие ссылки открывает экран приглашения: поток, «Записаться» и «Отменить желание»', async () => {
     const wisher = world.person(WISHER_TG);
     await openEnrollment(world.app);
@@ -175,46 +163,5 @@ describe('желание подтверждено (UiChatWorld)', () => {
       expect(lines[0]?.text).toContain(COURSE_TITLE);
     }
     expect(world.person(MARINA_TG).lines()).toEqual([]);
-  });
-
-  test('автор — сам ментор курса: ему не шлют, второй ментор получает', async () => {
-    publish(world.app, WishEvents.confirmed, {
-      userId: MENTOR_UUID,
-      courseId: COURSE_ID,
-    });
-
-    await waitUntil(() => world.person(MENTOR2_TG).lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(world.person(MENTOR2_TG).lines()).toHaveLength(1);
-    expect(world.person(MENTOR_TG).lines()).toEqual([]);
-  });
-});
-
-describe('приглашение (BotWorld)', () => {
-  let world: BotWorld;
-
-  beforeEach(async () => {
-    world = await BotWorld.create('wish-invite');
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('открытие набора — в чат желающего ровно одно приглашение: беседа `dmg-ui`', async () => {
-    const wisher = world.person(WISHER_TG);
-
-    await openEnrollment(world.app);
-    await waitUntil(() => wisher.lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(wisher.lines()).toHaveLength(1);
-    expect(
-      wisher
-        .last()
-        .keyboard.flat()
-        .map((b) => b.text),
-    ).toEqual([INVITE_LINK]);
   });
 });

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
-import { GuestCaller, SystemCaller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUsersByIdsUc } from './get-users-by-ids.uc';
 import {
@@ -59,21 +58,6 @@ describe('GetUsersByIdsUc', () => {
     expect(warns).toHaveLength(1);
     expect(warns[0]?.source).toBe('user');
   });
-
-  it.each([
-    [
-      'система',
-      new SystemCaller({ kind: 'useCase', module: 'probe', name: 'p' }),
-    ],
-    ['гость', new GuestCaller()],
-  ])(
-    'без пользователя-актора (%s) — отвечает (peer-review invite)',
-    async (_n, caller) => {
-      const res = await uc().handle({ userIds: [MEMBER_ID] }, caller, REQ);
-
-      expect(expectOk(res)).toEqual([ivan]);
-    },
-  );
 
   it('больше 100 идентификаторов — INPUT_VALIDATION, репозиторий не спрашивается', async () => {
     const userIds = Array.from({ length: 101 }, () => crypto.randomUUID());

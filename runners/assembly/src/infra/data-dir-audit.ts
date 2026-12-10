@@ -41,10 +41,10 @@ export type AuditReport = {
  * не бросает. Инварианты уровня repo (`CourseProgramInvariant`) не проверяются.
  */
 export class DataDirAudit {
-  readonly #dbDir: string;
+  private readonly dbDir: string;
 
   constructor(dbDir: string) {
-    this.#dbDir = dbDir;
+    this.dbDir = dbDir;
   }
 
   async run(): Promise<AuditReport> {
@@ -56,17 +56,17 @@ export class DataDirAudit {
         issues.push({ file: aggregate.name, message: 'нет пути в DATA_FILES' });
         continue;
       }
-      files.push(this.#audit(file, aggregate.state, issues));
+      files.push(this.audit(file, aggregate.state, issues));
     }
     return { ok: issues.length === 0, files, issues };
   }
 
-  #audit(
+  private audit(
     file: string,
     schema: v.GenericSchema,
     issues: AuditIssue[],
   ): AuditFile {
-    const path = join(this.#dbDir, file);
+    const path = join(this.dbDir, file);
     if (!existsSync(path)) return { file, missing: true, records: 0 };
     let rows: unknown;
     try {
@@ -82,7 +82,7 @@ export class DataDirAudit {
     rows.forEach((row: unknown, index) => {
       const result = v.safeParse(schema, row);
       if (result.success) return;
-      const uuid = DataDirAudit.#uuidOf(row);
+      const uuid = DataDirAudit.uuidOf(row);
       issues.push({
         file,
         index,
@@ -95,7 +95,7 @@ export class DataDirAudit {
     return { file, missing: false, records: rows.length };
   }
 
-  static #uuidOf(row: unknown): string | undefined {
+  private static uuidOf(row: unknown): string | undefined {
     if (typeof row !== 'object' || row === null || !('uuid' in row)) {
       return undefined;
     }

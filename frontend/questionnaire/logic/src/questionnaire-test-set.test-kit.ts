@@ -1,15 +1,10 @@
+import { ForeignCodes } from '@u7-scl/fe-app/testing';
 import {
   CoursesUiModuleDef,
   OpenSchoolUiSetDef,
   QuestionnaireUiModuleDef,
 } from '@u7-scl/ui';
-import {
-  type AnyUiModuleDef,
-  AppCodeLoaders,
-  CodeLoader,
-  CodeLoaders,
-  UiSetDef,
-} from 'dmg-ui';
+import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
 import { questionnaireCodes } from './questionnaire-codes';
 
 /**
@@ -35,20 +30,7 @@ export class QuestionnaireTestSet {
   static codes(): AppCodeLoaders {
     return AppCodeLoaders.ofSet(QuestionnaireTestSet.SET, [
       questionnaireCodes(),
-      QuestionnaireTestSet.foreign(CoursesUiModuleDef),
-    ]);
-  }
-
-  /** Реестр модуля, чей код не нужен: загрузка любого экрана — бросок. */
-  private static foreign(module: AnyUiModuleDef): CodeLoaders {
-    const absent = async (): Promise<never> => {
-      throw new Error(`код модуля ${module.name} в этом наборе не нужен`);
-    };
-    return CodeLoaders.of(module, [
-      ...module.screens.map((screen) => CodeLoader.screen(screen, absent)),
-      ...(module.notifications ?? []).map((notification) =>
-        CodeLoader.notification(notification, absent),
-      ),
+      ForeignCodes.of(CoursesUiModuleDef),
     ]);
   }
 }

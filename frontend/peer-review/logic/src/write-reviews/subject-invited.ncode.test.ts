@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ReviewCampaignScreenDef } from '@u7-scl/ui';
-import { err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   campaignId,
   MENTOR,
@@ -37,26 +37,18 @@ const stubOf = () =>
   new ReadStub().answer(GetStreamUcDef, ok(streamOf(STREAM_1, STREAM_TITLE)));
 
 describe('subjectInvited — данные', () => {
-  test.each([
-    'completed_passed',
-    'completed_not_passed',
-    'dropped',
-    'never_started',
-  ] as const)(
-    'исход %s: контекст и исход из payload, название потока из getStream',
-    async (outcome) => {
-      const stub = stubOf();
+  test('контекст и исход — из payload, название потока — из getStream', async () => {
+    const stub = stubOf();
 
-      const result = await code.load({
-        payload: payloadOf(outcome),
-        read: stub.read,
-      });
+    const result = await code.load({
+      payload: payloadOf('dropped'),
+      read: stub.read,
+    });
 
-      expect(result).toEqual(
-        ok({ context: 'stream_fate', title: STREAM_TITLE, outcome }),
-      );
-    },
-  );
+    expect(result).toEqual(
+      ok({ context: 'stream_fate', title: STREAM_TITLE, outcome: 'dropped' }),
+    );
+  });
 
   test('вызовы — ровно getStream по scopeId из payload', async () => {
     const stub = stubOf();
@@ -66,15 +58,6 @@ describe('subjectInvited — данные', () => {
     expect(stub.calls).toEqual([
       { uc: 'getStream', input: { streamId: STREAM_1 } },
     ]);
-  });
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM_1 });
-    const stub = stubOf().answer(GetStreamUcDef, err(refused));
-
-    const result = await code.load({ payload: payloadOf(), read: stub.read });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

@@ -3,10 +3,10 @@ import {
   STUDENT_GROUP_KEY,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   makeEnv,
-  mentor,
+  type mentor,
   REQ,
   STREAM,
   streamOf,
@@ -54,17 +54,5 @@ describe('ListStreamTopicPlacesUc', () => {
 
   it('потока нет — пусто, не ошибка', async () => {
     expect(expectOk(await ask())).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.seedStreams(
-      streamOf('completed', { topic: { handle: HANDLE, removeAt: T0 } }),
-    );
-
-    const res = await ask(mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

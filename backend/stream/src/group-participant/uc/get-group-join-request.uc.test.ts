@@ -4,7 +4,6 @@ import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import {
-  anonymous,
   approvedBy,
   DECLINED,
   LISTED,
@@ -44,7 +43,6 @@ describe('GetGroupJoinRequestUc', () => {
   it.each([
     ['ждёт решения', PENDING, 'pending'],
     ['одобрена организатором', approvedBy('organizer'), 'approved'],
-    ['одобрена по основанию', approvedBy('basis'), 'approved'],
     ['отклонена', DECLINED, 'declined'],
   ] as const)(
     'заявка %s: статус, userId подавшего и момент подачи',
@@ -70,14 +68,6 @@ describe('GetGroupJoinRequestUc', () => {
     expect(expectOk(await ask()).requestedAt).toBe(requestedAt);
   });
 
-  it('читает, не пишет: ничего не записано', async () => {
-    env.participants.seed(participantState({ request: PENDING }));
-
-    expectOk(await ask());
-
-    expect(env.participants.saved).toEqual([]);
-  });
-
   it.each([
     ['участника нет', undefined],
     [
@@ -89,24 +79,16 @@ describe('GetGroupJoinRequestUc', () => {
 
     const error = expectErr(await ask(), 'GROUP_PARTICIPANT_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ participantId: PARTICIPANT });
   });
 
-  it('ментор школы не вправе смотреть заявку — ACCESS_DENIED', async () => {
+  it('ментор школы не вправе смотреть заявку — ACCESS_DENIED; несуществующему участнику тоже ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
     env.participants.seed(participantState({ request: PENDING }));
 
     expectErr(await ask(mentor), 'ACCESS_DENIED');
-  });
-
-  it('ментор школы и несуществующий участник — всё равно ACCESS_DENIED: существование записи чужому не раскрывается', async () => {
     expectErr(
       await ask(mentor, '99999999-9999-4999-8999-999999999990'),
       'ACCESS_DENIED',
     );
-  });
-
-  it('вызывающий — гость: UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await ask(anonymous), 'UNAUTHORIZED');
   });
 });

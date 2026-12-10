@@ -1,4 +1,3 @@
-import { expect } from 'bun:test';
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
@@ -42,12 +41,6 @@ export const subjectContext = (
 
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
-
-/** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
-export const movedTo = (screen: string, params: Record<string, unknown>) => ({
-  kind: 'moved' as const,
-  address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
-});
 
 /** Мир меню: есть ли у человека записи студента. */
 export class HomeWorld {

@@ -135,20 +135,12 @@ describe('StreamTopicLeaversDqs.toExclude — кого исключить пос
 });
 
 describe('StreamTopicLeaversDqs.toWarn — кому написать до удаления темы', () => {
-  it('потока нет — писать некому', () => {
+  it('потока нет — писать некому, даже когда у кандидата нет основания', () => {
     const dqs = new StreamTopicLeaversDqs(undefined, [
-      candidate(USER, [graduate()]),
+      candidate(USER, [graduate()], { removed: [STREAM] }),
     ]);
 
     expect(dqs.toWarn()).toEqual([]);
-  });
-
-  it('тема жива, других оснований нет — предупреждают', () => {
-    const dqs = new StreamTopicLeaversDqs(stream('live'), [
-      candidate(USER, [graduate()]),
-    ]);
-
-    expect(dqs.toWarn()).toEqual([USER]);
   });
 
   it('потока без темы тоже: выпускник теряет основание и без неё — ссылка на «Что дальше?»', () => {

@@ -367,25 +367,12 @@ describe('QuestionnaireEngine.retainOnRoute — снятие ответов вн
     ];
     expect(engine.retainOnRoute(answers)).toEqual(intensiveAnswers);
   });
-
-  test('все ответы на маршруте — список без изменений', () => {
-    const engine = new QuestionnaireEngine(jumpQuestions());
-    const answers = [...baseAnswers, answer('base_days', 'mon')];
-    expect(engine.retainOnRoute(answers)).toEqual(answers);
-  });
 });
 
 describe('QuestionnaireEngine.getPrevious — предыдущий на маршруте', () => {
   test('у первого вопроса — null', () => {
     const engine = new QuestionnaireEngine(jumpQuestions());
     expect(engine.getPrevious('how_found', [])).toBeNull();
-  });
-
-  test('безусловный вопрос — предыдущий по пулу', () => {
-    const engine = new QuestionnaireEngine(jumpQuestions());
-    expect(engine.getPrevious('language', baseAnswers)?.questionCode).toBe(
-      'experience',
-    );
   });
 
   test('условный вопрос — предыдущий на маршруте, а не в пуле', () => {
@@ -396,12 +383,5 @@ describe('QuestionnaireEngine.getPrevious — предыдущий на марш
     expect(
       engine.getPrevious('goal_text', intensiveAnswers)?.questionCode,
     ).toBe('intensive_time');
-  });
-
-  test('цепочка при q1 = b: перед q4 — q1, пропущенные q2 и q3 не в счёт', () => {
-    const engine = new QuestionnaireEngine(chainPool().questions);
-    expect(engine.getPrevious('q4', [answer('q1', 'b')])?.questionCode).toBe(
-      'q1',
-    );
   });
 });

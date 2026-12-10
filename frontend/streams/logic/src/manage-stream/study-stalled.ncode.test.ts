@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
-import { err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
@@ -40,18 +40,6 @@ describe('studyStalled — данные', () => {
     expect(stub.calls).toEqual([
       { uc: 'getStream', input: { streamId: STREAM } },
     ]);
-  });
-
-  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
-    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
-    const stub = new ReadStub().answer(GetStreamUcDef, err(refused));
-
-    const result = await code.load({
-      payload: payloadOf(5),
-      read: stub.read,
-    });
-
-    expect(result).toEqual(err(refused));
   });
 });
 

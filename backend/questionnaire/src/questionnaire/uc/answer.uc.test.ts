@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import type { QuestionnairePool } from '@u7-scl/domain/questionnaire';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { AnswerUc } from './answer.uc';
@@ -10,7 +10,6 @@ import {
   MISSING,
   makeEnv,
   OWNER_INFO,
-  outsider,
   QUESTIONNAIRE,
   REQ,
   RESPONDENT,
@@ -20,8 +19,9 @@ import {
 } from './questionnaire-uc.fixture';
 
 // UC `answer`: ответ на текущий вопрос по коду вопроса. Policy — `isRespondent`:
-// чужой человек и администратор не отвечают за респондента. Отказ ничего не пишет
-// и не публикует (TST-03).
+// администратор за респондента не отвечает. Правила ответа — в агрегате
+// (`questionnaire.ar.test.ts`); здесь — проводка: загрузка, запись, отказ Ar,
+// событие завершения, доступ (TST-03).
 
 let env: ReturnType<typeof makeEnv>;
 const run = (input: unknown, caller: Caller<QuestionnaireUser> = respondent) =>
@@ -108,7 +108,7 @@ describe('AnswerUc — принятые ответы', () => {
   });
 });
 
-describe('AnswerUc — отказы доменной логики', () => {
+describe('AnswerUc — отказы', () => {
   it('анкеты нет — QUESTIONNAIRE_NOT_FOUND с payload, ничего не записано', async () => {
     const error = expectErr(
       await run({ ...to('q1', 'yes'), questionnaireId: MISSING }),
@@ -118,79 +118,20 @@ describe('AnswerUc — отказы доменной логики', () => {
     untouched();
   });
 
-  it('анкета не в работе — QUESTIONNAIRE_NOT_IN_PROGRESS, ничего не записано и не опубликовано', async () => {
-    env.seed(state('completed', { completedAt: T0 }));
-    const error = expectErr(
-      await run(to('q1', 'yes')),
-      'QUESTIONNAIRE_NOT_IN_PROGRESS',
-    );
-    expect(error.kind).toBe('conflict');
-    untouched();
-  });
-
-  it('вопрос не текущий — QUESTIONNAIRE_QUESTION_NOT_CURRENT, ничего не записано', async () => {
-    const error = expectErr(
-      await run(to('q2', 'ok')),
-      'QUESTIONNAIRE_QUESTION_NOT_CURRENT',
-    );
-    expect(error.kind).toBe('conflict');
-    untouched();
-  });
-
-  it('повтор ответа после принятия — QUESTION_NOT_CURRENT, второй ответ не записан', async () => {
+  it('повтор ответа после принятия — отказ Ar QUESTION_NOT_CURRENT проходит наружу, второй ответ не записан', async () => {
     expectOk(await run(to('q1', 'yes')));
     expectErr(await run(to('q1', 'yes')), 'QUESTIONNAIRE_QUESTION_NOT_CURRENT');
     expect(env.stored().answers).toHaveLength(1);
     expect(env.questionnaires.saved).toHaveLength(1);
     expect(env.ctx.published).toEqual([]);
   });
-
-  it('закрытый вопрос с кодом ответа текущего — QUESTION_NOT_CURRENT, не записано', async () => {
-    expectOk(await run(to('q1', 'yes')));
-    expectErr(await run(to('q1', 'ok')), 'QUESTIONNAIRE_QUESTION_NOT_CURRENT');
-    expect(env.stored().answers).toHaveLength(1);
-  });
-
-  it('ответ не подходит — QUESTIONNAIRE_INVALID_ANSWER без payload, ничего не записано', async () => {
-    const error = expectErr(
-      await run(to('q1', 'alien')),
-      'QUESTIONNAIRE_INVALID_ANSWER',
-    );
-    expect(error.kind).toBe('validation');
-    expect(error.payload).toBeUndefined();
-    untouched();
-  });
-});
-
-describe('AnswerUc — вход (INPUT_VALIDATION)', () => {
-  it.each([
-    ['пустой код вопроса', to('', 'yes')],
-    ['код вопроса не задан', { questionnaireId: QUESTIONNAIRE, answer: 'yes' }],
-    ['ответ не задан', { questionnaireId: QUESTIONNAIRE, questionCode: 'q1' }],
-    ['ответ — число', to('q1', 1)],
-    ['ответ — массив чисел', to('q1', [1])],
-    ['анкета — не uuid', { ...to('q1', 'yes'), questionnaireId: 'не-uuid' }],
-  ])('%s — INPUT_VALIDATION, ничего не записано', async (_, input) => {
-    expectErr(await run(input), 'INPUT_VALIDATION');
-    untouched();
-  });
 });
 
 describe('AnswerUc — доступ (isRespondent)', () => {
-  it.each([
-    ['чужой человек', outsider],
-    ['администратор', admin],
-  ])(
-    '%s — ACCESS_DENIED, ответ не записан и не опубликован',
-    async (_, who) => {
-      expectErr(await run(to('q1', 'yes'), who), 'ACCESS_DENIED');
-      untouched();
-      expect(env.stored().answers).toEqual([]);
-    },
-  );
-
-  it('гость — UNAUTHORIZED, ничего не записано', async () => {
-    expectErr(await run(to('q1', 'yes'), new GuestCaller()), 'UNAUTHORIZED');
+  // Чужого человека не пускает и `canAccess`; администратора — только `isRespondent`.
+  it('администратор — ACCESS_DENIED, ответ не записан и не опубликован', async () => {
+    expectErr(await run(to('q1', 'yes'), admin), 'ACCESS_DENIED');
     untouched();
+    expect(env.stored().answers).toEqual([]);
   });
 });

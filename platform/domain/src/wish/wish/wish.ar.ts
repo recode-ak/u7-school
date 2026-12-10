@@ -105,14 +105,13 @@ const ACTIVE_STATUSES: readonly (keyof typeof WishArDef.statuses)[] = [
 ];
 
 /**
- * Вход создания: начальный статус выбирает UC — `pending`, если у цели
- * есть пул анкеты, иначе `expressed`.
+ * Желание пользователя на цель: тип цели для `isFor` и правила `unique`
+ * (правила видят цель через API Ar, DOM-01).
  */
 export type CreateWish = {
   readonly uuid: string;
   readonly userId: string;
   readonly target: WishTargetVo;
-  readonly status: Extract<WishStatus, 'expressed' | 'pending'>;
 };
 
 /** Вход создания желания на курс: начальный статус выбирает Ar. */
@@ -155,16 +154,6 @@ export type WishQuestionnaire = {
 export class WishAr extends Aggregate<typeof WishArDef> {
   private constructor(state: WishState) {
     super(WishArDef, state);
-  }
-
-  static create(input: CreateWish, at: Timestamp): Result<WishAr, never> {
-    const state: WishState = {
-      ...WishAr.newState(input.uuid, at),
-      userId: input.userId,
-      target: input.target,
-      status: input.status,
-    };
-    return ok(new WishAr(state));
   }
 
   /**

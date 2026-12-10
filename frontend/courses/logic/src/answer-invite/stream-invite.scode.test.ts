@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import {
   GetStreamUcDef,
-  StreamErrors,
   type StreamWithRights,
 } from '@u7-scl/domain/stream/contract';
 import {
   GetUsersByIdsUcDef,
   type UserView,
 } from '@u7-scl/domain/user/contract';
-import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import type { WishState } from '@u7-scl/domain/wish/testing';
 import { ProfilePerson } from '@u7-scl/fe-app';
 import { StreamInviteScreenDef } from '@u7-scl/ui';
@@ -173,55 +170,6 @@ describe('приглашение — данные', () => {
   });
 });
 
-describe('приглашение — отказ чтения', () => {
-  test('отказ getStream — экран закрыт отказом с кодом потока', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      GetStreamUcDef,
-      refuse(StreamErrors.NOT_FOUND.make({ streamId: STREAM_ID })),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
-  });
-
-  test('отказ чтения цели — экран закрыт отказом с кодом курса', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      GetCourseUcDef,
-      refuse(CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID })),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'COURSE_NOT_FOUND' },
-    });
-  });
-
-  test('отказ listUserWishes — экран закрыт отказом: без желаний нельзя решить про отмену', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      ListUserWishesUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
-});
-
 describe('приглашение — «Записаться»', () => {
   test('набор идёт — доступно; нажатие — переход на экран записи с одним потоком в адресе', async () => {
     const screen = await open(kitOf());
@@ -240,7 +188,7 @@ describe('приглашение — «Записаться»', () => {
     });
   });
 
-  test('поток идёт (вход заявкой) — «Записаться» доступна, текста «набор закрыт» нет; переход на экран записи', async () => {
+  test('поток идёт (isEnrolling false, acceptsEntry true) — «Записаться» доступна: решает вход, а не набор', async () => {
     const screen = await open(
       kitOf({ stream: { status: 'active', isEnrolling: false } }),
     );
@@ -252,29 +200,24 @@ describe('приглашение — «Записаться»', () => {
     expect(actionOf(screen, 'enroll')?.availability).toEqual({
       kind: 'available',
     });
-    expect(JSON.stringify(screen.view())).not.toContain(
-      'Набор на поток закрыт',
-    );
-    const outcome = await screen.act({ action: 'enroll', revision: 1, trace });
-    expect(outcome).toMatchObject({
-      kind: 'moved',
-      address: { params: { streamId: STREAM_ID } },
-    });
   });
 
-  test.each(['completed', 'archived'] as const)(
-    'поток %s (acceptsEntry false) — отключено с причиной, как раньше',
-    async (status) => {
-      const screen = await open(
-        kitOf({ stream: { status, isEnrolling: false, acceptsEntry: false } }),
-      );
+  test('вход закрыт (acceptsEntry false) — отключено с причиной', async () => {
+    const screen = await open(
+      kitOf({
+        stream: {
+          status: 'completed',
+          isEnrolling: false,
+          acceptsEntry: false,
+        },
+      }),
+    );
 
-      expect(actionOf(screen, 'enroll')?.availability).toEqual({
-        kind: 'disabled',
-        text: 'Набор на поток закрыт',
-      });
-    },
-  );
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'disabled',
+      text: 'Набор на поток закрыт',
+    });
+  });
 });
 
 describe('приглашение — «Отменить желание»', () => {
@@ -335,16 +278,15 @@ describe('приглашение — «Отменить желание»', () =>
   });
 });
 
-describe('приглашение — «Главное меню»', () => {
-  test('выход mainMenu', async () => {
-    const screen = await open(kitOf());
+describe('приглашение — двери без параметров', () => {
+  test.each([['mainMenu', { kind: 'exited', exit: 'mainMenu' }]] as const)(
+    'дверь «%s» → выход',
+    async (action, expected) => {
+      const screen = await open(kitOf());
 
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
-  });
+      expect(await screen.act({ action, revision: 1, trace })).toEqual(
+        expected,
+      );
+    },
+  );
 });

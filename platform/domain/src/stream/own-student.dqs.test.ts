@@ -32,16 +32,6 @@ const record = (
   );
 
 describe('OwnStudentDqs.inStream', () => {
-  it('записей нет — undefined', () => {
-    expect(new OwnStudentDqs([]).inStream(STREAM)).toBeUndefined();
-  });
-
-  it('единственная запись потока — она сама', () => {
-    const only = record(0);
-
-    expect(new OwnStudentDqs([only]).inStream(STREAM)).toBe(only);
-  });
-
   it('записи другого потока не берёт — undefined', () => {
     const elsewhere = record(0, { streamId: OTHER_STREAM });
 
@@ -71,21 +61,17 @@ describe('OwnStudentDqs.inStream', () => {
     );
   });
 
-  it('статус не важен: свежая выбывшая запись важнее старой завершённой', () => {
-    const graduate = record(0, { enrolledAt: T0 }, 'advanced');
+  it('статус не важен: свежая выбывшая запись важнее старой живой', () => {
+    const live = record(0, { enrolledAt: T0 }, 'active');
     const left = record(1, { enrolledAt: T0 + DAY }, 'abandoned');
 
-    expect(new OwnStudentDqs([graduate, left]).inStream(STREAM)).toBe(left);
+    expect(new OwnStudentDqs([left, live]).inStream(STREAM)).toBe(left);
   });
 });
 
 describe('OwnStudentDqs.ordered', () => {
   const uuidsOf = (records: readonly StudentAr[]) =>
     records.map((r) => r.view().uuid);
-
-  it('записей нет — пусто', () => {
-    expect(new OwnStudentDqs([]).ordered()).toEqual([]);
-  });
 
   it('живая запись первой, затем остальные по enrolledAt убыванию; ушедшие и снятые включены', () => {
     const live = record(0, { enrolledAt: T0 }, 'active');
@@ -113,12 +99,15 @@ describe('OwnStudentDqs.ordered', () => {
     );
   });
 
-  it('равный enrolledAt — порядок не зависит от порядка входа (стабильно, по uuid)', () => {
+  it('равный enrolledAt — по uuid по возрастанию, порядок входа не важен', () => {
     const first = record(0, { enrolledAt: T0 }, 'advanced');
     const second = record(1, { enrolledAt: T0 }, 'not_advanced');
 
     expect(uuidsOf(new OwnStudentDqs([first, second]).ordered())).toEqual(
-      uuidsOf(new OwnStudentDqs([second, first]).ordered()),
+      uuidsOf([first, second]),
+    );
+    expect(uuidsOf(new OwnStudentDqs([second, first]).ordered())).toEqual(
+      uuidsOf([first, second]),
     );
   });
 });

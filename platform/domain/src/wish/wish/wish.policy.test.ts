@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { allowed, denied } from 'dmg-core';
+import { allowed } from 'dmg-core';
 import { WishAr } from './wish.ar';
 import { type WishCtx, WishPolicy } from './wish.policy';
 
@@ -32,13 +32,10 @@ describe('WishPolicy.canCancel', () => {
     expect(canCancel.evaluate(user(OWNER), ctx)).toEqual(allowed);
   });
 
-  it('чужой пользователь — denied', () => {
-    expect(canCancel.evaluate(user(OTHER), ctx)).toEqual(
-      denied('isAuthor', 'Отменить желание может только его автор.'),
-    );
-  });
-
-  it('без субъекта (гость, system без человека) — denied', () => {
-    expect(canCancel.evaluate(undefined, ctx).allowed).toBe(false);
+  it('чужой пользователь — denied правилом isAuthor', () => {
+    expect(canCancel.evaluate(user(OTHER), ctx)).toMatchObject({
+      allowed: false,
+      rule: 'isAuthor',
+    });
   });
 });

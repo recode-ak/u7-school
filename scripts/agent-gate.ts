@@ -2,8 +2,9 @@
  * Гейт качества после работы агента: проверяет только затронутые пакеты.
  *
  * Изменённые пути (`git status`) → пакеты workspace + транзитивно зависимые →
- * `bun run check` в каждом. Корневые конфиги и файлы вне пакетов → полный
- * `bun run check`. Только `.md` → пропуск. Красный гейт — exit 2 и хвост
+ * `bun run check` в каждом и корневой `bun run arch:check` (слои, единицы,
+ * граф, сканеры проекта — `check` пакета их не видит). Корневые конфиги и
+ * файлы вне пакетов → полный `bun run check`. Только `.md` → пропуск. Красный гейт — exit 2 и хвост
  * вывода в stderr (так Claude Code возвращает ошибку субагенту). Правка
  * `state`, репозиториев и снимков — подсказка про `dmg-data-keeper`.
  * Пакеты проверяются не больше `AGENT_GATE_JOBS` одновременно (по умолчанию
@@ -38,8 +39,13 @@ export interface RunOutput {
   output: string;
 }
 
-/** Запуск `bun run check` в каталоге `cwd` относительно корня */
-export type Runner = (cwd: string) => Promise<RunOutput>;
+/** Проверка гейта: `bun run <script>` в каталоге `dir` относительно корня */
+export interface GateJob {
+  dir: string;
+  script: 'check' | 'arch:check';
+}
+
+export type Runner = (job: GateJob) => Promise<RunOutput>;
 
 export interface GateResult {
   code: 0 | 2;
@@ -151,22 +157,27 @@ export async function runGate(
     };
   }
 
-  const dirs = plan.kind === 'full' ? ['.'] : plan.dirs;
+  const all: GateJob[] =
+    plan.kind === 'full'
+      ? [{ dir: '.', script: 'check' }]
+      : [
+          ...plan.dirs.map((dir): GateJob => ({ dir, script: 'check' })),
+          { dir: '.', script: 'arch:check' },
+        ];
   const header =
     plan.kind === 'full'
       ? `agent-gate: полный check (${plan.reason})`
-      : `agent-gate: check в ${dirs.join(', ')}`;
+      : `agent-gate: check в ${plan.dirs.join(', ')} и arch:check`;
 
   const results: ({ dir: string } & RunOutput)[] = [];
-  const queue = [...dirs];
+  const queue = [...all];
   const worker = async () => {
-    for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) {
-      results.push({ dir, ...(await run(dir)) });
+    for (let job = queue.shift(); job !== undefined; job = queue.shift()) {
+      const dir = job.script === 'check' ? job.dir : `${job.dir} ${job.script}`;
+      results.push({ dir, ...(await run(job)) });
     }
   };
-  await Promise.all(
-    Array.from({ length: Math.min(jobs, dirs.length) }, worker),
-  );
+  await Promise.all(Array.from({ length: Math.min(jobs, all.length) }, worker));
   const failed = results.filter((r) => !r.ok);
   if (failed.length === 0) {
     return { code: 0, stdout: `${header} — зелёный`, stderr: '' };
@@ -261,7 +272,7 @@ if (import.meta.main) {
   const plan = planGate(paths, await loadWorkspaces(root));
   const result = await runGate(
     plan,
-    (dir) => exec(['bun', 'run', 'check'], join(root, dir)),
+    (job) => exec(['bun', 'run', job.script], join(root, job.dir)),
     gateJobs(process.env),
   );
   if (result.stdout) console.log(result.stdout);

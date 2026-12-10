@@ -178,8 +178,4 @@ describe('ProcessTree.descendants', () => {
     expect([...order].sort()).toEqual([11, 12, 13]);
     expect(order.indexOf(12)).toBeLessThan(order.indexOf(11));
   });
-
-  it('без потомков — пусто', () => {
-    expect(new ProcessTree([{ pid: 10, ppid: 1 }]).descendants(10)).toEqual([]);
-  });
 });

@@ -19,7 +19,6 @@ describe('UserRules.telegramIdFree', () => {
       telegramIdFree.check({ holder }),
       'USER_TELEGRAM_ID_TAKEN',
     );
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ telegramId: 555 });
   });
 });

@@ -4,7 +4,7 @@ import { StreamAr } from './stream/stream.ar';
 import { stored } from './stream/stream.fixture';
 
 // Кого известить об уходе студента: правило пропуска по инициатору и причине
-// ухода (П-16). Пустой ответ — сообщение не нужно никому.
+// ухода. Пустой ответ — сообщение не нужно никому.
 
 const MENTOR = '66666666-6666-4666-8666-666666666666';
 const STUDENT_USER = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
@@ -36,6 +36,7 @@ describe('AbandonmentRecipientsDqs', () => {
   it.each([
     ['self', 'inactivity'],
     ['self', 'by_mentor'],
+    ['mentor', 'voluntary'],
   ] as const)('%s + %s — сообщать некому', (who, cause) => {
     expect(asking(who, cause)).toEqual([]);
   });

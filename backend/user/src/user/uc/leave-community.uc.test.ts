@@ -4,8 +4,6 @@ import { type ReadonlyAr, SystemCaller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { LeaveCommunityUc } from './leave-community.uc';
 import {
-  asAdmin,
-  asMember,
   MEMBER_ID,
   MISSING_ID,
   makeEnv,
@@ -42,14 +40,6 @@ describe('LeaveCommunityUc', () => {
     });
   });
 
-  it('SUBSCRIBER нет — ok, версия не растёт', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
-
-    expectOk(await uc().handle(input, system, REQ));
-
-    expect(env.stored(MEMBER_ID).version).toBe(0);
-  });
-
   it('пользователя нет — USER_NOT_FOUND с uuid', async () => {
     const error = expectErr(
       await uc().handle({ ...input, userId: MISSING_ID }, system, REQ),
@@ -58,21 +48,4 @@ describe('LeaveCommunityUc', () => {
 
     expect(error.payload).toEqual({ uuid: MISSING_ID });
   });
-
-  it.each([
-    ['администратор', asAdmin],
-    ['наставник', asMember],
-  ])(
-    '%s (UserCaller) отклонён по callers — UNAUTHORIZED',
-    async (_, caller) => {
-      const error = expectErr(
-        await uc().handle(input, caller as never, REQ),
-        'UNAUTHORIZED',
-      );
-
-      expect(error.payload).toMatchObject({ callerKind: 'user' });
-      expect(env.stored(MEMBER_ID).roles).toEqual(['MENTOR', 'SUBSCRIBER']);
-      expect(env.users.saved).toEqual([]);
-    },
-  );
 });

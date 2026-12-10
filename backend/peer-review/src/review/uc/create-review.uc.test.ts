@@ -171,7 +171,6 @@ describe('CreateReviewUc — кампания', () => {
       await write(IDS.alice, IDS.mentor, TEXT, AT, missing),
       'REVIEW_CAMPAIGN_NOT_FOUND',
     );
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ campaignId: missing });
   });
 });

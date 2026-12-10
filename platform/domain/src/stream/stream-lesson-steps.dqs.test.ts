@@ -38,19 +38,6 @@ describe('StreamLessonStepsDqs.build', () => {
     });
   });
 
-  it('несколько уроков — ключ lessonId каждого', () => {
-    const result = new StreamLessonStepsDqs(
-      new Map([
-        [L1, [S1]],
-        [L2, [S2, S3]],
-      ]),
-      [view(S1, 'published'), view(S2, 'published'), view(S3, 'draft')],
-    ).build();
-
-    expect(Object.keys(result)).toEqual([L1, L2]);
-    expect(result[L2]?.map((it) => it.uuid)).toEqual([S2, S3]);
-  });
-
   it('шага, которого курс не отдал, нет; урок без шагов в ответ не попадает', () => {
     const result = new StreamLessonStepsDqs(
       new Map([

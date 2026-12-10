@@ -1,4 +1,3 @@
-import { expect } from 'bun:test';
 import {
   GetModulePlaceUcDef,
   GetModuleUcDef,
@@ -175,12 +174,6 @@ export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 /** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
 export const subjectContext = (uuid: string = VIEWER) => ({
   subject: { uuid, hasRole: () => false },
-});
-
-/** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
-export const movedTo = (screen: string, params: Record<string, unknown>) => ({
-  kind: 'moved' as const,
-  address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
 });
 
 /** Запись студента мира — одна на всех, её `uuid` ключ дерева прогресса. */

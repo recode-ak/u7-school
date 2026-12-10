@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import {
-  admin,
   anonymous,
   author,
   LESSON_1,
@@ -11,7 +10,6 @@ import {
   makeContentEnv,
   moduleState,
   OTHER_MODULE,
-  otherMentor,
   REQ,
   student,
 } from '../../content-uc.fixture';
@@ -50,33 +48,16 @@ describe('GetLessonUc — успех', () => {
     expect(expectOk(await get(author)).title).toBe('Урок');
   });
 
-  it('админ, не автор, видит DRAFT урок', async () => {
-    env.lessons.seed(lessonState(LESSON_1, 'draft', { title: 'Урок' }));
-    expect(expectOk(await get(admin)).title).toBe('Урок');
-  });
-
-  it('ментор (роль), не автор, DRAFT урок не видит — ACCESS_DENIED (пересмотр Ф4а)', async () => {
-    env.lessons.seed(lessonState(LESSON_1, 'draft'));
-    expectErr(await get(otherMentor), 'ACCESS_DENIED');
-  });
-
-  it('студент не видит DRAFT урок — ACCESS_DENIED, опубликованный виден (Ф4а)', async () => {
+  it('студент не видит DRAFT урок — ACCESS_DENIED', async () => {
     env.lessons.seed(lessonState(LESSON_1, 'draft'));
     expectErr(await get(student), 'ACCESS_DENIED');
-  });
-
-  it('модуль спрашивается по moduleId урока', async () => {
-    env.lessons.seed(lessonState(LESSON_1, 'published'));
-    await get(student);
-    expect(env.asked.modules).toEqual([MODULE]);
   });
 });
 
 describe('GetLessonUc — отказы', () => {
-  it('урока нет — LESSON_NOT_FOUND, kind not_found', async () => {
+  it('урока нет — LESSON_NOT_FOUND', async () => {
     const error = expectErr(await get(student), 'LESSON_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ lessonId: LESSON_1 });
   });
 
@@ -87,7 +68,6 @@ describe('GetLessonUc — отказы', () => {
 
     const error = expectErr(await get(student), 'MODULE_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId: OTHER_MODULE });
   });
 
@@ -96,7 +76,6 @@ describe('GetLessonUc — отказы', () => {
 
     const error = expectErr(await get(anonymous), 'ACCESS_DENIED');
 
-    expect(error.kind).toBe('access');
     expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
   });
 });

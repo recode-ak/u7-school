@@ -1,254 +1,247 @@
-import { afterAll, describe, expect, test } from 'bun:test';
-import { ReviewAr, type ReviewState } from '@u7-scl/domain/peer-review';
+import { describe, expect, test } from 'bun:test';
+import type { ReviewState } from '@u7-scl/domain/peer-review';
+import { ReviewAr } from '@u7-scl/domain/peer-review';
 import { VersionConflict } from 'dmg-core/app';
-import { expectOk, TempDir } from 'dmg-core/testing';
-import { ValiError } from 'valibot';
-import {
-  CAMPAIGN_ID,
-  HOUR,
-  IDS,
-  legacyReview,
-  review,
-  T0,
-} from '../review/review.fixture';
+import { expectOk, RepoContract, testUuid, useTempDir } from 'dmg-core/testing';
+import type { ReviewRepo } from '../review/review.repo';
+import { ReviewRepoFake } from '../review/review.repo.fake';
 import { ReviewJsonRepo } from './review.json-repo';
 
-// Перенос `infra/db/review-json-repo.test.ts` (8) на VersionedRepository
-// + записи без updatedAt и version, строгий разбор, фильтр ReviewFilter.
-// Только временный каталог (данные `data/` не читаются и не пишутся).
-
-const tmpDir = TempDir.create('review-json-repo-');
-afterAll(() => tmpDir.dispose());
-const path = (name: string) => tmpDir.file(name);
-
-const CAMPAIGN_B = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02';
+const SCOPE = '11111111-1111-4111-8111-111111111111';
+const SCOPE2 = '11111111-1111-4111-8111-111111111112';
+const SCOPE3 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb09';
+const ALICE = '22222222-2222-4222-8222-222222222222';
+const BOB = '24444444-4444-4444-8444-444444444444';
+const MENTOR = '33333333-3333-4333-8333-333333333333';
 const AUTHOR2 = 'cccccccc-cccc-4ccc-8ccc-cccccccccc02';
-const R = (n: number) => `11111111-1111-4111-8111-11111111111${n}`;
+const CAMPAIGN_A = '3aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const CAMPAIGN_B = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02';
+const T0 = Date.UTC(2026, 8, 20, 10);
+const TEXT = 'Крепкий напарник по паре, всё получалось.';
+const U1 = testUuid(1);
+const U2 = testUuid(2);
+const U3 = testUuid(3);
+const U4 = testUuid(4);
+const ABSENT = testUuid(9);
 
-/** Новый агрегат через `create` (ещё не записан). */
-function make(over: Partial<ReviewState> = {}): ReviewAr {
-  const s = review({ direction: 'student_student', ...over });
-  return expectOk(
+const sample = (uuid: string) =>
+  expectOk(
     ReviewAr.create(
       {
-        uuid: s.uuid,
-        campaignId: s.campaignId,
-        scopeId: s.scopeId,
-        authorId: s.authorId,
-        direction: s.direction,
-        ...(s.authorOutcome ? { authorOutcome: s.authorOutcome } : {}),
-        recipientId: s.recipientId,
-        text: s.text,
+        uuid,
+        campaignId: CAMPAIGN_A,
+        scopeId: SCOPE,
+        authorId: ALICE,
+        direction: 'student_mentor',
+        authorOutcome: 'completed_passed',
+        // Адресат — uuid отзыва: пара (кампания, автор, адресат) уникальна на
+        // записи, а контракту в одном файле нужны два разных агрегата.
+        recipientId: uuid,
+        text: TEXT,
       },
-      s.createdAt,
+      T0,
     ),
   );
-}
 
-async function repoWith(name: string, rows: unknown[]) {
-  await Bun.write(path(name), JSON.stringify(rows));
-  return new ReviewJsonRepo(path(name));
-}
-
-const uuids = (ars: ReviewAr[]) => ars.map((a) => a.uuid).sort();
-const raw = async (name: string) =>
-  (await Bun.file(path(name)).json()) as ReviewState[];
-
-describe('ReviewJsonRepo: save и поиск', () => {
-  test('save + findByPair/findById: round-trip нового формата (числа)', async () => {
-    const repo = new ReviewJsonRepo(path('roundtrip.json'));
-    const ar = make({ uuid: R(1) });
-    await repo.save(ar);
-
-    expect(
-      (await repo.findByPair(CAMPAIGN_ID, IDS.alice, IDS.mentor))?.snapshot(),
-    ).toEqual(ar.snapshot());
-    expect((await repo.findById(R(1)))?.snapshot()).toEqual(ar.snapshot());
-    expect(
-      await repo.findByPair(CAMPAIGN_ID, IDS.alice, IDS.bob),
-    ).toBeUndefined();
-    expect(await repo.findById(R(2))).toBeUndefined();
-    const [row] = await raw('roundtrip.json');
-    expect(typeof row?.createdAt).toBe('number');
-    expect(typeof row?.updatedAt).toBe('number');
-  });
-
-  test('повторный save той же пары (тот же uuid) — перезапись текста, версия растёт, дубля нет', async () => {
-    const repo = new ReviewJsonRepo(path('overwrite.json'));
-    await repo.save(make({ uuid: R(1) }));
-
-    const loaded = await repo.findById(R(1));
-    if (!loaded) throw new Error('запись не найдена');
-    expectOk(
-      loaded.overwrite('Перезаписанный отзыв после размышлений', T0 + 5 * HOUR),
-    );
-    await repo.save(loaded);
-
-    const stored = await repo.findByPair(CAMPAIGN_ID, IDS.alice, IDS.mentor);
-    expect(stored?.text).toBe('Перезаписанный отзыв после размышлений');
-    expect(stored?.snapshot().version).toBe(1);
-    expect(stored?.snapshot().updatedAt).toBe(T0 + 5 * HOUR);
-    expect(await raw('overwrite.json')).toHaveLength(1);
-  });
-
-  test('дубль пары (кампания, автор, адресат) с другим uuid — VersionConflict, файл не изменён', async () => {
-    const repo = new ReviewJsonRepo(path('unique-pair.json'));
-    await repo.save(make({ uuid: R(1) }));
-    const before = await Bun.file(path('unique-pair.json')).text();
-
-    await expect(repo.save(make({ uuid: R(2) }))).rejects.toBeInstanceOf(
-      VersionConflict,
-    );
-
-    expect(await Bun.file(path('unique-pair.json')).text()).toBe(before);
-  });
-
-  test('findByCampaignAndAuthor: только отзывы автора в кампании', async () => {
-    const repo = await repoWith('by-author.json', [
-      review({ uuid: R(1), recipientId: IDS.mentor }),
-      review({ uuid: R(2), recipientId: IDS.bob }),
-      review({ uuid: R(3), authorId: AUTHOR2 }),
-      review({ uuid: R(4), campaignId: CAMPAIGN_B }),
-    ]);
-    expect(
-      uuids(await repo.findByCampaignAndAuthor(CAMPAIGN_ID, IDS.alice)),
-    ).toEqual([R(1), R(2)]);
-  });
-
-  test('findByScope: все отзывы скоупа', async () => {
-    const repo = await repoWith('by-scope.json', [
-      review({ uuid: R(1) }),
-      review({ uuid: R(3), campaignId: CAMPAIGN_B, recipientId: IDS.bob }),
-      review({ uuid: R(2), scopeId: IDS.scope2, authorId: AUTHOR2 }),
-    ]);
-    expect(uuids(await repo.findByScope(IDS.scope))).toEqual([R(1), R(3)]);
-  });
+const row = (uuid: string, over: Partial<ReviewState> = {}): ReviewState => ({
+  uuid,
+  scopeId: SCOPE,
+  campaignId: CAMPAIGN_A,
+  authorId: ALICE,
+  direction: 'student_mentor',
+  authorOutcome: 'completed_passed',
+  recipientId: MENTOR,
+  text: TEXT,
+  createdAt: T0,
+  updatedAt: T0,
+  version: 0,
+  ...over,
 });
 
-describe('ReviewJsonRepo: findByScopes и фильтр', () => {
-  const rows = () => [
-    review({
-      uuid: R(1),
-      direction: 'student_mentor',
-      recipientId: IDS.mentor,
-    }),
-    review({
-      uuid: R(2),
-      scopeId: IDS.scope2,
-      authorId: AUTHOR2,
-      direction: 'student_student',
-      recipientId: IDS.bob,
-    }),
-    review({
-      uuid: R(3),
-      campaignId: CAMPAIGN_B,
-      direction: 'student_student',
-      recipientId: IDS.bob,
-    }),
-    review({ uuid: R(4), scopeId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb09' }),
-  ];
+const rows = (): ReviewState[] => [
+  row(U1),
+  row(U2, {
+    scopeId: SCOPE2,
+    authorId: AUTHOR2,
+    direction: 'student_student',
+    recipientId: BOB,
+  }),
+  row(U3, {
+    campaignId: CAMPAIGN_B,
+    direction: 'student_student',
+    recipientId: BOB,
+  }),
+  row(U4, { scopeId: SCOPE3 }),
+];
 
-  test('по списку скоупов без фильтра', async () => {
-    const repo = await repoWith('scopes.json', rows());
-    expect(uuids(await repo.findByScopes([IDS.scope, IDS.scope2]))).toEqual([
-      R(1),
-      R(2),
-      R(3),
-    ]);
-  });
-
-  test.each([
-    ['direction', { direction: 'student_student' as const }, [R(2), R(3)]],
-    ['recipientId', { recipientId: IDS.bob }, [R(2), R(3)]],
-    ['campaignId', { campaignId: CAMPAIGN_B }, [R(3)]],
-    [
-      'direction + recipientId + campaignId (И)',
-      {
-        direction: 'student_student' as const,
-        recipientId: IDS.bob,
-        campaignId: CAMPAIGN_ID,
+new RepoContract<ReviewAr, ReviewState, ReviewRepo>({
+  name: 'ReviewJsonRepo',
+  real: (path) => new ReviewJsonRepo(path),
+  fake: () => new ReviewRepoFake(),
+  sample,
+  restore: ReviewAr.restore,
+  queries: [
+    {
+      name: 'findByPair',
+      rows: [
+        row(U1),
+        row(U2, { recipientId: BOB }),
+        row(U3, { authorId: AUTHOR2 }),
+      ],
+      ask: async (repo) => {
+        const ar = await repo.findByPair(CAMPAIGN_A, ALICE, MENTOR);
+        return ar ? [ar] : [];
       },
-      [R(2)],
-    ],
-  ])('фильтр %s', async (_l, filter, expected) => {
-    const repo = await repoWith('scopes-filter.json', rows());
-    expect(
-      uuids(await repo.findByScopes([IDS.scope, IDS.scope2], filter)),
-    ).toEqual(expected);
-  });
+      expect: [U1],
+    },
+    {
+      name: 'findByCampaignAndAuthor',
+      rows: [
+        row(U1),
+        row(U2, { recipientId: BOB }),
+        row(U3, { authorId: AUTHOR2 }),
+        row(U4, { campaignId: CAMPAIGN_B }),
+      ],
+      ask: (repo) => repo.findByCampaignAndAuthor(CAMPAIGN_A, ALICE),
+      expect: [U1, U2],
+      order: 'any',
+    },
+    {
+      name: 'findByScope',
+      rows: [
+        row(U1),
+        row(U2, { scopeId: SCOPE2, authorId: AUTHOR2 }),
+        row(U3, { campaignId: CAMPAIGN_B }),
+      ],
+      ask: (repo) => repo.findByScope(SCOPE),
+      expect: [U1, U3],
+      order: 'any',
+    },
+    {
+      name: 'findByScopes',
+      rows: rows(),
+      ask: (repo) => repo.findByScopes([SCOPE, SCOPE2]),
+      expect: [U1, U2, U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByScopes: direction',
+      rows: rows(),
+      ask: (repo) =>
+        repo.findByScopes([SCOPE, SCOPE2], { direction: 'student_student' }),
+      expect: [U2, U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByScopes: recipientId',
+      rows: rows(),
+      ask: (repo) => repo.findByScopes([SCOPE, SCOPE2], { recipientId: BOB }),
+      expect: [U2, U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByScopes: campaignId',
+      rows: rows(),
+      ask: (repo) =>
+        repo.findByScopes([SCOPE, SCOPE2], { campaignId: CAMPAIGN_B }),
+      expect: [U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByScopes: direction + recipientId + campaignId',
+      rows: rows(),
+      ask: (repo) =>
+        repo.findByScopes([SCOPE, SCOPE2], {
+          direction: 'student_student',
+          recipientId: BOB,
+          campaignId: CAMPAIGN_A,
+        }),
+      expect: [U2],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByScopes: фильтр не расширяет выборку за скоупы',
+      rows: rows(),
+      ask: (repo) => repo.findByScopes([SCOPE], { recipientId: BOB }),
+      expect: [U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByRecipient',
+      rows: rows(),
+      ask: (repo) => repo.findByRecipient(BOB),
+      expect: [U2, U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByRecipient: direction',
+      rows: rows(),
+      ask: (repo) => repo.findByRecipient(BOB, { direction: 'student_mentor' }),
+      expect: [],
+      on: 'real',
+    },
+    {
+      name: 'findByRecipient: campaignId',
+      rows: rows(),
+      ask: (repo) => repo.findByRecipient(BOB, { campaignId: CAMPAIGN_B }),
+      expect: [U3],
+      order: 'any',
+      on: 'real',
+    },
+    {
+      name: 'findByRecipient: другой адресат в фильтре',
+      rows: rows(),
+      ask: (repo) => repo.findByRecipient(BOB, { recipientId: MENTOR }),
+      expect: [],
+      on: 'real',
+    },
+    {
+      name: 'findByRecipient: тот же адресат в фильтре',
+      rows: rows(),
+      ask: (repo) => repo.findByRecipient(BOB, { recipientId: BOB }),
+      expect: [U2, U3],
+      order: 'any',
+      on: 'real',
+    },
+  ],
+}).describe();
 
-  test('фильтр не расширяет выборку за пределы скоупов', async () => {
-    const repo = await repoWith('scopes-narrow.json', rows());
-    expect(
-      uuids(await repo.findByScopes([IDS.scope], { recipientId: IDS.bob })),
-    ).toEqual([R(3)]);
-  });
+// Своё поведение `ReviewJsonRepo`: пару (кампания, автор, адресат) проверяет
+// `write`, набор знает только занятый uuid (С-2).
+describe('ReviewJsonRepo — пара (кампания, автор, адресат) на записи', () => {
+  const dir = useTempDir('review-pair-');
+  const path = () => dir().file('reviews.json');
 
-  test('findByRecipient без фильтра: все отзывы адресату, где бы он ни был адресатом', async () => {
-    const repo = await repoWith('recipient.json', rows());
-    expect(uuids(await repo.findByRecipient(IDS.bob))).toEqual([R(2), R(3)]);
-  });
+  test('дубль пары с другим uuid — VersionConflict, файл не изменён', async () => {
+    const repo = new ReviewJsonRepo(path());
+    const first = sample(U1);
+    await repo.save(first);
+    const before = await Bun.file(path()).text();
 
-  test.each([
-    ['direction', { direction: 'student_mentor' as const }, [] as string[]],
-    ['campaignId', { campaignId: CAMPAIGN_B }, [R(3)]],
-    ['recipientId другой — пусто (И)', { recipientId: IDS.mentor }, []],
-    ['recipientId тот же', { recipientId: IDS.bob }, [R(2), R(3)]],
-  ])('findByRecipient: фильтр %s', async (_l, filter, expected) => {
-    const repo = await repoWith('recipient-filter.json', rows());
-    expect(uuids(await repo.findByRecipient(IDS.bob, filter))).toEqual(
-      expected,
+    const twin = expectOk(
+      ReviewAr.create(
+        {
+          uuid: U2,
+          campaignId: CAMPAIGN_A,
+          scopeId: SCOPE,
+          authorId: ALICE,
+          direction: 'student_mentor',
+          authorOutcome: 'completed_passed',
+          recipientId: first.recipientId,
+          text: TEXT,
+        },
+        T0,
+      ),
     );
-  });
-});
+    await expect(repo.save(twin)).rejects.toBeInstanceOf(VersionConflict);
 
-describe('ReviewJsonRepo: записи без updatedAt и version', () => {
-  test('updatedAt = createdAt, version = 0', async () => {
-    const row = legacyReview();
-    const repo = await repoWith('legacy.json', [row]);
-    const state = (await repo.findById(row.uuid))?.snapshot();
-    expect(state?.createdAt).toBe(Date.UTC(2026, 8, 20, 11));
-    expect(state?.updatedAt).toBe(Date.UTC(2026, 8, 20, 11));
-    expect(state?.version).toBe(0);
-  });
-
-  test('save новой рецензии рядом с записями старого формата не теряет существующие', async () => {
-    const rows = [
-      legacyReview(),
-      legacyReview({ uuid: R(2), authorId: AUTHOR2 }),
-    ];
-    const repo = await repoWith('legacy-save-new.json', rows);
-
-    await repo.save(make({ uuid: R(1), campaignId: CAMPAIGN_B }));
-
-    for (const row of rows) {
-      expect((await repo.findById(row.uuid))?.uuid).toBe(row.uuid);
-    }
-  });
-});
-
-describe('ReviewJsonRepo: невалидная запись (строгий разбор)', () => {
-  test('битая запись — ValiError на чтении и записи, файл не изменён', async () => {
-    const text = JSON.stringify([legacyReview(), { uuid: 'not-a-uuid' }]);
-    await Bun.write(path('broken.json'), text);
-    const repo = new ReviewJsonRepo(path('broken.json'));
-
-    await expect(repo.findByScope(IDS.scope)).rejects.toBeInstanceOf(ValiError);
-    await expect(repo.findByRecipient(IDS.mentor)).rejects.toBeInstanceOf(
-      ValiError,
-    );
-    await expect(repo.save(make({ uuid: R(1) }))).rejects.toBeInstanceOf(
-      ValiError,
-    );
-    expect(await Bun.file(path('broken.json')).text()).toBe(text);
-  });
-
-  test('файла нет — пусто, поиск не падает и файл не создаёт', async () => {
-    const repo = new ReviewJsonRepo(path('absent.json'));
-    expect(await repo.findById(R(1))).toBeUndefined();
-    expect(await repo.findByScope(IDS.scope)).toEqual([]);
-    expect(await repo.findByScopes([IDS.scope])).toEqual([]);
-    expect(await repo.findByRecipient(IDS.mentor)).toEqual([]);
-    expect(await Bun.file(path('absent.json')).exists()).toBe(false);
+    expect(await Bun.file(path()).text()).toBe(before);
   });
 });

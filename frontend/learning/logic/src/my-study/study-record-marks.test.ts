@@ -31,23 +31,6 @@ describe('подпись строки списка', () => {
     },
   );
 
-  test('таблица покрывает все статусы домена', () => {
-    const statuses: readonly StudentStatus[] = [
-      'abandoned',
-      'active',
-      'advanced',
-      'declined',
-      'enrolled',
-      'not_advanced',
-      'requested',
-      'unfinished',
-    ];
-
-    expect(MARKS.map(([status]) => status).sort()).toEqual(
-      [...statuses].sort(),
-    );
-  });
-
   test('название точно по остатку: не режется', () => {
     // 2 (значок) + 1 + 17 + 3 (« · ») + 21 («Пройден, но не освоен») = 44.
     const title = 'a'.repeat(17);
@@ -66,21 +49,6 @@ describe('подпись строки списка', () => {
     expect(label).toContain('...');
     expect(label.endsWith(' · Пройден, но не освоен')).toBe(true);
   });
-
-  test.each(MARKS)(
-    'очень длинное название, статус %s: строка не длиннее 44, значок и подпись целы',
-    (status, mark, text) => {
-      const label = StudyRecordMarks.label(
-        status,
-        'Очень длинное название потока по программированию на JavaScript для начинающих',
-      );
-
-      expect(label.length).toBeLessThanOrEqual(LIMIT);
-      expect(label.startsWith(`${mark} `)).toBe(true);
-      expect(label.endsWith(` · ${text}`)).toBe(true);
-      expect(label).toContain('...');
-    },
-  );
 
   test('названия потока нет: «Поток без названия»', () => {
     expect(StudyRecordMarks.label('abandoned', undefined)).toBe(

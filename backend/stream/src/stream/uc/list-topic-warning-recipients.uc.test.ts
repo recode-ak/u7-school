@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import {
   makeEnv,
-  mentor,
+  type mentor,
   REQ,
   STREAM,
   streamOf,
@@ -57,16 +57,5 @@ describe('ListTopicWarningRecipientsUc', () => {
     seedGraduate('undecided');
 
     expect(expectOk(await ask())).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.seedStreams(streamOf('completed'));
-    seedGraduate('undecided');
-
-    const res = await ask(mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

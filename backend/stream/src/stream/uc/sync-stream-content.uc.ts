@@ -27,8 +27,8 @@ type Fetched = { readonly snapshot: ContentSnapshot };
 type Input = ParsedInputOf<typeof SyncStreamContentUcDef>;
 
 /**
- * Обновление контента потока (F-80). Студенты регистрируются раньше потока
- * (ФР-8а), поток — только если изменился: повтор после сбоя ничего не пишет.
+ * Обновление контента потока (F-80). Студенты регистрируются раньше
+ * потока, поток — только если изменился: повтор после сбоя ничего не пишет.
  */
 export class SyncStreamContentUc extends UseCaseFromDef<
   typeof SyncStreamContentUcDef,

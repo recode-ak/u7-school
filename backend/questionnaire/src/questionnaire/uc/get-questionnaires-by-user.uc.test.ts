@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { type Caller, GuestCaller } from 'dmg-core';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GetQuestionnairesByUserUc } from './get-questionnaires-by-user.uc';
@@ -55,9 +55,5 @@ describe('GetQuestionnairesByUserUc', () => {
 
   it('чужой человек — ACCESS_DENIED, список чужих анкет не отдан', async () => {
     expectErr(await run(outsider), 'ACCESS_DENIED');
-  });
-
-  it('гость — UNAUTHORIZED', async () => {
-    expectErr(await run(new GuestCaller()), 'UNAUTHORIZED');
   });
 });

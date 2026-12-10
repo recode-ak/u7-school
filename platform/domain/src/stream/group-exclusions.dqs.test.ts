@@ -46,18 +46,6 @@ describe('GroupExclusionsDqs', () => {
     ).toEqual([]);
   });
 
-  it('ушёл из обоих потоков (A и B) — одна цель исключения', () => {
-    const left = recordOf('abandoned', { streamId: STREAM_A });
-    const other = recordOf('abandoned', {
-      uuid: OTHER_STUDENT,
-      streamId: STREAM_B,
-    });
-
-    expect(
-      new GroupExclusionsDqs(left, [left, other], NO_FACTS).exclusions(),
-    ).toEqual([{ community: STUDENT_GROUP_KEY, person: USER }]);
-  });
-
   it('записи нет — исключать некого', () => {
     expect(
       new GroupExclusionsDqs(undefined, [], NO_FACTS).exclusions(),

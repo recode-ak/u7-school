@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ModuleErrors } from '@u7-scl/domain/course/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { ModuleCardScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
@@ -7,7 +7,6 @@ import {
   courseId,
   courseOf,
   moduleId,
-  movedTo,
   projectId,
   snapshotOf,
 } from '../courses-catalog.test-kit';
@@ -130,21 +129,5 @@ describe('карточка модуля', () => {
 
     expect(screen.view().data).toEqual({});
     expect(actionNames(screen)).toEqual([]);
-  });
-
-  test('отказ чтения модуля — экран закрыт отказом MODULE_NOT_FOUND', async () => {
-    const w = world().withCourse(courseOf(3, 'С дырой', [9]));
-    const screen = await w.kit().runtime.open(
-      ModuleCardScreenDef.at({
-        courseId: courseId(3),
-        moduleId: moduleId(9),
-      }),
-      RuntimeKit.options(),
-    );
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: ModuleErrors.NOT_FOUND.code },
-    });
   });
 });

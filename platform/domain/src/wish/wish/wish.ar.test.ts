@@ -2,11 +2,10 @@ import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import coursePools from './pools/course.json';
 import { findCoursePool } from './pools/course-pool';
-import { WishAr, WishArDef } from './wish.ar';
+import { WishAr } from './wish.ar';
 import { WishEvents } from './wish.events';
 import {
   stored,
-  T0,
   T1,
   COURSE_TARGET as target,
   USER,
@@ -15,23 +14,6 @@ import {
 import type { WishStatus, WishTargetVo } from './wish.state';
 
 const restore = (status: WishStatus) => WishAr.restore(stored(status));
-
-describe('WishAr.create', () => {
-  it.each(['expressed', 'pending'] as const)(
-    'новое желание в статусе %s, без событий',
-    (status) => {
-      const ar = expectOk(
-        WishAr.create({ uuid: WISH, userId: USER, target, status }, T1),
-      );
-      expect(ar.snapshot()).toEqual({
-        ...stored(status),
-        createdAt: T1,
-        updatedAt: T1,
-      });
-      expect(ar.pullEvents()).toEqual([]);
-    },
-  );
-});
 
 const POOLED = Object.keys(coursePools)[0] as string;
 
@@ -97,18 +79,6 @@ describe('WishAr.createForModule', () => {
 });
 
 describe('WishAr.questionnaire / outcome — вопросы из state', () => {
-  it('после restore pending-желание курса с пулом снова даёт анкету', () => {
-    const wish = expectOk(
-      WishAr.createForCourse(
-        { uuid: WISH, userId: USER, courseId: POOLED },
-        T1,
-      ),
-    );
-    const restored = WishAr.restore(wish.snapshot());
-    expect(restored.questionnaire()?.owner).toEqual({ courseId: POOLED });
-    expect(restored.outcome()).toBe('questionnaire');
-  });
-
   it('не pending — анкеты нет, outcome instant', () => {
     const confirmed = WishAr.restore({
       ...stored('confirmed'),
@@ -116,22 +86,6 @@ describe('WishAr.questionnaire / outcome — вопросы из state', () => {
     });
     expect(confirmed.questionnaire()).toBeUndefined();
     expect(confirmed.outcome()).toBe('instant');
-  });
-
-  it('pending module-желания — анкеты нет', () => {
-    const wish = expectOk(
-      WishAr.create(
-        {
-          uuid: WISH,
-          userId: USER,
-          target: { kind: 'module', moduleId: crypto.randomUUID() },
-          status: 'pending',
-        },
-        T1,
-      ),
-    );
-    expect(wish.questionnaire()).toBeUndefined();
-    expect(wish.outcome()).toBe('instant');
   });
 });
 
@@ -152,6 +106,8 @@ function expectMoved(
   expect(ar.pullEvents()).toEqual(events);
 }
 
+// Отказ по статусу у перехода Def — одна строка (ловит метод в обход
+// `transition`); таблицу `rejects` держат тип и снимок `docs/state` (TST-01).
 describe('WishAr.confirm', () => {
   it('pending → confirmed, событие confirmed', () => {
     const ar = restore('pending');
@@ -161,7 +117,7 @@ describe('WishAr.confirm', () => {
     ]);
   });
 
-  it('module-желание в pending — WISH_NOT_CONFIRMABLE, без событий', () => {
+  it('module-желание в pending — canConfirm false и WISH_NOT_CONFIRMABLE, без событий', () => {
     const module: WishTargetVo = { kind: 'module', moduleId: target.courseId };
     const pending = { ...stored('pending'), target: module };
     const ar = WishAr.restore(pending);
@@ -171,16 +127,10 @@ describe('WishAr.confirm', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it.each([
-    'expressed',
-    'confirmed',
-    'cancelled',
-    'abandoned',
-    'fulfilled',
-  ] as const)('из %s — WISH_NOT_CONFIRMABLE', (status) => {
-    const ar = restore(status);
+  it('из expressed — WISH_NOT_CONFIRMABLE, без изменений и событий', () => {
+    const ar = restore('expressed');
     expectErr(ar.confirm(T1), 'WISH_NOT_CONFIRMABLE');
-    expect(ar.snapshot()).toEqual(stored(status));
+    expect(ar.snapshot()).toEqual(stored('expressed'));
     expect(ar.pullEvents()).toEqual([]);
   });
 });
@@ -192,49 +142,40 @@ describe('WishAr.abandon', () => {
     expectMoved(ar, 'abandoned');
   });
 
-  it.each([
-    'expressed',
-    'confirmed',
-    'cancelled',
-    'abandoned',
-    'fulfilled',
-  ] as const)('из %s — WISH_NOT_ABANDONABLE', (status) => {
-    expectErr(restore(status).abandon(T1), 'WISH_NOT_ABANDONABLE');
+  it('из expressed — WISH_NOT_ABANDONABLE', () => {
+    expectErr(restore('expressed').abandon(T1), 'WISH_NOT_ABANDONABLE');
   });
 });
 
 describe('WishAr.cancel', () => {
-  it.each(['expressed', 'confirmed'] as const)('%s → cancelled', (status) => {
-    const ar = restore(status);
+  it('expressed → cancelled', () => {
+    const ar = restore('expressed');
     expectOk(ar.cancel(T1));
     expectMoved(ar, 'cancelled');
   });
 
-  it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
-    'из %s — WISH_NOT_CANCELLABLE',
-    (status) => {
-      expectErr(restore(status).cancel(T1), 'WISH_NOT_CANCELLABLE');
-    },
-  );
+  it('из pending — WISH_NOT_CANCELLABLE', () => {
+    expectErr(restore('pending').cancel(T1), 'WISH_NOT_CANCELLABLE');
+  });
 });
 
 describe('WishAr.fulfill', () => {
-  it.each(['expressed', 'confirmed'] as const)('%s → fulfilled', (status) => {
-    const ar = restore(status);
+  it('expressed → fulfilled', () => {
+    const ar = restore('expressed');
     expectOk(ar.fulfill(T1));
     expectMoved(ar, 'fulfilled');
   });
 
-  it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
-    'из %s — WISH_NOT_FULFILLABLE',
-    (status) => {
-      expectErr(restore(status).fulfill(T1), 'WISH_NOT_FULFILLABLE');
-    },
-  );
+  it('из pending — WISH_NOT_FULFILLABLE', () => {
+    expectErr(restore('pending').fulfill(T1), 'WISH_NOT_FULFILLABLE');
+  });
 });
 
+// `invite` — не переход Def: страж `canInvite` самописный, его таблица
+// статусов живёт только здесь — успех и отказ по каждому статусу.
 describe('WishAr.invite — приглашение на поток', () => {
   const STREAM = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+  const OTHER_STREAM = '1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9';
   const moduleId = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
   const to = { streamId: STREAM, telegramId: 42 };
   const forModule = (status: WishStatus) =>
@@ -277,6 +218,23 @@ describe('WishAr.invite — приглашение на поток', () => {
     ]);
   });
 
+  it('приглашение на второй поток дописывает к первому', () => {
+    const ar = WishAr.restore(
+      stored('expressed', { invitedStreamIds: [OTHER_STREAM] }),
+    );
+    expectOk(ar.invite(T1, to));
+    expect(ar.snapshot().invitedStreamIds).toEqual([OTHER_STREAM, STREAM]);
+  });
+
+  it('повторное приглашение на тот же поток — WISH_ALREADY_INVITED, события нет', () => {
+    const ar = WishAr.restore(
+      stored('expressed', { invitedStreamIds: [STREAM] }),
+    );
+    expectErr(ar.invite(T1, to), 'WISH_ALREADY_INVITED');
+    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.snapshot().invitedStreamIds).toEqual([STREAM]);
+  });
+
   it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
     'из %s — WISH_NOT_INVITABLE, без событий и изменений',
     (status) => {
@@ -288,36 +246,17 @@ describe('WishAr.invite — приглашение на поток', () => {
   );
 });
 
-describe('WishAr.invitationTargets / isInvitedBy — приглашение на поток', () => {
+describe('WishAr.isInvitedBy — совпадение цели с набором', () => {
   const moduleId = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
   const forModule = (status: WishStatus) =>
     WishAr.restore({ ...stored(status), target: { kind: 'module', moduleId } });
   const none = { courseIds: [], moduleIds: [] };
   const matched = { courseIds: [target.courseId], moduleIds: [moduleId] };
 
-  it.each(['expressed', 'confirmed'] as const)(
-    'приглашаемое (%s) спрашивает о своей цели: курс или модуль',
-    (status) => {
-      expect(restore(status).invitationTargets()).toEqual({
-        courseIds: [target.courseId],
-        moduleIds: [],
-      });
-      expect(forModule(status).invitationTargets()).toEqual({
-        courseIds: [],
-        moduleIds: [moduleId],
-      });
-    },
-  );
-
-  it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
-    'неприглашаемое (%s) ни о чём не спрашивает и не приглашается',
-    (status) => {
-      expect(restore(status).invitationTargets()).toEqual(none);
-      expect(forModule(status).invitationTargets()).toEqual(none);
-      expect(restore(status).isInvitedBy(matched)).toBe(false);
-      expect(forModule(status).isInvitedBy(matched)).toBe(false);
-    },
-  );
+  it('неприглашаемое (pending) не приглашается, даже если цель совпала', () => {
+    expect(restore('pending').isInvitedBy(matched)).toBe(false);
+    expect(forModule('pending').isInvitedBy(matched)).toBe(false);
+  });
 
   it('приглашается, если цель среди совпавших; вид цели важен', () => {
     expect(restore('expressed').isInvitedBy(matched)).toBe(true);
@@ -329,99 +268,22 @@ describe('WishAr.invitationTargets / isInvitedBy — приглашение на
   });
 });
 
-describe('предикаты переходов — совпадают с from в Def', () => {
-  const statuses = Object.keys(WishArDef.statuses) as WishStatus[];
-  const cases = [
-    ['canConfirm', ['pending']],
-    ['canAbandon', ['pending']],
-    ['canCancel', ['expressed', 'confirmed']],
-    ['canFulfill', ['expressed', 'confirmed']],
-    ['canInvite', ['expressed', 'confirmed']],
-  ] as const;
-
-  it.each(cases)('%s — только %p', (predicate, allowed) => {
-    for (const status of statuses) {
-      expect(restore(status)[predicate]()).toBe(
-        (allowed as readonly WishStatus[]).includes(status),
-      );
-    }
-  });
-});
-
-describe('вопросы к желанию', () => {
-  it('статус не читается снаружи — только вопросы и alreadyExists (D-39)', () => {
-    expect('status' in restore('expressed')).toBe(false);
-  });
-});
-
-describe('WishAr.fulfillmentTargets / isFulfilledBy — реализация зачислением', () => {
+describe('WishAr.isFulfilledBy — вид цели', () => {
   const moduleId = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
   const forModule = (status: WishStatus) =>
     WishAr.restore({ ...stored(status), target: { kind: 'module', moduleId } });
-  const none = { courseIds: [], moduleIds: [] };
-  const enrolled = { courseIds: [target.courseId], moduleIds: [moduleId] };
-
-  it.each(['expressed', 'confirmed'] as const)(
-    'реализуемое (%s) спрашивает о своей цели: курс или модуль',
-    (status) => {
-      expect(restore(status).fulfillmentTargets()).toEqual({
-        courseIds: [target.courseId],
-        moduleIds: [],
-      });
-      expect(forModule(status).fulfillmentTargets()).toEqual({
-        courseIds: [],
-        moduleIds: [moduleId],
-      });
-    },
-  );
-
-  it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
-    'нереализуемое (%s) ни о чём не спрашивает',
-    (status) => {
-      expect(restore(status).fulfillmentTargets()).toEqual(none);
-      expect(forModule(status).fulfillmentTargets()).toEqual(none);
-    },
-  );
-
-  it.each(['expressed', 'confirmed'] as const)(
-    'реализуемое (%s) — реализовано, если его цель среди целей зачисления',
-    (status) => {
-      expect(restore(status).isFulfilledBy(enrolled)).toBe(true);
-      expect(forModule(status).isFulfilledBy(enrolled)).toBe(true);
-    },
-  );
-
-  it('цели нет среди целей зачисления — не реализовано', () => {
-    expect(restore('expressed').isFulfilledBy(none)).toBe(false);
-    expect(forModule('expressed').isFulfilledBy(none)).toBe(false);
-  });
 
   it('вид цели важен: id курса среди модулей не реализует желание на курс', () => {
     const swapped = { courseIds: [moduleId], moduleIds: [target.courseId] };
     expect(restore('expressed').isFulfilledBy(swapped)).toBe(false);
     expect(forModule('expressed').isFulfilledBy(swapped)).toBe(false);
   });
-
-  it.each(['pending', 'cancelled', 'abandoned', 'fulfilled'] as const)(
-    'нереализуемое (%s) — не реализовано даже при совпадении цели (идемпотентность)',
-    (status) => {
-      expect(restore(status).isFulfilledBy(enrolled)).toBe(false);
-      expect(forModule(status).isFulfilledBy(enrolled)).toBe(false);
-    },
-  );
 });
 
 describe('WishAr.isCreatedAfter — порядок создания', () => {
-  const at = (createdAt: number) =>
-    WishAr.restore({
-      ...stored('cancelled'),
-      uuid: crypto.randomUUID(),
-      createdAt,
-    });
-
-  it('позже — да, раньше и одновременно — нет', () => {
-    expect(at(T1).isCreatedAfter(at(T0))).toBe(true);
-    expect(at(T0).isCreatedAfter(at(T1))).toBe(false);
-    expect(at(T0).isCreatedAfter(at(T0))).toBe(false);
+  it('созданное одновременно — не «позже» (на равенстве первое остаётся последним)', () => {
+    const a = WishAr.restore(stored('expressed', { createdAt: T1 }));
+    const b = WishAr.restore(stored('expressed', { createdAt: T1 }));
+    expect(a.isCreatedAfter(b)).toBe(false);
   });
 });

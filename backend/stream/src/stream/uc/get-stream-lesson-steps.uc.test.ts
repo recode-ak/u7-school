@@ -1,14 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { GetSnapshotStepsUcDef } from '@u7-scl/domain/course/contract';
-import {
-  GetStreamLessonStepsUcDef,
-  StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { type Caller, ok } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import {
-  admin,
   makeEnv,
   mentor,
   OTHER_ID,
@@ -83,31 +79,11 @@ describe('GetStreamLessonStepsUc', () => {
     ]);
   });
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
-    'студент со статусом записи %s получает описания всех шагов',
-    async (status) => {
-      env.seedStudents(studentState(status, { steps: [] }));
+  // Исход записи (`isMember`) в `StreamPolicy.canReadContent` домена не проверен.
+  it('студент с записью abandoned получает описания всех шагов', async () => {
+    env.seedStudents(studentState('abandoned', { steps: [] }));
 
-      expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
-    },
-  );
-
-  it('студент потока: все шаги урока из снимка, включая draft и archived, в порядке снимка', async () => {
-    const result = expectOk(await ask([LESSON]));
-
-    expect(result[LESSON]?.map((s) => s.uuid)).toEqual([STEP_1, STEP_2]);
-    expect(result[LESSON]?.[0]).toEqual({
-      uuid: STEP_1,
-      description: 'Описание 33',
-      status: 'draft',
-    });
-    expect(result[LESSON]?.[1]?.status).toBe('archived');
-  });
-
-  it('урок вне снимка в ответе отсутствует', async () => {
-    const result = expectOk(await ask([OUTSIDE_LESSON, LESSON]));
-
-    expect(Object.keys(result)).toEqual([LESSON]);
+    expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
   });
 
   it('курс спрашивается одним запросом по stepIds запрошенных уроков', async () => {
@@ -119,60 +95,11 @@ describe('GetStreamLessonStepsUc', () => {
     });
   });
 
-  it.each([
-    ['ментор потока', mentor],
-    ['администратор', admin],
-  ])('%s видит шаги', async (_, caller) => {
-    expect(expectOk(await ask([LESSON], caller))[LESSON]).toHaveLength(2);
+  it('ментор потока без записи студента видит шаги', async () => {
+    expect(expectOk(await ask([LESSON], mentor))[LESSON]).toHaveLength(2);
   });
 
-  it('пользователь без записи в потоке — ACCESS_DENIED, курс не спрашивается', async () => {
-    expectErr(await ask([LESSON], stranger), 'ACCESS_DENIED');
-    expect(env.course.received).toEqual([]);
-  });
-
-  it.each(['requested', 'declined'] as const)(
-    'запись %s в этом потоке — ACCESS_DENIED (canReadContent), курс не спрашивается',
-    async (status) => {
-      env.seedStudents(studentState(status, { steps: [] }));
-
-      expectErr(await ask([LESSON]), 'ACCESS_DENIED');
-      expect(env.course.received).toEqual([]);
-    },
-  );
-
-  it('одобренный со старой отклонённой записью в том же потоке — доступ, в каком бы порядке записи ни отдал репозиторий', async () => {
-    const declined = studentState('declined', {
-      uuid: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-    });
-    const approved = studentState('active', {
-      enrolledAt: declined.enrolledAt + 1_000,
-    });
-
-    env.seedStudents(declined, approved);
-    expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
-
-    env.seedStudents(approved, declined);
-    expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
-  });
-
-  it('две живые записи (этот поток и другой) — шаги этого потока отдаются, в любом порядке записей', async () => {
-    const here = studentState('active');
-    const elsewhere = studentState('active', {
-      uuid: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
-      streamId: OTHER_STREAM,
-    });
-
-    for (const rows of [
-      [here, elsewhere],
-      [elsewhere, here],
-    ]) {
-      env.seedStudents(...rows);
-      expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
-    }
-  });
-
-  it('живая запись только в другом потоке — ACCESS_DENIED, курс не спрашивается', async () => {
+  it('живая запись вызывающего только в другом потоке — ACCESS_DENIED, курс не спрашивается', async () => {
     env.seedStudents(
       studentState('active', {
         uuid: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
@@ -189,10 +116,5 @@ describe('GetStreamLessonStepsUc', () => {
     const other = '99999999-9999-4999-8999-999999999999';
 
     expectErr(await ask([LESSON], owner, other), 'STREAM_NOT_FOUND');
-  });
-
-  it('Def: query только для пользователя', () => {
-    expect(GetStreamLessonStepsUcDef.type).toBe('query');
-    expect(GetStreamLessonStepsUcDef.callers).toEqual(['user']);
   });
 });

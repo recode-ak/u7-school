@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { StudentState } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import {
@@ -61,23 +60,19 @@ describe('ActivateStreamUc — запуск студентов (StreamLaunchDcs,
     expect(env.students.saved).toHaveLength(1);
   });
 
-  const noFirstStep: [string, StudentState[]][] = [
-    ['студент enrolled в стенде', [studentState('enrolled')]],
-    ['студентов нет', []],
-  ];
+  // Одна ветка DCS «первого шага нет» (`stream-launch.dcs.test.ts`);
+  // студенты без шагов запуском не трогаются.
+  it('первого шага нет — поток активен, студенты не записаны', async () => {
+    env.seedStreams(streamOf('enrollment', { contentSnapshot: [] }));
+    env.seedStudents(studentState('enrolled'));
 
-  it.each(noFirstStep)(
-    'первого шага нет — поток активен, студенты не записаны (%s)',
-    async (_, students) => {
-      env.seedStreams(streamOf('enrollment', { contentSnapshot: [] }));
-      env.seedStudents(...students);
-      expectOk(await run());
-      expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
-        'active',
-      );
-      expect(env.students.saved).toEqual([]);
-    },
-  );
+    expectOk(await run());
+
+    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
+      'active',
+    );
+    expect(env.students.saved).toEqual([]);
+  });
 });
 
 describe('CompleteStreamUc — студенты из StudentRepo', () => {
@@ -85,22 +80,6 @@ describe('CompleteStreamUc — студенты из StudentRepo', () => {
     new CompleteStreamUc(env.deps, StreamModuleDef).handle(input, mentor, REQ);
 
   beforeEach(() => env.seedStreams(streamOf('active')));
-
-  it('все студенты с исходом — поток завершён', async () => {
-    env.seedStudents(
-      studentState('abandoned'),
-      studentState('advanced', { uuid: S2, userId: U2 }),
-    );
-    expectOk(await run());
-    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
-      'completed',
-    );
-  });
-
-  it('студентов нет — завершён', async () => {
-    env.seedStudents();
-    expectOk(await run());
-  });
 
   it('студент active блокирует: STREAM_STUDENTS_IN_PROGRESS со списком { userId, status }', async () => {
     env.seedStudents(
@@ -136,17 +115,6 @@ describe('CompleteStreamUc — заявки в идущий поток', () => {
     });
     expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
       'active',
-    );
-  });
-
-  // Сам переход заявки в `declined` через UC — в `decline-enrollment-request.uc.test.ts`.
-  it('заявка отклонена — поток завершается', async () => {
-    env.seedStudents(studentState('declined', { uuid: S2, userId: U2 }));
-
-    expectOk(await complete());
-
-    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
-      'completed',
     );
   });
 });

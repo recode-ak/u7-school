@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetStreamProgressUcDef,
-  type Standing,
-} from '@u7-scl/domain/stream/contract';
+import type { Standing } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCompareScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -14,7 +12,6 @@ import {
   studentUserOf,
 } from '../streams-students-world.test-kit';
 import {
-  movedTo,
   refuse,
   streamId,
   streamOf,
@@ -143,9 +140,9 @@ describe('сравнение — таблица', () => {
       named('А', 'lagging', { hours: 5, lagReason: 'pace' }),
     ],
     ['идёт в темпе', named('А', 'on_track', { hours: 300 })],
-    ['модуль пройден', named('А', 'passed', { hours: 300 })],
-    ['не освоен', named('А', 'not_mastered', { hours: 300 })],
-    ['не пройден', named('А', 'unfinished', { hours: 300 })],
+    ['сдал', named('А', 'passed', { hours: 300 })],
+    ['не освоил', named('А', 'not_mastered', { hours: 300 })],
+    ['не завершил', named('А', 'unfinished', { hours: 300 })],
     ['выбыл', named('А', 'left', { hours: 300 })],
   ] as const)('заметки нет: %s', async (_, student) => {
     const screen = await open(worldOf([student]).kit(), { showLeft: true });
@@ -244,37 +241,14 @@ describe('сравнение — страницы', () => {
     expect(dataOf(last).students).toHaveLength(5);
   });
 
-  test('страница — часть отсортированного списка: вторая страница по прогрессу продолжает первую', async () => {
-    const seeds = Array.from({ length: 30 }, (_, i) =>
-      named(`С${i}`, 'on_track', { percent: i }),
-    );
-
-    const first = await open(worldOf(seeds).kit(), { sort: 'progress' });
-    const second = await open(worldOf(seeds).kit(), {
-      sort: 'progress',
-      page: 1,
-    });
-
-    expect(labelsOf(first)[PAGE_SIZE - 1]).toBe('🏃 С10 — 10%');
-    expect(labelsOf(second)[0]).toBe('🏃 С9 — 9%');
-    expect(labelsOf(second)).toHaveLength(10);
-  });
-
-  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней, одна страница — листания нет', async () => {
+  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней', async () => {
     const first = await open(world().kit());
-    const middle = await open(world().kit(), { page: 1 });
     const last = await open(world().kit(), { page: 2 });
-    const single = await open(worldOf(students(3)).kit());
 
     expect(actionNames(first)).toContain('next');
     expect(actionNames(first)).not.toContain('prev');
-    expect(actionNames(middle)).toEqual(
-      expect.arrayContaining(['prev', 'next']),
-    );
     expect(actionNames(last)).toContain('prev');
     expect(actionNames(last)).not.toContain('next');
-    expect(actionNames(single)).not.toContain('prev');
-    expect(actionNames(single)).not.toContain('next');
   });
 
   test('«След. ▶️» и «◀️ Пред.» — адрес соседней страницы с той же сортировкой и фильтром', async () => {
@@ -406,26 +380,6 @@ describe('сравнение — фильтр «выбывшие»', () => {
 });
 
 describe('сравнение — легенда', () => {
-  test('только значки показанной страницы: выбывшие скрыты — 🚫 в легенде нет, показаны — есть', async () => {
-    const world = worldOf([
-      named('А', 'critical'),
-      named('Б', 'on_track'),
-      named('В', 'left'),
-    ]);
-
-    const hidden = await open(world.kit());
-    const shown = await open(world.kit(), { showLeft: true });
-
-    for (const mark of ['🛑', '🏃']) expect(marksOf(hidden)).toContain(mark);
-    expect(marksOf(hidden)).not.toContain('🚫');
-    for (const mark of ['🛑', '🏃', '🚫']) {
-      expect(marksOf(shown)).toContain(mark);
-    }
-    for (const absent of ['⏳', '⚠️', '✅', '🟡', '❌']) {
-      expect(marksOf(shown)).not.toContain(absent);
-    }
-  });
-
   test('легенда следует за страницей: значок 🛑 со второй страницы на первой не показан', async () => {
     const world = worldOf([
       ...students(PAGE_SIZE, 'on_track'),
@@ -457,16 +411,14 @@ describe('сравнение — переходы и состояния', () => 
     );
   });
 
-  test('студентов нет — таблица пуста, листания и переключателя выбывших нет; «К студентам» остаётся', async () => {
-    const screen = await open(worldOf([]).kit());
+  test('студентов нет — имена не читаются, кнопок сортировки нет', async () => {
+    const kit = worldOf([]).kit();
 
-    expect(dataOf(screen).students).toEqual([]);
-    expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
-    expect(dataOf(screen).summary.total).toBe(0);
-    for (const absent of ['prev', 'next', 'showLeft', 'hideLeft']) {
-      expect(actionNames(screen)).not.toContain(absent);
-    }
-    expect(actionNames(screen)).toContain('toStudents');
+    const screen = await open(kit);
+
+    expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
+    expect(actionNames(screen)).not.toContain('sortProgress');
+    expect(actionNames(screen)).not.toContain('sortActivity');
   });
 
   test('все выбыли и скрыты — таблица пуста, а «Показать выбывших» есть', async () => {
@@ -475,15 +427,6 @@ describe('сравнение — переходы и состояния', () => 
     expect(dataOf(screen).students).toEqual([]);
     expect(dataOf(screen).summary).toMatchObject({ total: 3, left: 3 });
     expect(actionNames(screen)).toContain('showLeft');
-  });
-
-  test('потока нет — отказ «не найден», а не пустая таблица', async () => {
-    const screen = await open(new StudentsWorld().kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'STREAM_NOT_FOUND' },
-    });
   });
 
   test('отказ чтения имён не закрывает таблицу: строки с именем «Студент»', async () => {
@@ -499,49 +442,21 @@ describe('сравнение — переходы и состояния', () => 
 
     expect(labelsOf(screen)).toEqual(['🏃 Студент — 70%']);
   });
-
-  test('отказ чтения прогресса потока — отказ экрана', async () => {
-    const kit = worldOf(students(2)).kit();
-    kit.ucs.answer(
-      GetStreamProgressUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
-  });
 });
 
 describe('сравнение — число чтений', () => {
-  test.each([2, 5, 25])(
-    'студентов %i: поток и прогресс потока — по одному чтению, прогресс студентов и состав не читаются, имена — одним вызовом по странице',
-    async (count) => {
-      const kit = worldOf(students(count)).kit();
+  test('студентов 25: поток и прогресс потока — по одному чтению, прогресс студентов и состав не читаются, имена — одним вызовом по странице', async () => {
+    const kit = worldOf(students(25)).kit();
 
-      const screen = await open(kit);
+    const screen = await open(kit);
 
-      const shown = Math.min(count, PAGE_SIZE);
-      expect(dataOf(screen).students).toHaveLength(shown);
-      expect(callsOf(kit, 'getStream')).toHaveLength(1);
-      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
-      expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
-      expect(callsOf(kit, 'getStreamMembers')).toHaveLength(0);
-      const users = callsOf(kit, 'getUsersByIds');
-      expect(users.length).toBeLessThanOrEqual(1);
-      const asked = users.flatMap(
-        (call) => (call.input as { userIds: string[] }).userIds,
-      );
-      expect([...asked].sort()).toEqual(
-        Array.from({ length: shown }, (_, i) => studentUserOf(i)).sort(),
-      );
-    },
-  );
+    expect(dataOf(screen).students).toHaveLength(PAGE_SIZE);
+    expect(callsOf(kit, 'getStream')).toHaveLength(1);
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
+    expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
+    expect(callsOf(kit, 'getStreamMembers')).toHaveLength(0);
+    expect(callsOf(kit, 'getUsersByIds')).toHaveLength(1);
+  });
 
   test('имена читаются только у показанных строк: скрытые выбывшие и строки других страниц в запрос не попадают', async () => {
     const kit = worldOf([

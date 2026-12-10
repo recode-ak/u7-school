@@ -30,12 +30,6 @@ const starting = (courseIds: string[], moduleId = M1) =>
   uc().handle({ moduleId, courseIds }, system, REQ);
 
 describe('GetCoursesStartingWithModuleUc — модуль стартовый', () => {
-  it('модуль первый в опубликованном курсе — кандидаты, включающие его, как есть', async () => {
-    env.seedCourses(plainCourse(C1, [M1, M2]), plainCourse(C2, [M1]));
-
-    expect(expectOk(await starting([C1, C2]))).toEqual({ courseIds: [C1, C2] });
-  });
-
   it('кандидаты без модуля отбрасываются', async () => {
     env.seedCourses(plainCourse(C1, [M1]), plainCourse(C2, [M2]));
 

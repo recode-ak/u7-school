@@ -17,7 +17,6 @@ import {
 } from '../uc/questionnaire-uc.fixture';
 import { SweepAbandonedQuestionnairesJob } from './sweep-abandoned-questionnaires.job';
 
-// Перенос `api/questionnaire/sweep-abandoned-job.test.ts` и `.stages.test.ts`.
 // Job доменный (D-63): адрес не читает, события — без `telegramId`, по одному на
 // запись в UoW; решение ступени принимает `QuestionnaireAr.sweepIdle`.
 
@@ -63,7 +62,7 @@ describe('SweepAbandonedQuestionnairesJob — отбор', () => {
   });
 });
 
-describe('SweepAbandonedQuestionnairesJob — ступени 3/6/9', () => {
+describe('SweepAbandonedQuestionnairesJob — запись', () => {
   it('9 ч → abandoned, abandonReason timeout, событие reason: timeout', async () => {
     await sweepAt(9);
     expect(env.stored()).toMatchObject({
@@ -75,8 +74,10 @@ describe('SweepAbandonedQuestionnairesJob — ступени 3/6/9', () => {
     ]);
   });
 
-  it('цепочка 3 → 6 → 9 ч по тикам: invite, warning, abandoned', async () => {
-    for (const h of [3, 6, 9]) await sweepAt(h);
-    expect(names()).toEqual(['continueInvite', 'abandonWarning', 'abandoned']);
+  it('повторный прогон на той же ступени — события нет, запись не пишется', async () => {
+    await sweepAt(4);
+    await sweepAt(4);
+    expect(names()).toEqual(['continueInvite']);
+    expect(env.questionnaires.saved).toHaveLength(1);
   });
 });

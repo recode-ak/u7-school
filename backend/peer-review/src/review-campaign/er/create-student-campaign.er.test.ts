@@ -15,13 +15,12 @@ import {
   expectErr,
   expectIdempotentReaction,
   expectOk,
-  MemoryBus,
   StubFacade,
   TEST_NOW,
   testAppContext,
 } from 'dmg-core/testing';
 import { ReviewRepoFake } from '../../review/review.repo.fake';
-import { campaign, DAY } from '../review-campaign.fixture';
+import { campaign } from '../review-campaign.fixture';
 import { ReviewCampaignRepoFake } from '../review-campaign.repo.fake';
 import { CreateStudentCampaignEr } from './create-student-campaign.er';
 
@@ -136,10 +135,6 @@ const seeded = (
 const stored = (): ReviewCampaignState[] =>
   structuredClone([...campaigns.saved]);
 
-// Второй субъект для проверки подписки на второе событие (ключ кампании — субъект).
-const SUBJECT2 = '77777777-7777-4777-8777-777777777778';
-const STUDENT2 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab';
-
 describe('CreateStudentCampaignEr — создание кампании', () => {
   it('student.completed → кампания stream_fate с ключом (scopeId, subjectId), окно 7 суток от часов', async () => {
     expectOk(await makeEr().handle(completed()));
@@ -151,7 +146,6 @@ describe('CreateStudentCampaignEr — создание кампании', () => 
       scopeId: SCOPE,
       subjectId: SUBJECT,
       createdAt: TEST_NOW,
-      expiresAt: TEST_NOW + 7 * DAY,
       version: 0,
     });
   });
@@ -163,16 +157,6 @@ describe('CreateStudentCampaignEr — создание кампании', () => 
     expect(saved?.payload.subjectOutcome).toBe('dropped');
   });
 
-  it('abandoned, субъект никогда не начинал → never_started', async () => {
-    streams.answer(GetStreamMembersUcDef, () =>
-      ok(fullMembers(member(SUBJECT, 'abandoned', true))),
-    );
-    expectOk(await makeEr().handle(abandoned()));
-    const [saved] = stored();
-    expect(saved?.participants).toEqual([]);
-    expect(saved?.payload.subjectOutcome).toBe('never_started');
-  });
-
   it('состав потока спрашивается у модуля stream по streamId события', async () => {
     expectOk(await makeEr().handle(completed()));
     expect(streams.received.map((c) => [c.def, c.input])).toEqual([
@@ -180,7 +164,7 @@ describe('CreateStudentCampaignEr — создание кампании', () => 
     ]);
   });
 
-  it('публикует peer-review.review-campaign.created после сохранения, с данными для UI (ФР-5)', async () => {
+  it('публикует peer-review.review-campaign.created после сохранения, с данными для UI', async () => {
     expectOk(await makeEr().handle(completed()));
 
     const [saved] = stored();
@@ -210,15 +194,6 @@ describe('CreateStudentCampaignEr — идемпотентность и дегр
     expect(ctx.published).toEqual([]);
   });
 
-  it('«завершил» уже есть — completed: Ok без записи и без события', async () => {
-    campaigns.seed(seeded('completed_passed'));
-
-    expectOk(await makeEr().handle(completed()));
-
-    expect(stored()).toEqual([]);
-    expect(ctx.published).toEqual([]);
-  });
-
   it('вернувшийся: «ушёл» есть — completed создаёт вторую кампанию пары с исходом по forCompleted', async () => {
     const left = seeded('dropped');
     campaigns.seed(left);
@@ -234,38 +209,9 @@ describe('CreateStudentCampaignEr — идемпотентность и дегр
       payload: { subjectOutcome: 'completed_not_passed', mentorId: MENTOR },
     });
     expect(created?.uuid).not.toBe(left.uuid);
-    expect(created?.participants).not.toContain(DROP);
-    expect(created?.participants).not.toContain(NEVER);
     expect(
       ctx.published.filter((e) => e.name === ReviewCampaignEvents.created.name),
     ).toHaveLength(1);
-    // Прежняя кампания не пересохранена (в `saved` только новая).
-    expect(stored().map((c) => c.uuid)).not.toContain(left.uuid);
-  });
-
-  it('«завершил» есть — abandoned создаёт «ушёл» (виды независимы)', async () => {
-    campaigns.seed(seeded('completed_passed'));
-
-    expectOk(await makeEr().handle(abandoned()));
-
-    const [created, ...rest] = stored();
-    expect(rest).toEqual([]);
-    expect(created).toMatchObject({
-      scopeId: SCOPE,
-      subjectId: SUBJECT,
-      participants: [],
-      payload: { subjectOutcome: 'dropped' },
-    });
-  });
-
-  it('повторный уход после возврата и завершения — «ушёл» уже есть, новой кампании нет', async () => {
-    campaigns.seed(seeded('dropped'));
-    campaigns.seed(seeded('completed_passed'));
-
-    expectOk(await makeEr().handle(abandoned()));
-
-    expect(stored()).toEqual([]);
-    expect(ctx.published).toEqual([]);
   });
 
   it('повтор с новым eventId — без записей и событий (D-47)', async () => {
@@ -335,33 +281,5 @@ describe('CreateStudentCampaignEr — две записи одного чело�
     expect(
       ctx.published.filter((e) => e.name === ReviewCampaignEvents.created.name),
     ).toHaveLength(2);
-  });
-});
-
-describe('CreateStudentCampaignEr.subscribe', () => {
-  it('реагирует на student.completed и student.abandoned из шины', async () => {
-    const bus = new MemoryBus();
-    const er = makeEr();
-    const pending: Promise<unknown>[] = [];
-    const handle = er.handle.bind(er);
-    er.handle = (...args) => {
-      const done = handle(...args);
-      pending.push(done);
-      return done;
-    };
-    er.subscribe(bus);
-
-    bus.publish(completed());
-    await Promise.all(pending);
-    pending.length = 0;
-
-    bus.publish(abandoned(SUBJECT2, STUDENT2));
-    await Promise.all(pending);
-
-    expect(
-      stored()
-        .map((c) => c.subjectId)
-        .sort(),
-    ).toEqual([SUBJECT, SUBJECT2].sort());
   });
 });

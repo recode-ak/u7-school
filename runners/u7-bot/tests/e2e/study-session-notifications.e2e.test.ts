@@ -11,30 +11,30 @@ import { BotWorld, buttonData } from '../helpers/bot-world';
 import { startSession } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
-// Уведомления занятия на `dmg-ui`: напоминание за 20
-// минут до автозакрытия («Продолжаю», «Завершить занятие», ссылка на хаб) и
-// «занятие закрыто по таймеру» с «Вернуть». Нажатие действия уведомления —
-// одно: ответ-тост (`reply`), сообщение не меняется (D-UI-147); отказ UC —
-// текст ошибки. Время ведут часы мира, обход — `SessionSweepJobDef`.
-// Тексты и права экранов — в `platform/ui` и `frontend/learning`; здесь —
-// проводка событие → сообщение → нажатие → UC.
+// Уведомления занятия на боевой сборке бота; время ведут часы мира, обход —
+// `SessionSweepJobDef`:
+// - Д (напоминание за 20 минут): Job → «Продолжаю» → UC от имени студента —
+//   ответ-тост, напоминание сменилось ответом без кнопок (D-UI-150);
+// - Д («закрыто по таймеру»): Job → «Вернуть» → занятие открыто; затем
+//   «Завершить занятие» прежнего напоминания закрывает его;
+// - Д (отказ действия): «Завершить» уже закрытого занятия — текст ошибки в
+//   ответе и на месте напоминания.
+// Граница: тексты — снимки; кнопки и ссылка на хаб — код уведомлений
+// `frontend/learning`; отказы `SESSION_SUPERSEDED`, `RETURN_EXPIRED` и окно
+// возврата — агрегат студента; чужая кнопка — пакет `dmg-ui`.
 
 const ANDREY_TG = 1003; // студент потока 2
-const MARINA_TG = 1007; // другой человек: чужую кнопку нажать не может
 const MENTOR_TG = 1004;
 const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1'; // «JS Core — Поток 2»
 const STUDENT_ID = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0'; // запись Андрея
 
 const MINUTE = 60_000;
 const IDLE_MINUTES = 60;
-const RETURN_WINDOW_MINUTES = 180;
 
 const CONTINUE = '▶️ Продолжаю';
 const END = '⏹ Завершить занятие';
 const RETURN = '↩️ Я занимался — вернуть';
-const HUB = '🎓 Моя учёба';
 const CONTINUE_REPLY = '▶️ Занятие продолжается. Таймер начался заново.';
-const END_REPLY = '⏹ Занятие завершено. Итог — в «🎓 Моя учёба».';
 const RETURN_REPLY =
   '↩️ Занятие возвращено: перерыв засчитан. Таймер начался заново.';
 
@@ -121,14 +121,6 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
     return { reminder, timedOut: await lineWith(RETURN) };
   };
 
-  test('напоминание за 20 минут: «Продолжаю», «Завершить занятие» и ссылка на хаб', async () => {
-    const reminder = await remind();
-
-    expect(labelsOf(reminder)).toEqual(
-      expect.arrayContaining([CONTINUE, END, HUB]),
-    );
-  });
-
   test('одно нажатие «Продолжаю»: ответ-тост, напоминание сменилось ответом без кнопок (D-UI-150), таймер заново', async () => {
     const reminder = await remind();
     const continuedAt = clock().now();
@@ -143,20 +135,6 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
     expect(labelsOf(after)).toEqual([]);
     expect((await sessionOf()).open?.lastActionAt).toBe(continuedAt);
     expect((await sessionOf()).open?.startedAt).toBe(startedAt);
-  });
-
-  test('«Завершить занятие» из напоминания: занятие закрыто, напоминание сменилось ответом без кнопок', async () => {
-    const reminder = await remind();
-
-    await world
-      .person(ANDREY_TG)
-      .tap(buttonData(reminder, END), reminder.message_id);
-
-    expect(world.lastAnswer()).toBe(END_REPLY);
-    const after = lineById(reminder.message_id);
-    expect(after.text).toBe(END_REPLY);
-    expect(labelsOf(after)).toEqual([]);
-    expect((await sessionOf()).open).toBeUndefined();
   });
 
   test('занятие закрыто таймером: «Вернуть» — одно нажатие, занятие открыто, помечено возвращённым', async () => {
@@ -178,34 +156,6 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
     expect((await sessionOf()).last?.returned).toBe(true);
   });
 
-  test('«Вернуть» после начала нового занятия — отказ «прошлое вернуть нельзя»', async () => {
-    const { timedOut } = await closeByTimer();
-    await startSession(world.app, {
-      studentTelegramId: ANDREY_TG,
-      streamId: STREAM_ID,
-      studentId: STUDENT_ID,
-    });
-
-    await world
-      .person(ANDREY_TG)
-      .tap(buttonData(timedOut, RETURN), timedOut.message_id);
-
-    expect(world.lastAnswer()).toBe(StudentErrors.SESSION_SUPERSEDED.label);
-    expect((await sessionOf()).open?.startedAt).not.toBe(startedAt);
-  });
-
-  test('«Вернуть» после срока (3 часа) — отказ «срок возврата истёк»', async () => {
-    const { timedOut } = await closeByTimer();
-    clock().advance((RETURN_WINDOW_MINUTES + 1) * MINUTE);
-
-    await world
-      .person(ANDREY_TG)
-      .tap(buttonData(timedOut, RETURN), timedOut.message_id);
-
-    expect(world.lastAnswer()).toBe(StudentErrors.RETURN_EXPIRED.label);
-    expect((await sessionOf()).open).toBeUndefined();
-  });
-
   test('«Завершить занятие» из напоминания, когда занятие уже закрыто, — отказ «занятие уже закрыто»', async () => {
     const { reminder } = await closeByTimer();
 
@@ -218,17 +168,5 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
     const after = lineById(reminder.message_id);
     expect(after.text).toBe(StudentErrors.SESSION_NOT_OPEN.label);
     expect(labelsOf(after)).toEqual([]);
-  });
-
-  test('чужая кнопка: человек, не получатель уведомления, занятие не продлевает', async () => {
-    const reminder = await remind();
-    const lastActionAt = (await sessionOf()).open?.lastActionAt;
-    clock().advance(MINUTE);
-
-    await world
-      .person(MARINA_TG)
-      .tap(buttonData(reminder, CONTINUE), reminder.message_id);
-
-    expect((await sessionOf()).open?.lastActionAt).toBe(lastActionAt);
   });
 });

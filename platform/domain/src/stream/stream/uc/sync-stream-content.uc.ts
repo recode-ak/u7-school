@@ -11,7 +11,7 @@ import { StreamPolicy } from '../stream.policy';
 
 /**
  * Обновление контента идущего потока (F-80). Студенты записываются раньше
- * потока (ФР-8а): повтор с тем же списком доводит сбойное обновление до конца.
+ * потока: повтор с тем же списком доводит сбойное обновление до конца.
  */
 export const SyncStreamContentUcDef = UseCaseDef.define({
   name: 'syncStreamContent',

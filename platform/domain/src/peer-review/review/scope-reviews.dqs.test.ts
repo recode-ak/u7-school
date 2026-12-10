@@ -37,21 +37,21 @@ describe('ScopeReviewsDqs.groupByRecipient', () => {
       review('aaaaaaaa-aaaa-4aaa-8aaa-000000000002', {
         recipientId: BOB,
         direction: 'student_student',
-        createdAt: H(12),
+        createdAt: H(13),
       }),
       review('aaaaaaaa-aaaa-4aaa-8aaa-000000000003', {
         recipientId: BOB,
         direction: 'mentor_student',
         authorId: MENTOR,
         authorOutcome: undefined,
-        createdAt: H(10),
+        createdAt: H(12),
       }),
     ]).groupByRecipient();
 
     // порядок групп — по первому появлению ПОСЛЕ сортировки по createdAt
-    expect(groups.map((g) => g.recipientId)).toEqual([BOB, MENTOR]);
-    const bob = groups[0]!;
-    expect(bob.reviews.map((r) => r.createdAt)).toEqual([H(10), H(12)]);
+    expect(groups.map((g) => g.recipientId)).toEqual([MENTOR, BOB]);
+    const bob = groups[1]!;
+    expect(bob.reviews.map((r) => r.createdAt)).toEqual([H(12), H(13)]);
     expect(bob.reviews[0]).toMatchObject({
       reviewId: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000003',
       direction: 'mentor_student',

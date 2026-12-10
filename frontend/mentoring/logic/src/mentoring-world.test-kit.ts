@@ -1,4 +1,3 @@
-import { expect } from 'bun:test';
 import {
   GetMyCampaignsUcDef,
   type MyCampaignCard,
@@ -134,29 +133,6 @@ export const subjectContext = (
     isSchoolOrganizer: () => roles.organizer === true,
     isAdmin: () => roles.admin === true,
   },
-});
-
-/** Живая кампания отзывов, как её отдаёт `getMyCampaigns`: роль и число адресатов. */
-export const campaignOf = (
-  myRole: MyCampaignCard['myRole'],
-  total: number,
-  n = 1,
-): MyCampaignCard => ({
-  campaignId: `00000000-0000-4000-8000-0000000c${String(n).padStart(4, '0')}`,
-  context: 'stream_fate',
-  scopeId: streamId(1),
-  subjectId: STUDENT_USER,
-  myRole,
-  expiresAt: Date.UTC(2026, 11, 20, 8),
-  subjectOutcome: 'completed_passed',
-  daysLeft: 7,
-  progress: { done: 0, total },
-});
-
-/** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
-export const movedTo = (screen: string, params: Record<string, unknown>) => ({
-  kind: 'moved' as const,
-  address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
 });
 
 /** Запись студента мира: статус домена; запись всегда в потоке `n` (по умолчанию первом). */

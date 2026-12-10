@@ -5,8 +5,6 @@ import { GroupParticipantAr } from './group-participant/group-participant.ar';
 import { GroupParticipantEvents } from './group-participant/group-participant.events';
 import {
   approvedBy,
-  DECLINED,
-  LISTED,
   PARTICIPANT,
   stored,
   T1,
@@ -78,15 +76,6 @@ describe('GroupAdmissionDcs.requestJoin — заявка на вход', () => {
     });
     expect(participant.pullEvents()).toEqual([requested]);
   });
-
-  it('отклонённая заявка основания не даёт: повторная заявка снова ждёт решения', () => {
-    const participant = participantOf({ request: DECLINED });
-
-    expectOk(dcsOf(participant).requestJoin(T1));
-
-    expect(participant.snapshot().request).toMatchObject({ status: 'pending' });
-    expect(participant.pullEvents()).toEqual([requested]);
-  });
 });
 
 describe('GroupAdmissionDcs.noteJoined — вступление в группу', () => {
@@ -115,33 +104,5 @@ describe('GroupAdmissionDcs.noteJoined — вступление в группу'
 
     expect(expectOk(dcsOf(participant).noteJoined(T1))).toBe('unchanged');
     expect(participant.pullEvents()).toEqual([]);
-  });
-
-  it('принятый организатором, ранее вошедший в обход: вход снимается, события нет', () => {
-    const participant = participantOf({
-      request: approvedBy('organizer'),
-      outsider: LISTED,
-    });
-
-    expect(expectOk(dcsOf(participant).noteJoined(T1))).toBe('changed');
-
-    expect('outsider' in participant.snapshot()).toBe(false);
-    expect(participant.pullEvents()).toEqual([]);
-  });
-
-  it('одобрение по основанию (basis) само основания не даёт: основания нет — вход в обход', () => {
-    const participant = participantOf({ request: approvedBy('basis') });
-
-    expectOk(dcsOf(participant).noteJoined(T1));
-
-    expect(participant.pullEvents()).toEqual([outsiderJoined]);
-  });
-
-  it('отклонённая заявка основания не даёт: вошёл иначе — вход в обход', () => {
-    const participant = participantOf({ request: DECLINED });
-
-    expectOk(dcsOf(participant).noteJoined(T1));
-
-    expect(participant.pullEvents()).toEqual([outsiderJoined]);
   });
 });

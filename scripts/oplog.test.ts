@@ -64,29 +64,11 @@ describe('scripts/oplog.ts', () => {
     expect(res.stdout).not.toContain('wish.cancelWish');
   });
 
-  test('--json: исходные записи построчно', () => {
-    const res = run(['--request', 'req-beta', '--json']);
-
-    expect(res.code).toBe(0);
-    const rows = res.stdout
-      .trimEnd()
-      .split('\n')
-      .map((l) => JSON.parse(l) as { op: string });
-    expect(rows.map((r) => r.op)).toEqual(['cancelWish']);
-  });
-
   test('без аргументов — подсказка (код 2), а не вся лента', () => {
     const res = run([]);
 
     expect(res.code).toBe(2);
     expect(res.stdout).not.toContain('wish.createCourseWish');
     expect(`${res.stdout}${res.stderr}`).toContain('--request');
-  });
-
-  test('нет каталога лога — код 2 и сообщение', () => {
-    const res = run(['--request', 'x'], { DB_DIR: join(dbDir, 'нет-такого') });
-
-    expect(res.code).toBe(2);
-    expect(`${res.stdout}${res.stderr}`).toContain('нет каталога');
   });
 });

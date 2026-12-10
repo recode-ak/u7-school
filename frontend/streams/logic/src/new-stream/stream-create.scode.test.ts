@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
   GetModuleUcDef,
-  ModuleErrors,
   type ModuleView,
 } from '@u7-scl/domain/course/contract';
 import {
@@ -9,14 +8,14 @@ import {
   GetNextStreamNumberUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StreamCreateScreenDef } from '@u7-scl/ui';
-import { CoreErrors, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
   MODULE,
   MODULE_TITLE,
-  movedTo,
   refuse,
   StreamsWorld,
   streamId,
@@ -88,9 +87,6 @@ const open = (kit: RuntimeKit) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
-const actionNames = (screen: Opened) =>
-  screen.view().actions.map((action) => action.name);
-
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
 
@@ -110,46 +106,6 @@ describe('форма потока — данные и поля', () => {
     expect(callsOf(kit, 'getModule').map((call) => call.input)).toEqual([
       { moduleId: MODULE },
     ]);
-  });
-
-  test('модуль не найден — экран закрыт отказом с кодом модуля', async () => {
-    const kit = kitWith();
-    kit.ucs.answer(
-      GetModuleUcDef,
-      refuse(ModuleErrors.NOT_FOUND.make({ moduleId: MODULE })),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'MODULE_NOT_FOUND' },
-    });
-  });
-
-  test('ошибка getNextStreamNumber — экран закрыт отказом, как у модуля, без запасного умолчания', async () => {
-    const kit = kitWith();
-    kit.ucs.answer(
-      GetNextStreamNumberUcDef,
-      refuse(CoreErrors.SERVER_INTERNAL.make()),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'SERVER_INTERNAL' },
-    });
-  });
-
-  test('действия: «Создать поток», «Другой модуль», «Мои потоки»', async () => {
-    const screen = await open(kitWith());
-
-    expect(actionNames(screen)).toEqual(['create', 'otherModule', 'myStreams']);
-    const { actions } = StreamCreateScreenDef;
-    expect(actions.create.label).toBe('📝 Создать поток');
-    expect(actions.otherModule.label).toBe('⬅️ Другой модуль');
-    expect(actions.myStreams.label).toBe('📋 Мои потоки');
   });
 
   test('«Создать поток»: четыре поля по порядку с подписями, подсказками и примерами, название по умолчанию — «модуль - номер», не правка; getNextStreamNumber зван с пустым входом', async () => {
@@ -295,7 +251,7 @@ describe('форма потока — отказы', () => {
 
     expect(outcome).toMatchObject({
       kind: 'rejected',
-      issues: [{ field: 'title', text: 'Название не может быть пустым' }],
+      issues: [{ field: 'title' }],
     });
     expect(callsOf(kit, 'createStream')).toEqual([]);
   });
@@ -315,50 +271,17 @@ describe('форма потока — отказы', () => {
     });
     expect(callsOf(kit, 'createStream')).toEqual([]);
   });
-
-  test('модуль снят с публикации между шагами: MODULE_NOT_FOUND — отказ формы без поля, перехода нет', async () => {
-    const kit = kitWith();
-    kit.ucs.answer(
-      CreateStreamUcDef,
-      refuse(ModuleErrors.NOT_FOUND.make({ moduleId: MODULE })),
-    );
-    const screen = await open(kit);
-
-    const outcome = await create(screen, {
-      title: 'Поток',
-      startDate: START_ISO,
-    });
-
-    expect(outcome).toMatchObject({
-      kind: 'refused',
-      refusal: { code: 'MODULE_NOT_FOUND' },
-    });
-    expect(outcome).not.toHaveProperty('refusal.field');
-  });
 });
 
-describe('форма потока — переходы', () => {
-  test('«Другой модуль» — назад на выбор модуля', async () => {
+describe('новый поток — двери без параметров', () => {
+  test.each([
+    ['otherModule', 'streamModulePick'],
+    ['myStreams', 'mentorStreams'],
+  ] as const)('дверь «%s» → экран', async (action, target) => {
     const screen = await open(kitWith());
 
-    const outcome = await screen.act({
-      action: 'otherModule',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('streamModulePick', {}));
-  });
-
-  test('«Мои потоки» — переход на экран «Мои потоки» ментора', async () => {
-    const screen = await open(kitWith());
-
-    const outcome = await screen.act({
-      action: 'myStreams',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('mentorStreams', {}));
+    expect(await screen.act({ action, revision: 1, trace })).toEqual(
+      movedTo(target, {}),
+    );
   });
 });

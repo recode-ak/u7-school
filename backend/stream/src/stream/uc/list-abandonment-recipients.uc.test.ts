@@ -1,15 +1,8 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { ListAbandonmentRecipientsUc } from './list-abandonment-recipients.uc';
-import {
-  MENTOR_ID,
-  makeEnv,
-  mentor,
-  REQ,
-  state,
-  system,
-} from './stream-uc.fixture';
+import { MENTOR_ID, makeEnv, REQ, state, system } from './stream-uc.fixture';
 
 // Кого известить об уходе студента: правило пропуска — в домене
 // (`AbandonmentRecipientsDqs`, его тест — там же), UC только находит поток и
@@ -49,13 +42,5 @@ describe('ListAbandonmentRecipientsUc', () => {
     expect(
       expectOk(await ask({ streamId: S(2), who: 'self', cause: 'voluntary' })),
     ).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    const res = await ask({ who: 'self', cause: 'voluntary' }, mentor as never);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
   });
 });

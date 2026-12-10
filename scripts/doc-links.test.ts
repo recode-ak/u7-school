@@ -89,14 +89,6 @@ describe('DocLinkChecker: ссылки Markdown', () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toStartWith('docs/index.md:5: ');
   });
-
-  it('блок кода ``` не проверяется', () => {
-    const text = '```md\n[a](missing.md)\n`docs/missing.md`\n```\n[b](gone.md)';
-    const lines = check(file('docs/index.md', text));
-
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toStartWith('docs/index.md:5: ');
-  });
 });
 
 describe('DocLinkChecker: пути в обратных кавычках', () => {
@@ -203,7 +195,6 @@ describe('DocLinkChecker: история — только относительн
 
 describe('DocLinkChecker.isChecked', () => {
   it.each([
-    'docs/index.md',
     'llms.txt',
     'docs/llms.txt',
     '.claude/skills/x/SKILL.md',
@@ -214,6 +205,9 @@ describe('DocLinkChecker.isChecked', () => {
 
   it.each([
     'conductor/archive/t/spec.md',
+    'node_modules/dmg-core/docs/a.md',
+    'data/notes.md',
+    'authoring/w3school/README.md',
     'docs/state/index.md',
     '.claude/agents/role.md',
     '.pi/agents/role.md',

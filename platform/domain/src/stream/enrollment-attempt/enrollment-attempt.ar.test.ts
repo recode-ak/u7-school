@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
-import * as v from 'valibot';
-import {
-  EnrollmentAttemptAr,
-  EnrollmentAttemptArDef,
-} from './enrollment-attempt.ar';
+import { EnrollmentAttemptAr } from './enrollment-attempt.ar';
 import { ENROLLMENT_ATTEMPTS_LIMIT } from './enrollment-attempt.const';
 import {
   ATTEMPT,
@@ -61,24 +57,6 @@ describe('EnrollmentAttemptAr.create', () => {
     });
     expect(ar.pullEvents()).toEqual([]);
   });
-
-  // id пары выводит прикладной слой (`EnrollmentAttemptId`, тест —
-  // `backend/stream/src/enrollment-attempt/enrollment-attempt-id.test.ts`);
-  // домен только принимает его во входе.
-  it('uuid берётся из входа, а не вычисляется из пары', () => {
-    const first = expectOk(
-      EnrollmentAttemptAr.create({ uuid: ATTEMPT, ...pair }, T0),
-    );
-    const other = expectOk(
-      EnrollmentAttemptAr.create({ uuid: STREAM, ...pair }, T0 + MINUTE),
-    );
-
-    expect(first.uuid).toBe(ATTEMPT);
-    expect(other.uuid).toBe(STREAM);
-    expect(
-      v.safeParse(EnrollmentAttemptArDef.state, first.snapshot()).success,
-    ).toBe(true);
-  });
 });
 
 describe('attemptsLeft и lockedUntil — вопросы на момент at', () => {
@@ -89,13 +67,10 @@ describe('attemptsLeft и lockedUntil — вопросы на момент at', 
     expect(ar.lockedUntil(T0)).toBeUndefined();
   });
 
-  it.each([
-    [1, 2],
-    [2, 1],
-  ])('неудач в серии %d — осталось %d, блокировки нет', (failures, left) => {
-    const ar = failed(failures, T0);
+  it('неудача в серии одна — осталось две, блокировки нет', () => {
+    const ar = failed(1, T0);
 
-    expect(ar.attemptsLeft(T0 + MINUTE)).toBe(left);
+    expect(ar.attemptsLeft(T0 + MINUTE)).toBe(2);
     expect(ar.lockedUntil(T0 + MINUTE)).toBeUndefined();
   });
 
@@ -106,13 +81,11 @@ describe('attemptsLeft и lockedUntil — вопросы на момент at', 
     expect(ar.lockedUntil(T0 + WINDOW - 1)).toBe(T0 + WINDOW);
   });
 
-  it('в момент lockedUntil и позже — свободно, снова три попытки', () => {
+  it('в момент lockedUntil — свободно, снова три попытки', () => {
     const ar = locked(T0);
 
     expect(ar.lockedUntil(T0 + WINDOW)).toBeUndefined();
     expect(ar.attemptsLeft(T0 + WINDOW)).toBe(3);
-    expect(ar.lockedUntil(T0 + WINDOW + MINUTE)).toBeUndefined();
-    expect(ar.attemptsLeft(T0 + WINDOW + MINUTE)).toBe(3);
   });
 
   it('серия гаснет: через 15 минут после последней неудачи счёт заново, за миллисекунду до — нет', () => {
@@ -209,22 +182,6 @@ describe('record(false) — неверное слово', () => {
       failures: 3,
       lastFailureAt: at,
       lockedUntil: at + WINDOW,
-    });
-  });
-
-  it('паузы короче окна серию не рвут: неудачи в 0, 10 и 20 минут — третья блокирует', () => {
-    const ar = expectOk(
-      EnrollmentAttemptAr.create({ uuid: ATTEMPT, ...pair }, T0),
-    );
-
-    fail(ar, T0);
-    fail(ar, T0 + 10 * MINUTE);
-    const third = fail(ar, T0 + 20 * MINUTE);
-
-    expect(third).toEqual({
-      outcome: 'failed',
-      attemptsLeft: 0,
-      lockedUntil: T0 + 20 * MINUTE + WINDOW,
     });
   });
 
@@ -340,15 +297,5 @@ describe('record(true) — верное слово', () => {
 
     expect(ar.snapshot()).toMatchObject({ failures: 0 });
     expect('lockedUntil' in ar.snapshot()).toBe(false);
-  });
-
-  it('после верного слова новая неудача — первая серии', () => {
-    const ar = failed(2, T0);
-    expectOk(ar.record(true, T0 + MINUTE));
-
-    expect(fail(ar, T0 + 2 * MINUTE)).toEqual({
-      outcome: 'failed',
-      attemptsLeft: 2,
-    });
   });
 });

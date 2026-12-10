@@ -138,15 +138,6 @@ describe('ListAlumniReviewUc', () => {
     );
   });
 
-  it('пора никому — пустой список, срок школы всё равно в ответе', async () => {
-    env.seedStudents(graduate(1, { completedAt: NOW - DAY }));
-
-    expect(expectOk(await ask())).toEqual({
-      reviewMonths: ALUMNI_REVIEW_MONTHS,
-      alumni: [],
-    });
-  });
-
   it('срок берётся из зависимостей модуля, а не из константы: 12 месяцев — выпускник 250 дней назад ещё не в списке', async () => {
     env.seedStudents(graduate(1));
 
@@ -156,19 +147,7 @@ describe('ListAlumniReviewUc', () => {
     });
   });
 
-  it.each([
-    ['организатор школы', organizer, 'ok'],
-    ['ментор вне организаторов', mentor, 'ACCESS_DENIED'],
-  ] as const)('право: %s → %s', async (_, caller, expected) => {
-    env.seedStudents(graduate(1));
-
-    const res = await ask(caller);
-
-    if (expected === 'ok') expectOk(res);
-    else expectErr(res, expected);
-  });
-
-  it('отказ по праву: выборка кандидатов не вызывается', async () => {
+  it('ментор вне организаторов — ACCESS_DENIED, выборка кандидатов не вызывается', async () => {
     env.seedStudents(graduate(1));
     const read = { graduates: 0, byUser: 0 };
     env.students.findGraduates = async () => {

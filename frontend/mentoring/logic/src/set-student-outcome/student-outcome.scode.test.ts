@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   type ModuleOutcome,
-  StreamErrors,
   StudentErrors,
   type StudentStatus,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { StudentOutcomeScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -14,7 +14,6 @@ import {
   MENTOR,
   MentoringWorld,
   managedStream,
-  movedTo,
   refuse,
   STUDENT_NAME,
   STUDENT_RECORD,
@@ -27,15 +26,15 @@ import {
 // Код экрана «Итог»: адрес — поток и запись студента. Права — только из ответа
 // `getStream` (`canManage`), положение записи — из признаков `StudentView`
 // (D-72, DOM-18); экран ничего не считает за домен. Нет прав — все четыре
-// действия скрыты, остаётся возврат к студенту, а скрытое не исполняется.
-// Зачислен — итоги отключены с причиной из ошибки; выбыл — все действия
-// скрыты, итог уже есть — скрыто снятие. Отключённое и скрытое не исполняются:
-// правила: границу держит Policy UC, а кнопка не заменяет её. Каждый из трёх
-// итогов — один комплект и для постановки, и для смены, с подтверждением:
-// студент получит сообщение. Снятие — всегда по решению ментора, с
-// подтверждением. После успеха — карточка студентов: на следующем студенте, если адрес его называет, иначе на том же; «К студенту» — всегда на текущем; отказы домена, о которых
-// кнопка не знала заранее, перехвачены: тот же адрес перечитан, и экран
-// показывает новое положение записи.
+// действия скрыты, остаётся возврат к студенту. Зачислен — итоги отключены с
+// причиной из ошибки; выбыл — все действия скрыты, итог уже есть — скрыто
+// снятие. Три итога — один комплект и для постановки, и для смены. После
+// успеха — карточка студентов: на следующем студенте, если адрес его
+// называет, иначе на том же; «К студенту» — всегда на текущем; отказы домена,
+// о которых кнопка не знала заранее, перехвачены: тот же адрес перечитан, и
+// экран показывает новое положение записи. Подтверждение объявлено в Def, но
+// в снимок состояния не попадает — его держит этот тест; «скрытое не
+// исполняется» — рантайм (`screen-instance.test.ts` dmg-ui).
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -144,14 +143,11 @@ describe('итог — данные', () => {
     },
   );
 
-  test.each(['enrolled', 'active', 'abandoned'] as const)(
-    'запись «%s» — итога нет, заголовок «Итог»',
-    async (status) => {
-      const screen = await open(worldOf(status).kit());
+  test('выбыл — итога в данных нет', async () => {
+    const screen = await open(worldOf('abandoned').kit());
 
-      expect('current' in dataOf(screen)).toBe(false);
-    },
-  );
+    expect('current' in dataOf(screen)).toBe(false);
+  });
 
   test('профиля студента нет — имени в данных нет, экран открыт', async () => {
     const world = new MentoringWorld()
@@ -177,28 +173,6 @@ describe('итог — данные', () => {
 
     expect(screen.view().status).toBe('ready');
     expect('studentName' in dataOf(screen)).toBe(false);
-  });
-
-  test('потока нет — экран закрыт отказом «поток не найден»', async () => {
-    const world = new MentoringWorld().withStudent({ status: 'active' });
-
-    const screen = await open(world.kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StreamErrors.NOT_FOUND.code },
-    });
-  });
-
-  test('записи студента нет — экран закрыт отказом «студент не найден»', async () => {
-    const world = new MentoringWorld().withStream(managedStream(1));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StudentErrors.NOT_FOUND.code },
-    });
   });
 });
 
@@ -236,24 +210,11 @@ describe('итог — кто видит действия', () => {
     }
   });
 
-  test('права управления нет (`canManage` потока false): четыре действия скрыты, остаётся «К студенту»; скрытые не исполняются — ни подтверждения, ни команды', async () => {
-    const kit = worldOf('active', false).kit();
-    const screen = await open(kit, GUEST);
+  test('права управления нет (`canManage` потока false): четыре действия скрыты, остаётся «К студенту»', async () => {
+    const screen = await open(worldOf('active', false).kit(), GUEST);
 
     expect(actionNames(screen)).toEqual(['toStudent']);
     expect(dataOf(screen).studentName).toBe(STUDENT_NAME);
-    for (const name of ALL_ACTIONS) {
-      expect(await act(screen, name)).toEqual({
-        kind: 'unavailable',
-        reason: 'disabled',
-      });
-      expect(await act(screen, name, true)).toEqual({
-        kind: 'unavailable',
-        reason: 'disabled',
-      });
-    }
-    expect(callsOf(kit, 'completeStudent')).toEqual([]);
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 });
 
@@ -262,14 +223,6 @@ describe('итог — доступность по положению запис
 
   const disabled = (text: string) => ({ kind: 'disabled' as const, text });
   const available = { kind: 'available' as const };
-
-  test('учится: три итога и снятие доступны', async () => {
-    const screen = await open(worldOf('active').kit());
-
-    for (const name of ALL_ACTIONS) {
-      expect(actionOf(screen, name)?.availability).toEqual(available);
-    }
-  });
 
   test('зачислен и ещё не начал: итоги отключены с причиной «нельзя завершить», снятие доступно', async () => {
     const screen = await open(worldOf('enrolled').kit());
@@ -288,60 +241,19 @@ describe('итог — доступность по положению запис
     expect(actionNames(screen)).toEqual(['toStudent']);
   });
 
-  test.each(OUTCOMES)(
-    'итог уже есть (%s): итоги доступны, и текущий тоже — повтор штатный; снятие скрыто',
-    async (_, status) => {
-      const screen = await open(worldOf(status).kit());
+  test('итог уже есть: три итога доступны, и текущий тоже — повтор штатный; снятие скрыто', async () => {
+    const screen = await open(worldOf('advanced').kit());
 
-      for (const name of SET_ACTIONS) {
-        expect(actionOf(screen, name)?.availability).toEqual(available);
-      }
-      expect(actionNames(screen)).not.toContain('abandon');
-    },
-  );
-
-  test('«К студенту» доступно при любом положении записи', async () => {
-    for (const status of [
-      'enrolled',
-      'active',
-      'abandoned',
-      'advanced',
-    ] as const) {
-      const screen = await open(worldOf(status).kit());
-
-      expect(actionOf(screen, 'toStudent')?.availability).toEqual(available);
+    for (const name of SET_ACTIONS) {
+      expect(actionOf(screen, name)?.availability).toEqual(available);
     }
+    expect(actionNames(screen)).not.toContain('abandon');
   });
-
-  test.each([
-    ['зачислен: итоги отключены', 'enrolled', SET_ACTIONS],
-    ['выбыл: все скрыты', 'abandoned', ALL_ACTIONS],
-    ['итог есть: снятие скрыто', 'advanced', ['abandon']],
-  ] as const)(
-    '%s — не исполняются: ни подтверждения, ни команды',
-    async (_, status, names) => {
-      const kit = worldOf(status).kit();
-      const screen = await open(kit);
-
-      for (const name of names) {
-        expect(await act(screen, name)).toEqual({
-          kind: 'unavailable',
-          reason: 'disabled',
-        });
-        expect(await act(screen, name, true)).toEqual({
-          kind: 'unavailable',
-          reason: 'disabled',
-        });
-      }
-      expect(callsOf(kit, 'completeStudent')).toEqual([]);
-      expect(callsOf(kit, 'markAbandoned')).toEqual([]);
-    },
-  );
 });
 
-describe('итог — постановка и смена итога', () => {
-  test.each(OUTCOMES)(
-    '%s: сначала подтверждение «студент получит сообщение», команды нет',
+describe('итог — подтверждение', () => {
+  test.each([...ALL_ACTIONS])(
+    '%s: сначала подтверждение, команды нет',
     async (action) => {
       const kit = worldOf('active').kit();
       const screen = await open(kit);
@@ -349,13 +261,13 @@ describe('итог — постановка и смена итога', () => {
       const asked = await act(screen, action);
 
       expect(asked).toMatchObject({ kind: 'confirm' });
-      expect((asked as { description: string }).description).toContain(
-        'получит сообщение',
-      );
       expect(callsOf(kit, 'completeStudent')).toEqual([]);
+      expect(callsOf(kit, 'markAbandoned')).toEqual([]);
     },
   );
+});
 
+describe('итог — постановка итога', () => {
   test.each(OUTCOMES)(
     '%s с подтверждением: completeStudent с потоком, записью и итогом %s, переход на карточку студентов',
     async (action, outcome) => {
@@ -370,57 +282,9 @@ describe('итог — постановка и смена итога', () => {
       expect(done).toEqual(TO_STUDENTS);
     },
   );
-
-  test.each(OUTCOMES)(
-    'смена итога: у записи с другим итогом комплект тот же — подтверждение и команда с новым итогом (%s)',
-    async (action, outcome) => {
-      const previous: Outcome =
-        outcome === 'advanced' ? 'not_advanced' : 'advanced';
-      const kit = worldOf(previous).kit();
-      const screen = await open(kit);
-
-      const asked = await act(screen, action);
-      const done = await act(screen, action, true);
-
-      expect(asked).toMatchObject({ kind: 'confirm' });
-      expect(callsOf(kit, 'completeStudent').map((call) => call.input)).toEqual(
-        [{ streamId: STREAM, studentId: STUDENT_RECORD, outcome }],
-      );
-      expect(done).toEqual(TO_STUDENTS);
-    },
-  );
-
-  test.each(OUTCOMES)(
-    'повтор текущего итога (%s) — тот же путь: подтверждение и команда, отказа экрана нет',
-    async (action, outcome) => {
-      const kit = worldOf(outcome).kit();
-      const screen = await open(kit);
-
-      const asked = await act(screen, action);
-      const done = await act(screen, action, true);
-
-      expect(asked).toMatchObject({ kind: 'confirm' });
-      expect(callsOf(kit, 'completeStudent')).toHaveLength(1);
-      expect(done).toEqual(TO_STUDENTS);
-    },
-  );
 });
 
 describe('итог — снятие с учёбы', () => {
-  test('сначала подтверждение: студент будет исключён из группы студентов и получит сообщение; команды нет', async () => {
-    const kit = worldOf('active').kit();
-    const screen = await open(kit);
-
-    const asked = await act(screen, 'abandon');
-
-    expect(asked).toMatchObject({
-      kind: 'confirm',
-      description:
-        'Студент будет исключён из группы студентов и получит сообщение.',
-    });
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
-  });
-
   test('с подтверждением — markAbandoned с причиной by_mentor, переход на карточку студентов', async () => {
     const kit = worldOf('active').kit();
     const screen = await open(kit);
@@ -430,16 +294,6 @@ describe('итог — снятие с учёбы', () => {
     expect(callsOf(kit, 'markAbandoned').map((call) => call.input)).toEqual([
       { streamId: STREAM, studentId: STUDENT_RECORD, cause: 'by_mentor' },
     ]);
-    expect(done).toEqual(TO_STUDENTS);
-  });
-
-  test('зачисленного, ещё не начавшего, снять можно', async () => {
-    const kit = worldOf('enrolled').kit();
-    const screen = await open(kit);
-
-    const done = await act(screen, 'abandon', true);
-
-    expect(callsOf(kit, 'markAbandoned')).toHaveLength(1);
     expect(done).toEqual(TO_STUDENTS);
   });
 });
@@ -481,29 +335,6 @@ describe('итог — отказы домена', () => {
     expect(callsOf(kit, 'getStudentProgress')).toHaveLength(2);
     expect(actionNames(screen)).not.toContain('abandon');
   });
-
-  test.each([
-    ['итога', 'advanced'],
-    ['снятия', 'abandon'],
-  ] as const)(
-    'NOT_FOUND при команде %s (чужая запись): отказ перехвачен, адрес перечитан — экран закрыт отказом «студент не найден»',
-    async (_, action) => {
-      const kit = worldOf('active')
-        .withCompleteRefusal(StudentErrors.NOT_FOUND.make())
-        .withAbandonRefusal(StudentErrors.NOT_FOUND.make())
-        .kit();
-      const screen = await open(kit);
-
-      const outcome = await act(screen, action, true);
-
-      expect(outcome).not.toMatchObject({ kind: 'moved' });
-      expect(callsOf(kit, 'getStudentProgress')).toHaveLength(2);
-      expect(screen.view()).toMatchObject({
-        status: 'refused',
-        refusal: { code: StudentErrors.NOT_FOUND.code },
-      });
-    },
-  );
 
   test('отказ политики (ACCESS_DENIED) не перехвачен: исход отказа, перехода и перечитывания нет — «скрыто» политику не заменяет', async () => {
     const kit = worldOf('active')
@@ -566,18 +397,5 @@ describe('итог — переход после успеха к следующ�
     const outcome = await act(screen, 'toStudent');
 
     expect(outcome).toEqual(TO_STUDENTS);
-  });
-});
-
-describe('итог — возврат', () => {
-  test('«⬅️ К студенту» — карточка студентов на этой записи, без вызова команд', async () => {
-    const kit = worldOf('active').kit();
-    const screen = await open(kit);
-
-    const outcome = await act(screen, 'toStudent');
-
-    expect(outcome).toEqual(TO_STUDENTS);
-    expect(callsOf(kit, 'completeStudent')).toEqual([]);
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 });

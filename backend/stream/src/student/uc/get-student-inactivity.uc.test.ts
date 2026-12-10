@@ -4,12 +4,10 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetStudentInactivityUc } from './get-student-inactivity.uc';
 import {
   DAY,
-  done,
   makeEnv,
   OTHER_STREAM,
   owner,
   REQ,
-  STEP_1,
   STREAM,
   STUDENT,
   streamOf,
@@ -46,19 +44,6 @@ describe('GetStudentInactivityUc', () => {
       inProgress: true,
       inactiveDays: 7,
     });
-  });
-
-  it('шаг есть — дни от последнего шага', async () => {
-    env.seedStudents(
-      studentState('active', {
-        steps: [done(STEP_1, T0, T0 + 4 * DAY)],
-      }),
-    );
-
-    const res = expectOk(await ask());
-
-    expect(res.inactiveDays).toBe(3);
-    expect(res.inProgress).toBe(true);
   });
 
   it('выбывший студент — inProgress false, дни считаются так же', async () => {

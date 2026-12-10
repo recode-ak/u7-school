@@ -10,7 +10,7 @@ import { AnnounceTopicRemovalsJob } from './announce-topic-removals.job';
 // Job «напомнить об удалении тем»: раз в сутки (09:00 по школе) отмечает
 // потоки, чья тема удалится в ближайшие двое суток, — событие
 // `topicRemovalAnnounced` ведёт к личному напоминанию выпускникам. Окно и
-// «раз на поток» — вопрос Ar (`stream.ar.topic.test.ts`), выборка — контракт
+// «раз на поток» — вопрос Ar (`platform/domain/src/stream/stream/stream.ar.test.ts`), выборка — контракт
 // репозитория (`stream.json-repo.test.ts`); фейк отдаёт то же по предикату.
 // Порт тем не трогает.
 

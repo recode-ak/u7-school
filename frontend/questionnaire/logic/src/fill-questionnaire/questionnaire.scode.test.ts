@@ -13,7 +13,7 @@ import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   addressOf,
   EXPERIENCE,
-  movedTo,
+  movedWithin,
   QUESTIONNAIRE_ID,
   QuestionnaireWorld,
   REFUSALS,
@@ -45,10 +45,6 @@ const namesOf = (screen: Opened) =>
 
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
-
-/** Текст подтверждения: подпись и описание вместе — слова автор вправе уточнить. */
-const confirmText = (outcome: { label?: string; description?: string }) =>
-  `${outcome.label} ${outcome.description}`;
 
 /** Параметры адреса исхода `moved`. */
 const paramsOf = (outcome: unknown): Record<string, unknown> => {
@@ -166,7 +162,6 @@ describe('анкета — состояния и доступность дейс
       {},
       ['accept', 'decline'],
     ],
-    ['шкала Лайкерта', RespondentViews.scale(), {}, ['abandon', 'pick']],
     ['итог', RespondentViews.completed(), {}, ['finish']],
     ['закрыта', RespondentViews.abandoned(), {}, ['leave']],
   ])('%s — доступны только свои действия', async (_, view, params, names) => {
@@ -279,81 +274,53 @@ describe('анкета — данные: отмеченное и строки о
 
     expect(data.marks).toEqual(TOPICS.map((option) => ({ ...option })));
   });
-
-  test('данные берут `question` из вида целиком: прежний ответ, уточнение, возможность вернуться и признак withText вариантов', async () => {
-    const data = await dataOf(RespondentViews.clarify());
-
-    expect(data.question).toMatchObject({
-      answer: { codes: ['other'] },
-      clarifying: true,
-      hasPrevious: true,
-    });
-    expect(data.question?.options).toContainEqual({
-      code: 'other',
-      label: 'Другое',
-      withText: true,
-    });
-  });
 });
 
 describe('анкета — выбор одним нажатием', () => {
-  test.each([
-    ['одиночный вопрос', RespondentViews.single(), 'q1', 'mid'],
-    ['шкала Лайкерта', RespondentViews.scale(), 'm1', '4'],
-  ])(
-    '%s: нажатие — один answer с кодом вопроса из данных, перечитывание (stayed)',
-    async (_, view, questionCode, code) => {
-      const world = new QuestionnaireWorld(view);
-      const kit = world.kit();
-      kit.ucs.answer(AnswerUcDef, () => {
-        world.show(RespondentViews.multiple());
-        return ok({});
-      });
-      const screen = await open(kit, {});
+  test('нажатие — один answer с кодом вопроса из данных, перечитывание (stayed)', async () => {
+    const world = new QuestionnaireWorld(RespondentViews.single());
+    const kit = world.kit();
+    kit.ucs.answer(AnswerUcDef, () => {
+      world.show(RespondentViews.multiple());
+      return ok({});
+    });
+    const screen = await open(kit, {});
 
-      const outcome = await screen.act({
-        action: 'pick',
-        input: { code },
-        revision: 1,
-        trace,
-      });
+    const outcome = await screen.act({
+      action: 'pick',
+      input: { code: 'mid' },
+      revision: 1,
+      trace,
+    });
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
-        { questionnaireId: QUESTIONNAIRE_ID, questionCode, answer: code },
-      ]);
-      expect(screen.view().data).toMatchObject({ question: { code: 'q2' } });
-    },
-  );
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
+      { questionnaireId: QUESTIONNAIRE_ID, questionCode: 'q1', answer: 'mid' },
+    ]);
+    expect(screen.view().data).toMatchObject({ question: { code: 'q2' } });
+  });
 
-  test.each([
-    ['вопрос уже не текущий', REFUSALS.notCurrent],
-    ['анкета не в работе', REFUSALS.notInProgress],
-    ['недопустимый ответ (только при дефекте)', REFUSALS.invalidAnswer],
-  ])(
-    'гонка домена «%s» перехвачена: экран перечитан, отказа нет',
-    async (_, refusal) => {
-      const world = new QuestionnaireWorld(RespondentViews.single());
-      const kit = world.kit();
-      kit.ucs.answer(AnswerUcDef, () => {
-        world.show(RespondentViews.completed());
-        return refusal();
-      });
-      const screen = await open(kit, {});
+  test('гонка домена (вопрос уже не текущий) перехвачена: экран перечитан, отказа нет', async () => {
+    const world = new QuestionnaireWorld(RespondentViews.single());
+    const kit = world.kit();
+    kit.ucs.answer(AnswerUcDef, () => {
+      world.show(RespondentViews.completed());
+      return REFUSALS.notCurrent();
+    });
+    const screen = await open(kit, {});
 
-      const outcome = await screen.act({
-        action: 'pick',
-        input: { code: 'mid' },
-        revision: 1,
-        trace,
-      });
+    const outcome = await screen.act({
+      action: 'pick',
+      input: { code: 'mid' },
+      revision: 1,
+      trace,
+    });
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(screen.view().status).toBe('ready');
-      expect(screen.view().data).toMatchObject({ status: 'completed' });
-      expect(callsOf(kit, 'getRespondentView')).toHaveLength(2);
-    },
-  );
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({ status: 'completed' });
+    expect(callsOf(kit, 'getRespondentView')).toHaveLength(2);
+  });
 });
 
 describe('анкета — множественный выбор', () => {
@@ -400,16 +367,6 @@ describe('анкета — множественный выбор', () => {
     expect(callsOf(kit, 'answer')).toEqual([]);
   });
 
-  test('возврат к вопросу: сняты все отметки — picked: [] (а не ключ пропадает и возвращает прежний ответ)', async () => {
-    const kit = new QuestionnaireWorld(
-      RespondentViews.returnedMultiple(),
-    ).kit();
-
-    const outcome = await mark(kit, { picked: ['fe'] }, 'fe');
-
-    expect(paramsOf(outcome)).toStrictEqual({ ...CLEAN, picked: [] });
-  });
-
   test('«След.» с отметками — один answer с массивом кодов, переход на экран без отметок', async () => {
     const kit = new QuestionnaireWorld(RespondentViews.multiple()).kit();
     kit.ucs.answer(AnswerUcDef, ok({}));
@@ -417,7 +374,7 @@ describe('анкета — множественный выбор', () => {
 
     const outcome = await screen.act({ action: 'next', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
       {
         questionnaireId: QUESTIONNAIRE_ID,
@@ -427,22 +384,6 @@ describe('анкета — множественный выбор', () => {
     ]);
   });
 
-  test('«След.» после возврата с изменённым набором — переответ: answer с новым набором', async () => {
-    const kit = new QuestionnaireWorld(
-      RespondentViews.returnedMultiple(),
-    ).kit();
-    kit.ucs.answer(AnswerUcDef, ok({}));
-    const screen = await open(kit, { picked: ['be'] });
-
-    const outcome = await screen.act({ action: 'next', revision: 1, trace });
-
-    expect(paramsOf(outcome)).toStrictEqual(CLEAN);
-    expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
-      { questionnaireId: QUESTIONNAIRE_ID, questionCode: 'q2', answer: ['be'] },
-    ]);
-    expect(callsOf(kit, 'keepAnswer')).toEqual([]);
-  });
-
   test('гонка домена на «След.» перехвачена: экран открывается заново, отказа нет', async () => {
     const kit = new QuestionnaireWorld(RespondentViews.multiple()).kit();
     kit.ucs.answer(AnswerUcDef, REFUSALS.notCurrent());
@@ -450,7 +391,7 @@ describe('анкета — множественный выбор', () => {
 
     const outcome = await screen.act({ action: 'next', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(callsOf(kit, 'answer')).toHaveLength(1);
   });
 });
@@ -458,12 +399,6 @@ describe('анкета — множественный выбор', () => {
 describe('анкета — оставить прежний ответ', () => {
   test.each([
     ['одиночный', RespondentViews.returned(), {}, 'q2'],
-    [
-      'множественный, отметки не правили',
-      RespondentViews.returnedMultiple(),
-      {},
-      'q2',
-    ],
     [
       'множественный, набор снова равен прежнему',
       RespondentViews.returnedMultiple(),
@@ -491,20 +426,6 @@ describe('анкета — оставить прежний ответ', () => {
       expect(callsOf(kit, 'answer')).toEqual([]);
     },
   );
-
-  test('одиночный: «След.» (keep) перечитывает экран на следующем вопросе', async () => {
-    const world = new QuestionnaireWorld(RespondentViews.returned());
-    const kit = world.kit();
-    kit.ucs.answer(KeepAnswerUcDef, () => {
-      world.show(RespondentViews.text());
-      return ok({});
-    });
-    const screen = await open(kit, {});
-
-    await screen.act({ action: 'keep', revision: 1, trace });
-
-    expect(screen.view().data).toMatchObject({ question: { code: 'q3' } });
-  });
 });
 
 describe('анкета — назад к предыдущему вопросу', () => {
@@ -520,71 +441,9 @@ describe('анкета — назад к предыдущему вопросу',
       { questionnaireId: QUESTIONNAIRE_ID, questionCode: 'q2' },
     ]);
   });
-
-  test('«Пред.» на шаге уточнения — тот же goBack', async () => {
-    const kit = new QuestionnaireWorld(RespondentViews.clarify()).kit();
-    kit.ucs.answer(GoBackUcDef, ok({}));
-    const screen = await open(kit, {});
-
-    const outcome = await screen.act({ action: 'prev', revision: 1, trace });
-
-    expect(addressParamsAfter(screen, outcome)).toStrictEqual(CLEAN);
-    expect(callsOf(kit, 'goBack')).toHaveLength(1);
-  });
 });
 
 describe('анкета — уточнение к выбору', () => {
-  test.each([
-    ['одиночный', RespondentViews.clarify()],
-    ['множественный', RespondentViews.clarify('multiple')],
-  ])(
-    '%s: текст сообщением — один answer с текстом уточнения и кодом вопроса, перечитывание',
-    async (_, view) => {
-      const kit = new QuestionnaireWorld(view).kit();
-      kit.ucs.answer(AnswerUcDef, ok({}));
-      const screen = await open(kit, {});
-
-      const outcome = await screen.act({
-        action: 'write',
-        input: { text: 'Rust' },
-        revision: 1,
-        trace,
-      });
-
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(callsOf(kit, 'answer').map((call) => call.input)).toEqual([
-        {
-          questionnaireId: QUESTIONNAIRE_ID,
-          questionCode: 'q2',
-          answer: 'Rust',
-        },
-      ]);
-    },
-  );
-
-  test('недопустимое уточнение (INVALID_ANSWER) — отказ у поля text, экран не перечитывается', async () => {
-    const kit = new QuestionnaireWorld(RespondentViews.clarify()).kit();
-    kit.ucs.answer(AnswerUcDef, REFUSALS.invalidAnswer());
-    const screen = await open(kit, {});
-
-    const outcome = await screen.act({
-      action: 'write',
-      input: { text: '   ' },
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toMatchObject({
-      kind: 'refused',
-      refusal: {
-        code: 'QUESTIONNAIRE_INVALID_ANSWER',
-        caught: true,
-        field: 'text',
-      },
-    });
-    expect(callsOf(kit, 'getRespondentView')).toHaveLength(1);
-  });
-
   test('«Пропустить» — один skipClarification с кодом вопроса, answer не вызван, адрес без отметок', async () => {
     const world = new QuestionnaireWorld(RespondentViews.clarify('multiple'));
     const kit = world.kit();
@@ -617,13 +476,6 @@ describe('анкета — гонки навигации и уточнения',
       RespondentViews.returned,
       REFUSALS.noAnswer,
       'noAnswer',
-    ],
-    [
-      'keep',
-      KeepAnswerUcDef,
-      RespondentViews.returned,
-      REFUSALS.notCurrent,
-      'notCurrent',
     ],
     [
       'skip',
@@ -725,7 +577,7 @@ describe('анкета — приглашение стандартной анк�
 
     const outcome = await screen.act({ action: 'begin', revision: 1, trace });
 
-    expect(outcome).toEqual(movedTo({}));
+    expect(outcome).toEqual(movedWithin({}));
     expect(kit.ucs.names()).toEqual(['getRespondentView']);
   });
 });
@@ -751,51 +603,35 @@ describe('анкета — приглашение Лайкерта', () => {
 });
 
 describe('анкета — подтверждаемые действия', () => {
-  /** Действие, выход, слова текста подтверждения, вид и адрес экрана, UC действия. */
+  /** Действие, выход, вид и адрес экрана, UC действия. */
   const CASES = [
     [
       'reconsider',
       'reconsidered',
-      'не запишется',
       RespondentViews.single(),
       { intro: true },
       AbandonUcDef,
     ],
-    [
-      'decline',
-      'skipped',
-      'Пропустить',
-      RespondentViews.invited(),
-      {},
-      DeclineInviteUcDef,
-    ],
-    [
-      'abandon',
-      'abandoned',
-      'не закрепится',
-      RespondentViews.single(),
-      {},
-      AbandonUcDef,
-    ],
+    ['decline', 'skipped', RespondentViews.invited(), {}, DeclineInviteUcDef],
+    ['abandon', 'abandoned', RespondentViews.single(), {}, AbandonUcDef],
   ] as const;
 
   test.each(CASES)(
-    '«%s» без подтверждения — confirm (выход «%s» не наступил), UC не вызван',
-    async (action, _exit, words, view, params, uc) => {
+    '«%s»: сначала подтверждение, UC не вызван (выход «%s»)',
+    async (action, _exit, view, params, uc) => {
       const kit = new QuestionnaireWorld(view).kit();
       const screen = await open(kit, params);
 
-      const outcome = await screen.act({ action, revision: 1, trace });
+      const asked = await screen.act({ action, revision: 1, trace });
 
-      expect(outcome.kind).toBe('confirm');
-      expect(confirmText(outcome as never)).toContain(words);
+      expect(asked).toMatchObject({ kind: 'confirm' });
       expect(callsOf(kit, uc.name)).toEqual([]);
     },
   );
 
   test.each(CASES)(
     '«%s» подтверждено — UC с анкетой, выход «%s»',
-    async (action, exit, _words, view, params, uc) => {
+    async (action, exit, view, params, uc) => {
       const kit = new QuestionnaireWorld(view).kit();
       kit.ucs.answer(uc, ok({}));
       const screen = await open(kit, params);

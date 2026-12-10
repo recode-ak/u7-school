@@ -11,7 +11,6 @@ import {
   issued,
   MINUTE,
   makeEnv,
-  OTHER_STREAM,
   owner,
   REQ,
   STEP_1,
@@ -99,8 +98,8 @@ describe('GetStudentProgressUc', () => {
     expect(res.progress).toBeUndefined();
   });
 
-  it('студента нет — STUDENT_NOT_FOUND (not_found, Т9)', async () => {
-    const error = expectErr(
+  it('студента нет — STUDENT_NOT_FOUND', async () => {
+    expectErr(
       await new GetStudentProgressUc(env.deps, StreamModuleDef).handle(
         { studentId: '99999999-9999-4999-8999-999999999999' },
         owner,
@@ -108,7 +107,6 @@ describe('GetStudentProgressUc', () => {
       ),
       'STUDENT_NOT_FOUND',
     );
-    expect(error.kind).toBe('not_found');
   });
 });
 
@@ -147,7 +145,7 @@ describe('GetStudentProgressUc — отставание в card', () => {
 });
 
 // Окно возврата на «сейчас»: `session` записи — на `this.now()`. Здесь — только
-// транзит времени в обеих ветвях ответа (с потоком и без); правило срока и его
+// транзит времени (`viewAt(now)` до выбора ветки ответа); правило срока и его
 // граница — у `StudentAr.viewAt` (student.ar.test.ts).
 
 describe('GetStudentProgressUc — окно возврата на «сейчас»', () => {
@@ -156,29 +154,18 @@ describe('GetStudentProgressUc — окно возврата на «сейчас
   const autoClosed = () =>
     closedSession(T0, LAST, 'timeout', { lastActionAt: LAST });
 
-  const sessionAt = async (now: number, streamId?: string) => {
+  const sessionAt = async (now: number) => {
     env = makeEnv(now);
     env.seedStreams(streamOf('active'));
-    env.seedStudents(
-      studentState('active', {
-        studySessions: [autoClosed()],
-        ...(streamId === undefined ? {} : { streamId }),
-      }),
-    );
+    env.seedStudents(studentState('active', { studySessions: [autoClosed()] }));
     return expectOk(await ask()).student.session;
   };
 
-  it('срок истёк (поток есть) — returnableUntil нет', async () => {
+  it('срок истёк — returnableUntil нет', async () => {
     const session = await sessionAt(UNTIL + 1);
 
     expect('returnableUntil' in session).toBe(false);
     expect(session.last?.closedBy).toBe('timeout');
-  });
-
-  it('потока нет (ответ без progress): срок истёк — returnableUntil тоже нет', async () => {
-    const session = await sessionAt(UNTIL + 1, OTHER_STREAM);
-
-    expect('returnableUntil' in session).toBe(false);
   });
 });
 

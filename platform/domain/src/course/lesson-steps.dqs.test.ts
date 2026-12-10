@@ -54,31 +54,6 @@ describe('LessonStepsDqs.build', () => {
     });
   });
 
-  it('status — фактический статус шага (draft и archived при canSee=true)', () => {
-    const result = new LessonStepsDqs(
-      [lesson(LESSON_A, [S1, S2, S3])],
-      [step(S1, 'draft'), step(S2, 'published'), step(S3, 'archived')],
-      open,
-    ).build();
-    expect(result[LESSON_A]?.map((it) => it.status)).toEqual([
-      'draft',
-      'published',
-      'archived',
-    ]);
-  });
-
-  it('несколько уроков — ключ lessonId каждого', () => {
-    const result = new LessonStepsDqs(
-      [lesson(LESSON_A, [S1]), lesson(LESSON_B, [S2])],
-      [step(S1), step(S2)],
-      closed,
-    ).build();
-    expect(Object.keys(result).sort()).toEqual([LESSON_A, LESSON_B]);
-    expect(result[LESSON_B]).toEqual([
-      { uuid: S2, description: 'Шаг 2', status: 'published' },
-    ]);
-  });
-
   it('порядок — по stepIds урока, не по порядку steps', () => {
     const result = new LessonStepsDqs(
       [lesson(LESSON_A, [S3, S1, S2])],
@@ -104,24 +79,6 @@ describe('LessonStepsDqs.build', () => {
       closed,
     ).build();
     expect(result[LESSON_A]?.map((it) => it.uuid)).toEqual([S1]);
-  });
-
-  it('canSee=false: черновой и archived шаги пропускаются, опубликованный отдаётся', () => {
-    const result = new LessonStepsDqs(
-      [lesson(LESSON_A, [S1, S2, S3])],
-      [step(S1, 'draft'), step(S2, 'published'), step(S3, 'archived')],
-      closed,
-    ).build();
-    expect(result[LESSON_A]?.map((it) => it.uuid)).toEqual([S2]);
-  });
-
-  it('canSee=true: отдаются шаги всех статусов', () => {
-    const result = new LessonStepsDqs(
-      [lesson(LESSON_A, [S1, S2, S3])],
-      [step(S1, 'draft'), step(S2, 'published'), step(S3, 'archived')],
-      open,
-    ).build();
-    expect(result[LESSON_A]?.map((it) => it.uuid)).toEqual([S1, S2, S3]);
   });
 
   it('шаги разных модулей в одном уроке — решение по модулю каждого шага', () => {

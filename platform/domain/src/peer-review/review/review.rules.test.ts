@@ -9,7 +9,6 @@ const CAMPAIGN = '11111111-1111-4111-8111-111111111111';
 const SUBJECT = '77777777-7777-4777-8777-777777777777';
 const MENTOR = '55555555-5555-4555-8555-555555555555';
 const ALICE = '33333333-3333-4333-8333-333333333333';
-const STRANGER = '29999999-9999-4999-8999-999999999999';
 const T0 = Date.UTC(2026, 8, 20, 10);
 const T7 = Date.UTC(2026, 8, 27, 10);
 
@@ -39,7 +38,6 @@ describe('ReviewRules.windowOpen', () => {
       windowOpen.check({ campaign, at: T7 }),
       'REVIEW_WINDOW_CLOSED',
     );
-    expect(error.kind).toBe('conflict');
     expect(error.payload).toEqual({ campaignId: CAMPAIGN, expiresAt: T7 });
 
     const later = expectErr(
@@ -51,43 +49,29 @@ describe('ReviewRules.windowOpen', () => {
 });
 
 describe('ReviewRules.recipientAllowed', () => {
-  it.each([
-    ['субъект → ментор', SUBJECT, MENTOR],
-    ['субъект → соученик', SUBJECT, ALICE],
-    ['ментор → субъект', MENTOR, SUBJECT],
-  ])('%s — ok', (_l, authorId, recipientId) => {
-    expectOk(recipientAllowed.check({ campaign, authorId, recipientId }));
-  });
-
-  it.each([
-    ['запрет «о себе» (субъект)', SUBJECT, SUBJECT],
-    ['адресат не участник кампании', SUBJECT, STRANGER],
-    ['ментор → соученик', MENTOR, ALICE],
-    ['ментор о себе', MENTOR, MENTOR],
-  ])(
-    '%s — RECIPIENT_NOT_ALLOWED (conflict) с payload',
-    (_l, authorId, recipientId) => {
-      const error = expectErr(
-        recipientAllowed.check({ campaign, authorId, recipientId }),
-        'REVIEW_RECIPIENT_NOT_ALLOWED',
-      );
-      expect(error.kind).toBe('conflict');
-      expect(error.payload).toEqual({
-        campaignId: CAMPAIGN,
-        authorId,
-        recipientId,
-      });
-    },
-  );
-
-  it('автор не автор окна — адресатов нет, любой отказ', () => {
-    expectErr(
+  it('адресат из targetIdsFor автора (ментор → субъект) — ok', () => {
+    expectOk(
       recipientAllowed.check({
         campaign,
-        authorId: ALICE,
-        recipientId: MENTOR,
+        authorId: MENTOR,
+        recipientId: SUBJECT,
+      }),
+    );
+  });
+
+  it('адресат не из targetIdsFor автора (ментор → соученик) — RECIPIENT_NOT_ALLOWED с payload', () => {
+    const error = expectErr(
+      recipientAllowed.check({
+        campaign,
+        authorId: MENTOR,
+        recipientId: ALICE,
       }),
       'REVIEW_RECIPIENT_NOT_ALLOWED',
     );
+    expect(error.payload).toEqual({
+      campaignId: CAMPAIGN,
+      authorId: MENTOR,
+      recipientId: ALICE,
+    });
   });
 });

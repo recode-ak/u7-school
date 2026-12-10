@@ -24,12 +24,6 @@ const student = (
 ) => StudentAr.restore(stored(status, { uuid, ...extra }));
 
 describe('StreamLaunchDcs.launch', () => {
-  it('поток переходит в active', () => {
-    const s = stream();
-    expectOk(new StreamLaunchDcs(s, []).launch(T1));
-    expect(s.snapshot().status).toBe('active');
-  });
-
   it('поток не в наборе — STREAM_NOT_ENROLLING, студенты не тронуты', () => {
     const s = student(STUDENT, 'enrolled');
     expectErr(

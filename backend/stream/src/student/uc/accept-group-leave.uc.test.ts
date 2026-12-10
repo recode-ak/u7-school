@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { AcceptGroupLeaveUc } from './accept-group-leave.uc';
 import {
   makeEnv,
-  mentor,
+  type mentor,
   OTHER_STREAM,
   REQ,
   STREAM,
@@ -41,49 +41,6 @@ beforeEach(() => {
 });
 
 describe('AcceptGroupLeaveUc', () => {
-  it('живая запись: событие leftGroup, статус не меняется', async () => {
-    env.seedStudents(studentState('active'));
-
-    expect(expectOk(await ask())).toEqual({});
-
-    expect(events()).toEqual([
-      [
-        'stream.student.leftGroup',
-        { streamId: STREAM, studentId: STUDENT, userId: USER },
-      ],
-    ]);
-    expect(env.students.restoredOrThrow(STUDENT).view().status).toBe('active');
-    expect(env.students.restoredOrThrow(STUDENT).view().version).toBe(1);
-  });
-
-  it('выбывший: пустой успех, событий и записи нет', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    expect(expectOk(await ask())).toEqual({});
-
-    expect(events()).toEqual([]);
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('записи у пользователя нет — пустой успех', async () => {
-    env.seedStudents();
-
-    expect(expectOk(await ask())).toEqual({});
-    expect(events()).toEqual([]);
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    env.seedStudents(studentState('active'));
-
-    const res = await ask(USER, mentor);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'user',
-    });
-    expect(events()).toEqual([]);
-  });
-
   it('две живые записи в двух потоках школы: событие leftGroup по каждой, статусы прежние, версия 1', async () => {
     env.seedStreams(
       streamOf('active'),

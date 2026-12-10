@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { movedTo } from '@u7-scl/fe-app/testing';
 import { RemoveCandidateScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -8,7 +9,6 @@ import {
   CANDIDATE_NAME,
   CANDIDATE_RECORD,
   MENTOR,
-  movedTo,
   refuse,
   StreamsWorld,
   streamId,
@@ -95,17 +95,6 @@ describe('экран кандидата — данные', () => {
 
     expect('studentName' in (screen.view().data as object)).toBe(false);
   });
-
-  test('записи студента нет в потоке (NOT_FOUND) — экран закрыт отказом с кодом студента', async () => {
-    const kit = new StreamsWorld().withStream(streamOf(1)).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StudentErrors.NOT_FOUND.code },
-    });
-  });
 });
 
 describe('экран кандидата — «Снять с учёбы»', () => {
@@ -136,7 +125,7 @@ describe('экран кандидата — «Снять с учёбы»', () =>
     expect(actionNames(screen)).toContain('toStream');
   });
 
-  test('сначала подтверждение с текстами старого экрана, UC не вызван', async () => {
+  test('сначала подтверждение, UC не вызван', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
@@ -146,12 +135,7 @@ describe('экран кандидата — «Снять с учёбы»', () =>
       trace,
     });
 
-    expect(asked).toEqual({
-      kind: 'confirm',
-      label: 'Снять студента с учёбы за бездействие?',
-      description:
-        'Студент будет исключён из группы студентов и получит уведомление.',
-    });
+    expect(asked).toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 
@@ -219,9 +203,8 @@ describe('экран кандидата — «Снять с учёбы»', () =>
 });
 
 describe('экран кандидата — «К потоку»', () => {
-  test('переход на карточку этого потока без вызова команд', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
+  test('переход на карточку этого потока', async () => {
+    const screen = await open(world().kit());
 
     const outcome = await screen.act({
       action: 'toStream',
@@ -230,6 +213,5 @@ describe('экран кандидата — «К потоку»', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-    expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 });

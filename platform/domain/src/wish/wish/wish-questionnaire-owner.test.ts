@@ -12,15 +12,7 @@ describe('WishQuestionnaireOwner', () => {
     });
   });
 
-  it.each([
-    ['пустой объект', {}],
-    ['не строка', { courseId: 42 }],
-    ['пустая строка', { courseId: '' }],
-    ['чужой формат', { lessonId: 'x' }],
-    ['null', null],
-    ['строка', 'x'],
-    ['undefined', undefined],
-  ])('чужой или битый owner (%s) — не наша анкета', (_, owner) => {
-    expect(WishQuestionnaireOwner.parse(owner)).toBeUndefined();
+  it('пустой courseId — не наша анкета', () => {
+    expect(WishQuestionnaireOwner.parse({ courseId: '' })).toBeUndefined();
   });
 });

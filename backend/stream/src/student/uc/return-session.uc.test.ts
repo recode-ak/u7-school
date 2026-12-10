@@ -16,12 +16,11 @@ import {
   STUDENT,
   stranger,
   streamOf,
-  studentState,
   T0,
   withStep,
 } from './student-uc.fixture';
 
-// «Вернуть занятие» (окно — 3 часа от автозакрытия, Р-4): Policy isSelf. Границы
+// «Вернуть занятие» (окно — 3 часа от автозакрытия): Policy isSelf. Границы
 // окна и выбор отказа — `StudentAr.returnSession`; здесь — вход, выход, сохранение
 // и по одному тесту на каждый отказ Def.
 
@@ -59,30 +58,9 @@ describe('ReturnSessionUc', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it('занятие закрыто не таймером — STUDENT_NOTHING_TO_RETURN', async () => {
-    seed(closedSession(T0, LAST, 'self'));
-    const error = expectErr(await run(), 'STUDENT_NOTHING_TO_RETURN');
-    expect(error.kind).toBe('conflict');
-    expect(env.students.saved).toEqual([]);
-  });
-
   it('прошло больше 3 часов — STUDENT_RETURN_EXPIRED', async () => {
     env.ctx.setNow(CLOSE_AT + 180 * MINUTE + 1);
     expectErr(await run(), 'STUDENT_RETURN_EXPIRED');
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('начато новое занятие — STUDENT_SESSION_SUPERSEDED', async () => {
-    seed(autoClosed(), openSession(CLOSE_AT - MINUTE));
-    expectErr(await run(), 'STUDENT_SESSION_SUPERSEDED');
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('запись закрыта — STUDENT_STUDY_CLOSED', async () => {
-    env.seedStudents(
-      studentState('abandoned', { studySessions: [autoClosed()] }),
-    );
-    expectErr(await run(), 'STUDENT_STUDY_CLOSED');
     expect(env.students.saved).toEqual([]);
   });
 

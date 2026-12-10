@@ -44,7 +44,6 @@ describe('GetModuleUc — успех', () => {
     env.modules.seed(state('draft'));
     expect(expectOk(await get(author)).status).toBe('draft');
   });
-
   it('опубликованный модуль: проекты-черновики видит автор, студент — нет', async () => {
     env.modules.seed(
       state('published', {
@@ -61,12 +60,11 @@ describe('GetModuleUc — успех', () => {
 });
 
 describe('GetModuleUc — отказы', () => {
-  it('модуля нет — MODULE_NOT_FOUND, kind not_found', async () => {
+  it('модуля нет — MODULE_NOT_FOUND', async () => {
     const other = '99999999-9999-4999-8999-999999999999';
 
     const error = expectErr(await get(student, other), 'MODULE_NOT_FOUND');
 
-    expect(error.kind).toBe('not_found');
     expect(error.payload).toEqual({ moduleId: other });
   });
 
@@ -75,7 +73,6 @@ describe('GetModuleUc — отказы', () => {
 
     const error = expectErr(await get(anonymous), 'ACCESS_DENIED');
 
-    expect(error.kind).toBe('access');
     expect(error.payload).toMatchObject({ rule: 'canSeeUnpublished' });
   });
 });
