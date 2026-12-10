@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { TimeZoneScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { SCHOOL_TIME_ZONE } from '../profile-test-set.test-kit';
 import { OWNER, ProfileWorld, subjectContext } from '../profile-world.test-kit';
 import { TimeZoneChoices } from '../time-zone-choices';
 
@@ -98,7 +99,7 @@ describe('часовой пояс — данные', () => {
     expect(data.zones.some((zone) => zone.current)).toBe(false);
   });
 
-  test('зона школы — первая строка списка: город и смещение, при любой зоне человека', async () => {
+  test('зона школы — из сведений сборки, не первая строка списка: город и смещение, при любой зоне человека', async () => {
     const unset = dataOf(await open(new ProfileWorld().kit()));
     const set = dataOf(
       await open(
@@ -107,9 +108,10 @@ describe('часовой пояс — данные', () => {
     );
 
     for (const data of [unset, set]) {
+      expect(data.zones[0]?.timeZone).not.toBe(SCHOOL_TIME_ZONE);
       expect(data.school).toEqual({
-        city: 'Уральск',
-        offset: TimeZoneChoices.offsetOf('Asia/Oral', Date.now()),
+        city: TimeZoneChoices.labelOf(SCHOOL_TIME_ZONE),
+        offset: TimeZoneChoices.offsetOf(SCHOOL_TIME_ZONE, Date.now()),
       });
     }
   });

@@ -12,7 +12,8 @@ import type { ProfileFacts } from './profile-facts.types';
 
 /**
  * Реестр кода UI-модуля `profile`: код экранов грузится лениво (`import()`),
- * карточка получает ссылку на сообщество школы при сборке.
+ * карточка получает ссылку на сообщество и название школы, «Часовой пояс» —
+ * зону школы при сборке.
  */
 export class ProfileCodes {
   private constructor() {}
@@ -32,7 +33,7 @@ export class ProfileCodes {
         async () =>
           new (
             await import('./edit-profile/time-zone.scode')
-          ).TimeZoneScreenCode(),
+          ).TimeZoneScreenCode(facts.schoolTimeZone),
       ),
       CodeLoader.screen(
         ProfileMentoringScreenDef,

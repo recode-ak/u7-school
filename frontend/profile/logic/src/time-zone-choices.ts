@@ -31,15 +31,13 @@ export class TimeZoneChoices {
   }
 
   /**
-   * Зона школы — первая в списке: по ней идёт время, пока своя зона не
-   * задана. Единственное место, где это правило записано.
+   * Зона школы `zone` словами — город по списку (вне списка — имя зоны) и
+   * смещение на момент `at`. Сама зона — из сведений школы, не из порядка списка.
    */
-  static school(at: number): SchoolZone {
-    const [first] = TIME_ZONE_DATA;
-    if (first === undefined) throw new Error('Список зон пуст');
+  static school(zone: string, at: number): SchoolZone {
     return {
-      city: first.label,
-      offset: TimeZoneChoices.offsetOf(first.value, at),
+      city: TimeZoneChoices.labelOf(zone),
+      offset: TimeZoneChoices.offsetOf(zone, at),
     };
   }
 

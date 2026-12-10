@@ -7,4 +7,6 @@ export type ProfileFacts = {
   readonly communityUrl: string;
   /** Название школы — строка «Школа» карточки. */
   readonly schoolName: string;
+  /** Зона школы (IANA) — по ней идёт время, пока своя не задана. */
+  readonly schoolTimeZone: string;
 };
