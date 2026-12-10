@@ -82,8 +82,20 @@ export class QuestionnaireExamples {
     return { code: 'q1', kind, text, options, ...position, ...extra };
   }
 
-  /** Строки отметок примера: варианты множественного вопроса без меток. */
-  static marks(options: readonly ExampleOption[] = TOPIC_OPTIONS) {
-    return options.map(({ code, label }) => ({ code, label }));
+  /**
+   * Строки вариантов примера с отметкой `chosen` — для `picks` и `marks`;
+   * `clarified` — строка списка отмеченного варианта с уточнением.
+   */
+  static rows(
+    options: readonly ExampleOption[] = TOPIC_OPTIONS,
+    chosen: readonly string[] = [],
+    clarified: Readonly<Record<string, string>> = {},
+  ) {
+    return options.map(({ code, label }) => ({
+      code,
+      label,
+      line: clarified[code] ?? label,
+      chosen: chosen.includes(code),
+    }));
   }
 }

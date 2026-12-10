@@ -1,10 +1,26 @@
 import { RespondentViewSchema } from '@u7-scl/domain/questionnaire/contract';
 import * as v from 'valibot';
 
-/** Строка отметки варианта множественного вопроса: код и подпись варианта. */
-export const MarkRow = v.object({
+/**
+ * Строка варианта вопроса для выбора из списка (D-UI-159 `dmg-ui`): код,
+ * подпись, строка списка (у отмеченного варианта с уточнением — с ним) и
+ * отметка — прежний ответ или отметка адреса.
+ */
+export const OptionRow = v.object({
   code: v.pipe(v.string(), v.description('Код варианта ответа')),
   label: v.pipe(v.string(), v.description('Подпись варианта')),
+  line: v.pipe(
+    v.string(),
+    v.description(
+      'Строка списка: подпись, у отмеченного варианта с уточнением — «Подпись: «уточнение»»',
+    ),
+  ),
+  chosen: v.pipe(
+    v.boolean(),
+    v.description(
+      'Вариант отмечен: у одиночного — прежний ответ, у множественного — отметка адреса или прежний ответ',
+    ),
+  ),
 });
 
 const { kind, status, inviteText, whyText, completionText, question } =
@@ -12,8 +28,8 @@ const { kind, status, inviteText, whyText, completionText, question } =
 
 /**
  * Данные экрана «Анкета»: поля анкеты глазами респондента без предупреждения
- * отмены, признак приглашения стандартной анкеты, отмеченные варианты
- * (`chosen`) и строки отметок множественного вопроса.
+ * отмены, признак приглашения стандартной анкеты и строки вариантов с
+ * отметкой — одиночного вопроса (`picks`) и множественного (`marks`).
  */
 export const QuestionnaireData = v.object({
   kind,
@@ -30,17 +46,17 @@ export const QuestionnaireData = v.object({
       ),
     ),
   ),
-  chosen: v.optional(
+  picks: v.optional(
     v.pipe(
-      v.array(v.string()),
+      v.array(OptionRow),
       v.description(
-        'Коды отмеченных вариантов: у одиночного — прежний ответ, на шаге уточнения — записанный ответ, у множественного — отметки адреса или прежний ответ; у текстового нет',
+        'Строки вариантов одиночного вопроса; у других видов вопроса нет',
       ),
     ),
   ),
   marks: v.optional(
     v.pipe(
-      v.array(MarkRow),
+      v.array(OptionRow),
       v.description(
         'Строки отметок множественного вопроса; у других видов вопроса нет',
       ),

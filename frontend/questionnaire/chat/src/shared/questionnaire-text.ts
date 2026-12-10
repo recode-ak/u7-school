@@ -13,25 +13,25 @@ type Question = NonNullable<Data['question']>;
 /** Запасная фраза приглашения: пул текста не дал. */
 const INVITE_FALLBACK = 'Ответь на несколько вопросов.';
 
-const SINGLE_HINT = 'Одиночный выбор — нажми номер.';
+const SINGLE_HINT = 'Одиночный выбор — нажми или напиши номер.';
 const MULTIPLE_HINT = 'Можно несколько — отметь номера и нажми «След.».';
 const TEXT_HINT = 'Напиши ответ сообщением.';
 const CLARIFY_FALLBACK = 'Уточни, что именно, — напиши сообщением.';
 
-/** Предел показа уточнения у варианта и прежнего текстового ответа, в единице мессенджера. */
-const CLARIFICATION_LIMIT = 80;
+/** Предел показа прежнего текстового ответа, в единице мессенджера. */
 const PREVIOUS_ANSWER_LIMIT = 200;
 
 /**
- * Тексты экрана «Анкета» в беседе: приглашение, вопрос с подсказкой по виду
- * ответа, итог, закрытая анкета. Состояние выбирают статус, параметр `intro`
- * и вид вопроса. Длинные уточнение и прежний ответ режутся целыми графемами
- * в единице мессенджера (`unit`).
+ * Тексты экрана «Анкета» в беседе: приглашение, вопрос со списком вариантов
+ * (`list` — блок выбора из списка набора показа) и подсказкой по виду ответа,
+ * итог, закрытая анкета. Состояние выбирают статус, параметр `intro` и вид
+ * вопроса. Длинный прежний ответ режется целыми графемами в единице
+ * мессенджера (`unit`).
  */
 export class QuestionnaireText {
   private constructor() {}
 
-  static of(data: Data, unit: LengthUnit): FormattedText {
+  static of(data: Data, unit: LengthUnit, list = ''): FormattedText {
     const text = new TextBuilder();
     const { question } = data;
     if (
@@ -48,7 +48,7 @@ export class QuestionnaireText {
         .bold(`Вопрос ${question.index} из ${question.total}`)
         .paragraph()
         .text(question.text);
-      QuestionnaireText.addOptions(text, data, question, unit);
+      if (list !== '') text.paragraph().text(list);
       QuestionnaireText.addPreviousText(text, question, unit);
       text.paragraph().italic(QuestionnaireText.hint(question));
     } else if (data.status === 'completed') {
@@ -60,33 +60,6 @@ export class QuestionnaireText {
       text.bold('⏹ Анкета прервана');
     }
     return text.build();
-  }
-
-  /** Список вариантов: «N. ( )»/«N. (•)» у одиночного, «N. [ ]»/«N. [x]» у множественного; у выбранного «Другое» — уточнение. */
-  private static addOptions(
-    text: TextBuilder,
-    data: Data,
-    question: Question,
-    unit: LengthUnit,
-  ): void {
-    if (question.kind === 'text' || question.options.length === 0) return;
-    const multiple = question.kind === 'multiple';
-    const chosen = data.chosen ?? [];
-    text.paragraph();
-    question.options.forEach((option, index) => {
-      const picked = chosen.includes(option.code);
-      const mark = multiple ? (picked ? '[x]' : '[ ]') : picked ? '(•)' : '( )';
-      if (index > 0) text.line();
-      text.text(`${index + 1}. ${mark} ${option.label}`);
-      const clarification = question.answer?.codes.includes(option.code)
-        ? question.answer.text
-        : undefined;
-      if (picked && option.withText === true && clarification !== undefined) {
-        text.text(
-          `: «${QuestionnaireText.cut(clarification, CLARIFICATION_LIMIT, unit)}»`,
-        );
-      }
-    });
   }
 
   /** Прежний ответ текстового вопроса, обрезанный. */

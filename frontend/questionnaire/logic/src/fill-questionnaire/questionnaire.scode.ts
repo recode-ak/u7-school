@@ -13,6 +13,7 @@ import {
   type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
+import { OptionLine } from '../shared/option-line';
 import { PickedMarks } from '../shared/picked-marks';
 
 type Screen = typeof QuestionnaireScreenDef;
@@ -173,10 +174,27 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
     return ok(this.dataOf(result.value, params));
   }
 
-  /** Данные экрана из вида анкеты: предупреждение отмены не берётся; `chosen` — только у вопросов с вариантами, `marks` — у множественного. */
+  /**
+   * Данные экрана из вида анкеты: предупреждение отмены не берётся; строки
+   * вариантов с отметкой — `picks` у одиночного, `marks` у множественного.
+   */
   private dataOf(view: RespondentView, params: Params): Data {
     const { question } = view;
-    const chosen = this.chosenOf(question, params);
+    const chosen = this.chosenOf(question, params) ?? [];
+    const answer = question?.answer;
+    const rows = question?.options.map(({ code, label, withText }) => {
+      const picked = chosen.includes(code);
+      const clarified =
+        picked && withText === true && answer?.codes.includes(code) === true
+          ? answer.text
+          : undefined;
+      return {
+        code,
+        label,
+        line: OptionLine.of(label, clarified),
+        chosen: picked,
+      };
+    });
     return {
       kind: view.kind,
       status: view.status,
@@ -187,15 +205,8 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
         ? {}
         : { completionText: view.completionText }),
       ...(question === undefined ? {} : { question }),
-      ...(question?.kind === 'multiple'
-        ? {
-            marks: question.options.map(({ code, label }) => ({
-              code,
-              label,
-            })),
-          }
-        : {}),
-      ...(chosen === undefined ? {} : { chosen }),
+      ...(question?.kind === 'single' ? { picks: rows ?? [] } : {}),
+      ...(question?.kind === 'multiple' ? { marks: rows ?? [] } : {}),
     };
   }
 

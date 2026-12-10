@@ -218,29 +218,36 @@ describe('анкета — состояния и доступность дейс
   });
 });
 
-describe('анкета — данные: отмеченное и строки отметок', () => {
+describe('анкета — данные: строки вариантов с отметкой (D-UI-159)', () => {
+  type Row = { code: string; label: string; line: string; chosen: boolean };
   const dataOf = async (
     view: ReturnType<typeof RespondentViews.single>,
     params: { picked?: string[] } = {},
   ) => {
     const screen = await open(new QuestionnaireWorld(view).kit(), params);
     return screen.view().data as {
-      chosen?: string[];
-      marks?: { code: string; label: string }[];
+      picks?: Row[];
+      marks?: Row[];
       question?: Record<string, unknown>;
     };
   };
+  /** Коды отмеченных строк. */
+  const chosen = (rows: readonly Row[] | undefined) =>
+    (rows ?? []).filter((row) => row.chosen).map((row) => row.code);
 
-  test('одиночный: chosen — прежний ответ; без ответа отмеченного нет; строк отметок нет', async () => {
+  test('одиночный: picks — варианты, отмечен прежний ответ; без ответа отмеченного нет; marks нет', async () => {
     const returned = await dataOf(RespondentViews.returned());
     const first = await dataOf(RespondentViews.single());
 
-    expect(returned.chosen).toEqual(['other']);
-    expect(first.chosen ?? []).toEqual([]);
+    expect(chosen(returned.picks)).toEqual(['other']);
+    expect(chosen(first.picks)).toEqual([]);
+    expect(first.picks?.map((row) => row.code)).toEqual(
+      EXPERIENCE.map((option) => option.code),
+    );
     expect('marks' in returned).toBe(false);
   });
 
-  test('множественный: chosen — отметки адреса, а без них — прежний ответ; пустой picked — «сняли все», а не прежний ответ', async () => {
+  test('множественный: отмечены отметки адреса, а без них — прежний ответ; пустой picked — «сняли все», а не прежний ответ', async () => {
     const marked = await dataOf(RespondentViews.multiple(), {
       picked: ['fe', 'ops'],
     });
@@ -253,26 +260,46 @@ describe('анкета — данные: отмеченное и строки о
       picked: [],
     });
 
-    expect(marked.chosen).toEqual(['fe', 'ops']);
-    expect(none.chosen ?? []).toEqual([]);
-    expect(kept.chosen).toEqual(['fe', 'other']);
-    expect(changed.chosen).toEqual(['be']);
-    expect(cleared.chosen).toEqual([]);
+    expect(chosen(marked.marks)).toEqual(['fe', 'ops']);
+    expect(chosen(none.marks)).toEqual([]);
+    expect(chosen(kept.marks)).toEqual(['fe', 'other']);
+    expect(chosen(changed.marks)).toEqual(['be']);
+    expect(chosen(cleared.marks)).toEqual([]);
+    expect('picks' in marked).toBe(false);
   });
 
-  test('текстовый: chosen нет, даже с прежним ответом', async () => {
+  test('line: у отмеченного варианта с уточнением — «Подпись: «уточнение»», у снятого и прочих — подпись', async () => {
+    const lineOf = (rows: readonly Row[] | undefined, code: string) =>
+      rows?.find((row) => row.code === code)?.line;
+    const returned = await dataOf(RespondentViews.returned());
+    const kept = await dataOf(RespondentViews.returnedMultiple());
+    const unmarked = await dataOf(RespondentViews.returnedMultiple(), {
+      picked: ['fe'],
+    });
+
+    expect(lineOf(returned.picks, 'other')).toBe('Другое: «Telegram-канал»');
+    expect(lineOf(kept.marks, 'other')).toBe('Другое: «Rust»');
+    expect(lineOf(kept.marks, 'fe')).toBe(
+      kept.marks?.find((row) => row.code === 'fe')?.label,
+    );
+    expect(lineOf(unmarked.marks, 'other')).toBe('Другое');
+  });
+
+  test('текстовый: строк нет, даже с прежним ответом', async () => {
     const data = await dataOf(RespondentViews.returnedText());
 
-    expect('chosen' in data).toBe(false);
+    expect('picks' in data).toBe(false);
     expect('marks' in data).toBe(false);
   });
 
-  test('множественный: marks — варианты вопроса как есть, без метки «✅ » у отмеченных', async () => {
+  test('множественный: marks — варианты вопроса в порядке вопроса, подписи как есть', async () => {
     const data = await dataOf(RespondentViews.multiple(), {
       picked: ['ops', 'fe'],
     });
 
-    expect(data.marks).toEqual(TOPICS.map((option) => ({ ...option })));
+    expect(data.marks?.map(({ code, label }) => ({ code, label }))).toEqual(
+      TOPICS.map((option) => ({ ...option })),
+    );
   });
 });
 

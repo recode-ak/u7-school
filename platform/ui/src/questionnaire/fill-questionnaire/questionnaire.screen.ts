@@ -109,7 +109,13 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           v.description('Код выбранного варианта'),
         ),
       }),
-      row: { list: 'question.options', key: 'code', label: 'label' },
+      row: {
+        list: 'picks',
+        key: 'code',
+        label: 'label',
+        line: 'line',
+        chosen: 'chosen',
+      },
     },
     mark: {
       label: 'Отметить вариант',
@@ -123,7 +129,14 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           v.description('Код отмечаемого варианта'),
         ),
       }),
-      row: { list: 'marks', key: 'code', label: 'label' },
+      row: {
+        list: 'marks',
+        key: 'code',
+        label: 'label',
+        line: 'line',
+        chosen: 'chosen',
+        many: true,
+      },
       to: (): readonly AnyScreenDef[] => [QuestionnaireScreenDef],
     },
     write: {
@@ -227,6 +240,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'Какой у тебя опыт?',
           EXPERIENCE_OPTIONS,
         ),
+        picks: QuestionnaireExamples.rows(EXPERIENCE_OPTIONS),
       },
     },
     single: {
@@ -240,6 +254,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'Какой у тебя опыт?',
           EXPERIENCE_OPTIONS,
         ),
+        picks: QuestionnaireExamples.rows(EXPERIENCE_OPTIONS),
       },
     },
     multiple: {
@@ -255,7 +270,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           { index: 2, total: 3 },
           { hasPrevious: true },
         ),
-        marks: QuestionnaireExamples.marks(),
+        marks: QuestionnaireExamples.rows(),
       },
     },
     multipleMarked: {
@@ -271,8 +286,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           { index: 2, total: 3 },
           { hasPrevious: true },
         ),
-        chosen: ['fe', 'ops'],
-        marks: QuestionnaireExamples.marks(),
+        marks: QuestionnaireExamples.rows(TOPIC_OPTIONS, ['fe', 'ops']),
       },
     },
     other: {
@@ -287,6 +301,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'Как ты узнал о школе?',
           HEARD_OTHER_OPTIONS,
         ),
+        picks: QuestionnaireExamples.rows(HEARD_OTHER_OPTIONS),
       },
     },
     otherMultiple: {
@@ -302,8 +317,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           { index: 2, total: 3 },
           { hasPrevious: true },
         ),
-        chosen: ['fe', 'other'],
-        marks: QuestionnaireExamples.marks(TOPIC_OTHER_OPTIONS),
+        marks: QuestionnaireExamples.rows(TOPIC_OTHER_OPTIONS, ['fe', 'other']),
       },
     },
     clarify: {
@@ -324,7 +338,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
             hasPrevious: true,
           },
         ),
-        chosen: ['other'],
+        picks: QuestionnaireExamples.rows(HEARD_OTHER_OPTIONS, ['other']),
       },
     },
     returned: {
@@ -344,7 +358,9 @@ export const QuestionnaireScreenDef = ScreenDef.define({
             hasPrevious: true,
           },
         ),
-        chosen: ['other'],
+        picks: QuestionnaireExamples.rows(HEARD_OTHER_OPTIONS, ['other'], {
+          other: 'Другое: «Telegram-канал»',
+        }),
       },
     },
     returnedMultiple: {
@@ -364,8 +380,13 @@ export const QuestionnaireScreenDef = ScreenDef.define({
             hasPrevious: true,
           },
         ),
-        chosen: ['fe', 'other'],
-        marks: QuestionnaireExamples.marks(TOPIC_OTHER_OPTIONS),
+        marks: QuestionnaireExamples.rows(
+          TOPIC_OTHER_OPTIONS,
+          ['fe', 'other'],
+          {
+            other: 'Другое: «Rust»',
+          },
+        ),
       },
     },
     text: {
@@ -399,6 +420,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
             total: 4,
           },
         ),
+        picks: QuestionnaireExamples.rows(SCALE_OPTIONS),
       },
     },
     likertInvite: {
@@ -441,6 +463,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           LONG_QUESTION_TEXT,
           LONG_OPTIONS,
         ),
+        picks: QuestionnaireExamples.rows(LONG_OPTIONS),
       },
     },
   },
