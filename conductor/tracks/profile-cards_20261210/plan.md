@@ -23,13 +23,14 @@
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
   - Отклонения Ф3 до экранов: `breakdown` у `getUserMentoring` — сделать обязательным; `getCourseUsage` — `visible: true` (сейчас `false`: UI-11, нет вызывающего экрана).
   - «Направление → роль» на фронте (`review-cards.ts`, `review-received.ncode.ts`, `profile-review-card.ts`) — на `RECIPIENT_ROLE` домена.
-- [ ] **5. Проверка и релиз.** `bun run check`, третий прогон (кейс `roadmap/test-modes/`), замечания — в `release-check.md`; релиз 0.17.0, выкатка (бэкап, `can_restrict_members`, миграция имён с подтверждения).
+- [x] **5. Проверка и релиз.** `bun run check`, третий прогон (кейс `roadmap/test-modes/`), замечания — в `release-check.md`; релиз 0.17.0, выкатка (бэкап, `can_restrict_members`, миграция имён с подтверждения).
   - [x] Гейт (`check` 5360 pass, `arch:check --strict` 0); кейс под Ф4 `dc17ef1`; CHANGELOG `390e6af`.
   - [x] Третий прогон 2026-12-10: 39 шагов, проверки ✓, 8 заметок № 24–31 — `f863c55`. Нурболат: «править, потом релиз»; «Учится с» → «Первое зачисление».
   - [x] Правки № 24–31 — [brief-phase5.md](./brief-phase5.md), `e56523e` (автор UI, Sonnet; гейт 5366 pass).
   - [x] Четвёртый прогон — кейс `bf3a5c4` готов, **не проводился**: Нурболат (терминал, 2026-12-10) — «не надо проверять, готовь релиз, пушь и выкатывай».
   - [x] Push `dmg-ui` v0.27.0 (main + тег), возврат `git+ssh` во всех `package.json`, `bun install`.
-  - [ ] Релиз 0.17.0, выкатка (с подтверждения).
+  - [x] Релиз `v0.17.0` (`2f78699`), выкатка 2026-12-10 15:40 UTC (бэкап `data/backup/2026-12-10T154042Z-before-deploy`). `can_restrict_members` — проверен getChatMember: бот — админ «U7 Fullstack-JS», право есть.
+  - [x] Миграция имён: Нурболат (herald) — «имена со спецсимволами — убрать символы»; скрипт `65e9126` (`UserAr.cleanName`), релиз `v0.17.1`, выкатка 16:02 UTC; бэкап `data/backup/2026-12-10T160241Z-before-migrate-names`; записано 39 из 437 (3 очищены: «Аиша@», «@Кайсар», «@akhmetzhanov2906»; 36 → «Без имени»), audit — 0 ошибок, повторный сухой прогон — 0 изменений; бот online на `v0.17.1`.
 
 ## Решения
 
