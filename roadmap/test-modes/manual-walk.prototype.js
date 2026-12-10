@@ -40,7 +40,7 @@
     /** Текст без эмодзи и пробелов по краям: в `innerText` кнопок web Telegram эмодзи нет, а кейс может их написать. */
     plain: (t) =>
       String(t)
-        .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+        .replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|\u{20E3}/gu, '')
         .replace(/\s+/g, ' ')
         .trim(),
     /** Последняя кнопка с текстом (сравнение без эмодзи). */
