@@ -56,7 +56,7 @@ export class ReviewCardText {
       text.bold('📚 Поток:').text(` «${occasion.stream}»`).line();
     }
     text
-      .bold('🧑‍🏫 Ментор потока:')
+      .bold('🧭 Ментор потока:')
       .text(` ${occasion.mentor ?? UNKNOWN_NAME}`)
       .line();
     const settled = this.zone.formatDate(occasion.settledAt);

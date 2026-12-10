@@ -866,7 +866,7 @@ describe('отзывы о школе — представление', () => {
     ).split('\n');
 
     expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
-    expect(lines).toContain('🧑‍🏫 Ментор потока: Алексей Ментор');
+    expect(lines).toContain('🧭 Ментор потока: Алексей Ментор');
     expect(lines).toContain('🗓 Учёба: 01.09.2026 — 18.09.2026');
     expect(lines).toContain('📅 Отзыв написан: 20.09.2026');
     expect(lines).toContain('✍️ От: Иван Студент (студент, завершил и прошел)');
@@ -1046,7 +1046,7 @@ describe('отзывы потока — представление', () => {
 
     expect(lines).toContain('🎯 Повод: завершение потока');
     expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
-    expect(lines).toContain('🧑‍🏫 Ментор потока: Алексей Ментор');
+    expect(lines).toContain('🧭 Ментор потока: Алексей Ментор');
     expect(lines).toContain('🗓 Учёба: 01.09.2026 — 18.09.2026');
     expect(lines).toContain('📅 Отзыв написан: 20.09.2026');
     expect(lines).toContain('✍️ От: Иван Студентов (студент, забросил)');
