@@ -1,6 +1,9 @@
-import type { ReadonlyAr } from 'dmg-core';
+import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import { OwnStudentDqs } from './own-student.dqs';
 import type { StreamAr, StreamView } from './stream/stream.ar';
+import { StreamProgressDqs } from './stream-progress.dqs';
+import type { StreamProgressSummary } from './stream-progress.types';
+import { StreamProgressSummaries } from './stream-progress-summary';
 import type { StudentAr } from './student/student.ar';
 import { MEMBER_STATUSES } from './student/student.state';
 import type { AbandonCause, StudyOutcome } from './student/study-outcome.types';
@@ -71,14 +74,19 @@ export class UserMentoringDqs {
     private readonly students: readonly Student[],
   ) {}
 
-  /** Строки потоков свежими по старту сверху; итоги — если есть хоть один поток. */
-  build(): UserMentoring {
+  /**
+   * Строки потоков свежими по старту сверху; итоги — если есть хоть один поток.
+   * `breakdown` строки — `StreamProgressDqs` на момент `at`, итоговый — их сумма.
+   */
+  build(at: Timestamp): UserMentoring {
     if (this.streams.length === 0) return { streams: [] };
     const total = new OutcomeTally();
     const people = new Set<string>();
+    const breakdowns: StreamProgressSummary[] = [];
     const rows = this.ordered().map((stream) => {
+      const view = stream.view();
       const tally = new OutcomeTally();
-      const participants = this.participants(stream.uuid);
+      const participants = this.participants(view.uuid);
       for (const record of participants) {
         const outcome = record.studyOutcome();
         if (outcome === undefined) continue;
@@ -86,11 +94,17 @@ export class UserMentoringDqs {
         total.add(outcome);
         people.add(record.view().userId);
       }
-      return this.row(stream, participants.length, tally);
+      const breakdown = this.breakdown(stream, at);
+      breakdowns.push(breakdown);
+      return this.row(view, participants.length, tally, breakdown);
     });
     return {
       streams: rows,
-      summary: { people: people.size, outcomes: total.list() },
+      summary: {
+        people: people.size,
+        outcomes: total.list(),
+        breakdown: StreamProgressSummaries.sum(breakdowns),
+      },
     };
   }
 
@@ -98,6 +112,7 @@ export class UserMentoringDqs {
     { uuid, title, status, startDate, completedAt }: StreamView,
     students: number,
     tally: OutcomeTally,
+    breakdown: StreamProgressSummary,
   ): UserMentoringRow {
     return {
       streamId: uuid,
@@ -107,18 +122,25 @@ export class UserMentoringDqs {
       ...(completedAt === undefined ? {} : { completedAt }),
       students,
       outcomes: tally.list(),
+      breakdown,
     };
   }
 
-  /** Виды потоков по `startDate` убыванию, при равенстве — по `uuid` (не зависит от входа). */
-  private ordered(): StreamView[] {
-    return this.streams
-      .map((stream) => stream.view())
-      .sort((a, b) => {
-        if (a.startDate !== b.startDate) return b.startDate - a.startDate;
-        if (a.uuid === b.uuid) return 0;
-        return a.uuid < b.uuid ? -1 : 1;
-      });
+  /** Сводка исходов потока — та же, что в шапке «Студентов» (`getStreamProgress`). */
+  private breakdown(stream: Stream, at: Timestamp): StreamProgressSummary {
+    const records = this.students.filter((r) => r.belongsToStream(stream.uuid));
+    return new StreamProgressDqs(stream, records).build(at).summary;
+  }
+
+  /** Потоки по `startDate` убыванию, при равенстве — по `uuid` (не зависит от входа). */
+  private ordered(): Stream[] {
+    return [...this.streams].sort((x, y) => {
+      const a = x.view();
+      const b = y.view();
+      if (a.startDate !== b.startDate) return b.startDate - a.startDate;
+      if (a.uuid === b.uuid) return 0;
+      return a.uuid < b.uuid ? -1 : 1;
+    });
   }
 
   /** Записи участников потока — по одной на человека. */

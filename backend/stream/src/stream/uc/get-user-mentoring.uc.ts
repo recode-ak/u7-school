@@ -37,6 +37,6 @@ export class GetUserMentoringUc extends UseCaseFromDef<
     const records = await students.findByStreams(
       own.map((stream) => stream.uuid),
     );
-    return ok(new UserMentoringDqs(own, records).build());
+    return ok(new UserMentoringDqs(own, records).build(this.now()));
   }
 }

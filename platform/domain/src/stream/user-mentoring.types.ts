@@ -1,6 +1,7 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { StreamState } from './stream/stream.state';
+import { StreamProgressSummaryVo } from './stream-progress.types';
 import { StudyOutcomeVo } from './student/study-outcome.types';
 
 /** Корзина исходов: участников с одним исходом «статус + причина». */
@@ -35,6 +36,12 @@ export const UserMentoringRowVo = v.pipe(
       'Участников потока: людей, у человека с повтором — одна самая новая запись-участник',
     ),
     outcomes: OutcomeCountsVo,
+    breakdown: v.pipe(
+      v.optional(StreamProgressSummaryVo),
+      v.description(
+        'Разбивка исходов как у `getStreamProgress`: тот же блок, что в шапке «Студентов» потока. Отдаётся всегда; необязательно до Ф4 profile-cards (совместимость экранов), затем станет обязательным',
+      ),
+    ),
   }),
   v.description('Поток ментора с исходами участников'),
 );
@@ -45,6 +52,12 @@ export const UserMentoringSummaryVo = v.pipe(
   v.object({
     people: F.int('Различных людей среди участников всех потоков'),
     outcomes: OutcomeCountsVo,
+    breakdown: v.pipe(
+      v.optional(StreamProgressSummaryVo),
+      v.description(
+        'Сумма разбивок потоков: человек в двух потоках — в каждом. Отдаётся всегда; необязательно до Ф4 (совместимость экранов)',
+      ),
+    ),
   }),
   v.description('Итоги менторства по всем потокам'),
 );

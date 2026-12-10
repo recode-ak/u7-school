@@ -3,6 +3,7 @@ import { testUuid } from 'dmg-core/testing';
 import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import type { StreamState } from './stream/stream.state';
+import { StreamProgressDqs } from './stream-progress.dqs';
 import { StudentAr } from './student/student.ar';
 import { DAY, STREAM, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
@@ -11,7 +12,8 @@ import { UserMentoringDqs } from './user-mentoring.dqs';
 // Сводка человека «Менторство»: по потокам ментора и участникам этих
 // потоков. Исход участия — `StudentAr.studyOutcome` (student.ar.test.ts), выбор
 // записи человека в потоке — `OwnStudentDqs.inStream` (own-student.dqs.test.ts);
-// здесь — раскладка по корзинам «статус + причина» и счёт людей.
+// здесь — раскладка по корзинам «статус + причина», счёт людей и `breakdown`
+// (единый словарь исходов — как у шапки «Студентов»; считает `StreamProgressDqs`).
 
 const SECOND_STREAM = testUuid(2, '22222222');
 const UNKNOWN_STREAM = testUuid(9, '22222222');
@@ -44,8 +46,18 @@ const left = (cause: 'voluntary' | 'by_mentor' | 'inactivity') => ({
   },
 });
 
+const AT = T0 + 5 * DAY;
+const ZERO = {
+  total: 0,
+  studying: 0,
+  left: 0,
+  passed: 0,
+  notMastered: 0,
+  unfinished: 0,
+  awaitingOutcome: 0,
+};
 const build = (streams: readonly StreamAr[], students: readonly StudentAr[]) =>
-  new UserMentoringDqs(streams, students).build();
+  new UserMentoringDqs(streams, students).build(AT);
 
 describe('UserMentoringDqs.build — строка потока', () => {
   it('поток как есть: название, статус, старт, завершение; число людей и корзины исходов', () => {
@@ -70,7 +82,36 @@ describe('UserMentoringDqs.build — строка потока', () => {
         { status: 'advanced', count: 1 },
         { status: 'unfinished', count: 1 },
       ],
+      breakdown: {
+        total: 2,
+        studying: 0,
+        left: 0,
+        passed: 1,
+        notMastered: 0,
+        unfinished: 1,
+        awaitingOutcome: 0,
+      },
     });
+  });
+
+  it('breakdown строки равен сводке StreamProgressDqs по записям того же потока (заявки и чужой поток не входят)', () => {
+    const second = stream({ uuid: SECOND_STREAM });
+    const mine = [
+      record(1, 'active'),
+      record(2, 'advanced'),
+      record(3, 'abandoned', left('voluntary')),
+      record(4, 'requested'),
+    ];
+    const foreign = record(5, 'active', { streamId: SECOND_STREAM });
+
+    const { streams } = build([stream(), second], [...mine, foreign]);
+
+    expect(streams.find((r) => r.streamId === STREAM)?.breakdown).toEqual(
+      new StreamProgressDqs(stream(), mine).build(AT).summary,
+    );
+    expect(
+      streams.find((r) => r.streamId === SECOND_STREAM)?.breakdown,
+    ).toEqual(new StreamProgressDqs(second, [foreign]).build(AT).summary);
   });
 
   it('несколько потоков: у каждого свои участники и корзины', () => {
@@ -129,9 +170,14 @@ describe('UserMentoringDqs.build — строка потока', () => {
         startDate: stream().view().startDate,
         students: 0,
         outcomes: [],
+        breakdown: ZERO,
       },
     ]);
-    expect(result.summary).toStrictEqual({ people: 0, outcomes: [] });
+    expect(result.summary).toStrictEqual({
+      people: 0,
+      outcomes: [],
+      breakdown: ZERO,
+    });
   });
 
   it('записи чужих потоков (не из списка потоков ментора) не считаются', () => {
@@ -254,6 +300,39 @@ describe('UserMentoringDqs.build — итоги summary', () => {
         { status: 'active', count: 2 },
         { status: 'advanced', count: 1 },
       ],
+      breakdown: {
+        total: 3,
+        studying: 2,
+        left: 0,
+        passed: 1,
+        notMastered: 0,
+        unfinished: 0,
+        awaitingOutcome: 0,
+      },
     });
+  });
+
+  it('summary.breakdown — сумма breakdown потоков: человек в двух потоках считается в каждом', () => {
+    const second = stream({ uuid: SECOND_STREAM });
+
+    const result = build(
+      [stream(), second],
+      [
+        record(1, 'abandoned', left('voluntary')),
+        record(2, 'active'),
+        record(1, 'unfinished', { streamId: SECOND_STREAM }),
+      ],
+    );
+
+    expect(result.summary?.breakdown).toEqual({
+      total: 3,
+      studying: 1,
+      left: 1,
+      passed: 0,
+      notMastered: 0,
+      unfinished: 1,
+      awaitingOutcome: 0,
+    });
+    expect(result.summary?.people).toBe(2);
   });
 });

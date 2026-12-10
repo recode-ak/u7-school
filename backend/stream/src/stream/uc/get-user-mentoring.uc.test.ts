@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamAr } from '@u7-scl/domain/stream';
+import { beforeEach, describe, expect, it, spyOn } from 'bun:test';
+import { StreamAr, UserMentoringDqs } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
@@ -10,6 +10,7 @@ import {
   REQ,
   streamOf,
   studentState,
+  T0,
 } from '../../student/uc/student-uc.fixture';
 import { GetUserMentoringUc } from './get-user-mentoring.uc';
 
@@ -89,5 +90,27 @@ describe('GetUserMentoringUc', () => {
     expect(rowOf(MY_STREAM)?.students).toBe(1);
     expect(rowOf(MY_SECOND_STREAM)?.students).toBe(1);
     expect(res.summary?.people).toBe(2);
+  });
+
+  it('«сейчас» (this.now()) передаётся в сборку сводки (DOM-14)', async () => {
+    const build = spyOn(UserMentoringDqs.prototype, 'build');
+    try {
+      expectOk(await ask(MENTOR_ID));
+      expect(build).toHaveBeenCalledWith(T0);
+    } finally {
+      build.mockRestore();
+    }
+  });
+
+  it('breakdown строки и итогов отдаётся в ответе UC', async () => {
+    const res = expectOk(await ask(MENTOR_ID));
+
+    const mine = res.streams.find((row) => row.streamId === MY_STREAM);
+    expect(mine?.breakdown).toMatchObject({ total: 1, studying: 1, passed: 0 });
+    expect(res.summary?.breakdown).toMatchObject({
+      total: 2,
+      studying: 1,
+      passed: 1,
+    });
   });
 });
