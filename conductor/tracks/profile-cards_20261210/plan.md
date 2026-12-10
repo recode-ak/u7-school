@@ -19,7 +19,7 @@
   - [x] С1+С3. `927ea93` отзывы по потоку и роли, профиль без отзывов (№ 17), `AUTHOR_ROLE`, удалены `getUserReviewStats`/`listMyReviews`; «Менторство» на `breakdown`, `StreamBreakdownLines`, мосты Ф3 удалены (№ 20); № 21 — тест (закрыто Ф2).
   - [x] С2. `722a196` `studentCard` (входы А/Б), `profileStudy` удалён, `ProfileAchievements`/`ProfileWindows` → `fe-app`, сторис окон профиля (UI-03), домен сжат (№ 18).
   - [x] С4+С5. `f3fd894` «Авторство» на `getCourseUsage` (только курсы, № 19); экран `timeZone` вместо `profileSettings` (№ 23).
-  - [ ] Гейт, ревью `dmg-reviewer`, правки, checkpoint.
+  - [x] Гейт, ревью `dmg-reviewer` (Opus, блокеров нет), правки `2c8a7d9`; хвосты ревью — в «Хвосты».
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
   - Отклонения Ф3 до экранов: `breakdown` у `getUserMentoring` — сделать обязательным; `getCourseUsage` — `visible: true` (сейчас `false`: UI-11, нет вызывающего экрана).
   - «Направление → роль» на фронте (`review-cards.ts`, `review-received.ncode.ts`, `profile-review-card.ts`) — на `RECIPIENT_ROLE` домена.
