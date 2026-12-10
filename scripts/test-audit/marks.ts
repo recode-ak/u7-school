@@ -1,6 +1,6 @@
 // Снятие меток полей (`F.service`, `F.sensitive`, `F.secret`) по одной: что ловит снятие — снимок `docs:gen --check` или тесты.
 //
-// bun conductor/tracks/test-audit-u7_20261209/tools/marks.ts [--dirs platform,backend,frontend] [--tests platform,backend,frontend] \
+// bun scripts/test-audit/marks.ts [--dirs platform,backend,frontend] [--tests platform,backend,frontend] \
 //   [--work <каталог копий>]
 //
 // Вердикт по метке:

@@ -1,6 +1,6 @@
 // Сверка ссылок «где покрыто», «Падает после» и «Якорей» с деревом.
 //
-// bun conductor/tracks/test-audit-u7_20261209/tools/links.ts --base <sha начала фазы> --section Ф5 \
+// bun scripts/test-audit/links.ts --base <sha начала фазы> --section Ф5 \
 //   [--summary <summary.md>] [--report 'inventory/f5/decisions-*.md'] [--dirs backend,platform/domain] [--verbose]
 //
 // Ошибка (код 1) — ссылка на файл или `it`, которые есть на базе фазы и удалены в фазе (любая строка summary.md и отчётов,

@@ -3,7 +3,7 @@
 // Выживший на тестах head сперва сверяется со снимком (`docs:gen --check`): расхождение — его держит снимок (Б-7), базу не гоняет.
 // Снятая проверка результата (`if (!x.ok) return x;`) — ещё `tsc` пакета файла: ошибка типов — его держит тип.
 //
-// bun conductor/tracks/test-audit-u7_20261209/tools/diff-mutants.ts --base <sha начала фазы> \
+// bun scripts/test-audit/diff-mutants.ts --base <sha начала фазы> \
 //   --modules stream,course,user,peer-review,questionnaire,wish,dossier [--layers backend/{m}/src,platform/domain/src/{m}] \
 //   [--head <sha, по умолчанию HEAD>] [--tests <каталог тестов для всех модулей>] [--ops <подстроки имён операторов через запятую>] \
 //   [--work <каталог копий>] [--jobs 4] [--timeout <с, 60>] [--only <подстроки путей через запятую>] [--dry — только список в <work>/mutants.jsonl]
