@@ -189,7 +189,7 @@
 
 **Приёмка Ф8:** как Ф4; каталога `runners/u7-bot/tests/mentor` нет; у каждого оставленного e2e — путь человека, который больше нигде сквозь стек не проверяется.
 
-## Фаза 9: механика (ФР-7, ФР-8) и финал
+## Фаза 9: механика (ФР-7, ФР-8) и финал [checkpoint: 59f7f49a0]
 
 - [x] Task: ФР-7 (flash): `#x` → `private x`, `public` убран в классах `runners/u7-bot/src/infra/**`, `runners/assembly/src/**`; исключения `!runners/…` override CODE-02 в `biome.json` сняты; `bun run check` `f27921360`
     - замена скриптом (perl), не flash: механика без суждения, держат tsc, biome, тесты; 10 файлов, `#` в Корне — 0; конфликт имени — `ClockOffset`: поле `offsetMs` (имя `ms` у геттера); C-DEBT-60 снят здесь же — `arch:check` (ARC-12) требует снять погашенный долг
@@ -201,7 +201,7 @@
     - `CI=true bun test`: 7118 → 4825 тестов (с `platform/ui` — уточнено сверкой критериев), 558 → 496 файлов, 57,2 → 19,3 с, 0 fail; `check` ≈ 68,7 → 29,4 с; красного нет — триаж пуст; итог — `summary.md` «Финальный гейт», 3 новых хвоста
 - [x] Task: Сверка критериев spec 0–6 — `dmg-reviewer` (Opus); расхождения правил Ф1 с практикой — раздел `summary.md` (критерий 4а) `ea0b6ea4f`
     - `dmg-reviewer` Opus (постановка `inventory/f9/prompt-criteria.md`): 0, 2, 3, 4, 6 — выполнены; 1, 5 — замечания исправлены (строка `platform/ui` 0 → 1, итого 4825; лишний тест — не проба `.cache`; ссылки «где покрыто» строк 438, 452); 4а — раздел «Расхождения правил Ф1 с практикой» (19 строк); хвосты — уроки фаз в каталог Б-n и `testing.md` пакета, теги пакетов, обещанные записи `discussion`
-- [ ] Task: Conductor - User Manual Verification 'Механика и финал' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Механика и финал' (Protocol in workflow.md) (Автопилот — пройдена, отчёт в git note)
 
 **Приёмка Ф9:**
 - признаки C-DEBT-60 и C-DEBT-62 в своих Корнях пусты; в override CODE-02 нет `!runners/…`;
