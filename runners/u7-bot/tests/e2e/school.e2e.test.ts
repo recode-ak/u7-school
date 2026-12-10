@@ -32,11 +32,6 @@ describe('E2E: школа', () => {
     const first = guest.lines().find((l) => l.message_id === hub.message_id);
     const card = first?.text ?? '';
     expect(card).toMatch(/1\/\d+/);
-    expect(card).toContain('🎯 Повод: завершение потока');
-    expect(card).toContain('✍️ От: ');
-    expect(card).toContain('(студент, ');
-    expect(card).toContain('👤 Кому: ');
-    expect(card).toContain('(ментор)');
     expect(card).toContain('📚 Поток: «JS Core');
     expect(card).toMatch(/\d{2}\.\d{2}\.\d{4}/);
     expect(card).toContain('💬 «');

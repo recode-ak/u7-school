@@ -28,7 +28,7 @@ import { waitUntil } from '../helpers/wait-until';
 //   экран записи → запись (Д);
 // - кодовое слово сообщением: три неверных — счёт и блокировка на часах мира,
 //   граница окна блокировки (Н); слово после ссылки `/link` идёт беседе (С);
-//   слово после `/start` не уходит в запись (Н); страж секрета — слова нет в
+//   страж секрета — слова нет в
 //   файлах бесед, ссылок и в логе (Н);
 // - заявка в идущий поток: ментору «Заявка в поток» → «✅ Принять» → студенту
 //   «Ментор принял тебя» → карточка с группой (Д); отказ с причиной на экране
@@ -38,7 +38,7 @@ import { waitUntil } from '../helpers/wait-until';
 // Граница: тексты — снимки, ветки — код экрана. Подтверждения и «Нет»,
 // доступность кнопок по правам, отказы UC (ментор своего потока), экраны
 // «Вы записаны» и «Моя учёба» — `frontend/streams`, `frontend/learning` и UC;
-// счёт неверных слов — домен.
+// счёт неверных слов — домен; `/start` посреди ввода — `peer-review-write.e2e.test.ts`.
 
 const GUEST_TG = 1001; // «Гость» — записывается
 const CANDIDATE_TG = 1002; // «Кандидат» — открывает ссылку и приглашение
@@ -317,23 +317,6 @@ describe('E2E: слово идёт беседе', () => {
     expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
       streamId: KEYED_STREAM,
     });
-  });
-
-  test('8. на экране записи /start — меню беседы; слово после этого — «Выбери вариант.», запись не создана', async () => {
-    world = await BotWorld.create('streams-enroll-start-e2e');
-    const guest = world.person(GUEST_TG);
-    await openEnroll(guest, KEYED_ROW);
-
-    await guest.say('/start');
-
-    expect(guest.last().text).toContain(
-      'Здесь — школа, курсы и учёба. Выбери раздел.',
-    );
-
-    await guest.say(KEY);
-
-    expect(guest.last().text).toBe('Выбери вариант.');
-    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 });
 
