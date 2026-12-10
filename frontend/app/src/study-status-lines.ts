@@ -1,4 +1,5 @@
 import type { StudyRecordStateName } from '@u7-scl/ui';
+import { ModuleOutcomeWords } from './module-outcome-words';
 
 /** Положение учёбы из данных экрана. */
 export type StudyStatusData = {
@@ -13,9 +14,9 @@ export type StudyStatusData = {
 
 /** Итог — подписи по словарю домена (`stream.md` §5). */
 const END_LINES: Readonly<Partial<Record<StudyRecordStateName, string>>> = {
-  advanced: '✅ Модуль пройден',
-  notAdvanced: '🟡 Модуль пройден, но не освоен',
-  unfinished: '❌ Модуль не пройден',
+  advanced: `✅ Модуль ${ModuleOutcomeWords.of('advanced')}`,
+  notAdvanced: `🟡 Модуль ${ModuleOutcomeWords.of('not_advanced')}`,
+  unfinished: `❌ Модуль ${ModuleOutcomeWords.of('unfinished')}`,
 };
 
 /** Строка выбывшего без причины: запись без признаков ухода. */

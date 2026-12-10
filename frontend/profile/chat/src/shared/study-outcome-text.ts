@@ -1,3 +1,4 @@
+import { ModuleOutcomeWords } from '@u7-scl/fe-app';
 import type { StudyOutcomeVo } from '@u7-scl/ui';
 
 type Status = StudyOutcomeVo['status'];
@@ -5,7 +6,8 @@ type Cause = NonNullable<StudyOutcomeVo['cause']>;
 
 /**
  * Слова исхода участия в потоке на карточке человека: статус участника, у
- * ушедшего — по причине ухода; ушёл без записанной причины — «ушёл».
+ * ушедшего — по причине ухода; ушёл без записанной причины — «ушёл». Итог по
+ * модулю — словами `ModuleOutcomeWords` (`fe-app`).
  *
  * @see ./study-outcome-text.test.ts
  */
@@ -13,9 +15,9 @@ export class StudyOutcomeText {
   private static readonly STATUS: Readonly<Record<Status, string>> = {
     enrolled: 'зачислен',
     active: 'учится',
-    advanced: 'пройден',
-    not_advanced: 'пройден, но не освоен',
-    unfinished: 'не пройден',
+    advanced: ModuleOutcomeWords.of('advanced'),
+    not_advanced: ModuleOutcomeWords.of('not_advanced'),
+    unfinished: ModuleOutcomeWords.of('unfinished'),
     abandoned: 'ушёл',
   };
 

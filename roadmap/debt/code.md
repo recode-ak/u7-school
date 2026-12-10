@@ -131,14 +131,6 @@
 - **Триггер:** `students.json` больше ~3 000 записей или 20 МБ; жалоба на задержку карточки профиля
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
 
-### C-DEBT-82: слова исхода учёбы в трёх местах фронта
-- **Место:** `frontend/profile/chat/src/shared/study-outcome-text.ts`, `frontend/streams/chat/src/choose-next/outcome-words.ts`, `frontend/app/src/study-status-lines.ts` — «пройден», «пройден, но не освоен», «не пройден» и строки статуса записаны трижды
-- **Признак:** `пройден, но не освоен`
-- **Корень:** `frontend/profile/chat/src/shared/study-outcome-text.ts`, `frontend/streams/chat/src/choose-next/outcome-words.ts`, `frontend/app/src/study-status-lines.ts`
-- **Причина:** трек `my-profile_20261209`, Ф8–Ф9: общая таблица — в `fe-app`, а `frontend/streams` правит соседний трек `test-audit-u7`; свести после слияния, чтобы не конфликтовать.
-- **Триггер:** слияние `main` с треком `test-audit-u7` или четвёртое место
-- **Критерий снятия:** одна таблица слов исхода в `fe-app`, модули берут её; одно место с фразой
-
 ### C-DEBT-83: карточка отзыва собирается трижды, листание отзывов школы — своё
 - **Место:** `frontend/profile/logic/src/view-profile/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
 - **Признак:** `ReviewCard`

@@ -3,6 +3,8 @@ export { CountedNoun, type CountedNounForms } from './counted-noun';
 export { LevelTitle } from './level-title';
 export type { TitleStyle } from './level-title.types';
 export { ListPlace } from './list-place';
+export { ModuleOutcomeWords } from './module-outcome-words';
+export type { ModuleOutcome } from './module-outcome-words.types';
 export { PageWindow } from './page-window';
 export type { PageWindowData } from './page-window.types';
 export { ProfilePerson } from './profile-person';

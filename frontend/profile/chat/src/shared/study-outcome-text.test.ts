@@ -3,15 +3,13 @@ import { StudyOutcomeText } from './study-outcome-text';
 
 // Слова исхода участия в потоке на карточке человека: статус участника, а у
 // ушедшего — ещё и причина ухода («сам», «ментором», «за бездействие»).
-// Ушёл без записанной причины — просто «ушёл».
+// Ушёл без записанной причины — просто «ушёл». Слова итога по модулю
+// («пройден» и др.) — у владельца `ModuleOutcomeWords` (`fe-app`).
 
 describe('StudyOutcomeText — слова исхода', () => {
   test.each([
     ['enrolled', undefined, 'зачислен'],
     ['active', undefined, 'учится'],
-    ['advanced', undefined, 'пройден'],
-    ['not_advanced', undefined, 'пройден, но не освоен'],
-    ['unfinished', undefined, 'не пройден'],
     ['abandoned', 'voluntary', 'ушёл сам'],
     ['abandoned', 'by_mentor', 'снят ментором'],
     ['abandoned', 'inactivity', 'снят за бездействие'],

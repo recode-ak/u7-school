@@ -1,7 +1,7 @@
+import { ModuleOutcomeWords } from '@u7-scl/fe-app';
 import { StudyOutcomeChangedNotificationDef } from '@u7-scl/ui';
 import type { NotificationDataOf } from 'dmg-ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
-import { OutcomeWords } from './outcome-words';
 
 type ModuleOutcome = NotificationDataOf<
   typeof StudyOutcomeChangedNotificationDef
@@ -34,7 +34,7 @@ export const StudyOutcomeChangedView = NotificationPresenter.for(
   ({ streamTitle, outcome, previousOutcome }) =>
     [
       StudyOutcomeChangedNotificationDef.label,
-      `Ментор пересмотрел итог модуля в потоке «${streamTitle}»: было — «${OutcomeWords.of(previousOutcome)}», теперь — «${OutcomeWords.of(outcome)}».`,
+      `Ментор пересмотрел итог модуля в потоке «${streamTitle}»: было — «${ModuleOutcomeWords.of(previousOutcome)}», теперь — «${ModuleOutcomeWords.of(outcome)}».`,
       MEANING[outcome],
       QUESTIONS,
     ].join('\n\n'),
