@@ -177,10 +177,12 @@
 - [x] Task: Разметка `runners/u7-bot/tests/**` (flash): e2e ↔ сторис, `scode`, юнит-тесты оболочки (`stale-buttons`, `update-dispatcher`, `telegram-guests`) — совпадения имён, фикстур, строк `10bf5f74f`
     - база: u7-bot 79 файлов, 1214 тестов, 50,05 с; e2e 26 файлов, 272 теста, 46,4 с; `Bun.sleep` 112 (e2e 107); разметка `inventory/f8/markup.md` (flash, $0.30, 114 ходов): 749 `it`, массовых 2 → в суждение (массового коммита нет); бриф `slices/audit-u7-bot.md`
     - хвосты Ф7 до ревью: операторы `diff-mutants.ts` (пустой аргумент, соседний ключ константы, `includes` → первый), фикстуры в копиях, сверка чистого прогона; на HEAD Ф7 — 8 потерь проводки сборки (`DATA_FILES`, `inviteUrl`), держат только тесты бота → якоря брифа, `inventory/f8/assembly-wiring.sh`
-- [ ] Task: e2e (26) и integration (Opus; паузы `Bun.sleep` не заменяются — В-5, мера — их число и секунды e2e до → после): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec)
-- [ ] Task: остальные тесты раннера (Sonnet)
-- [ ] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
-    - сделано в Ф5 (шаг «группы и smoke»): smoke `backend/stream/src/stream.module.test.ts`, каталог `tests/mentor` удалён, T-DEBT-25 снят; в Ф8 — отметить
+- [x] Task: e2e (26) и integration (Opus; паузы `Bun.sleep` не заменяются — В-5, мера — их число и секунды e2e до → после): оставить там, где e2e — единственный сквозной сценарий пути; Б-4 — дубль нижнего уровня удаляется; сборка миров не меняется (решение 1 spec) `47c5ed67e` `c5060f221`
+    - бриф `slices/audit-u7-bot.md`; A1 (потоки, Opus xhigh) 118 → 31, A2 (прочие, Opus xhigh) 156 → 44 — e2e 272 → 74, 26 → 24 файла, 46,4 → 12,6 с; `Bun.sleep` в e2e 107 → 30 (ни одна не заменена ожиданием); у каждого оставленного — путь П/Д/С/Н в шапке файла и в таблице «Оставленные e2e — путь» отчётов `inventory/f8/decisions-e2e-{a,b}.md`; проводка сборки (8 мутаций) держится; дыра — T-DEBT-27 (группа студентов без роли подписчика)
+- [x] Task: остальные тесты раннера (Sonnet) `086e3c288`
+    - 491 → 460 `it`, `equivalence.test.ts` удалён; отчёт `inventory/f8/decisions-runner.md`; находка: владельца «↩️ Главное меню» ниже нет — путь держит `school.e2e`
+- [x] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
+    - сделано в Ф5 (шаг «группы и smoke»): smoke `backend/stream/src/stream.module.test.ts`, каталог `tests/mentor` удалён, T-DEBT-25 снят; в Ф8 — проверено: каталога нет, smoke на месте
 - [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
 - [ ] Task: Conductor - User Manual Verification 'Аудит u7-bot' (Protocol in workflow.md)
 

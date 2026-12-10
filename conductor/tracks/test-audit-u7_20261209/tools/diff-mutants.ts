@@ -6,7 +6,7 @@
 // bun conductor/tracks/test-audit-u7_20261209/tools/diff-mutants.ts --base <sha начала фазы> \
 //   --modules stream,course,user,peer-review,questionnaire,wish,dossier [--layers backend/{m}/src,platform/domain/src/{m}] \
 //   [--head <sha, по умолчанию HEAD>] [--tests <каталог тестов для всех модулей>] [--ops <подстроки имён операторов через запятую>] \
-//   [--work <каталог копий>] [--jobs 4] [--only <подстроки путей через запятую>] [--dry — только список в <work>/mutants.jsonl]
+//   [--work <каталог копий>] [--jobs 4] [--timeout <с, 60>] [--only <подстроки путей через запятую>] [--dry — только список в <work>/mutants.jsonl]
 //
 // Копии дерева head и базы — `git worktree` в --work (по паре на поток); рабочее дерево репозитория не меняется.
 // Прогон мутанта — `bun test` по каталогам слоёв модуля и --tests; на базе — плюс тесты, удалённые в фазе вне этих каталогов.
@@ -47,6 +47,8 @@ const layers = args.many('layers', [
   'platform/domain/src/{m}',
 ]);
 const jobs = Number(args.one('jobs', '4'));
+/** Потолок прогона тестов мутанта, с: e2e бота на базе — около минуты (Ф8). */
+const timeoutSec = Number(args.one('timeout', '60'));
 const only = args.many('only');
 const opFilter = args.many('ops');
 const extraTests = args.many('tests');
@@ -431,8 +433,8 @@ class Bench {
     if (this.clean.has(module)) return;
     const paths = this.dirs(module).map((d) => `./${d}`);
     // один повтор: под нагрузкой потоков тест с таймером бывает красным (планировщик сборки, Ф8)
-    let run = await TestRun.exec(this.tree.root, paths);
-    if (run.killed) run = await TestRun.exec(this.tree.root, paths);
+    let run = await TestRun.exec(this.tree.root, paths, timeoutSec);
+    if (run.killed) run = await TestRun.exec(this.tree.root, paths, timeoutSec);
     if (run.killed)
       throw new Error(
         `${this.tree.root}: тесты ${module} без мутаций красные — счёт мутантов неверен: ${run.fails.slice(0, 5).join(' | ')}`,
@@ -458,6 +460,7 @@ class Bench {
       const tests = await TestRun.exec(
         this.tree.root,
         dirs.map((d) => `./${d}`),
+        timeoutSec,
       );
       if (tests.killed || !this.snapshot) return tests;
       if (
