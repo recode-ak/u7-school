@@ -3,11 +3,11 @@ import {
   type UserStudyRow,
   type UserStudySummary,
 } from '@u7-scl/domain/stream/contract';
+import { PageWindow, Visible } from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-  type ProfileStudyScreenDef,
-  STUDY_WINDOW_ROWS_SHOWN,
+  ProfileStudyScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -21,31 +21,50 @@ import { ProfileAchievements } from './profile-achievements';
 import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileStudyScreenDef;
-type Row = DataOf<Screen>['rows'][number];
+type Row = NonNullable<DataOf<Screen>['row']>;
 
 /**
- * Код окна «Учёба»: одно обязательное чтение `getUserStudy` по `userId`
- * адреса — отказ — отказ экрана. Остальные достижения человека
- * (`ProfileAchievements`) дают кнопки других окон. Строки идут в порядке
- * домена без процентов и идентификаторов; у ушедшего конца участия нет — дата ухода не хранится.
- * Итоги домена — как есть, поле без данных не отдаётся.
+ * Код окна «Студенчество»: одно обязательное чтение `getUserStudy` по
+ * `userId` адреса — отказ — отказ экрана. Остальные достижения человека
+ * (`ProfileAchievements`) дают кнопки других окон. Карточка — участие номер
+ * `page` в порядке домена (за концом — последнее), без процентов и
+ * идентификаторов; у ушедшего конца участия нет — дата ухода не хранится.
+ * Итоги домена — на первой карточке, поле без данных не отдаётся.
  *
  * @see ./profile-study.scode.test.ts
  */
 export class ProfileStudyScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
+    prev: {
+      done: ({ params, data }) =>
+        ProfileStudyScreenDef.at({
+          userId: params.userId,
+          page: data.index - 1,
+        }),
+    },
+    next: {
+      done: ({ params, data }) =>
+        ProfileStudyScreenDef.at({
+          userId: params.userId,
+          page: data.index + 1,
+        }),
+    },
     mentoring: {
       done: ({ params }) =>
-        ProfileMentoringScreenDef.at({ userId: params.userId }),
+        ProfileMentoringScreenDef.at({ userId: params.userId, page: 0 }),
     },
     authoring: {
       done: ({ params }) =>
-        ProfileAuthoringScreenDef.at({ userId: params.userId }),
+        ProfileAuthoringScreenDef.at({ userId: params.userId, page: 0 }),
     },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> =
-    ProfileWindows.switches('student');
+  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    prev: ({ data }) => Visible.when(PageWindow.hasPrev(data.index)),
+    next: ({ data }) =>
+      Visible.when(PageWindow.hasNext(data.index, data.total)),
+    ...ProfileWindows.switches('student'),
+  };
 
   override async load({
     params,
@@ -58,13 +77,16 @@ export class ProfileStudyScreenCode extends ScreenCode<Screen> {
     if (!study.ok) return study;
 
     const { streams, summary } = study.value;
+    const {
+      rows: [row],
+      page: index,
+    } = PageWindow.of(streams, params.page, 1);
     return ok({
       ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
-      rows: streams
-        .slice(0, STUDY_WINDOW_ROWS_SHOWN)
-        .map(ProfileStudyScreenCode.rowOf),
-      more: Math.max(streams.length - STUDY_WINDOW_ROWS_SHOWN, 0),
-      ...(summary === undefined
+      ...(row === undefined ? {} : { row: ProfileStudyScreenCode.rowOf(row) }),
+      index,
+      total: streams.length,
+      ...(summary === undefined || index > 0
         ? {}
         : ProfileStudyScreenCode.totalsOf(summary)),
     });
@@ -92,7 +114,7 @@ export class ProfileStudyScreenCode extends ScreenCode<Screen> {
   /** Итоги домена без пустых полей. */
   private static totalsOf(
     summary: UserStudySummary,
-  ): Omit<DataOf<Screen>, 'rows' | 'more'> {
+  ): Omit<DataOf<Screen>, 'row' | 'index' | 'total'> {
     return {
       since: summary.since,
       ...(summary.lastStudyAt === undefined

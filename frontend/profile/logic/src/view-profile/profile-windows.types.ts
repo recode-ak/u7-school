@@ -1,4 +1,4 @@
-import type { AchievementKind } from '@u7-scl/ui';
+import type { AchievementKind, ParticipationVo } from '@u7-scl/ui';
 import type { Availability } from 'dmg-ui';
 
 /** Действие карточки, которое открывает окно достижения. */
@@ -9,7 +9,7 @@ export type SwitchAvailability = (input: {
   readonly data: { readonly otherAchievements?: readonly AchievementKind[] };
 }) => Availability;
 
-/** Доступность кнопки окна по данным карточки. */
+/** Доступность кнопки окна по сводке участия карточки. */
 export type WindowAvailability = (input: {
-  readonly data: { readonly achievements: readonly AchievementKind[] };
+  readonly data: { readonly participation: ParticipationVo };
 }) => Availability;

@@ -4,9 +4,6 @@ import type {
 } from '@u7-scl/domain/stream/contract';
 import * as v from 'valibot';
 
-/** Строк потоков на карточке человека; остальные — числом «и ещё N». */
-export const STUDY_ROWS_SHOWN = 3;
-
 /** Статусы участника в потоке — значения домена. */
 const STUDY_STATUSES = [
   'enrolled',
@@ -39,7 +36,7 @@ export const StudyOutcomeVo = v.object({
 /** Исход участия в потоке. */
 export type StudyOutcomeVo = v.InferOutput<typeof StudyOutcomeVo>;
 
-/** Строка потока на карточке человека: название и исход участия. */
+/** Поток участия: название и исход. */
 export const StudyRowVo = v.object({
   title: v.pipe(
     v.optional(v.string()),
@@ -48,5 +45,5 @@ export const StudyRowVo = v.object({
   ...StudyOutcomeVo.entries,
 });
 
-/** Строка потока на карточке человека. */
+/** Поток участия: название и исход. */
 export type StudyRowVo = v.InferOutput<typeof StudyRowVo>;

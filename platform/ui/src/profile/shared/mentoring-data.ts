@@ -3,9 +3,6 @@ import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { StudyOutcomeVo } from './study-data';
 
-/** Потоков-строк в окне «Менторство»; остальные — числом «ещё N». */
-export const MENTORING_ROWS_SHOWN = 5;
-
 /** Статусы потока — значения домена в порядке жизни потока. */
 export const MENTORING_STATUSES = [
   'enrollment',
@@ -29,15 +26,6 @@ export const OutcomeBucketVo = v.object({
 /** Корзина исходов участников. */
 export type OutcomeBucketVo = v.InferOutput<typeof OutcomeBucketVo>;
 
-/** Сколько потоков ментора в одном статусе. */
-export const StatusCountVo = v.object({
-  status: StreamStatusVo,
-  count: F.int('Потоков в этом статусе'),
-});
-
-/** Число потоков по статусу. */
-export type StatusCountVo = v.InferOutput<typeof StatusCountVo>;
-
 /** Поток ментора: даты, число участников и корзины их исходов. */
 export const MentoringRowVo = v.object({
   title: v.pipe(v.string(), v.description('Название потока')),
@@ -54,5 +42,5 @@ export const MentoringRowVo = v.object({
   ),
 });
 
-/** Поток ментора в окне «Менторство». */
+/** Поток ментора — карточка окна «Менторство». */
 export type MentoringRowVo = v.InferOutput<typeof MentoringRowVo>;

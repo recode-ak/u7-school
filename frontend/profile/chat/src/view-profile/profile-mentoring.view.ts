@@ -2,81 +2,75 @@ import { StreamStatusMarks } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { ProfileMentoringScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, type TextBuilder } from 'dmg-ui/chat-ui';
 import { StudyOutcomeText } from '../shared/study-outcome-text';
+import { WindowCard } from '../shared/window-card';
 
 type Data = DataOf<typeof ProfileMentoringScreenDef>;
-type Row = Data['streams']['rows'][number];
+type Row = NonNullable<Data['row']>;
 type Bucket = Data['outcomes'][number];
 
-/** Слова окна «Менторство»: строка без данных не показывается. */
-class MentoringWindowText {
+/** Слова карточки «Менторство»: строка без данных не показывается. */
+class MentoringCardText {
   constructor(
     private readonly text: TextBuilder,
     private readonly zone: LocalZone,
   ) {}
 
-  /** Потоков всего, разбивка по статусам и период. */
-  totals(data: Data): void {
-    this.text.paragraph().bold('Вёл потоков:').text(` ${data.total}`);
-    for (const { status, count } of data.byStatus) {
-      this.text.line().text(`${StreamStatusMarks.label(status)} — ${count}`);
-    }
-    if (data.since !== undefined) {
-      const until =
-        data.until === undefined
-          ? ''
-          : ` до ${this.zone.formatDate(data.until)}`;
-      this.text
-        .line()
-        .bold('📅 Период:')
-        .text(` с ${this.zone.formatDate(data.since)}${until}`);
-    }
-  }
-
-  /** Студентов всего и исходы строкой на корзину. */
-  students(data: Data): void {
-    if (data.people !== undefined) {
-      this.text.paragraph().bold('Студентов всего:').text(` ${data.people}`);
-    }
-    for (const bucket of data.outcomes) {
-      this.text.line().text(MentoringWindowText.bucket(bucket));
-    }
-  }
-
-  /** Поток: название и статус, ниже даты, студенты и корзины исходов. */
-  stream(row: Row): void {
+  /** Поток: название, статус, период, студенты и их исходы. */
+  row(row: Row): void {
     const ended =
       row.completedAt === undefined
         ? ''
         : ` до ${this.zone.formatDate(row.completedAt)}`;
-    this.text
-      .line()
-      .text(`• «${row.title}» — ${StreamStatusMarks.label(row.status)}`);
-    this.text
-      .line()
-      .text(
-        `  с ${this.zone.formatDate(row.startDate)}${ended} · студентов: ${row.students}`,
-      );
-    if (row.outcomes.length > 0) {
+    this.text.paragraph().bold(`📚 «${row.title}»`);
+    this.text.line().text(StreamStatusMarks.label(row.status));
+    this.labelled(
+      '⏳ Период:',
+      `с ${this.zone.formatDate(row.startDate)}${ended}`,
+    );
+    this.labelled('👥 Студентов:', String(row.students));
+    this.buckets(row.outcomes);
+  }
+
+  /** Итоги за все потоки: различных студентов, исходы, отзывы ментору. */
+  totals(data: Data): void {
+    if (data.people !== undefined) {
       this.text
-        .line()
-        .text(`  ${row.outcomes.map(MentoringWindowText.bucket).join(', ')}`);
+        .paragraph()
+        .bold('Студентов за все потоки:')
+        .text(` ${data.people}`);
+      this.buckets(data.outcomes);
+    }
+    if (data.reviewsAsMentor !== undefined) {
+      this.text
+        .paragraph()
+        .bold('Отзывов как ментору:')
+        .text(` ${data.reviewsAsMentor}`);
     }
   }
 
-  private static bucket(bucket: Bucket): string {
-    return `${StudyOutcomeText.of(bucket)} — ${bucket.count}`;
+  private buckets(buckets: readonly Bucket[]): void {
+    for (const bucket of buckets) {
+      this.text
+        .line()
+        .text(`• ${StudyOutcomeText.of(bucket)} — ${bucket.count}`);
+    }
+  }
+
+  private labelled(label: string, value: string): void {
+    this.text.line().bold(label).text(` ${value}`);
   }
 }
 
 /**
- * Окно «Менторство» в беседе: сколько потоков вёл человек, период, студенты и
- * их исходы словами, потоки и число отзывов как ментору. Только факты, без
- * мест и сравнений; строка без данных скрыта. Возврат —
- * автокнопка «Назад» беседы.
+ * Окно «Менторство» в беседе — карточка потока, который вёл человек: статус,
+ * период по зоне места беседы, студенты и их исходы словами; на первой
+ * карточке — итоги за все потоки и отзывы как ментору. Только факты, без мест
+ * и сравнений; строка без данных скрыта. Листание и кнопки других окон —
+ * `WindowCard`; возврат — автокнопка «Назад» беседы.
  *
- * @see ./profile-mentoring.view.test.ts
+ * @see ../shared/window-card.test.ts
  */
 export const ProfileMentoringView = ScreenPresenter.of(
   ProfileMentoringScreenDef,
@@ -86,30 +80,17 @@ export const ProfileMentoringView = ScreenPresenter.of(
         return kit.message(ProfileMentoringScreenDef.label);
       }
 
-      const text = new TextBuilder().bold(ProfileMentoringScreenDef.label);
-      if (data.total === 0) {
+      const label = ProfileMentoringScreenDef.label;
+      const text = WindowCard.head(label, 'Поток', data.index, data.total);
+      if (data.row === undefined) {
         text.paragraph().text('Потоков пока нет.');
-        return kit.message(text.build(), kit.options);
+        return kit.message(text.build(), WindowCard.rows(kit.options));
       }
 
-      const words = new MentoringWindowText(
-        text,
-        LocalZone.of(context.timeZone),
-      );
+      const words = new MentoringCardText(text, LocalZone.of(context.timeZone));
+      words.row(data.row);
       words.totals(data);
-      words.students(data);
-      text.paragraph().bold('📚 Потоки:');
-      for (const row of data.streams.rows) words.stream(row);
-      if (data.streams.more > 0) {
-        text.line().text(`… и ещё ${data.streams.more}`);
-      }
-      if (data.reviewsAsMentor !== undefined) {
-        text
-          .paragraph()
-          .bold('Отзывов как ментору:')
-          .text(` ${data.reviewsAsMentor}`);
-      }
-      return kit.message(text.build(), kit.options);
+      return kit.message(text.build(), WindowCard.rows(kit.options));
     },
   },
 );

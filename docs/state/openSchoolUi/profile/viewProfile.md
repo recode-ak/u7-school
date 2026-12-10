@@ -20,15 +20,15 @@
 
 ## Переходы
 
-- [👤 Профиль](profile.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство), [📥 Отзывы](profileReviews.md) (📥 Отзывы мне, 📥 Отзывы), [⚙️ Настройки](profileSettings.md) (⚙️ Настройки), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
-- [✍️ Авторство](profileAuthoring.md) → [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
-- [🧑‍🏫 Менторство](profileMentoring.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🎓 Учёба](profileStudy.md) (🎓 Учёба)
+- [👤 Профиль](profile.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [📥 Отзывы](profileReviews.md) (📥 Отзывы мне, 📥 Отзывы), [⚙️ Настройки](profileSettings.md) (⚙️ Настройки), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
+- [✍️ Авторство](profileAuthoring.md) → [✍️ Авторство](profileAuthoring.md) (След. ▶️, ◀️ Пред.), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
+- [🧭 Менторство](profileMentoring.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (След. ▶️, ◀️ Пред.), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
 - [📥 Отзывы](profileReviews.md) → [📥 Отзывы](profileReviews.md) (След. ▶️, ◀️ Пред.)
-- [🎓 Учёба](profileStudy.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧑‍🏫 Менторство](profileMentoring.md) (🧑‍🏫 Менторство)
+- [🎓 Студенчество](profileStudy.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [🎓 Студенчество](profileStudy.md) (След. ▶️, ◀️ Пред.)
 
 ## Связи
 
-- → Включает: [👤 Профиль](profile.md), [✍️ Авторство](profileAuthoring.md), [🧑‍🏫 Менторство](profileMentoring.md), [📥 Отзывы](profileReviews.md), [🎓 Учёба](profileStudy.md)
+- → Включает: [👤 Профиль](profile.md), [✍️ Авторство](profileAuthoring.md), [🧭 Менторство](profileMentoring.md), [📥 Отзывы](profileReviews.md), [🎓 Студенчество](profileStudy.md)
 - → Ведёт в сторис: [Настройки профиля](editProfile.md)
 - → Направляет исход: [👤 Профиль](profile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)

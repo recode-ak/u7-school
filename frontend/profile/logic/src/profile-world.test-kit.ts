@@ -166,7 +166,9 @@ export class ProfileWorld {
   private reviewedStreams = 0;
   private mentored = 0;
   private courses: readonly string[] = [];
+  private programs: Readonly<Record<number, readonly string[]>> = {};
   private modules: readonly string[] = [];
+  private streamModules: readonly string[] = [];
   private mentoring: readonly UserMentoringRow[] = [];
   private mentoringSummary: UserMentoringSummary | undefined;
   private about: readonly ReviewSnapshot[] = [];
@@ -242,6 +244,18 @@ export class ProfileWorld {
     return this;
   }
 
+  /** Программа курса номер `n` (с нуля): идентификаторы его модулей. */
+  withCourseProgram(n: number, moduleIds: readonly string[]): this {
+    this.programs = { ...this.programs, [n]: moduleIds };
+    return this;
+  }
+
+  /** Все потоки платформы (`listStreams` без ментора) — по модулю на поток. */
+  withStreamsOn(moduleIds: readonly string[]): this {
+    this.streamModules = moduleIds;
+    return this;
+  }
+
   /** Человек автор `count` опубликованных модулей: «Модуль 1», «Модуль 2» … */
   withModules(count: number): this {
     this.modules = titlesOf(count, 'Модуль');
@@ -271,9 +285,24 @@ export class ProfileWorld {
     kit.ucs.answer(GetUserReviewStatsUcDef, () =>
       ok({ received: this.received, streams: this.reviewedStreams }),
     );
-    kit.ucs.answer(ListStreamsUcDef, () => ok(anyOf(this.mentored)));
+    kit.ucs.answer(ListStreamsUcDef, (call) =>
+      (call.input as { mentorId?: string }).mentorId === undefined
+        ? ok(
+            this.streamModules.map((moduleId, n) => ({
+              uuid: `stream-${n}`,
+              moduleId,
+            })),
+          )
+        : ok(anyOf(this.mentored)),
+    );
     kit.ucs.answer(ListCoursesUcDef, () =>
-      ok(this.courses.map((title, n) => ({ uuid: `course-${n}`, title }))),
+      ok(
+        this.courses.map((title, n) => ({
+          uuid: `course-${n}`,
+          title,
+          moduleIds: [...(this.programs[n] ?? [])],
+        })),
+      ),
     );
     kit.ucs.answer(ListModulesUcDef, () =>
       ok(this.modules.map((title, n) => ({ uuid: `module-${n}`, title }))),

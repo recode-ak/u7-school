@@ -7,7 +7,7 @@ import type {
   ListStreamsUcDef,
   UserStudy,
 } from '@u7-scl/domain/stream/contract';
-import type { AchievementKind } from '@u7-scl/ui';
+import type { AchievementKind, ParticipationVo } from '@u7-scl/ui';
 import type { AnyUseCaseDef } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 
@@ -53,9 +53,11 @@ export type AchievementReadSkipAuthor = Reads<
   [typeof GetUserStudyUcDef, typeof ListStreamsUcDef]
 >;
 
-/** Результат сбора: достижения и участия, если их читали (нужны карточке). */
+/** Результат сбора: достижения, их сводка и участия, если их читали. */
 export type AchievementsLoaded = {
   readonly kinds: AchievementKind[];
+  /** Число за каждым заработанным видом; у пропущенного `skip` вида — нет. */
+  readonly participation: ParticipationVo;
   /** Участия человека; нет — чтение пропущено или отказало. */
   readonly study?: UserStudy;
 };

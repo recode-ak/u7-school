@@ -6,7 +6,11 @@ import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
 } from '@u7-scl/domain/stream/contract';
-import { ACHIEVEMENT_KINDS, type AchievementKind } from '@u7-scl/ui';
+import {
+  ACHIEVEMENT_KINDS,
+  type AchievementKind,
+  type ParticipationVo,
+} from '@u7-scl/ui';
 import type {
   AchievementRead,
   AchievementReadSkipAuthor,
@@ -17,11 +21,11 @@ import type {
 } from './profile-achievements.types';
 
 /**
- * Достижения человека: единственное место, где читаются источники (карточка,
- * окна, уведомление) и решается, каким чтением какой вид заработан. Порядок —
- * набор `ACHIEVEMENT_KINDS`, а не порядок нахождения; автором делают курсы
- * или модули. Отказ чтения — вида нет, а не отказ узла. Новый вид — строка в
- * `EARNED`.
+ * Достижения человека: единственное место, где читаются источники (карточка
+ * и окна) и решается, каким чтением какой вид заработан и сколько за ним
+ * участий. Порядок — набор `ACHIEVEMENT_KINDS`, а не порядок нахождения;
+ * автором делают курсы или модули. Отказ чтения — вида нет, а не отказ узла.
+ * Новый вид — строка в `EARNED`.
  *
  * @see ./profile-achievements.test.ts
  */
@@ -92,12 +96,40 @@ export class ProfileAchievements {
         ? undefined
         : read(ListModulesUcDef, { authorId: userId, status: 'published' }),
     ]);
+    const counts = {
+      student: study?.ok === true ? study.value.streams.length : 0,
+      mentor: mentored?.ok === true ? mentored.value.length : 0,
+      courses: courses?.ok === true ? courses.value.length : 0,
+      modules: modules?.ok === true ? modules.value.length : 0,
+    };
     const kinds = ProfileAchievements.of({
-      student: study?.ok === true && study.value.streams.length > 0,
-      mentor: mentored?.ok === true && mentored.value.length > 0,
-      courses: courses?.ok === true && courses.value.length > 0,
-      modules: modules?.ok === true && modules.value.length > 0,
+      student: counts.student > 0,
+      mentor: counts.mentor > 0,
+      courses: counts.courses > 0,
+      modules: counts.modules > 0,
     });
-    return study?.ok === true ? { kinds, study: study.value } : { kinds };
+    const participation = ProfileAchievements.participationOf(kinds, counts);
+    return study?.ok === true
+      ? { kinds, participation, study: study.value }
+      : { kinds, participation };
+  }
+
+  /** Сводка участия: число за каждым заработанным видом, незаработанного нет. */
+  private static participationOf(
+    kinds: readonly AchievementKind[],
+    counts: {
+      readonly student: number;
+      readonly mentor: number;
+      readonly courses: number;
+      readonly modules: number;
+    },
+  ): ParticipationVo {
+    return {
+      ...(kinds.includes('student') ? { student: counts.student } : {}),
+      ...(kinds.includes('mentor') ? { mentor: counts.mentor } : {}),
+      ...(kinds.includes('author')
+        ? { author: { courses: counts.courses, modules: counts.modules } }
+        : {}),
+    };
   }
 }

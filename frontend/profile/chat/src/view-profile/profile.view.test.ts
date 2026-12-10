@@ -6,8 +6,9 @@ import { linesOf as lines, messageOf } from '../profile-view.test-kit';
 import { ProfileView } from './profile.view';
 
 // Карточка профиля в беседе: строки владельца и чужого одинаковы, кроме
-// пометки «Так твой профиль видят другие»; пустые строки скрыты; у владельца
-// нет ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
+// первой — «Это твой профиль» или «Профиль пользователя»; пустые строки
+// скрыты; сводка участия — `ParticipationText` (свой тест); у владельца нет
+// ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
 // `contact-links.test.ts`). Остальные тексты карточки — снимки примеров
 // оболочки (`open-school-bot.preview.test.ts`). Кнопки собираются рядами:
 // правки рядом, окна рядом, «Отзывы» отдельно.
@@ -15,7 +16,8 @@ import { ProfileView } from './profile.view';
 type Data = DataOf<typeof ProfileScreenDef>;
 
 const COMMUNITY = 'https://t.me/+communityInvite';
-const OWNER_NOTE = 'ℹ️ Так твой профиль видят другие.';
+const OWN = 'Это твой профиль';
+const OTHER = 'Профиль пользователя';
 
 const FULL: Data = {
   person: {
@@ -26,16 +28,14 @@ const FULL: Data = {
   },
   createdAt: Date.UTC(2026, 8, 1, 14),
   owner: false,
-  studies: { rows: [{ title: 'JS Core', status: 'active' }], more: 0 },
-  achievements: ['student'],
+  participation: { student: 1 },
   reviewsReceived: 3,
   communityUrl: COMMUNITY,
 };
 
 const NEWCOMER: Data = {
   ...FULL,
-  studies: { rows: [], more: 0 },
-  achievements: [],
+  participation: {},
   reviewsReceived: undefined,
 };
 
@@ -50,22 +50,21 @@ const render = (data: Data, options: readonly ViewOption[] = []) =>
 const linesOf = (data: Data): string[] => lines(ProfileView, data);
 
 describe('профиль — строки владельца и чужого', () => {
-  test('одинаковы, кроме пометки «Так твой профиль видят другие» у владельца', () => {
-    const own = linesOf({ ...FULL, owner: true });
-    const other = linesOf({ ...FULL, owner: false });
+  test('одинаковы, кроме первой строки: «Это твой профиль» у владельца, «Профиль пользователя» у чужого', () => {
+    const [ownFirst, ...own] = linesOf({ ...FULL, owner: true });
+    const [otherFirst, ...other] = linesOf({ ...FULL, owner: false });
 
-    expect(own).toContain(OWNER_NOTE);
-    expect(other).not.toContain(OWNER_NOTE);
-    expect(own.filter((line) => line !== OWNER_NOTE)).toEqual(other);
+    expect(ownFirst).toBe(OWN);
+    expect(otherFirst).toBe(OTHER);
+    expect(own).toEqual(other);
   });
 });
 
 describe('профиль — пустые строки скрыты', () => {
-  test('новичок: нет «Достижения», «Потоки» и «Отзывов»', () => {
+  test('новичок: нет сводки участия и «Отзывов»', () => {
     const text = linesOf(NEWCOMER).join('\n');
 
-    expect(text).not.toContain('Достижения');
-    expect(text).not.toContain('Потоки');
+    expect(text).not.toContain('Студент');
     expect(text).not.toContain('Отзывов');
   });
 

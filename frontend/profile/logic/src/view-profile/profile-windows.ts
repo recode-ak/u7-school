@@ -8,8 +8,8 @@ import type {
 
 /**
  * Окна достижений карточки: какая кнопка открывает окно какого достижения.
- * Кнопка видна, когда достижение есть в данных карточки; нет данных — нет
- * достижения и нет кнопки. Новый вид в `ACHIEVEMENT_KINDS` без строки здесь —
+ * Кнопка видна, когда достижение есть в сводке участия карточки; нет
+ * данных — нет достижения и нет кнопки. Новый вид в `ACHIEVEMENT_KINDS` без строки здесь —
  * ошибка типов. Внутри окна те же действия ведут к остальным окнам.
  *
  * @see ./profile.scode.test.ts
@@ -31,7 +31,7 @@ export class ProfileWindows {
     const byAction: Partial<Record<WindowAction, WindowAvailability>> = {};
     for (const kind of ACHIEVEMENT_KINDS) {
       byAction[ProfileWindows.ACTIONS[kind]] = ({ data }) =>
-        Visible.when(data.achievements.includes(kind));
+        Visible.when(data.participation[kind] !== undefined);
     }
     // Ключи — значения `ACTIONS`, полный по `AchievementKind`: пропуска нет.
     return byAction as Record<WindowAction, WindowAvailability>;

@@ -2,41 +2,44 @@ import { StudyDuration } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { ProfileStudyScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, type TextBuilder } from 'dmg-ui/chat-ui';
 import { StudyOutcomeText } from '../shared/study-outcome-text';
+import { WindowCard } from '../shared/window-card';
 
 type Data = DataOf<typeof ProfileStudyScreenDef>;
-type Row = Data['rows'][number];
+type Row = NonNullable<Data['row']>;
 
-/** Слова окна «Учёба»: строка без данных не показывается. */
-class StudyWindowText {
+/** Слова карточки «Студенчество»: строка без данных не показывается. */
+class StudyCardText {
   constructor(
     private readonly text: TextBuilder,
     private readonly zone: LocalZone,
   ) {}
 
-  /** Поток: исход и, строкой ниже, даты, шаги и время на шагах. */
+  /** Поток: название, исход, даты участия, шаги и время на шагах. */
   row(row: Row): void {
     const title =
-      row.title === undefined ? 'поток не найден' : `«${row.title}»`;
-    this.text.line().text(`• ${title} — ${StudyOutcomeText.of(row)}`);
-    const dates =
+      row.title === undefined ? 'Поток не найден' : `«${row.title}»`;
+    const ended =
       row.endedAt === undefined
-        ? `с ${this.zone.formatDate(row.enrolledAt)}`
-        : `с ${this.zone.formatDate(row.enrolledAt)} до ${this.zone.formatDate(row.endedAt)}`;
-    const details = [
-      dates,
-      ...(row.steps === undefined
-        ? []
-        : [`шагов: ${row.steps.completed} из ${row.steps.total}`]),
-      ...(row.studyMs === undefined
-        ? []
-        : [`время на шагах: ${StudyDuration.of(row.studyMs)}`]),
-    ];
-    this.text.line().text(`  ${details.join(' · ')}`);
+        ? ''
+        : ` до ${this.zone.formatDate(row.endedAt)}`;
+    this.text.paragraph().bold(`📚 ${title}`);
+    this.labelled('Статус:', StudyOutcomeText.of(row));
+    this.labelled(
+      '⏳ Участие:',
+      `с ${this.zone.formatDate(row.enrolledAt)}${ended}`,
+    );
+    if (row.steps !== undefined) {
+      const { completed, total } = row.steps;
+      this.labelled('👣 Шагов пройдено:', `${completed} из ${total}`);
+    }
+    if (row.studyMs !== undefined) {
+      this.labelled('⏱ Время на шагах:', StudyDuration.of(row.studyMs));
+    }
   }
 
-  /** Итоги: с какого времени учится, последнее занятие, дни и ритм. */
+  /** Итоги учёбы: с какого времени, последнее занятие, дни и ритм. */
   totals(data: Data): void {
     const lines: [string, string][] = [];
     if (data.since !== undefined) {
@@ -64,30 +67,34 @@ class StudyWindowText {
       this.text.bold(label).text(` ${value}`);
     });
   }
+
+  private labelled(label: string, value: string): void {
+    this.text.line().bold(label).text(` ${value}`);
+  }
 }
 
 /**
- * Окно «Учёба» в беседе: потоки с исходом словами, датами по зоне места
- * беседы, шагами и временем, затем итоги и ритм. Только факты; строка без
- * данных скрыта. Возврат — автокнопка «Назад» беседы.
+ * Окно «Студенчество» в беседе — карточка участия в потоке: название, исход
+ * словами, даты по зоне места беседы, шаги и время; на первой карточке —
+ * итоги учёбы. Только факты; строка без данных скрыта. Листание и кнопки
+ * других окон — `WindowCard`; возврат — автокнопка «Назад» беседы.
  *
- * @see ./profile-study.view.test.ts
+ * @see ../shared/window-card.test.ts
  */
 export const ProfileStudyView = ScreenPresenter.of(ProfileStudyScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(ProfileStudyScreenDef.label);
 
-    const text = new TextBuilder().bold(ProfileStudyScreenDef.label);
-    if (data.rows.length === 0) {
+    const label = ProfileStudyScreenDef.label;
+    const text = WindowCard.head(label, 'Поток', data.index, data.total);
+    if (data.row === undefined) {
       text.paragraph().text('Участий в потоках пока нет.');
-      return kit.message(text.build(), kit.options);
+      return kit.message(text.build(), WindowCard.rows(kit.options));
     }
 
-    const words = new StudyWindowText(text, LocalZone.of(context.timeZone));
-    text.paragraph().bold('📚 Потоки:');
-    for (const row of data.rows) words.row(row);
-    if (data.more > 0) text.line().text(`… и ещё ${data.more}`);
+    const words = new StudyCardText(text, LocalZone.of(context.timeZone));
+    words.row(data.row);
     words.totals(data);
-    return kit.message(text.build(), kit.options);
+    return kit.message(text.build(), WindowCard.rows(kit.options));
   },
 });

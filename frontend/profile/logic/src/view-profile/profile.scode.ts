@@ -1,5 +1,4 @@
 import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
-import type { UserStudyRow } from '@u7-scl/domain/stream/contract';
 import { GetUserUcDef } from '@u7-scl/domain/user/contract';
 import { ProfilePerson, Visible } from '@u7-scl/fe-app';
 import {
@@ -9,8 +8,6 @@ import {
   ProfileScreenDef,
   ProfileSettingsScreenDef,
   ProfileStudyScreenDef,
-  STUDY_ROWS_SHOWN,
-  type StudyRowVo,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -31,7 +28,8 @@ type Screen = typeof ProfileScreenDef;
  * Код карточки «Профиль»: цель — `userId` адреса, без него — субъект; свой —
  * цель совпала с субъектом. Данные от «свой» не зависят: от него только
  * действия владельца. Запись человека — обязательное чтение, остальные пять
- * идут параллельно и декоративны: отказ скрывает строку или достижение.
+ * идут параллельно и декоративны: отказ скрывает строку сводки участия или
+ * отзывов. Сводка участия — `ProfileAchievements`.
  *
  * @see ./profile.scode.test.ts
  */
@@ -41,15 +39,15 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
     settings: { done: () => ProfileSettingsScreenDef.at({}) },
     study: {
       done: ({ data }) =>
-        ProfileStudyScreenDef.at({ userId: data.person.uuid }),
+        ProfileStudyScreenDef.at({ userId: data.person.uuid, page: 0 }),
     },
     mentoring: {
       done: ({ data }) =>
-        ProfileMentoringScreenDef.at({ userId: data.person.uuid }),
+        ProfileMentoringScreenDef.at({ userId: data.person.uuid, page: 0 }),
     },
     authoring: {
       done: ({ data }) =>
-        ProfileAuthoringScreenDef.at({ userId: data.person.uuid }),
+        ProfileAuthoringScreenDef.at({ userId: data.person.uuid, page: 0 }),
     },
     myReviews: { done: () => ProfileReviewsScreenDef.at({ page: 0 }) },
     reviews: {
@@ -91,27 +89,13 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
     ]);
     if (!user.ok) return user;
 
-    const streams = earned.study?.streams ?? [];
     return ok({
       person: ProfilePerson.of(user.value),
       createdAt: user.value.createdAt,
       owner: userId === context.subject.uuid,
-      studies: {
-        rows: streams.slice(0, STUDY_ROWS_SHOWN).map(ProfileScreenCode.rowOf),
-        more: Math.max(streams.length - STUDY_ROWS_SHOWN, 0),
-      },
-      achievements: earned.kinds,
+      participation: earned.participation,
       ...(reviews.ok ? { reviewsReceived: reviews.value.received } : {}),
       communityUrl: this.facts.communityUrl,
     });
-  }
-
-  /** Строка потока: название (если поток найден) и исход как есть. */
-  private static rowOf(row: UserStudyRow): StudyRowVo {
-    return {
-      ...(row.title === undefined ? {} : { title: row.title }),
-      status: row.status,
-      ...(row.cause === undefined ? {} : { cause: row.cause }),
-    };
   }
 }

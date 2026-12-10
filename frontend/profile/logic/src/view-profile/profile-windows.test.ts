@@ -15,7 +15,7 @@ import {
 
 // Переключение между окнами достижений: в окне — кнопки остальных достижений
 // человека, только тех, что у него есть; кнопки текущего окна нет; нажатие
-// открывает то окно с тем же `userId`. Нет других достижений — кнопок окон
+// открывает первую карточку того окна с тем же `userId`. Нет других достижений — кнопок окон
 // нет. Достижения считаются как в карточке: студент — есть участия, ментор —
 // есть потоки, автор — есть курсы или модули. Сами окна — свои scode-тесты.
 
@@ -53,7 +53,7 @@ const only = (only: WindowName) => {
 
 const open = (kit: RuntimeKit, window: WindowName) =>
   kit.runtime.open(
-    WINDOWS[window].def.at({ userId: OWNER }),
+    WINDOWS[window].def.at({ userId: OWNER, page: 0 }),
     RuntimeKit.options(),
   );
 
@@ -86,7 +86,7 @@ describe.each([...ALL_WINDOWS])(
         });
 
         expect(outcome).toEqual(
-          movedTo(WINDOWS[target].screen, { userId: OWNER }),
+          movedTo(WINDOWS[target].screen, { userId: OWNER, page: 0 }),
         );
       },
     );

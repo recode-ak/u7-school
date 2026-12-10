@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Поток](stream.md)
-- ← Читает UC: [🧑‍🏫 Менторство](../../openSchoolUi/profile/profileMentoring.md)
+- ← Читает UC: [🧭 Менторство](../../openSchoolUi/profile/profileMentoring.md)
 
 ## Свойства
 

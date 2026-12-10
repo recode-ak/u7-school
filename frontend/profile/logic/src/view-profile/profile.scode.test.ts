@@ -22,9 +22,10 @@ import {
 // «свой» — цель совпала с субъектом (явный свой `userId` тоже свой). Данные
 // от «свой» не зависят: строки одинаковы для владельца и чужого, различаются
 // только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна и
-// «Отзывы» — у всех, окна по достижениям, «Отзывы» по известному числу.
-// Кроме записи человека все чтения декоративны: отказ
-// скрывает свою строку или достижение, экран открыт. Карточка не зовёт
+// «Отзывы» — у всех, окна по сводке участия, «Отзывы» по известному числу.
+// Сводку участия считает `ProfileAchievements` (его тесты); карточка берёт её
+// как есть. Кроме записи человека все чтения декоративны: отказ скрывает
+// свою строку, экран открыт. Карточка не зовёт
 // тяжёлое лишний раз: сводка учёбы читается один раз, «веду потоки» берётся
 // из `listStreams`, а не из `getUserMentoring`. Правило имени, пояс и сами
 // чтения — тесты домена и настроек; тексты — `profile.view.test.ts`.
@@ -159,13 +160,13 @@ describe('профиль — чья карточка и чьи действия'
     ['mentoring', 'profileMentoring'],
     ['authoring', 'profileAuthoring'],
   ] as const)(
-    'окно «%s» — переход на %s с userId человека карточки',
+    'окно «%s» — переход на первую карточку %s с userId человека карточки',
     async (action, screenName) => {
       const screen = await open(fullWorld().kit(), VIEWER, OWNER);
 
       const outcome = await screen.act({ action, revision: 1, trace });
 
-      expect(outcome).toEqual(movedTo(screenName, { userId: OWNER }));
+      expect(outcome).toEqual(movedTo(screenName, { userId: OWNER, page: 0 }));
     },
   );
 
@@ -200,36 +201,6 @@ describe('профиль — чья карточка и чьи действия'
 });
 
 describe('профиль — данные', () => {
-  const STUDIES = [
-    studyRow(1, { status: 'active' }),
-    studyRow(2, { status: 'abandoned', cause: 'voluntary' }),
-    studyRow(3, { status: 'advanced' }),
-    studyRow(4, { status: 'enrolled' }),
-  ];
-  const ROWS: ProfileData['studies']['rows'] = [
-    { title: 'Поток 1', status: 'active' },
-    { title: 'Поток 2', status: 'abandoned', cause: 'voluntary' },
-    { title: 'Поток 3', status: 'advanced' },
-  ];
-
-  test.each([
-    [0, 0, 0],
-    [3, 3, 0],
-    [4, 3, 1],
-  ] as const)(
-    'потоков %p: строк %p, «ещё» %p — порядок как у getUserStudy',
-    async (count, shown, more) => {
-      const kit = new ProfileWorld().withStudy(STUDIES.slice(0, count)).kit();
-
-      const screen = await open(kit, OWNER);
-
-      expect(dataOf(screen).studies).toEqual({
-        rows: ROWS.slice(0, shown),
-        more,
-      });
-    },
-  );
-
   test('отзывы — из счётчика, дата — из записи человека, группа — из данных сборки', async () => {
     const kit = new ProfileWorld()
       .withPerson({ createdAt: REGISTERED_AT })
@@ -243,14 +214,14 @@ describe('профиль — данные', () => {
     expect(data.communityUrl).toBe(COMMUNITY_URL);
   });
 
-  test('достижения — по источникам в порядке набора: студент, ментор, автор', async () => {
+  test('сводка участия — из ProfileAchievements: потоки студента, потоки ментора, курсы и модули', async () => {
     const screen = await open(fullWorld().kit(), OWNER);
 
-    expect(dataOf(screen).achievements).toEqual([
-      'student',
-      'mentor',
-      'author',
-    ]);
+    expect(dataOf(screen).participation).toEqual({
+      student: 1,
+      mentor: 1,
+      author: { courses: 1, modules: 1 },
+    });
   });
 });
 
@@ -281,7 +252,7 @@ describe('профиль — отказы чтений', () => {
       GetUserStudyUcDef,
       () => fullWorld(),
       (data: ProfileData) => {
-        expect(data.studies).toEqual({ rows: [], more: 0 });
+        expect(data.participation.student).toBeUndefined();
       },
     ],
     [

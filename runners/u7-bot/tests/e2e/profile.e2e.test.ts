@@ -6,14 +6,14 @@ import { waitUntil } from '../helpers/wait-until';
 // Профиль на боевой сборке: «👤 Профиль» главного меню → своя карточка →
 // «✏️ Имя» (непригодное имя не принимается, пригодное сохраняется и открывает
 // карточку с новым именем) → «⚙️ Настройки» → «🕐 Часовой пояс» → выбор города →
-// экран с новой зоной. Только проводка: правило имени, строки карточки и
+// экран с новой зоной (город, код и смещение). Только проводка: правило имени, строки карточки и
 // форма пояса проверены в `frontend/profile`. Человек —
 // новый: Telegram прислал имя, которое правило не принимает, поэтому у него
 // временное «Без имени». Окна и «Отзывы»: у студента с записью и одним
-// полученным отзывом карточка ведёт в «🎓 Учёба» и «📥 Отзывы мне», «Назад»
+// полученным отзывом карточка ведёт в «🎓 Студенчество» и «📥 Отзывы мне», «Назад»
 // возвращает в карточку; что показывают окна — тесты `frontend/profile`.
 // Чужая карточка: студент с карточки своего потока («👤 Ментор») открывает
-// профиль ментора и его окно «Менторство»; вход из заявки в поток — отдельная
+// профиль ментора и его окно «🧭 Менторство», листает до своего потока; вход из заявки в поток — отдельная
 // проверка.
 
 const NEWBIE_TG = 424_243;
@@ -29,11 +29,12 @@ const NEW_NAME = 'Марина Иванова';
 
 /** «Марина»: учится в «JS Core — Поток 2», один отзыв — от Андрея. */
 const MARINA_TG = 1007;
-const STUDY = '🎓 Учёба';
+const STUDY = '🎓 Студенчество';
 const MY_REVIEWS = '📥 Отзывы мне';
 const BACK = 'Назад';
 const STUDY_STREAM = 'JS Core — Поток 2';
-const MENTORING = '🧑‍🏫 Менторство';
+const MENTORING = '🧭 Менторство';
+const NEXT = 'След. ▶️';
 const OTHERS_REVIEWS = '📥 Отзывы';
 const GUEST_NAME = 'Гость';
 const REVIEW_TEXT = 'Работать в паре было легко';
@@ -116,9 +117,16 @@ describe('E2E: профиль — имя и часовой пояс', () => {
     expect(newbie.last().text).toContain(`${ZONE}: не задан`);
 
     await newbie.press(ZONE);
-    await newbie.press('Берлин');
+    // Подпись города несёт смещение сейчас: летом и зимой оно разное.
+    const berlin = labelsOfLast(newbie).find((label) =>
+      label.startsWith('Берлин ('),
+    );
+    if (berlin === undefined) throw new Error('нет кнопки «Берлин (UTC…)»');
+    await newbie.press(berlin);
 
-    expect(newbie.last().text).toContain(`${ZONE}: Берлин`);
+    expect(newbie.last().text).toContain(
+      `${ZONE}: Берлин (Europe/Berlin, UTC+`,
+    );
     expect((await view()).timeZone).toBe('Europe/Berlin');
   });
 });
@@ -137,7 +145,7 @@ describe('E2E: профиль — окна и «Отзывы»', () => {
     await world.cleanup();
   });
 
-  test('карточка → «🎓 Учёба» → «Назад» → «📥 Отзывы мне» → «Назад»: окно и отзыв открываются, карточка возвращается', async () => {
+  test('карточка → «🎓 Студенчество» → «Назад» → «📥 Отзывы мне» → «Назад»: окно и отзыв открываются, карточка возвращается', async () => {
     await marina.press(PROFILE);
 
     expect(labelsOfLast(marina)).toEqual(
@@ -180,7 +188,7 @@ describe('E2E: профиль — чужая карточка (мир с мен�
     await world.cleanup();
   });
 
-  test('карточка потока → «👤 Ментор» → «🧑‍🏫 Менторство» → «Назад»: окно ментора открывается с потоком, карточка возвращается', async () => {
+  test('карточка потока → «👤 Ментор» → «🧭 Менторство» → «Назад»: окно ментора открывается с потоком, карточка возвращается', async () => {
     await marina.press('🏫 Школа');
     await marina.press('📚 Потоки');
     await marina.press(STREAM_ROW);
@@ -192,7 +200,11 @@ describe('E2E: профиль — чужая карточка (мир с мен�
     await marina.press(MENTORING);
 
     expect(marina.last().text).toContain(MENTORING);
-    expect(marina.last().text).toContain(STUDY_STREAM);
+    // Карточки потоков — свежие по старту сверху: листаем до потока Марины.
+    for (let page = 0; !marina.last().text.includes(STUDY_STREAM); page++) {
+      if (page > 10) throw new Error(`нет карточки «${STUDY_STREAM}»`);
+      await marina.press(NEXT);
+    }
 
     await marina.press(BACK);
 

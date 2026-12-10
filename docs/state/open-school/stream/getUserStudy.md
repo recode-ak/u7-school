@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Студент](student.md)
-- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [✍️ Авторство](../../openSchoolUi/profile/profileAuthoring.md), [🧑‍🏫 Менторство](../../openSchoolUi/profile/profileMentoring.md), [🎓 Учёба](../../openSchoolUi/profile/profileStudy.md)
+- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [✍️ Авторство](../../openSchoolUi/profile/profileAuthoring.md), [🧭 Менторство](../../openSchoolUi/profile/profileMentoring.md), [🎓 Студенчество](../../openSchoolUi/profile/profileStudy.md)
 
 ## Свойства
 

@@ -3,11 +3,10 @@ import {
   GetUserMentoringUcDef,
   type UserMentoringRow,
 } from '@u7-scl/domain/stream/contract';
+import { PageWindow, Visible } from '@u7-scl/fe-app';
 import {
-  MENTORING_ROWS_SHOWN,
-  MENTORING_STATUSES,
   ProfileAuthoringScreenDef,
-  type ProfileMentoringScreenDef,
+  ProfileMentoringScreenDef,
   ProfileStudyScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -23,30 +22,49 @@ import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileMentoringScreenDef;
 type Data = DataOf<Screen>;
-type Row = Data['streams']['rows'][number];
+type Row = NonNullable<Data['row']>;
 
 /**
  * Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно один
  * раз, отказ — отказ экрана; `listReviewsAbout` декоративно, из него берётся
- * только число отзывов студентов о человеке как о менторе. Идентичностей
- * студентов и идентификаторов потоков в данных нет. Конец периода — только
- * когда у каждого потока есть завершение.
+ * только число отзывов студентов о человеке как о менторе. Карточка — поток
+ * номер `page` (за концом — последний); итоги за все потоки — на первой
+ * карточке. Идентичностей студентов и идентификаторов потоков в данных нет.
  *
  * @see ./profile-mentoring.scode.test.ts
  */
 export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
+    prev: {
+      done: ({ params, data }) =>
+        ProfileMentoringScreenDef.at({
+          userId: params.userId,
+          page: data.index - 1,
+        }),
+    },
+    next: {
+      done: ({ params, data }) =>
+        ProfileMentoringScreenDef.at({
+          userId: params.userId,
+          page: data.index + 1,
+        }),
+    },
     study: {
-      done: ({ params }) => ProfileStudyScreenDef.at({ userId: params.userId }),
+      done: ({ params }) =>
+        ProfileStudyScreenDef.at({ userId: params.userId, page: 0 }),
     },
     authoring: {
       done: ({ params }) =>
-        ProfileAuthoringScreenDef.at({ userId: params.userId }),
+        ProfileAuthoringScreenDef.at({ userId: params.userId, page: 0 }),
     },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> =
-    ProfileWindows.switches('mentor');
+  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    prev: ({ data }) => Visible.when(PageWindow.hasPrev(data.index)),
+    next: ({ data }) =>
+      Visible.when(PageWindow.hasNext(data.index, data.total)),
+    ...ProfileWindows.switches('mentor'),
+  };
 
   override async load({
     params,
@@ -61,49 +79,31 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
     if (!mentoring.ok) return mentoring;
 
     const { streams, summary } = mentoring.value;
+    const {
+      rows: [row],
+      page: index,
+    } = PageWindow.of(streams, params.page, 1);
+    const card = {
+      ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
+      ...(row === undefined
+        ? {}
+        : { row: ProfileMentoringScreenCode.rowOf(row) }),
+      index,
+      total: streams.length,
+    };
+    if (index > 0) return ok({ ...card, outcomes: [] });
+
     const asMentor = about.ok
       ? about.value.reviews.filter(
           (review) => review.direction === 'student_mentor',
         ).length
       : 0;
-    const since = ProfileMentoringScreenCode.since(streams);
-    const until = ProfileMentoringScreenCode.until(streams);
     return ok({
-      ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
-      total: streams.length,
-      byStatus: MENTORING_STATUSES.map((status) => ({
-        status,
-        count: streams.filter((stream) => stream.status === status).length,
-      })).filter(({ count }) => count > 0),
-      ...(since === undefined ? {} : { since }),
-      ...(until === undefined ? {} : { until }),
+      ...card,
       ...(summary === undefined ? {} : { people: summary.people }),
       outcomes: summary?.outcomes ?? [],
-      streams: {
-        rows: streams
-          .slice(0, MENTORING_ROWS_SHOWN)
-          .map(ProfileMentoringScreenCode.rowOf),
-        more: Math.max(streams.length - MENTORING_ROWS_SHOWN, 0),
-      },
       ...(asMentor === 0 ? {} : { reviewsAsMentor: asMentor }),
     });
-  }
-
-  /** Старт самого раннего потока; потоков нет — нет. */
-  private static since(streams: readonly UserMentoringRow[]) {
-    return streams.length === 0
-      ? undefined
-      : Math.min(...streams.map((stream) => stream.startDate));
-  }
-
-  /** Последнее завершение — когда завершены все потоки; иначе нет. */
-  private static until(streams: readonly UserMentoringRow[]) {
-    const finished = streams.flatMap((stream) =>
-      stream.completedAt === undefined ? [] : [stream.completedAt],
-    );
-    return streams.length === 0 || finished.length < streams.length
-      ? undefined
-      : Math.max(...finished);
   }
 
   /** Строка потока без идентификатора. */

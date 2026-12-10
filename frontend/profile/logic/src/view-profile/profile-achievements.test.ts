@@ -16,8 +16,9 @@ import { ProfileAchievements } from './profile-achievements';
 // источникам и в каком порядке (студент, ментор, автор — не порядок нахождения;
 // автором делает курсы или модули), какие чтения и с какими входами идут,
 // что при отказе источника (вида нет, а не отказ узла) и что значит `skip`
-// (источники пропущенного вида не читаются). Карточка, окна и уведомление
-// проверяют только, что берут достижения отсюда.
+// (источники пропущенного вида не читаются), сколько участий за каждым видом
+// (сводка карточки). Карточка и окна проверяют только, что берут достижения
+// отсюда.
 
 const NONE = { student: false, mentor: false, courses: false, modules: false };
 
@@ -80,12 +81,36 @@ describe('ProfileAchievements.load — чтения', () => {
     expect(stub.calls).toHaveLength(4);
   });
 
-  test('все источники есть — виды в порядке набора, участия отдаются', async () => {
+  test('все источники есть — виды в порядке набора, сводка с числами, участия отдаются', async () => {
     const loaded = await ProfileAchievements.load(fullStub().read, OWNER);
 
     expect(loaded).toEqual({
       kinds: ['student', 'mentor', 'author'],
+      participation: {
+        student: 1,
+        mentor: 1,
+        author: { courses: 1, modules: 1 },
+      },
       study: STUDY,
+    });
+  });
+
+  test('сводка считает все записи источника: потоков студента, потоков ментора, курсов и модулей', async () => {
+    const stub = fullStub()
+      .answer(GetUserStudyUcDef, ok({ streams: [studyRow(1), studyRow(2)] }))
+      .answer(
+        ListStreamsUcDef,
+        ok([{ uuid: 's-1' }, { uuid: 's-2' }, { uuid: 's-3' }]),
+      )
+      .answer(ListCoursesUcDef, ok([]))
+      .answer(ListModulesUcDef, ok([{ uuid: 'm-1' }, { uuid: 'm-2' }]));
+
+    const loaded = await ProfileAchievements.load(stub.read, OWNER);
+
+    expect(loaded.participation).toEqual({
+      student: 2,
+      mentor: 3,
+      author: { courses: 0, modules: 2 },
     });
   });
 });
@@ -96,25 +121,40 @@ describe('ProfileAchievements.load — отказ источника: вида �
       'учёба (getUserStudy)',
       GetUserStudyUcDef,
       fullStub(),
-      { kinds: ['mentor', 'author'] },
+      {
+        kinds: ['mentor', 'author'],
+        participation: { mentor: 1, author: { courses: 1, modules: 1 } },
+      },
     ],
     [
       'потоки ментора (listStreams)',
       ListStreamsUcDef,
       fullStub(),
-      { kinds: ['student', 'author'], study: STUDY },
+      {
+        kinds: ['student', 'author'],
+        participation: { student: 1, author: { courses: 1, modules: 1 } },
+        study: STUDY,
+      },
     ],
     [
       'курсы (listCourses), модулей нет',
       ListCoursesUcDef,
       fullStub().answer(ListModulesUcDef, ok([])),
-      { kinds: ['student', 'mentor'], study: STUDY },
+      {
+        kinds: ['student', 'mentor'],
+        participation: { student: 1, mentor: 1 },
+        study: STUDY,
+      },
     ],
     [
       'модули (listModules), курсов нет',
       ListModulesUcDef,
       fullStub().answer(ListCoursesUcDef, ok([])),
-      { kinds: ['student', 'mentor'], study: STUDY },
+      {
+        kinds: ['student', 'mentor'],
+        participation: { student: 1, mentor: 1 },
+        study: STUDY,
+      },
     ],
   ] as const)('%s', async (_title, failed, stub, expected) => {
     const loaded = await ProfileAchievements.load(

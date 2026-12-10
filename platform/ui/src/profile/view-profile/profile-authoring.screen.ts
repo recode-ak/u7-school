@@ -9,7 +9,8 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { AuthoredListVo } from '../shared/authoring-data';
+import { AuthoredItemVo } from '../shared/authoring-data';
+import { WindowIndexVo, WindowPageParam } from '../shared/window-page-data';
 import { OtherAchievementsVo } from '../shared/window-switch-data';
 import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
 import { ProfileStudyScreenDef } from './profile-study.screen';
@@ -17,86 +18,115 @@ import { ProfileStudyScreenDef } from './profile-study.screen';
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 
 /**
- * Окно «✍️ Авторство» карточки человека: опубликованные курсы и модули,
- * которые он написал, — число и названия. Описание, этапы и статусы в данные
- * не идут. Возврат — автокнопка «Назад» беседы.
+ * Окно «✍️ Авторство» карточки человека: по карточке на курс и опубликованный
+ * модуль, которые он написал, — сначала курсы. Возврат — автокнопка «Назад»
+ * беседы.
  */
 export const ProfileAuthoringScreenDef = ScreenDef.define({
   name: 'profileAuthoring',
   label: '✍️ Авторство',
   description:
-    'Курсы и опубликованные модули человека: число и до десяти названий каждого, остальные — числом «ещё N». Оба чтения обязательны: окно и есть эти данные, отказ любого — отказ экрана. Остальные достижения человека (участия и потоки ментора) читаются декоративно и дают кнопки других окон.',
+    'Курсы и опубликованные модули человека по одной карточке, сначала курсы: название, у курса — модулей в программе, и сколько потоков по ним шло; «N из M» и листание, на первой карточке — сколько курсов и модулей всего. Курсы и модули читаются обязательно: окно и есть эти данные, отказ любого — отказ экрана; потоки — декоративно, без них строки потоков нет. Остальные участия человека (учёба и потоки ментора) читаются декоративно и дают кнопки других окон.',
   hint: 'Что написал этот человек',
   params: v.strictObject({
     userId: F.uuid('человека, чьё авторство показано'),
+    page: WindowPageParam,
   }),
   reads: [
     ListCoursesUcDef,
     ListModulesUcDef,
-    GetUserStudyUcDef,
     ListStreamsUcDef,
+    GetUserStudyUcDef,
   ],
   data: v.object({
-    courses: v.pipe(AuthoredListVo, v.description('Курсы автора')),
-    modules: v.pipe(
-      AuthoredListVo,
-      v.description('Опубликованные модули автора'),
+    item: v.pipe(
+      v.optional(AuthoredItemVo),
+      v.description('Показанная работа; работ нет — нет'),
     ),
+    index: WindowIndexVo,
+    courses: F.int('Курсов автора'),
+    modules: F.int('Опубликованных модулей автора'),
     otherAchievements: OtherAchievementsVo,
   }),
   actions: {
+    prev: {
+      label: '◀️ Пред.',
+      description: 'Предыдущая работа того же автора.',
+      hint: 'Вернуться к предыдущей работе',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
+    next: {
+      label: 'След. ▶️',
+      description: 'Следующая работа того же автора.',
+      hint: 'Показать следующую работу',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
     study: {
-      label: '🎓 Учёба',
+      label: '🎓 Студенчество',
       description:
-        'Окно «Учёба» того же человека; видно, если у него есть достижение «студент».',
+        'Окно «Студенчество» того же человека; видно, если он учился.',
       hint: 'Где и как человек учился',
       to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
     },
     mentoring: {
-      label: '🧑‍🏫 Менторство',
+      label: '🧭 Менторство',
       description:
-        'Окно «Менторство» того же человека; видно, если у него есть достижение «ментор».',
+        'Окно «Менторство» того же человека; видно, если он вёл потоки.',
       hint: 'Какие потоки вёл человек',
       to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
     },
   },
   examples: {
-    both: {
-      label: 'Курсы и модули',
-      description: 'Оба раздела с названиями.',
-      params: { userId: MARINA },
+    course: {
+      label: 'Первый курс',
+      description:
+        'Курс с программой и потоками; всего два курса и модуль — листать можно вперёд.',
+      params: { userId: MARINA, page: 0 },
       data: {
-        courses: {
-          titles: ['Основы JavaScript', 'Node.js для начинающих'],
-          total: 2,
+        item: {
+          kind: 'course',
+          title: 'Основы JavaScript',
+          modules: 3,
+          streams: 5,
         },
-        modules: { titles: ['Замыкания и область видимости'], total: 1 },
+        index: 0,
+        courses: 2,
+        modules: 1,
       },
     },
-    coursesOnly: {
-      label: 'Только курсы',
-      description: 'Модулей нет — раздел скрыт; курсов больше показанных.',
-      params: { userId: MARINA },
+    module: {
+      label: 'Модуль',
+      description:
+        'Последняя карточка — опубликованный модуль; потоков по нему не было.',
+      params: { userId: MARINA, page: 2 },
       data: {
-        courses: {
-          titles: [
-            'Основы JavaScript',
-            'Node.js для начинающих',
-            'TypeScript с нуля',
-          ],
-          total: 14,
+        item: {
+          kind: 'module',
+          title: 'Замыкания и область видимости',
+          streams: 0,
         },
-        modules: { titles: [], total: 0 },
+        index: 2,
+        courses: 2,
+        modules: 1,
+      },
+    },
+    noStreams: {
+      label: 'Потоки не прочитались',
+      description:
+        'Единственный курс; чтение потоков не удалось — строки потоков нет.',
+      params: { userId: MARINA, page: 0 },
+      data: {
+        item: { kind: 'course', title: 'TypeScript с нуля', modules: 1 },
+        index: 0,
+        courses: 1,
+        modules: 0,
       },
     },
     empty: {
       label: 'Ничего нет',
       description: 'Ни курсов, ни опубликованных модулей: одна фраза.',
-      params: { userId: MARINA },
-      data: {
-        courses: { titles: [], total: 0 },
-        modules: { titles: [], total: 0 },
-      },
+      params: { userId: MARINA, page: 0 },
+      data: { index: 0, courses: 0, modules: 0 },
     },
   },
 });

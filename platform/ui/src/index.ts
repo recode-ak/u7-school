@@ -82,18 +82,10 @@ export {
   ACHIEVEMENT_KINDS,
   type AchievementKind,
 } from './profile/shared/achievement-data';
-export { AUTHORING_TITLES_SHOWN } from './profile/shared/authoring-data';
-export {
-  MENTORING_ROWS_SHOWN,
-  MENTORING_STATUSES,
-} from './profile/shared/mentoring-data';
+export { MENTORING_STATUSES } from './profile/shared/mentoring-data';
+export { ParticipationVo } from './profile/shared/participation-data';
 export { PersonContactVo, PersonVo } from './profile/shared/person-data';
-export {
-  STUDY_ROWS_SHOWN,
-  StudyOutcomeVo,
-  StudyRowVo,
-} from './profile/shared/study-data';
-export { STUDY_WINDOW_ROWS_SHOWN } from './profile/shared/study-window-data';
+export { StudyOutcomeVo, StudyRowVo } from './profile/shared/study-data';
 export { TIME_ZONE_DATA } from './profile/shared/time-zone-data';
 export { ProfileScreenDef } from './profile/view-profile/profile.screen';
 export { ProfileAuthoringScreenDef } from './profile/view-profile/profile-authoring.screen';

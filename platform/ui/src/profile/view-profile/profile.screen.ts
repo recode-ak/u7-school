@@ -16,9 +16,8 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProfileSettingsScreenDef } from '../edit-profile/profile-settings.screen';
-import { ACHIEVEMENT_KINDS } from '../shared/achievement-data';
+import { ParticipationVo } from '../shared/participation-data';
 import { PersonVo } from '../shared/person-data';
-import { STUDY_ROWS_SHOWN, StudyRowVo } from '../shared/study-data';
 import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
 import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
 import { ProfileReviewsScreenDef } from './profile-reviews.screen';
@@ -44,14 +43,7 @@ const MARINA_CARD = {
   },
   createdAt: REGISTERED,
   owner: true,
-  studies: {
-    rows: [
-      { title: 'Fullstack JavaScript — осень', status: 'active' },
-      { title: 'Основы JavaScript — весна', status: 'advanced' },
-    ],
-    more: 0,
-  },
-  achievements: ['student', 'mentor'],
+  participation: { student: 2, mentor: 1 },
   reviewsReceived: 4,
   communityUrl: COMMUNITY,
 } as const;
@@ -61,11 +53,7 @@ const ASKAR_CARD = {
   person: { uuid: ASKAR, name: 'Аскар Нурланов' },
   createdAt: REGISTERED,
   owner: false,
-  studies: {
-    rows: [{ title: 'Основы JavaScript — весна', status: 'not_advanced' }],
-    more: 0,
-  },
-  achievements: ['student', 'author'],
+  participation: { student: 1, author: { courses: 0, modules: 2 } },
   reviewsReceived: 1,
   communityUrl: COMMUNITY,
 } as const;
@@ -78,7 +66,7 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы» и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.',
+    'Карточка человека: «Это твой профиль» или «Профиль пользователя», имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов и модулей написал (только то, что есть), число полученных отзывов. Владелец (без userId или со своим) видит «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы» и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
@@ -98,21 +86,7 @@ export const ProfileScreenDef = ScreenDef.define({
       v.boolean(),
       v.description('Профиль свой: смотрит сам человек'),
     ),
-    studies: v.pipe(
-      v.object({
-        rows: v.pipe(
-          v.array(StudyRowVo),
-          v.maxLength(STUDY_ROWS_SHOWN),
-          v.description('Первые потоки в порядке сводки учёбы'),
-        ),
-        more: F.int('Потоков сверх показанных'),
-      }),
-      v.description('Потоки человека; чтение не удалось — пусто'),
-    ),
-    achievements: v.pipe(
-      v.array(v.picklist(ACHIEVEMENT_KINDS)),
-      v.description('Достижения в порядке набора; источника нет — нет вида'),
-    ),
+    participation: ParticipationVo,
     reviewsReceived: v.pipe(
       v.optional(F.int('Полученных отзывов')),
       v.description('Сколько отзывов получил человек; чтение не удалось — нет'),
@@ -133,7 +107,7 @@ export const ProfileScreenDef = ScreenDef.define({
         {
           name: 'name',
           meaning: {
-            hint: 'Напиши своё настоящее имя — по нему ментор и одногруппники поймут, с кем учатся и общаются. Не подойдут «fxgpp» или «1_c00l». Уважай людей рядом и отвечай за свою учёбу.',
+            hint: '\nНапиши своё настоящее имя — по нему ментор и одногруппники поймут, с кем учатся и общаются.\n\nНе пиши крутое, но бессмысленное «fxgpp», «1_c00l», «🥰». Лучше простое и честное «Мария».',
           },
         },
       ],
@@ -144,23 +118,23 @@ export const ProfileScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [ProfileSettingsScreenDef],
     },
     study: {
-      label: '🎓 Учёба',
+      label: '🎓 Студенчество',
       description:
-        'Окно «Учёба»: потоки человека с исходом, датами, шагами и итоги. Видно всем, у кого есть достижение «студент».',
+        'Окно «Студенчество»: по карточке на поток, где человек учился, — исход, даты, шаги, время. Видно всем, если человек учился.',
       hint: 'Где и как человек учился',
       to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
     },
     mentoring: {
-      label: '🧑‍🏫 Менторство',
+      label: '🧭 Менторство',
       description:
-        'Окно «Менторство»: потоки, которые вёл человек, и исходы студентов. Видно всем, у кого есть достижение «ментор».',
+        'Окно «Менторство»: по карточке на поток, который вёл человек, — даты, студенты и их исходы. Видно всем, если человек вёл потоки.',
       hint: 'Какие потоки вёл человек',
       to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
     },
     authoring: {
       label: '✍️ Авторство',
       description:
-        'Окно «Авторство»: курсы и опубликованные модули человека. Видно всем, у кого есть достижение «автор».',
+        'Окно «Авторство»: по карточке на курс и опубликованный модуль человека. Видно всем, если человек их написал.',
       hint: 'Что написал человек',
       to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
     },
@@ -188,14 +162,14 @@ export const ProfileScreenDef = ScreenDef.define({
   examples: {
     own: {
       label: 'Свой профиль',
-      description: 'Владелец: пометка «так видят другие», «Имя» и «Настройки».',
+      description: 'Владелец: «Это твой профиль», «Имя» и «Настройки».',
       params: {},
       data: MARINA_CARD,
     },
     ownTemporary: {
       label: 'Свой, имя временное',
       description:
-        'Имя ещё не указано: «Без имени», ник — строкой; потоков и достижений нет.',
+        'Имя ещё не указано: «Без имени», ник — строкой; участия нет.',
       params: {},
       data: {
         person: {
@@ -206,8 +180,7 @@ export const ProfileScreenDef = ScreenDef.define({
         },
         createdAt: REGISTERED,
         owner: true,
-        studies: { rows: [], more: 0 },
-        achievements: [],
+        participation: {},
         reviewsReceived: 0,
         communityUrl: COMMUNITY,
       },
@@ -227,35 +200,29 @@ export const ProfileScreenDef = ScreenDef.define({
     },
     newcomer: {
       label: 'Новичок',
-      description:
-        'Ни потоков, ни достижений; отзывы не прочитались — строк нет.',
+      description: 'Участия нет; отзывы не прочитались — строк нет.',
       params: { userId: NEWBIE },
       data: {
         person: { uuid: NEWBIE, name: 'Дина Серикова', nick: 'dina_s' },
         createdAt: REGISTERED,
         owner: false,
-        studies: { rows: [], more: 0 },
-        achievements: [],
+        participation: {},
         communityUrl: COMMUNITY,
       },
     },
-    manyStreams: {
-      label: 'Много потоков',
+    everything: {
+      label: 'Учился, вёл и писал',
       description:
-        'Три потока строками, остальные — «и ещё N»; поток не найден — без названия.',
+        'Сводка участия целиком: потоки студента, потоки ментора, курсы и модули автора — числа со склонением.',
       params: { userId: MARINA },
       data: {
         ...MARINA_CARD,
         owner: false,
-        studies: {
-          rows: [
-            { title: 'Fullstack JavaScript — осень', status: 'active' },
-            { status: 'abandoned', cause: 'by_mentor' },
-            { title: 'Основы JavaScript — весна', status: 'advanced' },
-          ],
-          more: 2,
+        participation: {
+          student: 5,
+          mentor: 3,
+          author: { courses: 1, modules: 4 },
         },
-        achievements: ['student', 'mentor', 'author'],
         reviewsReceived: 12,
       },
     },

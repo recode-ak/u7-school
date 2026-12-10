@@ -1,18 +1,19 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { ProfileScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { AchievementWords } from '../shared/achievement-words';
 import { ContactLinks } from '../shared/contact-links';
-import { StudyOutcomeText } from '../shared/study-outcome-text';
+import { ParticipationText } from '../shared/participation-text';
 
-/** Пометка владельцу: строки ниже — те же, что видят другие. */
-const OWNER_NOTE = 'ℹ️ Так твой профиль видят другие.';
+/** Первая строка своей карточки. */
+const OWN_TITLE = 'Это твой профиль';
+/** Первая строка чужой карточки, следом — имя. */
+const OTHER_TITLE = 'Профиль пользователя';
 
 /**
- * Карточка профиля в беседе: имя (временное — как есть), ник, дата в школе, достижения,
- * потоки и отзывы; пустые строки скрыты. Строки одинаковы для владельца и
- * чужого: владельцу — только пометка «так видят другие», чужому — связь
- * (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы). Кнопки
+ * Карточка профиля в беседе: чей профиль, имя (временное — как есть), ник,
+ * дата в школе, сводка участия (`ParticipationText`) и отзывы; пустые строки
+ * скрыты. Строки одинаковы для владельца и чужого, кроме первой; чужому —
+ * связь (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы). Кнопки
  * рядами: правки рядом, окна рядом, «Отзывы» отдельно. Дата — по зоне места
  * беседы.
  *
@@ -24,8 +25,10 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     const contact = ContactLinks.of(data.person, data.communityUrl);
     const zone = LocalZone.of(context.timeZone);
 
-    const text = new TextBuilder().bold(`👤 ${data.person.name}`);
-    if (data.owner) text.line().text(OWNER_NOTE);
+    const text = new TextBuilder()
+      .text(data.owner ? OWN_TITLE : OTHER_TITLE)
+      .line()
+      .bold(`👤 ${data.person.name}`);
 
     text.paragraph();
     if (contact.hasNick) {
@@ -33,24 +36,12 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
       text.line();
     }
     text.bold('📅 В школе с:').text(` ${zone.formatDate(data.createdAt)}`);
-    if (data.achievements.length > 0) {
-      const words = AchievementWords.of(data.achievements);
-      text
-        .line()
-        .bold('🏅 Достижения:')
-        .text(` ${words.join(' · ')}`);
-    }
-
-    const { rows, more } = data.studies;
-    if (rows.length > 0) {
-      text.paragraph().bold('📚 Потоки:');
-      for (const row of rows) {
-        const title =
-          row.title === undefined ? 'поток не найден' : `«${row.title}»`;
-        text.line().text(`• ${title} — ${StudyOutcomeText.of(row)}`);
-      }
-      if (more > 0) text.line().text(`… и ещё ${more}`);
-    }
+    const participation = ParticipationText.lines(data.participation);
+    participation.forEach((line, at) => {
+      if (at === 0) text.paragraph();
+      else text.line();
+      text.text(line);
+    });
 
     if (data.reviewsReceived !== undefined) {
       text

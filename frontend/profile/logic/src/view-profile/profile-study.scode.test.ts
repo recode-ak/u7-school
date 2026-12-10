@@ -3,38 +3,40 @@ import { GetUserStudyUcDef } from '@u7-scl/domain/stream/contract';
 import { ProfileStudyScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
-import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  movedTo,
   OWNER,
   ProfileWorld,
   refuse,
   studyRow,
 } from '../profile-world.test-kit';
 
-// Код окна «Учёба»: одно обязательное чтение `getUserStudy` по `userId`
-// адреса; строки — как у домена (живые первыми, затем свежие), но без
-// процентов и идентификаторов, а у ушедших без конца участия: он
-// приблизительный. Поле без данных не отдаётся. Показано не больше десяти
-// строк, остальные — числом. Слова и порядок строк — `profile-study.view.test.ts`.
+// Код окна «Студенчество»: одно обязательное чтение `getUserStudy` по
+// `userId` адреса; одна карточка — участие номер `page` в порядке домена
+// (живые первыми, затем свежие), без процентов и идентификаторов, у ушедших
+// без конца участия: он приблизительный. Номер за концом — последняя
+// карточка; листание — на тот же экран с тем же `userId`. Итоги учёбы — на
+// первой карточке. Поле без данных не отдаётся. Слова —
+// `profile-study.view.test.ts`.
 
 type Data = DataOf<typeof ProfileStudyScreenDef>;
 
-/** Строк, которые окно показывает; остальные участия — числом «ещё». */
-const SHOWN = 10;
+const trace = requestTrace('r-act');
 
 const ENROLLED = Date.UTC(2026, 8, 1, 10);
 const ENDED = Date.UTC(2026, 11, 15, 10);
 
-const open = (kit: RuntimeKit) =>
+const open = (kit: RuntimeKit, page = 0) =>
   kit.runtime.open(
-    ProfileStudyScreenDef.at({ userId: OWNER }),
+    ProfileStudyScreenDef.at({ userId: OWNER, page }),
     RuntimeKit.options(),
   );
 
-const dataOf = async (world: ProfileWorld): Promise<Data> =>
-  (await open(world.kit())).view().data as Data;
+const dataOf = async (world: ProfileWorld, page = 0): Promise<Data> =>
+  (await open(world.kit(), page)).view().data as Data;
 
-describe('окно «Учёба» — чтение', () => {
+describe('окно «Студенчество» — чтение', () => {
   test('getUserStudy читается с userId адреса', async () => {
     const kit = new ProfileWorld().withStudy([studyRow(1)]).kit();
 
@@ -63,7 +65,7 @@ describe('окно «Учёба» — чтение', () => {
   });
 });
 
-describe('окно «Учёба» — строка участия', () => {
+describe('окно «Студенчество» — строка участия', () => {
   test('живое участие: название, статус, зачисление, шаги и время; процента и идентификаторов нет', async () => {
     const world = new ProfileWorld().withStudy([
       studyRow(1, {
@@ -74,17 +76,15 @@ describe('окно «Учёба» — строка участия', () => {
       }),
     ]);
 
-    const { rows } = await dataOf(world);
+    const { row } = await dataOf(world);
 
-    expect(rows).toStrictEqual([
-      {
-        title: 'Поток 1',
-        status: 'active',
-        enrolledAt: ENROLLED,
-        steps: { completed: 3, total: 10 },
-        studyMs: 5_400_000,
-      },
-    ]);
+    expect(row).toStrictEqual({
+      title: 'Поток 1',
+      status: 'active',
+      enrolledAt: ENROLLED,
+      steps: { completed: 3, total: 10 },
+      studyMs: 5_400_000,
+    });
   });
 
   test('пройденное участие: конец участия отдаётся', async () => {
@@ -92,9 +92,9 @@ describe('окно «Учёба» — строка участия', () => {
       studyRow(1, { status: 'advanced', enrolledAt: ENROLLED, endedAt: ENDED }),
     ]);
 
-    const { rows } = await dataOf(world);
+    const { row } = await dataOf(world);
 
-    expect(rows[0]).toStrictEqual({
+    expect(row).toStrictEqual({
       title: 'Поток 1',
       status: 'advanced',
       enrolledAt: ENROLLED,
@@ -112,9 +112,9 @@ describe('окно «Учёба» — строка участия', () => {
       }),
     ]);
 
-    const { rows } = await dataOf(world);
+    const { row } = await dataOf(world);
 
-    expect(rows[0]).toStrictEqual({
+    expect(row).toStrictEqual({
       title: 'Поток 1',
       status: 'abandoned',
       cause: 'by_mentor',
@@ -126,13 +126,13 @@ describe('окно «Учёба» — строка участия', () => {
     const { title: _title, ...lost } = studyRow(1, { enrolledAt: ENROLLED });
     const world = new ProfileWorld().withStudy([lost]);
 
-    const { rows } = await dataOf(world);
+    const { row } = await dataOf(world);
 
-    expect(rows[0]).toStrictEqual({ status: 'active', enrolledAt: ENROLLED });
+    expect(row).toStrictEqual({ status: 'active', enrolledAt: ENROLLED });
   });
 });
 
-describe('окно «Учёба» — итоги', () => {
+describe('окно «Студенчество» — итоги', () => {
   test('итоги домена идут как есть', async () => {
     const summary = {
       since: ENROLLED,
@@ -160,28 +160,77 @@ describe('окно «Учёба» — итоги', () => {
     expect(Object.keys(data)).not.toContain('rhythm');
   });
 
-  test('участий нет: строк нет, итогов нет', async () => {
+  test('итоги — только на первой карточке', async () => {
+    const world = new ProfileWorld().withStudy([studyRow(1), studyRow(2)], {
+      since: ENROLLED,
+      studyDays: 3,
+    });
+
+    const data = await dataOf(world, 1);
+
+    expect(data).toStrictEqual({
+      row: {
+        title: 'Поток 2',
+        status: 'active',
+        enrolledAt: studyRow(2).enrolledAt,
+      },
+      index: 1,
+      total: 2,
+    });
+  });
+
+  test('участий нет: карточки нет, итогов нет', async () => {
     const data = await dataOf(new ProfileWorld());
 
-    expect(data).toStrictEqual({ rows: [], more: 0 });
+    expect(data).toStrictEqual({ index: 0, total: 0 });
   });
 });
 
-describe('окно «Учёба» — предел строк', () => {
-  const rowsOf = (count: number) =>
-    Array.from({ length: count }, (_, n) => studyRow(n + 1));
+describe('окно «Студенчество» — листание', () => {
+  const world = () =>
+    new ProfileWorld().withStudy([studyRow(1), studyRow(2), studyRow(3)]);
 
   test.each([
-    [SHOWN, 0],
-    [SHOWN + 1, 1],
-  ] as const)('участий %p: показано десять, «ещё» %p', async (count, more) => {
-    const world = new ProfileWorld().withStudy(rowsOf(count));
+    [0, 'Поток 1', 0],
+    [2, 'Поток 3', 2],
+    [9, 'Поток 3', 2],
+  ] as const)(
+    'страница %p — карточка «%s», номер %p из трёх',
+    async (page, title, index) => {
+      const data = await dataOf(world(), page);
 
-    const data = await dataOf(world);
+      expect(data.row?.title).toBe(title);
+      expect(data.index).toBe(index);
+      expect(data.total).toBe(3);
+    },
+  );
 
-    expect(data.rows.map((row) => row.title)).toEqual(
-      rowsOf(SHOWN).map((row) => row.title),
-    );
-    expect(data.more).toBe(more);
+  test.each([
+    [0, ['next']],
+    [1, ['prev', 'next']],
+    [2, ['prev']],
+  ] as const)('карточка %p — кнопки листания %p', async (page, shown) => {
+    const screen = await open(world().kit(), page);
+
+    expect(
+      screen
+        .view()
+        .actions.map((action) => action.name)
+        .filter((name) => name === 'prev' || name === 'next'),
+    ).toEqual([...shown]);
   });
+
+  test.each([
+    ['prev', 0],
+    ['next', 2],
+  ] as const)(
+    '«%s» со второй карточки — тот же экран, тот же userId, страница %p',
+    async (action, page) => {
+      const screen = await open(world().kit(), 1);
+
+      const outcome = await screen.act({ action, revision: 1, trace });
+
+      expect(outcome).toEqual(movedTo('profileStudy', { userId: OWNER, page }));
+    },
+  );
 });

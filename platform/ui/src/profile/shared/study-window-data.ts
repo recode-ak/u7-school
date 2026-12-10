@@ -2,12 +2,10 @@ import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { StudyRowVo } from './study-data';
 
-/** Строк потоков в окне «Учёба»; остальные — числом «ещё N». */
-export const STUDY_WINDOW_ROWS_SHOWN = 10;
-
 /**
- * Участие в потоке в окне «Учёба»: исход как на карточке плюс даты, шаги и
- * время. Доли пройденного, идентификатора записи и потока нет: окно показывает факты.
+ * Участие в потоке — карточка окна «Студенчество»: исход, даты, шаги и
+ * время. Доли пройденного, идентификатора записи и потока нет: окно
+ * показывает факты.
  */
 export const StudyWindowRowVo = v.object({
   ...StudyRowVo.entries,
@@ -33,7 +31,7 @@ export const StudyWindowRowVo = v.object({
   ),
 });
 
-/** Участие в потоке в окне «Учёба». */
+/** Участие в потоке в окне «Студенчество». */
 export type StudyWindowRowVo = v.InferOutput<typeof StudyWindowRowVo>;
 
 /** Ритм занятий по неделям школы — как отдаёт домен. */
@@ -43,5 +41,5 @@ export const StudyRhythmDataVo = v.object({
   longestStreak: F.int('Длиннейшая серия недель с занятиями'),
 });
 
-/** Ритм занятий в окне «Учёба». */
+/** Ритм занятий в окне «Студенчество». */
 export type StudyRhythmDataVo = v.InferOutput<typeof StudyRhythmDataVo>;

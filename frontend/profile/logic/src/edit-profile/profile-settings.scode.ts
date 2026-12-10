@@ -16,9 +16,10 @@ import { TimeZoneChoices } from '../time-zone-choices';
 type Screen = typeof ProfileSettingsScreenDef;
 
 /**
- * Код «Настроек»: зона из записи субъекта и её город; зоны нет — полей нет.
- * Выбор и сброс остаются на этом экране — он перечитывается и показывает
- * новую зону. Сброс виден, только пока зона задана.
+ * Код «Настроек»: зона из записи субъекта, её город и смещение от UTC
+ * сейчас; зоны нет — полей нет. Выбор города, своя зона и сброс остаются на
+ * этом экране — он перечитывается и показывает новую зону. Сброс виден,
+ * только пока зона задана. Часы — `now`, у сборки — системные.
  *
  * @see ./profile-settings.scode.test.ts
  */
@@ -28,6 +29,7 @@ export class ProfileSettingsScreenCode extends ScreenCode<
 > {
   override readonly actions: Partial<ActionSteps<Screen, ProfileSubject>> = {
     setZone: { done: () => ProfileSettingsScreenDef.at({}) },
+    customZone: { done: () => ProfileSettingsScreenDef.at({}) },
     resetZone: {
       command: () => ({}),
       done: () => ProfileSettingsScreenDef.at({}),
@@ -39,6 +41,10 @@ export class ProfileSettingsScreenCode extends ScreenCode<
   > = {
     resetZone: ({ data }) => Visible.when(data.timeZone !== undefined),
   };
+
+  constructor(private readonly now: () => number = Date.now) {
+    super();
+  }
 
   override async load({
     read,
@@ -55,11 +61,17 @@ export class ProfileSettingsScreenCode extends ScreenCode<
     return ok(
       zone === undefined
         ? {}
-        : { timeZone: zone, zoneLabel: TimeZoneChoices.labelOf(zone) },
+        : {
+            timeZone: zone,
+            zoneLabel: TimeZoneChoices.labelOf(zone),
+            zoneOffset: TimeZoneChoices.offsetOf(zone, this.now()),
+          },
     );
   }
 
   override choices(name: string): FieldChoices {
-    return name === 'setZone' ? { timeZone: TimeZoneChoices.list() } : {};
+    return name === 'setZone'
+      ? { timeZone: TimeZoneChoices.list(this.now()) }
+      : {};
   }
 }
