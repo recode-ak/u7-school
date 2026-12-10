@@ -9,7 +9,7 @@
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.18.0",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
     "valibot": "^1.0.0",
     "@u7-scl/domain": "workspace:*"
   }
