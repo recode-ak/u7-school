@@ -4,11 +4,11 @@
  * Назад нельзя: записанные моменты оказались бы в будущем.
  */
 export class ClockOffset {
-  #ms = 0;
+  private offsetMs = 0;
 
   /** Текущий сдвиг, мс. */
   get ms(): number {
-    return this.#ms;
+    return this.offsetMs;
   }
 
   /** Переводит часы вперёд на `ms`. */
@@ -16,12 +16,12 @@ export class ClockOffset {
     if (!Number.isFinite(ms) || ms < 0) {
       throw new Error(`Часы переводятся только вперёд: ${ms}`);
     }
-    this.#ms += ms;
+    this.offsetMs += ms;
   }
 
   /** Убирает сдвиг — для тестов. */
   reset(): void {
-    this.#ms = 0;
+    this.offsetMs = 0;
   }
 }
 

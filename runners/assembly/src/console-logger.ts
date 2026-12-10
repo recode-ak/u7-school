@@ -20,48 +20,48 @@ export class ConsoleLogger implements Logger {
    */
   static defaultLevel: LogLevel = LogLevel.DEBUG;
 
-  #level: LogLevel = ConsoleLogger.defaultLevel;
-  readonly #sourceLevels = new Map<string, LogLevel>();
+  private level: LogLevel = ConsoleLogger.defaultLevel;
+  private readonly sourceLevels = new Map<string, LogLevel>();
 
   setLogLevel(level: LogLevel): void {
-    this.#level = level;
+    this.level = level;
   }
 
   getLogLevel(): LogLevel {
-    return this.#level;
+    return this.level;
   }
 
   setSourceLevel(source: string, level: LogLevel): void {
-    this.#sourceLevels.set(source, level);
+    this.sourceLevels.set(source, level);
   }
 
   debug(source: string, message: string, meta?: Record<string, unknown>): void {
-    this.#log(LogLevel.DEBUG, source, message, meta);
+    this.log(LogLevel.DEBUG, source, message, meta);
   }
 
   info(source: string, message: string, meta?: Record<string, unknown>): void {
-    this.#log(LogLevel.INFO, source, message, meta);
+    this.log(LogLevel.INFO, source, message, meta);
   }
 
   warn(source: string, message: string, meta?: Record<string, unknown>): void {
-    this.#log(LogLevel.WARN, source, message, meta);
+    this.log(LogLevel.WARN, source, message, meta);
   }
 
   error(source: string, message: string, meta?: Record<string, unknown>): void {
-    this.#log(LogLevel.ERROR, source, message, meta);
+    this.log(LogLevel.ERROR, source, message, meta);
   }
 
-  #getEffectiveLevel(source: string): LogLevel {
-    return this.#sourceLevels.get(source) ?? this.#level;
+  private getEffectiveLevel(source: string): LogLevel {
+    return this.sourceLevels.get(source) ?? this.level;
   }
 
-  #log(
+  private log(
     level: LogLevel,
     source: string,
     message: string,
     meta?: Record<string, unknown>,
   ): void {
-    if (level < this.#getEffectiveLevel(source)) return;
+    if (level < this.getEffectiveLevel(source)) return;
 
     const ts = now().toISOString();
     const label = LEVEL_LABELS[level];

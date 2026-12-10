@@ -31,23 +31,23 @@ type JobRunFile = {
  * @see docs/guides/job.md
  */
 export class JobRunJsonRepo implements JobRunRepo {
-  readonly #filePath: string;
-  readonly #logger: Logger;
-  #cache: JobRunFile | undefined;
+  private readonly filePath: string;
+  private readonly logger: Logger;
+  private cache: JobRunFile | undefined;
 
   constructor(filePath: string, logger: Logger) {
-    this.#filePath = filePath;
-    this.#logger = logger;
+    this.filePath = filePath;
+    this.logger = logger;
   }
 
   /** Момент последнего прогона; значение не Timestamp (строка, дробное, отрицательное, `null`) — `undefined` и предупреждение. */
   getLastRunAt(jobName: string): Timestamp | undefined {
-    const at = this.#read().lastRuns[jobName];
+    const at = this.read().lastRuns[jobName];
     if (at === undefined) return undefined;
     if (!Number.isSafeInteger(at) || at < 0) {
-      this.#logger.warn(
+      this.logger.warn(
         SOURCE,
-        `Дата последнего прогона задания '${jobName}' в файле ${this.#filePath} не читается, прогон считается отсутствующим`,
+        `Дата последнего прогона задания '${jobName}' в файле ${this.filePath} не читается, прогон считается отсутствующим`,
         { value: at },
       );
       return undefined;
@@ -56,10 +56,10 @@ export class JobRunJsonRepo implements JobRunRepo {
   }
 
   setLastRunAt(jobName: string, at: Timestamp): void {
-    this.#write({
+    this.write({
       version: 1,
       lastRuns: {
-        ...this.#read().lastRuns,
+        ...this.read().lastRuns,
         [jobName]: at,
       },
     });
@@ -70,37 +70,37 @@ export class JobRunJsonRepo implements JobRunRepo {
    * misfire не сработает один цикл, для идемпотентных job'ов это безопаснее,
    * чем падение.
    */
-  #read(): JobRunFile {
-    if (this.#cache !== undefined) return this.#cache;
+  private read(): JobRunFile {
+    if (this.cache !== undefined) return this.cache;
 
-    if (!existsSync(this.#filePath)) {
-      this.#cache = { version: 1, lastRuns: {} };
-      return this.#cache;
+    if (!existsSync(this.filePath)) {
+      this.cache = { version: 1, lastRuns: {} };
+      return this.cache;
     }
 
     try {
       const parsed = JSON.parse(
-        readFileSync(this.#filePath, 'utf8'),
+        readFileSync(this.filePath, 'utf8'),
       ) as Partial<JobRunFile>;
-      this.#cache = { version: 1, lastRuns: parsed.lastRuns ?? {} };
+      this.cache = { version: 1, lastRuns: parsed.lastRuns ?? {} };
     } catch {
-      this.#logger.warn(
+      this.logger.warn(
         SOURCE,
-        `Файл истории прогонов ${this.#filePath} повреждён, история начинается заново`,
+        `Файл истории прогонов ${this.filePath} повреждён, история начинается заново`,
       );
-      this.#cache = { version: 1, lastRuns: {} };
+      this.cache = { version: 1, lastRuns: {} };
     }
-    return this.#cache;
+    return this.cache;
   }
 
   /** Запись целиком: `<path>.<pid>.<uuid>.tmp`, затем `rename`; сбой — временный файл удаляется. */
-  #write(data: JobRunFile): void {
-    this.#cache = data;
-    const tmp = `${this.#filePath}.${process.pid}.${randomUUID()}.tmp`;
-    mkdirSync(dirname(this.#filePath), { recursive: true });
+  private write(data: JobRunFile): void {
+    this.cache = data;
+    const tmp = `${this.filePath}.${process.pid}.${randomUUID()}.tmp`;
+    mkdirSync(dirname(this.filePath), { recursive: true });
     try {
       writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`);
-      renameSync(tmp, this.#filePath);
+      renameSync(tmp, this.filePath);
     } catch (error) {
       rmSync(tmp, { force: true });
       throw error;

@@ -97,11 +97,11 @@ export class U7App {
   readonly groupSetup: GroupSetupSlot;
 
   /** Задания модулей по расписанию (D-71): запускает `start()`, снимает `stop()`. */
-  readonly #scheduler: InProcJobScheduler;
+  private readonly scheduler: InProcJobScheduler;
   /** История прогонов заданий: точка отсчёта расписания после перевода часов. */
-  readonly #jobRuns: JobRunJsonRepo;
+  private readonly jobRuns: JobRunJsonRepo;
   /** Имена заданий модулей — ключи истории прогонов. */
-  readonly #jobNames: readonly string[];
+  private readonly jobNames: readonly string[];
 
   constructor(env: U7AppEnv, ports: U7AppPorts = {}) {
     const { dbDir } = env;
@@ -190,14 +190,14 @@ export class U7App {
 
     const startDelayMs = ports.jobStartDelayMs;
 
-    this.#jobRuns = new JobRunJsonRepo(`${dbDir}/${JOB_RUNS_FILE}`, logger);
-    this.#jobNames = dmg.modules.flatMap((m) => m.jobs.map((j) => j.name));
-    this.#scheduler = new InProcJobScheduler({
+    this.jobRuns = new JobRunJsonRepo(`${dbDir}/${JOB_RUNS_FILE}`, logger);
+    this.jobNames = dmg.modules.flatMap((m) => m.jobs.map((j) => j.name));
+    this.scheduler = new InProcJobScheduler({
       api: dmg.api,
       modules: dmg.modules,
       clock: appClock,
       logger,
-      store: this.#jobRuns,
+      store: this.jobRuns,
       ...(startDelayMs === undefined ? {} : { startDelayMs }),
     });
 
@@ -215,12 +215,12 @@ export class U7App {
 
   /** Запускает периодические задания модулей (D-71). */
   start(): void {
-    this.#scheduler.start();
+    this.scheduler.start();
   }
 
   /** Останавливает задания; идущий прогон не прерывает. */
   stop(): void {
-    this.#scheduler.stop();
+    this.scheduler.stop();
   }
 
   /**
@@ -232,13 +232,13 @@ export class U7App {
    * стартовую задержку. В проде часы не переводятся — метод не вызывается.
    */
   rescheduleJobs(before: Timestamp): void {
-    for (const name of this.#jobNames) {
-      if (this.#jobRuns.getLastRunAt(name) === undefined) {
-        this.#jobRuns.setLastRunAt(name, before);
+    for (const name of this.jobNames) {
+      if (this.jobRuns.getLastRunAt(name) === undefined) {
+        this.jobRuns.setLastRunAt(name, before);
       }
     }
-    this.#scheduler.stop();
-    this.#scheduler.start();
+    this.scheduler.stop();
+    this.scheduler.start();
   }
 
   /**
