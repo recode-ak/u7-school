@@ -196,8 +196,9 @@
 - [x] Task: ФР-8 (flash, затем Sonnet по списку `П-N`/`О-N`): ссылки на требования треков в комментариях (41 файл) — своими словами или `D-NN`; `bun run check` `2d4a7be77`
     - flash (`ta-F9-fr8`, $0.044, постановка `inventory/f9/prompt-fr8.md`): 45 мест в 35 файлах (на 2026-12-10, не 41), 35 меток убраны, 8 — словами; `П-16`, `О-1` — orchestrator (номер не нёс причины: смысл уже в тексте рядом); признак в Корне — 0; C-DEBT-62 снят здесь же (ARC-12), регулярка — в DISC-OS-12 `roadmap/discussion.md`; находка: `agent-gate` красный на `backend/dossier` («0 test files») — хвост
 - [x] Task: Долг — снять T-DEBT-12, T-DEBT-15, T-DEBT-24, T-DEBT-25, T-DEBT-26, C-DEBT-60, C-DEBT-62 из `roadmap/debt/`; ссылки на них в документах; `bun run docs:gen` `013d47f34`
-    - T-DEBT-25 снят в Ф5, C-DEBT-60 и C-DEBT-62 — в ФР-7, ФР-8; часть T-DEBT-15 о тестах `dmg-core` — DISC-34 пакета (`497b654`, без тега; herald `q_wfq43eshn1`, A по таймауту); «дубль вне границ» — своя запись `T-DEBT-<n>` (README §3, скил `conductor-implement`; в polis уже так); `docs:gen` — без изменений
-- [ ] Task: Финальный гейт — `bun run check`, `CI=true bun test`: числа и время против базовой линии, триаж красного (workflow «Финальный гейт»)
+    - T-DEBT-25 снят в Ф5, C-DEBT-60 и C-DEBT-62 — в ФР-7, ФР-8; часть T-DEBT-15 о тестах `dmg-core` — пункт «Аудит тестов пакета» в `discussion.md` пакета (`497b654`; ID в проекте появится с релизом пакета, без тега; herald `q_wfq43eshn1`, A по таймауту); «дубль вне границ» — своя запись `T-DEBT-<n>` (README §3, скил `conductor-implement`; в polis уже так); `docs:gen` — без изменений
+- [x] Task: Финальный гейт — `bun run check`, `CI=true bun test`: числа и время против базовой линии, триаж красного (workflow «Финальный гейт»)
+    - `CI=true bun test`: 7118 → 4824 тестов модулей (+1 проба `.cache/tmp`), 558 → 495 файлов, 57,2 → 19,3 с, 0 fail; `check` ≈ 68,7 → 29,4 с; красного нет — триаж пуст; итог — `summary.md` «Финальный гейт», 3 новых хвоста
 - [ ] Task: Сверка критериев spec 0–6 — `dmg-reviewer` (Opus); расхождения правил Ф1 с практикой — раздел `summary.md` (критерий 4а)
 - [ ] Task: Conductor - User Manual Verification 'Механика и финал' (Protocol in workflow.md)
 
