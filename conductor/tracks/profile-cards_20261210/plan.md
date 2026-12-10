@@ -10,13 +10,14 @@
 - [x] **2. `dmg-ui`.** Экран управляет показом поля мастера формы: пример, раскладка выбора (список с номерами, группы кнопок), «След.» в форме из одного поля, пустая строка в подсказке. Выпуск, подъём в u7-school. — `dmg-ui` `v0.27.0` (`4f351d7`, тег локально; D-UI-159, D-UI-160), бриф — [brief-phase2.md](./brief-phase2.md). **Push пакета ждёт «запушивай»**: до него u7-school стоит на `git+file:///home/nur/dev/tools/dmg/dmg-ui#v0.27.0`, после — вернуть `git+ssh://…#v0.27.0` во всех `package.json` и `bun install`.
 - [ ] **3. Домен.** Запросы карточек: курс (модули, шаги, проведённые потоки, школы, менторы), работа ментора, отзывы по потоку; снять `example` там, где он не нужен экрану (если не решит фаза 2).
   Бриф — [brief-phase3.md](./brief-phase3.md); `example` — решён Ф2, домен не правится.
-  - [ ] С1. `listReviewsAbout {userId, scopeId?, role?}`, `RECIPIENT_ROLE` (`peer-review`).
-  - [ ] С2. `getStudentProgress`: `progress.studyMs`, `progress.graduatedAt`, `card.dominantCategory`; тест «всё всем».
-  - [ ] С3. `getUserMentoring`: `breakdown` (словарь `getStreamProgress`), `StreamProgressSummaries.sum`; старые поля — мост до Ф4.
-  - [ ] С4. `getCourseUsage(courseId)`, `StreamAr.isConducted()`, `stream.md`, DISC-OS-37.
+  - [x] С1. `5e42f6a` `listReviewsAbout {userId, scopeId?, role?}`, `RECIPIENT_ROLE` (`peer-review`).
+  - [x] С2. `04516ad` `getStudentProgress`: `progress.studyMs`, `progress.graduatedAt`, `card.dominantCategory`; тест «всё всем».
+  - [x] С3. `4498b4f` `getUserMentoring`: `breakdown` (словарь `getStreamProgress`), `StreamProgressSummaries.sum`; старые поля — мост до Ф4.
+  - [x] С4. `97a4264` `getCourseUsage(courseId)`, `StreamAr.isConducted()`, `stream.md`, DISC-OS-37.
   - [ ] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md)
 - [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21.
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
+  - Отклонения Ф3 до экранов: `breakdown` у `getUserMentoring` — сделать обязательным; `getCourseUsage` — `visible: true` (сейчас `false`: UI-11, нет вызывающего экрана).
   - «Направление → роль» на фронте (`review-cards.ts`, `review-received.ncode.ts`, `profile-review-card.ts`) — на `RECIPIENT_ROLE` домена.
 - [ ] **5. Проверка и релиз.** `bun run check`, третий прогон (кейс `roadmap/test-modes/`), замечания — в `release-check.md`; релиз 0.17.0, выкатка (бэкап, `can_restrict_members`, миграция имён с подтверждения).
 
@@ -40,6 +41,6 @@
 
 ## Хвосты
 
-- Ф3: подсчёт шагов снимка модуля — в четырёх местах (`course-usage.dqs.ts`, `student-progress.dqs.ts`, `stream.ar.ts` ×2); правило «что считать шагом снимка» — к владельцу типа (`course`).
+- Ф3: подсчёт шагов снимка модуля — две копии (`CourseUsageDqs.stepsOf` и `countSteps` в `student-progress.dqs.ts`); правило «что считать шагом снимка» — к владельцу типа (`course`).
 - Ф3: два определения «потока курса» — `listCourseMentors` (`getCoursesIncludingModule`, любой статус) и `getCourseUsage` (`moduleIds`, проведён).
 

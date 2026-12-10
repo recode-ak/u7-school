@@ -5,7 +5,7 @@
 ## Границы
 
 - **Входят:** `platform/domain/src/{stream,peer-review}` и реализации UC в `backend/{stream,peer-review}/src` (там `UseCaseFromDef`); `docs/state` (`bun run docs:gen`), `platform/domain/docs/stream.md`.
-- **Не трогать:** `platform/ui`, `frontend/*` (Ф4); модули `course`, `user`; `dmg-core`, `dmg-ui`; `data/`.
+- **Не трогать:** `platform/ui`, `frontend/*` (Ф4); модули `course` (кроме `callers` у `getCourse`, решение 9 оркестратора), `user`; `dmg-core`, `dmg-ui`; `data/`.
 - **Контракты существующих UC — только добавляющие** (новые необязательные поля): иначе `check` краснеет на экранах Ф4.
 - **Режим:** Стандарт. 4 среза = 4 коммита при зелёном `bun run check`, порядок С1→С4, срезы независимы.
 
@@ -116,6 +116,8 @@
 6. Фильтр — `role`, не `direction`.
 7. `graduatedAt`, не `endedAt`.
 8. Значка положения в заголовке карточки нет (ux §1.2).
+9. **`getCourse` получает `'system'` в `callers`** (red-тесты С4): межмодульный вызов идёт через фасад, а он принимает только Def с `system`. Чтение и так `allowAll` и открыто всем — утечки нет; правка контракта `course` добавляющая, одна строка. Подходящего системного чтения `moduleIds` курса нет (`getCourseEnrollment` даёт только стартовый модуль).
+10. `CourseUsageDqs.usage(moduleIds, stepsByModule)` — `stepsByModule: Record<string, number>`; модуль без снимка — 0 шагов, его потоки считаются.
 
 ## Правила
 
