@@ -1,4 +1,4 @@
-import { F, UseCaseDef } from 'dmg-core';
+import { UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { LikertQuestionPoolSchema } from '../likert/likert-question';
 import { QuestionnaireArDef } from '../questionnaire.ar';

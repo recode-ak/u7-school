@@ -1,5 +1,4 @@
 import { RespondentViewSchema } from '@u7-scl/domain/questionnaire/contract';
-import { F } from 'dmg-core';
 import * as v from 'valibot';
 
 /** Строка отметки варианта множественного вопроса: код и подпись варианта. */

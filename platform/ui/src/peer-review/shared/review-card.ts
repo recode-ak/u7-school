@@ -1,5 +1,4 @@
 import { CampaignContextSchema } from '@u7-scl/domain/peer-review/contract';
-import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { ReviewSide } from './review-data';
 
