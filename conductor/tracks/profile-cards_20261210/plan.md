@@ -15,7 +15,7 @@
   - [x] С3. `4498b4f` `getUserMentoring`: `breakdown` (словарь `getStreamProgress`), `StreamProgressSummaries.sum`; старые поля — мост до Ф4.
   - [x] С4. `97a4264` `getCourseUsage(courseId)`, `StreamAr.isConducted()`, `stream.md`, DISC-OS-37.
   - [x] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md) — автопилот, отчёт в git note `450119c`
-- [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21.
+- [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21. Бриф — [brief-phase4.md](./brief-phase4.md): С1 отзывы+профиль, С2 `studentCard`, С3 менторство, С4 авторство, С5 часовой пояс.
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
   - Отклонения Ф3 до экранов: `breakdown` у `getUserMentoring` — сделать обязательным; `getCourseUsage` — `visible: true` (сейчас `false`: UI-11, нет вызывающего экрана).
   - «Направление → роль» на фронте (`review-cards.ts`, `review-received.ncode.ts`, `profile-review-card.ts`) — на `RECIPIENT_ROLE` домена.
