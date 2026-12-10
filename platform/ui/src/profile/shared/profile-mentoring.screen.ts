@@ -1,7 +1,4 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   GetStreamUcDef,
@@ -86,7 +83,6 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
     GetStreamUcDef,
     GetUserStudyUcDef,
     ListCoursesUcDef,
-    ListModulesUcDef,
   ],
   data: v.object({
     row: v.pipe(

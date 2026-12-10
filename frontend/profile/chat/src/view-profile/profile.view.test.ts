@@ -62,7 +62,7 @@ describe('профиль — связь', () => {
 });
 
 describe('профиль — ряды кнопок', () => {
-  const names = ['rename', 'settings', 'study', 'mentoring', 'authoring'];
+  const names = ['rename', 'timeZone', 'study', 'mentoring', 'authoring'];
   const options: ViewOption[] = names.map((name) => ({
     kind: 'action',
     name,
@@ -73,9 +73,9 @@ describe('профиль — ряды кнопок', () => {
       (option) => 'name' in option && option.name === name,
     )?.row;
 
-  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд', () => {
+  test('«Имя» и «Часовой пояс» — один ряд, три окна — другой общий ряд', () => {
     expect(rowOf('rename')).toBeDefined();
-    expect(rowOf('rename')).toBe(rowOf('settings'));
+    expect(rowOf('rename')).toBe(rowOf('timeZone'));
     expect(rowOf('study')).toBeDefined();
     expect(rowOf('study')).toBe(rowOf('mentoring'));
     expect(rowOf('study')).toBe(rowOf('authoring'));

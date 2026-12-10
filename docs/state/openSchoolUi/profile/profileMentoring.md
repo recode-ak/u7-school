@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Курсы](../../open-school/course/listCourses.md), [Модули](../../open-school/course/listModules.md), [Отзывы о человеке](../../open-school/peer-review/listReviewsAbout.md), [Поток](../../open-school/stream/getStream.md), [Менторство человека](../../open-school/stream/getUserMentoring.md), [Учёба человека](../../open-school/stream/getUserStudy.md)
+- → Читает UC: [Курсы](../../open-school/course/listCourses.md), [Отзывы о человеке](../../open-school/peer-review/listReviewsAbout.md), [Поток](../../open-school/stream/getStream.md), [Менторство человека](../../open-school/stream/getUserMentoring.md), [Учёба человека](../../open-school/stream/getUserStudy.md)
 - ← Включает: [Менторство человека](viewMentoring.md), [Профиль](viewProfile.md)
 - ← Ведёт на экран: [🧭 Менторство](profile.md#mentoring), [🧭 Менторство](profileAuthoring.md#mentoring), [След. ▶️](profileMentoring.md#next), [◀️ Пред.](profileMentoring.md#prev), [🧭 Менторство](../streams/studentCard.md#mentoring)
 

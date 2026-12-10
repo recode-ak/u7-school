@@ -1,14 +1,12 @@
 import { expect } from 'bun:test';
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import {
   GetReviewOccasionsUcDef,
   ListReviewsAboutUcDef,
   type ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
 import {
+  GetCourseUsageUcDef,
   GetStreamUcDef,
   GetUserMentoringUcDef,
   GetUserStudyUcDef,
@@ -35,8 +33,7 @@ import { ProfileTestSet } from './profile-test-set.test-kit';
 
 // Мир тестов кода профиля: что отвечают чтения и команды человека. Карточка
 // и настройки читают одну запись человека (`getUser`) и не пересчитывают её;
-// сводка учёбы и списки «веду потоки», «писал курсы»,
-// «писал модули» мир отдаёт как есть: что из них показать, решает код экрана.
+// сводка учёбы и списки «веду потоки» и «писал курсы» мир отдаёт как есть: что из них показать, решает код экрана.
 // Кто смотрит, определяет субъект контекста. В записи человека есть
 // `telegramId` и роли: на экран они попадать не должны. Имена вымышленные.
 
@@ -171,6 +168,22 @@ const summaryOf = (rows: readonly UserMentoringRow[]): UserMentoringSummary => {
   return { people: sum.total, breakdown: sum };
 };
 
+/** Использование курса, как его отдаёт `getCourseUsage`. */
+export type CourseUsage = {
+  readonly steps: number;
+  readonly streams: number;
+  readonly schools: number;
+  readonly mentors: number;
+};
+
+/** Использование курса без потоков — ответ мира, пока тест не задал своё. */
+export const NO_USAGE: CourseUsage = {
+  steps: 0,
+  streams: 0,
+  schools: 0,
+  mentors: 0,
+};
+
 const titlesOf = (count: number, noun: string) =>
   Array.from({ length: count }, (_, n) => `${noun} ${n + 1}`);
 
@@ -185,8 +198,7 @@ export class ProfileWorld {
   private mentored = 0;
   private courses: readonly string[] = [];
   private programs: Readonly<Record<number, readonly string[]>> = {};
-  private modules: readonly string[] = [];
-  private streamModules: readonly string[] = [];
+  private usages: Readonly<Record<number, CourseUsage>> = {};
   private mentoring: readonly UserMentoringRow[] = [];
   private mentoringSummary: UserMentoringSummary | undefined;
   private about: readonly ReviewSnapshot[] = [];
@@ -261,21 +273,9 @@ export class ProfileWorld {
     return this;
   }
 
-  /** Все потоки платформы (`listStreams` без ментора) — по модулю на поток. */
-  withStreamsOn(moduleIds: readonly string[]): this {
-    this.streamModules = moduleIds;
-    return this;
-  }
-
-  /** Человек автор `count` опубликованных модулей: «Модуль 1», «Модуль 2» … */
-  withModules(count: number): this {
-    this.modules = titlesOf(count, 'Модуль');
-    return this;
-  }
-
-  /** Человек автор опубликованных модулей с этими названиями. */
-  withModuleTitles(titles: readonly string[]): this {
-    this.modules = titles;
+  /** Использование курса номер `n` (с нуля) — ответ `getCourseUsage`; по умолчанию нули. */
+  withCourseUsage(n: number, usage: CourseUsage): this {
+    this.usages = { ...this.usages, [n]: usage };
     return this;
   }
 
@@ -284,7 +284,11 @@ export class ProfileWorld {
     const kit = new RuntimeKit(ProfileTestSet.codes());
     kit.ucs.answer(GetUserUcDef, () => ok(this.person));
     kit.ucs.answer(RenameUserUcDef, () => ok(this.person));
-    kit.ucs.answer(SetTimeZoneUcDef, () => ok(this.person));
+    kit.ucs.answer(SetTimeZoneUcDef, (call) => {
+      const { timeZone } = call.input as { timeZone?: string };
+      this.person = personOf({ ...this.person, timeZone });
+      return ok(this.person);
+    });
     kit.ucs.answer(GetUserStudyUcDef, () =>
       ok({
         streams: [...this.study],
@@ -293,16 +297,7 @@ export class ProfileWorld {
           : { summary: this.studySummary }),
       }),
     );
-    kit.ucs.answer(ListStreamsUcDef, (call) =>
-      (call.input as { mentorId?: string }).mentorId === undefined
-        ? ok(
-            this.streamModules.map((moduleId, n) => ({
-              uuid: `stream-${n}`,
-              moduleId,
-            })),
-          )
-        : ok(anyOf(this.mentored)),
-    );
+    kit.ucs.answer(ListStreamsUcDef, () => ok(anyOf(this.mentored)));
     kit.ucs.answer(ListCoursesUcDef, () =>
       ok(
         this.courses.map((title, n) => ({
@@ -312,9 +307,11 @@ export class ProfileWorld {
         })),
       ),
     );
-    kit.ucs.answer(ListModulesUcDef, () =>
-      ok(this.modules.map((title, n) => ({ uuid: `module-${n}`, title }))),
-    );
+    kit.ucs.answer(GetCourseUsageUcDef, (call) => {
+      const { courseId } = call.input as { courseId: string };
+      const n = Number(courseId.replace('course-', ''));
+      return ok(this.usages[n] ?? NO_USAGE);
+    });
     kit.ucs.answer(GetUserMentoringUcDef, () =>
       ok({
         streams: [...this.mentoring],

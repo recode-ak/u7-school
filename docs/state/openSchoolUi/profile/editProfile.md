@@ -1,21 +1,21 @@
 <!-- dmg-core docs gen — не править -->
 
-# Настройки профиля
+# Часовой пояс
 
 Вид: Сторис (`story`) · id: `openSchoolUi/profile/editProfile`
 
-Человек задаёт свой часовой пояс из списка городов или сбрасывает его к зоне школы.
+Человек задаёт свой часовой пояс: номером города из списка или зоной IANA текстом.
 
 Код: `platform/ui/src/profile/edit-profile/edit-profile.story.ts`
 
 ## Вход
 
-- Старт: [⚙️ Настройки](profileSettings.md)
-- Действие [⚙️ Настройки](profile.md#settings) на экране [👤 Профиль](profile.md) → [⚙️ Настройки](profileSettings.md)
+- Старт: [🕐 Часовой пояс](timeZone.md)
+- Действие [🕐 Часовой пояс](profile.md#timeZone) на экране [👤 Профиль](profile.md) → [🕐 Часовой пояс](timeZone.md)
 
 ## Связи
 
-- → Включает: [⚙️ Настройки](profileSettings.md)
+- → Включает: [🕐 Часовой пояс](timeZone.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Профиль](viewProfile.md)
 

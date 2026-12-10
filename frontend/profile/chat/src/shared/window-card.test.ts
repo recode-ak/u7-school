@@ -50,10 +50,13 @@ const MENTORING: Mentoring = {
 };
 
 const AUTHORING: Authoring = {
-  item: { kind: 'course', title: 'JS Core', modules: 2 },
+  item: {
+    title: 'JS Core',
+    modules: 2,
+    usage: { steps: 40, streams: 3, schools: 1, mentors: 2 },
+  },
   index: 0,
-  courses: 1,
-  modules: 1,
+  courses: 2,
 };
 
 const OPTIONS: ViewOption[] = [
@@ -79,13 +82,6 @@ describe('окна участия — пустые', () => {
       '🧭 Менторство',
       'Потоков пока нет.',
     ],
-    [
-      'Авторство',
-      ProfileAuthoringView,
-      { index: 0, courses: 0, modules: 0 },
-      '✍️ Авторство',
-      'Опубликованных курсов и модулей пока нет.',
-    ],
   ] as const)(
     '%s: заголовок и одна фраза',
     (_name, view, data, head, phrase) => {
@@ -101,19 +97,11 @@ describe('окна участия — номер карточки', () => {
     );
   });
 
-  test('авторство: «Работа 1 из 2» — курсы и модули вместе', () => {
-    expect(linesOf(ProfileAuthoringView, AUTHORING)).toContain('Работа 1 из 2');
-  });
-});
-
-describe('окно «Авторство» — итоги только на первой карточке', () => {
-  test('авторство: «Всего курсов: 1 · модулей: 1» на первой, на второй нет', () => {
-    expect(linesOf(ProfileAuthoringView, AUTHORING)).toContain(
-      'Всего курсов: 1 · модулей: 1',
-    );
+  test('авторство: «Курс 1 из 2» при двух курсах, при одном номера нет', () => {
+    expect(linesOf(ProfileAuthoringView, AUTHORING)).toContain('Курс 1 из 2');
     expect(
-      linesOf(ProfileAuthoringView, { ...AUTHORING, index: 1 }).join('\n'),
-    ).not.toContain('Всего курсов');
+      linesOf(ProfileAuthoringView, { ...AUTHORING, courses: 1 }).join('\n'),
+    ).not.toContain(' из ');
   });
 });
 

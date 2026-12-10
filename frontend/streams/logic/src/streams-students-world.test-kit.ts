@@ -1,7 +1,4 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import {
   ListReviewsAboutUcDef,
   type ReviewSnapshot,
@@ -198,8 +195,8 @@ export class StudentsWorld extends StreamsWorld {
   /** Участия человека для `getUserStudy`: номера записей в порядке домена. */
   private userStudyOrder: readonly number[] = [];
   private userStudySummary: UserStudySummary | undefined;
-  /** Достижения человека для `ProfileAchievements`: потоков ведёт, курсов и модулей написал. */
-  private achievements = { mentored: 0, courses: 0, modules: 0 };
+  /** Достижения человека для `ProfileAchievements`: потоков ведёт, курсов написал. */
+  private achievements = { mentored: 0, courses: 0 };
 
   /**
    * Студенты потока `streamId` в порядке ответа `getStreamProgress`; записи
@@ -232,9 +229,9 @@ export class StudentsWorld extends StreamsWorld {
     return this;
   }
 
-  /** Достижения человека: сколько потоков ведёт, курсов и модулей написал. */
+  /** Достижения человека: сколько потоков ведёт, курсов написал. */
   withAchievements(
-    counts: Partial<{ mentored: number; courses: number; modules: number }>,
+    counts: Partial<{ mentored: number; courses: number }>,
   ): this {
     this.achievements = { ...this.achievements, ...counts };
     return this;
@@ -316,14 +313,6 @@ export class StudentsWorld extends StreamsWorld {
           uuid: `course-${n}`,
           title: `Курс ${n + 1}`,
           moduleIds: [],
-        })),
-      ),
-    );
-    kit.ucs.answer(ListModulesUcDef, () =>
-      ok(
-        Array.from({ length: this.achievements.modules }, (_, n) => ({
-          uuid: `module-${n}`,
-          title: `Модуль ${n + 1}`,
         })),
       ),
     );

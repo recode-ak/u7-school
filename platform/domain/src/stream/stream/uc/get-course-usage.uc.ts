@@ -23,8 +23,7 @@ export const GetCourseUsageUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user', 'guest'],
-  // экрана, вызывающего UC, пока нет: visible: true дал бы нарушение UI-11
-  visible: false,
+  visible: true,
   policy: allowAll,
   calls: [GetCourseUcDef, GetModuleSnapshotUcDef],
   input: v.object({ courseId: F.uuid('курса') }),

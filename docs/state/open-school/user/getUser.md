@@ -12,7 +12,7 @@
 
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
-- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [⚙️ Настройки](../../openSchoolUi/profile/profileSettings.md)
+- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [🕐 Часовой пояс](../../openSchoolUi/profile/timeZone.md)
 
 ## Свойства
 

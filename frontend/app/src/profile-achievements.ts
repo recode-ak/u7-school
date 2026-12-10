@@ -1,7 +1,4 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
@@ -24,7 +21,7 @@ import type {
  * Достижения человека: единственное место, где читаются источники (карточка
  * и окна) и решается, каким чтением какой вид заработан и сколько за ним
  * участий. Порядок — набор `ACHIEVEMENT_KINDS`, а не порядок нахождения;
- * автором делают курсы или модули. Отказ чтения — вида нет, а не отказ узла.
+ * автором делают курсы. Отказ чтения — вида нет, а не отказ узла.
  * Новый вид — строка в `EARNED`.
  *
  * @see ./profile-achievements.test.ts
@@ -35,7 +32,7 @@ export class ProfileAchievements {
   > = {
     student: (sources) => sources.student,
     mentor: (sources) => sources.mentor,
-    author: (sources) => sources.courses || sources.modules,
+    author: (sources) => sources.courses,
   };
 
   private constructor() {}
@@ -84,7 +81,7 @@ export class ProfileAchievements {
     // Перегрузки выше требуют порт с источниками, которые не пропущены `skip`;
     // пропущенные ниже не вызываются.
     const read = narrow as AchievementRead;
-    const [study, mentored, courses, modules] = await Promise.all([
+    const [study, mentored, courses] = await Promise.all([
       skip === 'student' ? undefined : read(GetUserStudyUcDef, { userId }),
       skip === 'mentor'
         ? undefined
@@ -92,21 +89,16 @@ export class ProfileAchievements {
       skip === 'author'
         ? undefined
         : read(ListCoursesUcDef, { authorId: userId }),
-      skip === 'author'
-        ? undefined
-        : read(ListModulesUcDef, { authorId: userId, status: 'published' }),
     ]);
     const counts = {
       student: study?.ok === true ? study.value.streams.length : 0,
       mentor: mentored?.ok === true ? mentored.value.length : 0,
       courses: courses?.ok === true ? courses.value.length : 0,
-      modules: modules?.ok === true ? modules.value.length : 0,
     };
     const kinds = ProfileAchievements.of({
       student: counts.student > 0,
       mentor: counts.mentor > 0,
       courses: counts.courses > 0,
-      modules: counts.modules > 0,
     });
     const participation = ProfileAchievements.participationOf(kinds, counts);
     return study?.ok === true
@@ -121,14 +113,13 @@ export class ProfileAchievements {
       readonly student: number;
       readonly mentor: number;
       readonly courses: number;
-      readonly modules: number;
     },
   ): ParticipationVo {
     return {
       ...(kinds.includes('student') ? { student: counts.student } : {}),
       ...(kinds.includes('mentor') ? { mentor: counts.mentor } : {}),
       ...(kinds.includes('author')
-        ? { author: { courses: counts.courses, modules: counts.modules } }
+        ? { author: { courses: counts.courses } }
         : {}),
     };
   }

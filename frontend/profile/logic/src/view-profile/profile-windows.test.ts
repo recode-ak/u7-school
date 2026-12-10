@@ -59,8 +59,7 @@ const everything = () =>
     .withStudy([studyRow(1)])
     .withMentoredStreams(1)
     .withMentoring([mentoringRow(1)])
-    .withCourses(1)
-    .withModules(1);
+    .withCourses(1);
 
 /** У человека только достижение окна `only`. */
 const only = (only: OpenName) => {
@@ -68,7 +67,7 @@ const only = (only: OpenName) => {
   if (only === 'mentoring') {
     return world.withMentoredStreams(1).withMentoring([mentoringRow(1)]);
   }
-  return world.withCourses(1).withModules(1);
+  return world.withCourses(1);
 };
 
 const open = (kit: RuntimeKit, window: OpenName) =>
@@ -125,7 +124,7 @@ describe.each([...OPEN_WINDOWS])(
         if (extra === 'mentoring') {
           world.withMentoredStreams(1).withMentoring([mentoringRow(1)]);
         }
-        if (extra === 'authoring') world.withCourses(1).withModules(1);
+        if (extra === 'authoring') world.withCourses(1);
 
         const screen = await open(world.kit(), current);
 

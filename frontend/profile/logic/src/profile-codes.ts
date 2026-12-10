@@ -3,8 +3,8 @@ import {
   ProfileMentoringScreenDef,
   ProfileReviewsScreenDef,
   ProfileScreenDef,
-  ProfileSettingsScreenDef,
   ProfileUiModuleDef,
+  TimeZoneScreenDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProfileFacts } from './profile-facts.types';
@@ -28,11 +28,11 @@ export class ProfileCodes {
           ),
       ),
       CodeLoader.screen(
-        ProfileSettingsScreenDef,
+        TimeZoneScreenDef,
         async () =>
           new (
-            await import('./edit-profile/profile-settings.scode')
-          ).ProfileSettingsScreenCode(),
+            await import('./edit-profile/time-zone.scode')
+          ).TimeZoneScreenCode(),
       ),
       CodeLoader.screen(
         ProfileMentoringScreenDef,

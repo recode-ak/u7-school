@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import { GetCourseUsageUcDef } from '@u7-scl/domain/stream/contract';
 import { ProfileAuthoringScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
@@ -15,13 +12,13 @@ import {
   refuse,
 } from '../profile-world.test-kit';
 
-// Код окна «Авторство»: два обязательных чтения — курсы автора (без статуса:
-// домен отдаёт опубликованные) и его опубликованные модули, без `limit`:
-// модули режутся до отбора видимых. Окно и есть эти данные, поэтому отказ
-// любого — отказ экрана. Потоки платформы (`listStreams` без ментора)
-// декоративны: из них — сколько потоков шло по модулям курса или по модулю.
-// Карточка — работа номер `page`: сначала курсы, затем модули; за концом —
-// последняя. Слова — вид окна.
+// Код окна «Авторство»: только курсы автора (модули не показываются и не
+// читаются). Курсы — обязательное чтение: окно и есть эти данные, отказ —
+// отказ экрана. Карточка — курс номер `page`, за концом — последний; его
+// строки «Модулей» — длина программы курса, остальное — `getCourseUsage`:
+// читается только для показанной карточки и декоративно (отказ — строк
+// использования нет, окно открыто). Автор одних модулей окна не получает —
+// это правило `ProfileAchievements` (его тесты). Слова — вид окна.
 
 type Data = DataOf<typeof ProfileAuthoringScreenDef>;
 
@@ -40,29 +37,43 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('окно «Авторство» — чтения', () => {
-  test('курсы — по автору без статуса и limit, модули — по автору и статусу «опубликован», потоки — без фильтра', async () => {
-    const kit = new ProfileWorld().withCourses(1).withModules(1).kit();
+  test('курсы — по автору без статуса и limit; потоки платформы и модули не читаются', async () => {
+    const kit = new ProfileWorld().withCourses(1).kit();
 
     await open(kit);
 
     expect(callsOf(kit, ListCoursesUcDef.name)[0]?.input).toStrictEqual({
       authorId: OWNER,
     });
-    expect(callsOf(kit, ListModulesUcDef.name)[0]?.input).toStrictEqual({
-      authorId: OWNER,
-      status: 'published',
-    });
+    expect(callsOf(kit, 'listModules')).toEqual([]);
     expect(
-      callsOf(kit, ListStreamsUcDef.name).map((call) => call.input),
-    ).toContainEqual({});
+      callsOf(kit, 'listStreams').filter(
+        (call) => (call.input as { mentorId?: string }).mentorId === undefined,
+      ),
+    ).toEqual([]);
   });
 
-  test.each([
-    ['listCourses', ListCoursesUcDef],
-    ['listModules', ListModulesUcDef],
-  ] as const)('отказ %s — отказ экрана', async (_name, def) => {
-    const kit = new ProfileWorld().withCourses(1).withModules(1).kit();
-    kit.ucs.answer(def, refuse(CoreErrors.SERVER_INTERNAL.make()));
+  test('использование читается только для показанного курса — по его id', async () => {
+    const kit = new ProfileWorld().withCourses(3).kit();
+
+    await open(kit, 1);
+
+    expect(
+      callsOf(kit, GetCourseUsageUcDef.name).map((call) => call.input),
+    ).toStrictEqual([{ courseId: 'course-1' }]);
+  });
+
+  test('курсов нет — использование не читается', async () => {
+    const kit = new ProfileWorld().kit();
+
+    await open(kit);
+
+    expect(callsOf(kit, GetCourseUsageUcDef.name)).toEqual([]);
+  });
+
+  test('отказ listCourses — отказ экрана', async () => {
+    const kit = new ProfileWorld().withCourses(1).kit();
+    kit.ucs.answer(ListCoursesUcDef, refuse(CoreErrors.SERVER_INTERNAL.make()));
 
     const view = (await open(kit)).view();
 
@@ -72,69 +83,61 @@ describe('окно «Авторство» — чтения', () => {
     });
   });
 
-  test('отказ listStreams — окно открыто, у работы нет строки потоков', async () => {
-    const kit = new ProfileWorld().withCourseTitles(['Основы JS']).kit();
-    kit.ucs.answer(ListStreamsUcDef, refuse(CoreErrors.SERVER_INTERNAL.make()));
+  test('отказ getCourseUsage декоративен — окно открыто, курс и «Модулей» на месте, строк использования нет', async () => {
+    const kit = new ProfileWorld()
+      .withCourseTitles(['Основы JS'])
+      .withCourseProgram(0, ['m-1', 'm-2'])
+      .kit();
+    kit.ucs.answer(
+      GetCourseUsageUcDef,
+      refuse(CoreErrors.SERVER_INTERNAL.make()),
+    );
 
     const screen = await open(kit);
 
     expect(screen.view().status).toBe('ready');
     expect((screen.view().data as Data).item).toStrictEqual({
-      kind: 'course',
       title: 'Основы JS',
-      modules: 0,
+      modules: 2,
     });
     expect(kit.faults).toEqual([]);
   });
 });
 
-describe('окно «Авторство» — карточка работы', () => {
-  test('курс: название, модулей в программе, потоков по его модулям; всего курсов и модулей', async () => {
+describe('окно «Авторство» — карточка курса', () => {
+  test('название, модулей по длине программы курса, использование — как отдал getCourseUsage; всего курсов', async () => {
     const world = new ProfileWorld()
       .withCourseTitles(['Основы JS'])
-      .withCourseProgram(0, ['m-1', 'm-2'])
-      .withModuleTitles(['Замыкания'])
-      .withStreamsOn(['m-1', 'm-2', 'm-2', 'other']);
+      .withCourseProgram(0, ['m-1', 'm-2', 'm-3'])
+      .withCourseUsage(0, { steps: 142, streams: 5, schools: 2, mentors: 3 });
 
     const data = await dataOf(world);
 
     expect(data).toStrictEqual({
-      item: { kind: 'course', title: 'Основы JS', modules: 2, streams: 3 },
+      item: {
+        title: 'Основы JS',
+        modules: 3,
+        usage: { steps: 142, streams: 5, schools: 2, mentors: 3 },
+      },
       index: 0,
       courses: 1,
-      modules: 1,
     });
   });
 
-  test('модуль идёт после курсов: название и потоков по нему', async () => {
-    const world = new ProfileWorld()
-      .withCourseTitles(['Основы JS'])
-      .withModuleTitles(['Замыкания'])
-      .withStreamsOn(['module-0', 'other']);
-
-    const data = await dataOf(world, 1);
-
-    expect(data.item).toStrictEqual({
-      kind: 'module',
-      title: 'Замыкания',
-      streams: 1,
-    });
-  });
-
-  test('работ нет: карточки нет, числа нулевые', async () => {
+  test('автор одних модулей: курсов нет — карточки нет, окно пустое', async () => {
     const data = await dataOf(new ProfileWorld());
 
-    expect(data).toStrictEqual({ index: 0, courses: 0, modules: 0 });
+    expect(data).toStrictEqual({ index: 0, courses: 0 });
   });
 });
 
 describe('окно «Авторство» — листание', () => {
-  const world = () => new ProfileWorld().withCourses(2).withModules(1);
+  const world = () => new ProfileWorld().withCourses(3);
 
-  test('номер за концом — последняя работа', async () => {
+  test('номер за концом — последний курс', async () => {
     const data = await dataOf(world(), 9);
 
-    expect(data.item?.title).toBe('Модуль 1');
+    expect(data.item?.title).toBe('Курс 3');
     expect(data.index).toBe(2);
   });
 
@@ -151,6 +154,17 @@ describe('окно «Авторство» — листание', () => {
         .actions.map((action) => action.name)
         .filter((name) => name === 'prev' || name === 'next'),
     ).toEqual([...shown]);
+  });
+
+  test('один курс — листать нечего', async () => {
+    const screen = await open(new ProfileWorld().withCourses(1).kit());
+
+    expect(
+      screen
+        .view()
+        .actions.map((action) => action.name)
+        .filter((name) => name === 'prev' || name === 'next'),
+    ).toEqual([]);
   });
 
   test.each([

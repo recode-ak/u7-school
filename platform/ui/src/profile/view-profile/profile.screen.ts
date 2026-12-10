@@ -1,7 +1,4 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
@@ -15,7 +12,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StudentCardScreenDef } from '../../streams/view-stream-students/student-card.screen';
-import { ProfileSettingsScreenDef } from '../edit-profile/profile-settings.screen';
+import { TimeZoneScreenDef } from '../edit-profile/time-zone.screen';
 import { ParticipationVo } from '../shared/participation-data';
 import { PersonVo } from '../shared/person-data';
 import { ProfileAuthoringScreenDef } from '../shared/profile-authoring.screen';
@@ -45,12 +42,12 @@ const MARINA_CARD = {
   communityUrl: COMMUNITY,
 } as const;
 
-/** Карточка Аскара: ника нет, поток прошёл, писал модуль. */
+/** Карточка Аскара: ника нет, поток прошёл, писал курсы. */
 const ASKAR_CARD = {
   person: { uuid: ASKAR, name: 'Аскар Нурланов' },
   createdAt: REGISTERED,
   owner: false,
-  participation: { student: 1, author: { courses: 0, modules: 2 } },
+  participation: { student: 1, author: { courses: 2 } },
   communityUrl: COMMUNITY,
 } as const;
 
@@ -62,18 +59,12 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов и модулей написал (только то, что есть). Владелец (без userId или со своим) видит «Имя» и «Настройки»; чужой — без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку.',
+    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов написал (только то, что есть). Владелец (без userId или со своим) видит «Имя» и «Часовой пояс»; чужой — без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, «веду потоки», курсов декоративны: отказ скрывает свою строку.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
   }),
-  reads: [
-    GetUserUcDef,
-    GetUserStudyUcDef,
-    ListStreamsUcDef,
-    ListCoursesUcDef,
-    ListModulesUcDef,
-  ],
+  reads: [GetUserUcDef, GetUserStudyUcDef, ListStreamsUcDef, ListCoursesUcDef],
   data: v.object({
     person: PersonVo,
     createdAt: F.timestamp('регистрации человека'),
@@ -103,10 +94,12 @@ export const ProfileScreenDef = ScreenDef.define({
         },
       ],
     },
-    settings: {
-      label: '⚙️ Настройки',
-      description: 'Владелец открывает свои настройки: часовой пояс.',
-      to: (): readonly AnyScreenDef[] => [ProfileSettingsScreenDef],
+    timeZone: {
+      label: '🕐 Часовой пояс',
+      description:
+        'Владелец открывает экран своего часового пояса: выбор города и зона текстом.',
+      hint: 'Настрой, по какому времени показывать тебе даты',
+      to: (): readonly AnyScreenDef[] => [TimeZoneScreenDef],
     },
     study: {
       label: '🎓 Студенчество',
@@ -125,7 +118,7 @@ export const ProfileScreenDef = ScreenDef.define({
     authoring: {
       label: '✍️ Авторство',
       description:
-        'Окно «Авторство»: по карточке на курс и опубликованный модуль человека. Видно всем, если человек их написал.',
+        'Окно «Авторство»: по карточке на курс человека. Видно всем, если он написал курсы.',
       hint: 'Что написал человек',
       to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
     },
@@ -139,7 +132,7 @@ export const ProfileScreenDef = ScreenDef.define({
   examples: {
     own: {
       label: 'Свой профиль',
-      description: 'Владелец: «Имя» и «Настройки».',
+      description: 'Владелец: «Имя» и «Часовой пояс».',
       params: {},
       data: MARINA_CARD,
     },
@@ -189,7 +182,7 @@ export const ProfileScreenDef = ScreenDef.define({
     everything: {
       label: 'Учился, вёл и писал',
       description:
-        'Сводка участия целиком: потоки студента, потоки ментора, курсы и модули автора — числа со склонением.',
+        'Сводка участия целиком: потоки студента, потоки ментора и курсы автора — числа со склонением.',
       params: { userId: MARINA },
       data: {
         ...MARINA_CARD,
@@ -197,7 +190,7 @@ export const ProfileScreenDef = ScreenDef.define({
         participation: {
           student: 5,
           mentor: 3,
-          author: { courses: 1, modules: 4 },
+          author: { courses: 1 },
         },
       },
     },

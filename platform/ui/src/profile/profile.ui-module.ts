@@ -1,6 +1,6 @@
 import { UiModuleDef } from 'dmg-ui';
 import { EditProfileStoryDef } from './edit-profile/edit-profile.story';
-import { ProfileSettingsScreenDef } from './edit-profile/profile-settings.screen';
+import { TimeZoneScreenDef } from './edit-profile/time-zone.screen';
 import { ProfileAuthoringScreenDef } from './shared/profile-authoring.screen';
 import { ProfileMentoringScreenDef } from './shared/profile-mentoring.screen';
 import { ProfileReviewsScreenDef } from './shared/profile-reviews.screen';
@@ -11,7 +11,7 @@ import { ViewProfileStoryDef } from './view-profile/view-profile.story';
 import { ViewReviewsStoryDef } from './view-reviews/view-reviews.story';
 // gen:imports
 
-/** UI-модуль `profile`: карточка человека и его настройки. */
+/** UI-модуль `profile`: карточка человека и его часовой пояс. */
 export const ProfileUiModuleDef = UiModuleDef.define({
   name: 'profile',
   label: 'Профиль',
@@ -19,7 +19,7 @@ export const ProfileUiModuleDef = UiModuleDef.define({
     'Карточка человека — своя и чужая: имя, ник, достижения, потоки, отзывы и связь; своё имя и часовой пояс.',
   screens: [
     ProfileScreenDef,
-    ProfileSettingsScreenDef,
+    TimeZoneScreenDef,
     ProfileMentoringScreenDef,
     ProfileAuthoringScreenDef,
     ProfileReviewsScreenDef,

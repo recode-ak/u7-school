@@ -1,7 +1,4 @@
-import {
-  ListCoursesUcDef,
-  ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   GetStreamProgressUcDef,
@@ -228,7 +225,6 @@ export const StudentCardScreenDef = ScreenDef.define({
     GetUserStudyUcDef,
     ListStreamsUcDef,
     ListCoursesUcDef,
-    ListModulesUcDef,
   ],
   data: v.object({
     entry: v.pipe(

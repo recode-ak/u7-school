@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Модуль](module.md)
-- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [✍️ Авторство](../../openSchoolUi/profile/profileAuthoring.md), [🧭 Менторство](../../openSchoolUi/profile/profileMentoring.md), [📦 Модуль потока](../../openSchoolUi/streams/streamModulePick.md), [🎓 Карточка студента](../../openSchoolUi/streams/studentCard.md)
+- ← Читает UC: [📦 Модуль потока](../../openSchoolUi/streams/streamModulePick.md)
 
 ## Свойства
 

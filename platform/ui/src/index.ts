@@ -76,7 +76,7 @@ export { ReviewInputScreenDef } from './peer-review/write-reviews/review-input.s
 export { SubjectInvitedNotificationDef } from './peer-review/write-reviews/subject-invited.notification';
 export { WriteReviewsStoryDef } from './peer-review/write-reviews/write-reviews.story';
 export { EditProfileStoryDef } from './profile/edit-profile/edit-profile.story';
-export { ProfileSettingsScreenDef } from './profile/edit-profile/profile-settings.screen';
+export { TimeZoneScreenDef } from './profile/edit-profile/time-zone.screen';
 export { ProfileUiModuleDef } from './profile/profile.ui-module';
 export {
   ACHIEVEMENT_KINDS,

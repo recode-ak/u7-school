@@ -29,15 +29,7 @@ export class ParticipationText {
       lines.push(`🧭 Ментор — ${ParticipationText.STREAMS.text(mentor)}`);
     }
     if (author !== undefined) {
-      const works = [
-        ...(author.courses > 0
-          ? [ParticipationText.COURSES.text(author.courses)]
-          : []),
-        ...(author.modules > 0
-          ? [CountedNoun.MODULES.text(author.modules)]
-          : []),
-      ];
-      lines.push(`✍️ Автор — ${works.join(', ')}`);
+      lines.push(`✍️ Автор — ${ParticipationText.COURSES.text(author.courses)}`);
     }
     return lines;
   }

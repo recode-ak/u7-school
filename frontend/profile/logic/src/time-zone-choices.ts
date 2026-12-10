@@ -1,10 +1,10 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { TIME_ZONE_DATA } from '@u7-scl/ui';
-import type { TimeZoneChoice } from './time-zone-choices.types';
+import type { TimeZoneRow } from './time-zone-choices.types';
 
 /**
- * Часовые пояса формы «Настройки» для человека: варианты поля, город зоны и
- * её смещение от UTC. Список и города — описание модуля (`TIME_ZONE_DATA`);
+ * Часовые пояса экрана «Часовой пояс» для человека: строки выбора, город зоны
+ * и её смещение от UTC. Список и города — описание модуля (`TIME_ZONE_DATA`);
  * зона вне списка показывается своим именем. Смещение — на момент `at`:
  * у зон с летним временем оно меняется.
  *
@@ -13,15 +13,21 @@ import type { TimeZoneChoice } from './time-zone-choices.types';
 export class TimeZoneChoices {
   private constructor() {}
 
-  /** Варианты поля зоны в порядке списка: город и смещение на момент `at`. */
-  static list(at: number): TimeZoneChoice[] {
-    return TIME_ZONE_DATA.map(({ value, label }) => {
-      const offset = TimeZoneChoices.offsetOf(value, at);
-      return {
-        value,
-        label: label === offset ? label : `${label} (${offset})`,
-      };
-    });
+  /**
+   * Строки выбора в порядке списка: «Город (смещение): имя зоны» на момент
+   * `at`, отмечена текущая зона `current`. У зоны, чьё имя и есть название
+   * (UTC), строка — просто название.
+   */
+  static rows(at: number, current: string | undefined): TimeZoneRow[] {
+    return TIME_ZONE_DATA.map(({ value, label }) => ({
+      timeZone: value,
+      city: label,
+      line:
+        value === label
+          ? label
+          : `${label} (${TimeZoneChoices.offsetOf(value, at)}): ${value}`,
+      current: value === current,
+    }));
   }
 
   /** Город зоны; зоны нет в списке — её имя. */

@@ -1,22 +1,22 @@
 import { StoryDef } from 'dmg-ui';
-import { ProfileSettingsScreenDef } from './profile-settings.screen';
+import { TimeZoneScreenDef } from './time-zone.screen';
 // gen:imports
 
 /**
- * Настройки профиля: один экран — свой часовой пояс. Исходов нет: выбор и
- * сброс зоны оставляют на экране, уходят «Назад» в карточку.
+ * Часовой пояс профиля: один экран. Исходов нет: выбор и текст с зоной
+ * оставляют на экране, уходят «Назад» в карточку.
  */
 export const EditProfileStoryDef = StoryDef.define({
   name: 'editProfile',
-  label: 'Настройки профиля',
+  label: 'Часовой пояс',
   description:
-    'Человек задаёт свой часовой пояс из списка городов или сбрасывает его к зоне школы.',
+    'Человек задаёт свой часовой пояс: номером города из списка или зоной IANA текстом.',
   hint: 'Настрой, по какому времени показывать тебе даты',
   callers: ['user'],
   goal: 'чтобы настроить, как приложение показывает мне время',
-  start: ProfileSettingsScreenDef,
+  start: TimeZoneScreenDef,
   screens: [
-    ProfileSettingsScreenDef,
+    TimeZoneScreenDef,
     // gen:screens
   ],
   outcomes: {},

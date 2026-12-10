@@ -20,7 +20,7 @@ import {
 // Код экрана «Профиль»: цель — `userId` из адреса, без него — сам человек;
 // «свой» — цель совпала с субъектом (явный свой `userId` тоже свой). Данные
 // от «свой» не зависят: строки одинаковы для владельца и чужого, различаются
-// только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна —
+// только признак `owner` и кнопки: у владельца «Имя» и «Часовой пояс», окна —
 // у всех, по сводке участия. Отзывов на карточке нет: они — в окнах.
 // Сводку участия считает `ProfileAchievements` (его тесты); карточка берёт её
 // как есть. Кроме записи человека все чтения декоративны: отказ скрывает
@@ -55,8 +55,7 @@ const fullWorld = () =>
   new ProfileWorld()
     .withStudy([studyRow(1)])
     .withMentoredStreams(1)
-    .withCourses(1)
-    .withModules(1);
+    .withCourses(1);
 
 describe('профиль — чья карточка и чьи действия', () => {
   test.each([
@@ -84,7 +83,7 @@ describe('профиль — чья карточка и чьи действия'
     const screen = await open(new ProfileWorld().kit(), subject, userId);
 
     expect(actionNames(screen).sort()).toEqual(
-      subject === OWNER ? ['rename', 'settings'] : [],
+      subject === OWNER ? ['rename', 'timeZone'] : [],
     );
   });
 
@@ -154,13 +153,13 @@ describe('профиль — данные', () => {
     expect(data.communityUrl).toBe(COMMUNITY_URL);
   });
 
-  test('сводка участия — из ProfileAchievements: потоки студента, потоки ментора, курсы и модули', async () => {
+  test('сводка участия — из ProfileAchievements: потоки студента, потоки ментора, курсы (модули не считаются)', async () => {
     const screen = await open(fullWorld().kit(), OWNER);
 
     expect(dataOf(screen).participation).toEqual({
       student: 1,
       mentor: 1,
-      author: { courses: 1, modules: 1 },
+      author: { courses: 1 },
     });
   });
 });
@@ -175,7 +174,6 @@ describe('профиль — цена чтений', () => {
       'getUser',
       'getUserStudy',
       'listCourses',
-      'listModules',
       'listStreams',
     ]);
   });
@@ -252,16 +250,22 @@ describe('профиль — форма имени', () => {
   });
 });
 
-describe('профиль — переход в настройки', () => {
-  test('«Настройки» — переход на экран настроек', async () => {
+describe('профиль — переход к часовому поясу', () => {
+  test('«Часовой пояс» — переход на экран timeZone', async () => {
     const screen = await open(new ProfileWorld().kit(), OWNER);
 
     const outcome = await screen.act({
-      action: 'settings',
+      action: 'timeZone',
       revision: 1,
       trace,
     });
 
-    expect(outcome).toEqual(movedTo('profileSettings', {}));
+    expect(outcome).toEqual(movedTo('timeZone', {}));
+  });
+
+  test('чужому «Часового пояса» нет', async () => {
+    const screen = await open(new ProfileWorld().kit(), VIEWER, OWNER);
+
+    expect(actionNames(screen)).not.toContain('timeZone');
   });
 });

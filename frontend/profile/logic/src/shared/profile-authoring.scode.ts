@@ -1,13 +1,5 @@
-import {
-  type CourseView,
-  ListCoursesUcDef,
-  ListModulesUcDef,
-  type ModuleSummary,
-} from '@u7-scl/domain/course/contract';
-import {
-  ListStreamsUcDef,
-  type StreamView,
-} from '@u7-scl/domain/stream/contract';
+import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import { GetCourseUsageUcDef } from '@u7-scl/domain/stream/contract';
 import {
   PageWindow,
   ProfileAchievements,
@@ -29,15 +21,14 @@ import {
 } from 'dmg-ui';
 
 type Screen = typeof ProfileAuthoringScreenDef;
-type Item = NonNullable<DataOf<Screen>['item']>;
 
 /**
  * Код окна «Авторство»: курсы автора (без статуса: домен отдаёт
- * опубликованные) и его опубликованные модули, без `limit` — модули режутся
- * до отбора видимых. Окно и есть эти данные, поэтому отказ любого чтения —
- * отказ экрана. Потоки платформы декоративны: из них — число потоков по
- * модулям курса или по модулю; отказ — строки потоков нет. Карточка —
- * работа номер `page`: сначала курсы, затем модули, за концом — последняя.
+ * опубликованные); модули не читаются и не показываются. Курсы — обязательное
+ * чтение: окно и есть эти данные, отказ — отказ экрана. Карточка — курс номер
+ * `page`, за концом — последний; «Модулей» — длина его программы, остальное —
+ * `getCourseUsage` только для показанного курса и декоративно: отказ — строк
+ * использования нет.
  *
  * @see ./profile-authoring.scode.test.ts
  */
@@ -69,7 +60,7 @@ export class ProfileAuthoringScreenCode extends ScreenCode<Screen> {
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     prev: ({ data }) => Visible.when(PageWindow.hasPrev(data.index)),
     next: ({ data }) =>
-      Visible.when(PageWindow.hasNext(data.index, data.courses + data.modules)),
+      Visible.when(PageWindow.hasNext(data.index, data.courses)),
     ...ProfileWindows.switches('author'),
   };
 
@@ -78,70 +69,33 @@ export class ProfileAuthoringScreenCode extends ScreenCode<Screen> {
     read,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const authorId = params.userId;
-    const [courses, modules, streams, others] = await Promise.all([
+    const [courses, others] = await Promise.all([
       read(ListCoursesUcDef, { authorId }),
-      read(ListModulesUcDef, { authorId, status: 'published' }),
-      read(ListStreamsUcDef, {}),
       ProfileAchievements.load(read, authorId, 'author'),
     ]);
     if (!courses.ok) return courses;
-    if (!modules.ok) return modules;
 
-    const onModules = streams.ok ? streams.value : undefined;
-    const items = [
-      ...courses.value.map((course) =>
-        ProfileAuthoringScreenCode.courseOf(course, onModules),
-      ),
-      ...modules.value.map((module) =>
-        ProfileAuthoringScreenCode.moduleOf(module, onModules),
-      ),
-    ];
     const {
-      rows: [item],
+      rows: [course],
       page: index,
-    } = PageWindow.of(items, params.page, 1);
+    } = PageWindow.of(courses.value, params.page, 1);
+    const usage =
+      course === undefined
+        ? undefined
+        : await read(GetCourseUsageUcDef, { courseId: course.uuid });
     return ok({
       ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
-      ...(item === undefined ? {} : { item }),
+      ...(course === undefined
+        ? {}
+        : {
+            item: {
+              title: course.title,
+              modules: course.moduleIds.length,
+              ...(usage?.ok === true ? { usage: usage.value } : {}),
+            },
+          }),
       index,
       courses: courses.value.length,
-      modules: modules.value.length,
     });
-  }
-
-  /** Курс: модулей в программе и потоков по ним, если потоки прочитаны. */
-  private static courseOf(
-    course: CourseView,
-    streams: readonly StreamView[] | undefined,
-  ): Item {
-    return {
-      kind: 'course',
-      title: course.title,
-      modules: course.moduleIds.length,
-      ...(streams === undefined
-        ? {}
-        : {
-            streams: streams.filter((stream) =>
-              course.moduleIds.includes(stream.moduleId),
-            ).length,
-          }),
-    };
-  }
-
-  /** Модуль: потоков по нему, если потоки прочитаны. */
-  private static moduleOf(
-    module: ModuleSummary,
-    streams: readonly StreamView[] | undefined,
-  ): Item {
-    return {
-      kind: 'module',
-      title: module.title,
-      ...(streams === undefined
-        ? {}
-        : {
-            streams: streams.filter((stream) => stream.moduleId === module.uuid)
-              .length,
-          }),
-    };
   }
 }

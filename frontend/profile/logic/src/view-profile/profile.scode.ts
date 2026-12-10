@@ -9,8 +9,8 @@ import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
   ProfileScreenDef,
-  ProfileSettingsScreenDef,
   StudentCardScreenDef,
+  TimeZoneScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -36,7 +36,7 @@ type Screen = typeof ProfileScreenDef;
 export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
   override readonly actions: Partial<ActionSteps<Screen, ProfileSubject>> = {
     rename: { done: () => ProfileScreenDef.exits.renamed.with() },
-    settings: { done: () => ProfileSettingsScreenDef.at({}) },
+    timeZone: { done: () => TimeZoneScreenDef.at({}) },
     study: {
       done: ({ data }) => StudentCardScreenDef.at({ userId: data.person.uuid }),
     },
@@ -54,7 +54,7 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
     AvailabilityFns<Screen, ProfileSubject>
   > = {
     rename: ({ data }) => Visible.when(data.owner),
-    settings: ({ data }) => Visible.when(data.owner),
+    timeZone: ({ data }) => Visible.when(data.owner),
     ...ProfileWindows.availability(),
   };
 

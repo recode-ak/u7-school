@@ -5,8 +5,8 @@ import { waitUntil } from '../helpers/wait-until';
 
 // Профиль на боевой сборке: «👤 Профиль» главного меню → своя карточка →
 // «✏️ Имя» (непригодное имя не принимается, пригодное сохраняется и открывает
-// карточку с новым именем) → «⚙️ Настройки» → «🕐 Часовой пояс» → выбор города →
-// экран с новой зоной (город, код и смещение). Только проводка: правило имени, строки карточки и
+// карточку с новым именем) → «🕐 Часовой пояс» → выбор города номером →
+// экран с новой зоной (город и смещение). Только проводка: правило имени, строки карточки и
 // форма пояса проверены в `frontend/profile`. Человек —
 // новый: Telegram прислал имя, которое правило не принимает, поэтому у него
 // временное «Без имени». Окна: у студента с записью карточка ведёт в
@@ -20,7 +20,6 @@ const TEMPORARY_LABEL = `👤 ${USER_NAME_DEFAULT}`;
 
 const PROFILE = '👤 Профиль';
 const RENAME = '✏️ Имя';
-const SETTINGS = '⚙️ Настройки';
 const ZONE = '🕐 Часовой пояс';
 const NAME_HINT = 'Напиши своё настоящее имя';
 const RENAMED = '✅ Имя сохранено';
@@ -87,7 +86,7 @@ describe('E2E: профиль — имя и часовой пояс', () => {
 
     expect(newbie.last().text).toContain(TEMPORARY_LABEL);
     expect(labelsOfLast(newbie)).toEqual(
-      expect.arrayContaining([RENAME, SETTINGS]),
+      expect.arrayContaining([RENAME, ZONE]),
     );
 
     await newbie.press(RENAME);
@@ -106,23 +105,15 @@ describe('E2E: профиль — имя и часовой пояс', () => {
     });
   });
 
-  test('«👤 Профиль» → «⚙️ Настройки» → «🕐 Часовой пояс» → «Берлин»: экран показывает новую зону, запись сохранена', async () => {
+  test('«👤 Профиль» → «🕐 Часовой пояс» → кнопка «9» (Берлин): «Сейчас» показывает новую зону, запись сохранена', async () => {
     await newbie.press(PROFILE);
-    await newbie.press(SETTINGS);
-
-    expect(newbie.last().text).toContain(`${ZONE}: не задан`);
-
     await newbie.press(ZONE);
-    // Подпись города несёт смещение сейчас: летом и зимой оно разное.
-    const berlin = labelsOfLast(newbie).find((label) =>
-      label.startsWith('Берлин ('),
-    );
-    if (berlin === undefined) throw new Error('нет кнопки «Берлин (UTC…)»');
-    await newbie.press(berlin);
 
-    expect(newbie.last().text).toContain(
-      `${ZONE}: Берлин (Europe/Berlin, UTC+`,
-    );
+    expect(newbie.last().text).toContain('Сейчас: по времени школы');
+
+    await newbie.press('9');
+
+    expect(newbie.last().text).toContain('Сейчас: Берлин (UTC+');
     expect((await view()).timeZone).toBe('Europe/Berlin');
   });
 });

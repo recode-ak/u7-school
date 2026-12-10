@@ -36,7 +36,7 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     });
 
     const options = ViewRows.of(kit.options)
-      .join('me', ['rename', 'settings'])
+      .join('me', ['rename', 'timeZone'])
       .join('windows', ['study', 'mentoring', 'authoring']).options;
     if (data.owner) return kit.message(text.build(), options);
     if (!contact.hasNick) {

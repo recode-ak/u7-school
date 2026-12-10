@@ -12,7 +12,7 @@
 
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
-- ← Вызывает UC: [✏️ Своя зона](../../openSchoolUi/profile/profileSettings.md#customZone), [🏫 По зоне школы](../../openSchoolUi/profile/profileSettings.md#resetZone), [🕐 Часовой пояс](../../openSchoolUi/profile/profileSettings.md#setZone)
+- ← Вызывает UC: [Выбрать город](../../openSchoolUi/profile/timeZone.md#pick), [✍️ Своя зона](../../openSchoolUi/profile/timeZone.md#write)
 
 ## Свойства
 

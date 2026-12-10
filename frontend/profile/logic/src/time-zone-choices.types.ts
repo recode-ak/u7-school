@@ -1,5 +1,7 @@
-/** Вариант поля зоны: имя зоны IANA и город для человека. */
-export type TimeZoneChoice = {
-  readonly value: string;
-  readonly label: string;
+/** Строка выбора зоны: имя зоны IANA, город, полное описание и отметка текущей. */
+export type TimeZoneRow = {
+  readonly timeZone: string;
+  readonly city: string;
+  readonly line: string;
+  readonly current: boolean;
 };

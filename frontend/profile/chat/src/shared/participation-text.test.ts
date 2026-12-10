@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { ParticipationText } from './participation-text';
 
 // Сводка участия на карточке человека — строка на каждое участие, которое
-// есть, в порядке «студент, ментор, автор»; числа со склонением. У автора —
-// курсы и модули, нулевая часть не называется.
+// есть, в порядке «студент, ментор, автор»; числа со склонением. У автора
+// считаются только курсы: модули в сводке не называются.
 
 describe('ParticipationText — строки сводки', () => {
   test('участия нет — строк нет', () => {
@@ -13,7 +13,7 @@ describe('ParticipationText — строки сводки', () => {
   test('порядок студент, ментор, автор — какой бы ни была запись', () => {
     expect(
       ParticipationText.lines({
-        author: { courses: 1, modules: 0 },
+        author: { courses: 1 },
         mentor: 3,
         student: 2,
       }),
@@ -36,10 +36,13 @@ describe('ParticipationText — строки сводки', () => {
   });
 
   test.each([
-    [{ courses: 2, modules: 3 }, '✍️ Автор — 2 курса, 3 модуля'],
-    [{ courses: 0, modules: 5 }, '✍️ Автор — 5 модулей'],
-    [{ courses: 1, modules: 0 }, '✍️ Автор — 1 курс'],
-  ] as const)('авторство %o — «%s»', (author, line) => {
-    expect(ParticipationText.lines({ author })).toEqual([line]);
+    [1, '1 курс'],
+    [2, '2 курса'],
+    [5, '5 курсов'],
+    [21, '21 курс'],
+  ] as const)('курсов %p — «✍️ Автор — %s»', (courses, words) => {
+    expect(ParticipationText.lines({ author: { courses } })).toEqual([
+      `✍️ Автор — ${words}`,
+    ]);
   });
 });

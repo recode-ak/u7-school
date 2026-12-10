@@ -1,0 +1,206 @@
+import { describe, expect, test } from 'bun:test';
+import { TimeZoneScreenDef } from '@u7-scl/ui';
+import type { DataOf } from 'dmg-ui';
+import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { OWNER, ProfileWorld, subjectContext } from '../profile-world.test-kit';
+import { TimeZoneChoices } from '../time-zone-choices';
+
+// Код экрана «Часовой пояс»: зона человека из его записи (`getUser` по
+// субъекту) и список городов `TimeZoneChoices.rows` — строки выбора с
+// отметкой текущей. Зоны нет — в данных только список; зона вне списка
+// показывается своим именем, ни одна строка не отмечена. Выбор строки (`pick`)
+// и текст с зоной (`write`) зовут `setTimeZone` и остаются на этом экране: он
+// перечитывается и показывает новую зону. Неизвестная зона в `write` — замечание
+// у поля, человек остаётся на экране, команда не вызвана. Показ номерами,
+// ряды кнопок и разбор набранного числа — пакет `dmg-ui` (D-UI-159), тексты —
+// снимки примеров. Зоны тестов — без летнего времени: смещение не зависит от
+// дня прогона.
+
+type Data = DataOf<typeof TimeZoneScreenDef>;
+
+const trace = requestTrace('r-act');
+
+const open = (kit: RuntimeKit) =>
+  kit.runtime.open(
+    TimeZoneScreenDef.at({}),
+    RuntimeKit.options(subjectContext(OWNER)),
+  );
+
+type Opened = Awaited<ReturnType<typeof open>>;
+
+const dataOf = (screen: Opened) => screen.view().data as Data;
+
+const callsOf = (kit: RuntimeKit, uc: string) =>
+  kit.ucs.calls.filter((call) => call.uc === uc);
+
+const actionOf = (screen: Opened, name: string) =>
+  screen.view().actions.find((action) => action.name === name);
+
+describe('часовой пояс — данные', () => {
+  test('неизвестная зона в write: замечание у поля timeZone, человек остаётся на экране, setTimeZone не вызван', async () => {
+    const kit = new ProfileWorld().withPerson({ timeZone: 'Asia/Oral' }).kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'write',
+      input: { timeZone: 'Mars/Olympus' },
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toMatchObject({
+      kind: 'rejected',
+      issues: [{ field: 'timeZone' }],
+    });
+    expect(callsOf(kit, 'setTimeZone')).toEqual([]);
+    expect(screen.view().address.screen).toMatch(/\/timeZone$/);
+    expect(dataOf(screen).timeZone).toBe('Asia/Oral');
+  });
+
+  test('запись читается по субъекту; зона из списка — значение, метка, смещение и отмеченная строка', async () => {
+    const kit = new ProfileWorld().withPerson({ timeZone: 'Asia/Oral' }).kit();
+
+    const screen = await open(kit);
+
+    expect(callsOf(kit, 'getUser').map((call) => call.input)).toEqual([
+      { uuid: OWNER },
+    ]);
+    const data = dataOf(screen);
+    expect(data).toMatchObject({
+      timeZone: 'Asia/Oral',
+      zoneLabel: TimeZoneChoices.labelOf('Asia/Oral'),
+      zoneOffset: 'UTC+5',
+    });
+    expect(data.zones.filter((zone) => zone.current)).toEqual([
+      expect.objectContaining({ timeZone: 'Asia/Oral' }),
+    ]);
+  });
+
+  test('список — строки TimeZoneChoices на «сейчас» с текущей зоной', async () => {
+    const before = Date.now();
+    const screen = await open(
+      new ProfileWorld().withPerson({ timeZone: 'Asia/Oral' }).kit(),
+    );
+
+    const rows = TimeZoneChoices.rows(before, 'Asia/Oral');
+    expect(dataOf(screen).zones).toHaveLength(rows.length);
+    expect(dataOf(screen).zones.map((zone) => zone.timeZone)).toEqual(
+      rows.map((zone) => zone.timeZone),
+    );
+    expect(dataOf(screen).zones[0]).toEqual(rows[0]);
+  });
+
+  test('зона не задана — в данных только список, ни одна строка не отмечена', async () => {
+    const screen = await open(new ProfileWorld().kit());
+
+    const data = dataOf(screen);
+    expect(Object.keys(data)).toEqual(['zones']);
+    expect(data.zones.some((zone) => zone.current)).toBe(false);
+  });
+
+  test('зона вне списка — метка совпадает с именем зоны, отмеченной строки нет', async () => {
+    const kit = new ProfileWorld().withPerson({ timeZone: 'Asia/Dubai' }).kit();
+
+    const data = dataOf(await open(kit));
+
+    expect(data).toMatchObject({
+      timeZone: 'Asia/Dubai',
+      zoneLabel: 'Asia/Dubai',
+      zoneOffset: 'UTC+4',
+    });
+    expect(data.zones.some((zone) => zone.current)).toBe(false);
+  });
+});
+
+describe('часовой пояс — действия', () => {
+  test('выбор и текст доступны всегда; «Своей зоны», «По зоне школы» и прежнего выбора нет', async () => {
+    const screen = await open(new ProfileWorld().kit());
+
+    const names = screen.view().actions.map((action) => action.name);
+
+    expect(names).toEqual(expect.arrayContaining(['pick', 'write']));
+    for (const gone of ['setZone', 'customZone', 'resetZone']) {
+      expect(names).not.toContain(gone);
+    }
+  });
+
+  test('строки выбора — зоны списка: значение, город, описание, отметка текущей', async () => {
+    const screen = await open(
+      new ProfileWorld().withPerson({ timeZone: 'Asia/Oral' }).kit(),
+    );
+
+    const rows = actionOf(screen, 'pick')?.rows;
+
+    expect(rows).toHaveLength(10);
+    expect(rows?.[0]).toMatchObject({
+      value: 'Asia/Oral',
+      label: 'Уральск',
+      chosen: true,
+    });
+    expect(rows?.[1]).toMatchObject({ value: 'Asia/Aqtau', chosen: false });
+    expect(rows?.[0]?.line).toContain('Asia/Oral');
+  });
+
+  test('выбор строки — setTimeZone с { timeZone }, экран тот же, «Сейчас» обновлено', async () => {
+    const kit = new ProfileWorld().kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'pick',
+      input: { timeZone: 'Asia/Tashkent' },
+      revision: 1,
+      trace,
+    });
+
+    expect(callsOf(kit, 'setTimeZone').map((call) => call.input)).toEqual([
+      { timeZone: 'Asia/Tashkent' },
+    ]);
+    expect(outcome).toMatchObject({ kind: 'stayed' });
+    expect(dataOf(screen)).toMatchObject({
+      timeZone: 'Asia/Tashkent',
+      zoneLabel: 'Ташкент',
+    });
+    expect(dataOf(screen).zones.find((zone) => zone.current)?.timeZone).toBe(
+      'Asia/Tashkent',
+    );
+  });
+
+  test('текст с зоной IANA — обрезан, setTimeZone с { timeZone }, экран тот же, «Сейчас» обновлено', async () => {
+    const kit = new ProfileWorld().kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'write',
+      input: { timeZone: ' Asia/Dubai ' },
+      revision: 1,
+      trace,
+    });
+
+    expect(callsOf(kit, 'setTimeZone').map((call) => call.input)).toEqual([
+      { timeZone: 'Asia/Dubai' },
+    ]);
+    expect(outcome).toMatchObject({ kind: 'stayed' });
+    expect(dataOf(screen)).toMatchObject({
+      timeZone: 'Asia/Dubai',
+      zoneLabel: 'Asia/Dubai',
+    });
+  });
+
+  test('пустой текст в write — замечание у поля, команда не вызвана', async () => {
+    const kit = new ProfileWorld().kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'write',
+      input: { timeZone: '   ' },
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toMatchObject({
+      kind: 'rejected',
+      issues: [{ field: 'timeZone' }],
+    });
+    expect(callsOf(kit, 'setTimeZone')).toEqual([]);
+  });
+});

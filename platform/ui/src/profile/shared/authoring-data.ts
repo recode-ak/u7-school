@@ -1,28 +1,30 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 
-/** Виды авторских работ в порядке окна: сначала курсы, затем модули. */
-export const AUTHORED_KINDS = ['course', 'module'] as const;
+/** Использование курса: что уже сделано по его программе. */
+export const CourseUsageVo = v.object({
+  steps: F.int('Шагов в программе курса'),
+  streams: F.int('Проведённых потоков по курсу'),
+  schools: F.int('Различных школ среди потоков'),
+  mentors: F.int('Различных менторов среди потоков'),
+});
+
+/** Использование курса. */
+export type CourseUsageVo = v.InferOutput<typeof CourseUsageVo>;
 
 /**
- * Авторская работа — карточка окна «Авторство»: курс (модулей в программе)
- * или опубликованный модуль и сколько потоков по ней шло. Описание, этапы и
- * статусы в данные не идут.
+ * Авторский курс — карточка окна «Авторство»: название, модулей в программе
+ * и, если прочиталось, использование курса. Описание, этапы и статусы в данные
+ * не идут.
  */
 export const AuthoredItemVo = v.object({
-  kind: v.pipe(v.picklist(AUTHORED_KINDS), v.description('Курс или модуль')),
-  title: v.pipe(v.string(), v.description('Название работы')),
-  modules: v.pipe(
-    v.optional(F.int('Модулей в программе курса')),
-    v.description('Только у курса'),
-  ),
-  streams: v.pipe(
-    v.optional(F.int('Потоков по работе')),
-    v.description(
-      'Потоков по модулям курса или по модулю; чтение потоков не удалось — нет',
-    ),
+  title: v.pipe(v.string(), v.description('Название курса')),
+  modules: F.int('Модулей в программе курса'),
+  usage: v.pipe(
+    v.optional(CourseUsageVo),
+    v.description('Использование курса; чтение не удалось — нет'),
   ),
 });
 
-/** Авторская работа в окне «Авторство». */
+/** Авторский курс в окне «Авторство». */
 export type AuthoredItemVo = v.InferOutput<typeof AuthoredItemVo>;
