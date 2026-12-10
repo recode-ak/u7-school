@@ -5,3 +5,9 @@ export type TimeZoneRow = {
   readonly line: string;
   readonly current: boolean;
 };
+
+/** Зона школы словами: город и смещение от UTC. */
+export type SchoolZone = {
+  readonly city: string;
+  readonly offset: string;
+};

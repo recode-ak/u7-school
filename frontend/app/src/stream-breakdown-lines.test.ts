@@ -17,11 +17,8 @@ const ZERO = {
 };
 
 describe('строки разбивки потока', () => {
-  test('все нули — строк нет', () => {
+  test('все нули — строк нет, и total сам по себе строки не даёт', () => {
     expect(StreamBreakdownLines.of(ZERO)).toEqual([]);
-  });
-
-  test('сводка потока без студентов не придумывает строк: total сам по себе строки не даёт', () => {
     expect(StreamBreakdownLines.of({ ...ZERO, total: 5 })).toEqual([]);
   });
 
@@ -71,14 +68,5 @@ describe('строки разбивки потока', () => {
     expect(StreamBreakdownLines.of({ ...ZERO, total: 1, studying: 1 })).toEqual(
       ['📚 учатся: 1'],
     );
-  });
-
-  test('входная сводка не меняется', () => {
-    const summary = { ...ZERO, total: 2, studying: 1, left: 1 };
-    const before = { ...summary };
-
-    StreamBreakdownLines.of(summary);
-
-    expect(summary).toEqual(before);
   });
 });

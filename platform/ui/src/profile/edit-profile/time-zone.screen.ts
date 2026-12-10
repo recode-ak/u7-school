@@ -33,6 +33,9 @@ const ZONES = [
   ['UTC', 'UTC', 'UTC'],
 ] as const;
 
+/** Зона школы примеров — первая строка списка. */
+const SCHOOL = { city: 'Уральск', offset: 'UTC+5' };
+
 /** Строки списка зон для примеров; `current` — отмеченная зона. */
 const zones = (current?: string) =>
   ZONES.map(([timeZone, city, offset]) => ({
@@ -60,6 +63,13 @@ export const TimeZoneScreenDef = ScreenDef.define({
     zones: v.pipe(
       v.array(ZoneRowVo),
       v.description('Города списка по порядку, у текущей зоны — отметка'),
+    ),
+    school: v.pipe(
+      v.object({
+        city: v.pipe(v.string(), v.description('Город зоны школы')),
+        offset: v.pipe(v.string(), v.description('Смещение от UTC: «UTC+5»')),
+      }),
+      v.description('Зона школы — по ней идёт время, пока своя зона не задана'),
     ),
     timeZone: v.pipe(
       v.optional(v.string()),
@@ -124,7 +134,7 @@ export const TimeZoneScreenDef = ScreenDef.define({
       description:
         'Время идёт по зоне школы; в списке ни один город не отмечен.',
       params: {},
-      data: { zones: zones() },
+      data: { zones: zones(), school: SCHOOL },
     },
     set: {
       label: 'Зона задана',
@@ -132,6 +142,7 @@ export const TimeZoneScreenDef = ScreenDef.define({
       params: {},
       data: {
         zones: zones('Asia/Oral'),
+        school: SCHOOL,
         timeZone: 'Asia/Oral',
         zoneLabel: 'Уральск',
         zoneOffset: 'UTC+5',
@@ -144,6 +155,7 @@ export const TimeZoneScreenDef = ScreenDef.define({
       params: {},
       data: {
         zones: zones(),
+        school: SCHOOL,
         timeZone: 'Asia/Dubai',
         zoneLabel: 'Asia/Dubai',
         zoneOffset: 'UTC+4',
@@ -156,6 +168,7 @@ export const TimeZoneScreenDef = ScreenDef.define({
       params: {},
       data: {
         zones: zones('Europe/Berlin'),
+        school: SCHOOL,
         timeZone: 'Europe/Berlin',
         zoneLabel: 'Берлин',
         zoneOffset: 'UTC+1',

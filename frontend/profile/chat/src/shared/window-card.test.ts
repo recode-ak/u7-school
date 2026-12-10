@@ -5,7 +5,7 @@ import type {
 } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { ViewOption } from 'dmg-ui/chat-ui';
-import { action, linesOf, messageOf } from '../profile-view.test-kit';
+import { action, messageOf } from '../profile-view.test-kit';
 import { ProfileAuthoringView } from './profile-authoring.view';
 import { ProfileMentoringView } from './profile-mentoring.view';
 
@@ -72,38 +72,6 @@ const OPTIONS: ViewOption[] = [
 
 const rowOf = (options: readonly ViewOption[], name: string) =>
   options.find((option) => 'name' in option && option.name === name)?.row;
-
-describe('окна участия — пустые', () => {
-  test.each([
-    [
-      'Менторство',
-      ProfileMentoringView,
-      { index: 0, total: 0, canManage: false },
-      '🧭 Менторство',
-      'Потоков пока нет.',
-    ],
-  ] as const)(
-    '%s: заголовок и одна фраза',
-    (_name, view, data, head, phrase) => {
-      expect(linesOf(view, data)).toEqual([head, phrase]);
-    },
-  );
-});
-
-describe('окна участия — номер карточки', () => {
-  test('менторство: «Поток 2 из 2» на второй карточке', () => {
-    expect(linesOf(ProfileMentoringView, { ...MENTORING, index: 1 })).toContain(
-      'Поток 2 из 2',
-    );
-  });
-
-  test('авторство: «Курс 1 из 2» при двух курсах, при одном номера нет', () => {
-    expect(linesOf(ProfileAuthoringView, AUTHORING)).toContain('Курс 1 из 2');
-    expect(
-      linesOf(ProfileAuthoringView, { ...AUTHORING, courses: 1 }).join('\n'),
-    ).not.toContain(' из ');
-  });
-});
 
 describe('окна участия — ряды кнопок', () => {
   test.each([

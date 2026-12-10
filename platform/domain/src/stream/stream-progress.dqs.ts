@@ -100,25 +100,9 @@ export class StreamProgressDqs {
     return {
       studentId: student.uuid,
       userId: student.view().userId,
-      standing: this.standingOf(progress, student, lag),
+      standing: progress.standing(lag),
       progress: progress.computeProgress(),
       lag,
     };
-  }
-
-  /**
-   * Положение: ушёл — `left`, завершил — знак исхода; учащийся, прошедший
-   * программу, — `awaiting_outcome` при любом отставании (у него отставание
-   * бессмысленно), остальные учащиеся — по уровню отставания.
-   */
-  private standingOf(
-    progress: StudentProgressDqs,
-    student: Student,
-    lag: LagInfo,
-  ): Standing {
-    if (student.outcomeCategory() === 'abandoned') return 'left';
-    const sign = student.moduleSign();
-    if (sign !== undefined) return sign;
-    return progress.awaitsOutcome() ? 'awaiting_outcome' : lag.lagLevel;
   }
 }

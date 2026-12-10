@@ -11,7 +11,6 @@ import {
   REQ,
   STEP_1,
   STEP_2,
-  STREAM,
   streamOf,
   studentState,
   T0,
@@ -53,17 +52,6 @@ describe('GetUserStudyUc', () => {
 
     expect(res.streams.map((row) => row.studentId)).toEqual([OTHERS]);
     expect(res.streams[0]?.streamId).toBe(OTHER_STREAM);
-  });
-
-  it('строка участия — только запись и поток: название, исход, даты и шаги читаются из getStudentProgress и getStream', async () => {
-    env.seedStreams(streamOf('active', { title: 'Поток для сводки' }));
-    env.seedStudents(studentState('active', { uuid: OWN }));
-
-    const res = expectOk(await ask(USER));
-
-    expect<unknown>(res.streams).toStrictEqual([
-      { studentId: OWN, streamId: STREAM },
-    ]);
   });
 
   it('зона школы применена: занятия в 18:30 и 19:30 UTC — два дня школы (в UTC был бы один)', async () => {

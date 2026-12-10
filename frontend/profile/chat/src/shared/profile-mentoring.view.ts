@@ -31,7 +31,8 @@ class MentoringCardText {
     }
     this.labelled('👥 Студентов:', String(row.breakdown.total));
     this.breakdown(row.breakdown);
-    this.labelled('Отзывы:', row.reviews > 0 ? String(row.reviews) : 'нет');
+    if (row.reviews > 0) this.labelled('Отзывы:', String(row.reviews));
+    else this.text.line().text('Отзывов нет');
   }
 
   /** Итоги за все потоки — на каждой карточке, над потоком. */

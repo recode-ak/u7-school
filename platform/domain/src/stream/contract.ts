@@ -118,10 +118,7 @@ export type {
   StudentCard,
   TimeCategory,
 } from './student/student.types';
-export type {
-  AbandonCause,
-  StudyOutcome,
-} from './student/study-outcome.types';
+export type { AbandonCause } from './student/study-outcome.types';
 export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 export { ApproveEnrollmentRequestUcDef } from './student/uc/approve-enrollment-request.uc';
 export { CompleteStepUcDef } from './student/uc/complete-step.uc';

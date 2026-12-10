@@ -12,8 +12,8 @@ import { Visible } from './visible';
  * данных — нет достижения и нет кнопки. Новый вид в `ACHIEVEMENT_KINDS` без строки здесь —
  * ошибка типов. Внутри окна те же действия ведут к остальным окнам.
  *
- * @see ./profile.scode.test.ts
- * @see ./profile-windows.test.ts
+ * @see ../../profile/logic/src/view-profile/profile.scode.test.ts
+ * @see ../../profile/logic/src/view-profile/profile-windows.test.ts
  */
 export class ProfileWindows {
   private static readonly ACTIONS: Readonly<

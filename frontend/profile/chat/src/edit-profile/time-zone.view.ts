@@ -8,25 +8,21 @@ type Data = DataOf<typeof TimeZoneScreenDef>;
 const TZ_LIST_URL =
   'https://en.wikipedia.org/wiki/List_of_tz_database_time_zones';
 
-/**
- * Зона школы словами: город и смещение первой строки списка — по ней идёт
- * время, пока своя зона не задана. Смещение — в скобках строки `line`.
- */
-const schoolZoneOf = (data: Data): string => {
-  const school = data.zones[0];
-  if (school === undefined) return 'по времени школы';
-  const offset = /\(([^)]+)\)/.exec(school.line)?.[1];
-  return `по времени школы (${[school.city, offset].filter((part) => part !== undefined).join(', ')})`;
-};
+/** Строка «Сейчас» словами: зона человека или, пока она не задана, зона школы. */
+class ZoneWords {
+  private constructor() {}
 
-/** Зона человека: город и смещение; не задана — зона школы. */
-const nowOf = (data: Data): string => {
-  const { zoneLabel, zoneOffset } = data;
-  if (zoneLabel === undefined) return schoolZoneOf(data);
-  return zoneOffset === undefined || zoneOffset === zoneLabel
-    ? zoneLabel
-    : `${zoneLabel} (${zoneOffset})`;
-};
+  /** Зона человека: город и смещение; не задана — «по времени школы (город, смещение)». */
+  static now(data: Data): string {
+    const { zoneLabel, zoneOffset, school } = data;
+    if (zoneLabel === undefined) {
+      return `по времени школы (${school.city}, ${school.offset})`;
+    }
+    return zoneOffset === undefined || zoneOffset === zoneLabel
+      ? zoneLabel
+      : `${zoneLabel} (${zoneOffset})`;
+  }
+}
 
 /**
  * «Часовой пояс» в беседе: строка «Сейчас», города списка номерами (кнопки —
@@ -41,7 +37,7 @@ export const TimeZoneView = ScreenPresenter.of(TimeZoneScreenDef, {
       .bold(TimeZoneScreenDef.label)
       .paragraph()
       .bold('Сейчас:')
-      .text(` ${nowOf(data)}`)
+      .text(` ${ZoneWords.now(data)}`)
       .paragraph()
       .text(kit.choices('pick'))
       .paragraph()

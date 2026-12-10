@@ -90,12 +90,28 @@ describe('часовой пояс — данные', () => {
     expect(dataOf(screen).zones[0]).toEqual(rows[0]);
   });
 
-  test('зона не задана — в данных только список, ни одна строка не отмечена', async () => {
+  test('зона не задана — своей зоны в данных нет, ни одна строка не отмечена', async () => {
     const screen = await open(new ProfileWorld().kit());
 
     const data = dataOf(screen);
-    expect(Object.keys(data)).toEqual(['zones']);
+    expect(Object.keys(data).sort()).toEqual(['school', 'zones']);
     expect(data.zones.some((zone) => zone.current)).toBe(false);
+  });
+
+  test('зона школы — первая строка списка: город и смещение, при любой зоне человека', async () => {
+    const unset = dataOf(await open(new ProfileWorld().kit()));
+    const set = dataOf(
+      await open(
+        new ProfileWorld().withPerson({ timeZone: 'Europe/Berlin' }).kit(),
+      ),
+    );
+
+    for (const data of [unset, set]) {
+      expect(data.school).toEqual({
+        city: 'Уральск',
+        offset: TimeZoneChoices.offsetOf('Asia/Oral', Date.now()),
+      });
+    }
   });
 
   test('зона вне списка — метка совпадает с именем зоны, отмеченной строки нет', async () => {
@@ -113,15 +129,12 @@ describe('часовой пояс — данные', () => {
 });
 
 describe('часовой пояс — действия', () => {
-  test('выбор и текст доступны всегда; «Своей зоны», «По зоне школы» и прежнего выбора нет', async () => {
+  test('выбор и текст доступны всегда, зона задана или нет', async () => {
     const screen = await open(new ProfileWorld().kit());
 
     const names = screen.view().actions.map((action) => action.name);
 
     expect(names).toEqual(expect.arrayContaining(['pick', 'write']));
-    for (const gone of ['setZone', 'customZone', 'resetZone']) {
-      expect(names).not.toContain(gone);
-    }
   });
 
   test('строки выбора — зоны списка: значение, город, описание, отметка текущей', async () => {

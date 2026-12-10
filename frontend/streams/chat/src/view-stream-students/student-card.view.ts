@@ -18,154 +18,146 @@ const NO_PERSON = 'Студент';
 /** Черта между сводкой потока и текущим студентом. */
 const DIVIDER = '—————';
 
-/** Заголовок входа А: сводка потока — студентов, статус и разбивка по положению. */
-const addSummary = (
-  text: TextBuilder,
-  summary: NonNullable<Data['summary']>,
-  statusLabel: string,
-): void => {
-  text
-    .text(`Студентов — ${summary.total}`)
-    .line()
-    .bold('Статус потока:')
-    .text(` ${statusLabel}`);
-  for (const line of StreamBreakdownLines.of(summary)) {
-    text.line().text(`  ${line}`);
-  }
-};
+/** Слова карточки студента: строка без данных не рисуется. */
+class StudentCardText {
+  constructor(
+    private readonly text: TextBuilder,
+    private readonly zone: LocalZone,
+  ) {}
 
-/** Рамка входа Б: итоги учёбы человека; строка без данных не рисуется. */
-const addFrame = (
-  text: TextBuilder,
-  frame: NonNullable<Data['frame']>,
-  zone: LocalZone,
-): void => {
-  const lines: [string, string][] = [
-    ['📅 Учится с:', zone.formatDate(frame.since)],
-  ];
-  if (frame.lastStudyAt !== undefined) {
-    lines.push(['🕐 Последнее занятие:', zone.formatDate(frame.lastStudyAt)]);
+  /** Вход А, сверху: сводка потока — студентов, статус и разбивка по положению. */
+  summary(summary: NonNullable<Data['summary']>, statusLabel: string): void {
+    this.text
+      .text(`Студентов — ${summary.total}`)
+      .line()
+      .bold('Статус потока:')
+      .text(` ${statusLabel}`);
+    for (const line of StreamBreakdownLines.of(summary)) {
+      this.text.line().text(`  ${line}`);
+    }
   }
-  if (frame.studyDays !== undefined) {
-    lines.push(['📆 Дней занятий:', String(frame.studyDays)]);
-  }
-  if (frame.rhythm !== undefined) {
-    const { activeWeeks, periodWeeks, longestStreak } = frame.rhythm;
-    lines.push([
-      '🗓 Недель с занятиями:',
-      `${activeWeeks} из ${periodWeeks} · самая долгая серия: ${longestStreak}`,
-    ]);
-  }
-  lines.forEach(([label, value], at) => {
-    if (at > 0) text.line();
-    text.bold(label).text(` ${value}`);
-  });
-};
 
-/**
- * Заголовок блока записи: вход А — имя студента и место «(i/N)», вход Б —
- * «Поток i из N» и название потока. Свободная функция — локальная форма текста
- * одного вида.
- */
-const addHeading = (
-  text: TextBuilder,
-  data: NonNullable<Data>,
-  student: Student,
-): void => {
-  const place = data.place;
-  if (data.entry === 'person') {
+  /** Вход Б, сверху: итоги учёбы человека. */
+  frame(frame: NonNullable<Data['frame']>): void {
+    const lines: [string, string][] = [
+      ['📅 Учится с:', this.zone.formatDate(frame.since)],
+    ];
+    if (frame.lastStudyAt !== undefined) {
+      lines.push([
+        '🕐 Последнее занятие:',
+        this.zone.formatDate(frame.lastStudyAt),
+      ]);
+    }
+    if (frame.studyDays !== undefined) {
+      lines.push(['📆 Дней занятий:', String(frame.studyDays)]);
+    }
+    if (frame.rhythm !== undefined) {
+      const { activeWeeks, periodWeeks, longestStreak } = frame.rhythm;
+      lines.push([
+        '🗓 Недель с занятиями:',
+        `${activeWeeks} из ${periodWeeks} · самая долгая серия: ${longestStreak}`,
+      ]);
+    }
+    lines.forEach(([label, value], at) => {
+      if (at > 0) this.text.line();
+      this.text.bold(label).text(` ${value}`);
+    });
+  }
+
+  /**
+   * Блок записи: заголовок, строки статуса, зачисление и выпуск, прогресс,
+   * проект и урок, время на шагах, темп, отзывы.
+   */
+  student(data: NonNullable<Data>, student: Student): void {
+    this.heading(data, student);
+    const status = StudyStatusLines.of(
+      student.state,
+      student.status,
+      student.lastActivity,
+      student.signs,
+    );
+    for (const line of status) this.text.line().text(line);
+    this.text
+      .line()
+      .bold('⏳ Зачисление:')
+      .text(` ${this.zone.formatDate(student.enrolledAt)}`);
+    if (student.graduatedAt !== undefined) {
+      this.text
+        .line()
+        .bold('🎓 Выпуск:')
+        .text(` ${this.zone.formatDate(student.graduatedAt)}`);
+    }
+
+    const module = ProgressBar.of(
+      student.module.completed,
+      student.module.total,
+    );
+    this.text
+      .paragraph()
+      .bold('Прогресс по модулю:')
+      .text(` ${module.text} · ${module.percent}%`)
+      .line()
+      .bold('📁 Проекты:')
+      .text(` ${student.projects.completed} из ${student.projects.total}`);
+
+    const project = student.currentProject;
+    if (project !== undefined) {
+      this.text
+        .line()
+        .bold(`Проект «${project.title}»:`)
+        .text(` ${project.completed}/${project.total}`);
+    }
+    if (student.currentLesson !== undefined) {
+      this.text.line().bold('Урок:').text(` «${student.currentLesson.title}»`);
+    }
+    if (student.studyMs !== undefined) {
+      this.text
+        .line()
+        .bold('⏱ Время на шагах:')
+        .text(` ${StudyDuration.of(student.studyMs)}`);
+    }
+    const pace = [
+      student.medianMinutes === undefined
+        ? undefined
+        : `${student.medianMinutes} мин.`,
+      student.category === undefined
+        ? undefined
+        : `${student.category.emoji} ${student.category.name}`,
+    ].filter((part) => part !== undefined);
+    if (pace.length > 0) {
+      this.text
+        .line()
+        .bold('⏱ Типичное время на шаг:')
+        .text(` ${pace.join(' · ')}`);
+    }
+    this.text.line();
+    if (student.reviews > 0) {
+      this.text.bold('📥 Отзывы:').text(` ${student.reviews}`);
+    } else this.text.text('Отзывов нет');
+  }
+
+  /**
+   * Заголовок блока записи: вход А — «Студент i из N» и имя, вход Б —
+   * «Поток i из N» и название потока; номера нет, когда запись одна.
+   */
+  private heading(data: NonNullable<Data>, student: Student): void {
+    const place = data.place;
     const at =
       place !== undefined && place.position.total > 1
         ? ` ${place.position.index + 1} из ${place.position.total}`
         : '';
-    const title =
-      data.streamTitle === undefined
-        ? 'Поток не найден'
-        : `«${data.streamTitle}»`;
-    text.bold(`Поток${at}:`).text(` ${student.mark} `).bold(title);
-    return;
+    if (data.entry === 'person') {
+      const title =
+        data.streamTitle === undefined
+          ? 'Поток не найден'
+          : `«${data.streamTitle}»`;
+      this.text.bold(`Поток${at}:`).text(` ${student.mark} `).bold(title);
+      return;
+    }
+    const who = student.person === undefined ? NO_PERSON : student.person.name;
+    this.text.bold(`Студент${at}:`).text(` ${student.mark} `).bold(who);
   }
-  const who = student.person === undefined ? NO_PERSON : student.person.name;
-  const at =
-    place !== undefined && place.position.total > 1
-      ? ` (${place.position.index + 1}/${place.position.total})`
-      : '';
-  text.bold(`Текущий студент${at}:`).text(` ${student.mark} `).bold(who);
-};
-
-/**
- * Блок записи: заголовок, строки статуса, зачисление и выпуск, прогресс,
- * проект и урок, время на шагах, темп, отзывы. Свободная функция — локальная
- * форма текста одного вида, состояния нет.
- */
-const addStudent = (
-  text: TextBuilder,
-  data: NonNullable<Data>,
-  student: Student,
-  zone: LocalZone,
-): void => {
-  addHeading(text, data, student);
-  const status = StudyStatusLines.of(
-    student.state,
-    student.status,
-    student.lastActivity,
-    student.signs,
-  );
-  for (const line of status) text.line().text(line);
-  text
-    .line()
-    .bold('⏳ Зачисление:')
-    .text(` ${zone.formatDate(student.enrolledAt)}`);
-  if (student.graduatedAt !== undefined) {
-    text
-      .line()
-      .bold('🎓 Выпуск:')
-      .text(` ${zone.formatDate(student.graduatedAt)}`);
-  }
-
-  const module = ProgressBar.of(student.module.completed, student.module.total);
-  text
-    .paragraph()
-    .bold('Прогресс по модулю:')
-    .text(` ${module.text} · ${module.percent}%`)
-    .line()
-    .bold('📁 Проекты:')
-    .text(` ${student.projects.completed} из ${student.projects.total}`);
-
-  const project = student.currentProject;
-  if (project !== undefined) {
-    text
-      .line()
-      .bold(`Проект «${project.title}»:`)
-      .text(` ${project.completed}/${project.total}`);
-  }
-  if (student.currentLesson !== undefined) {
-    text.line().bold('Урок:').text(` «${student.currentLesson.title}»`);
-  }
-  if (student.studyMs !== undefined) {
-    text
-      .line()
-      .bold('⏱ Время на шагах:')
-      .text(` ${StudyDuration.of(student.studyMs)}`);
-  }
-  const pace = [
-    student.medianMinutes === undefined
-      ? undefined
-      : `${student.medianMinutes} мин.`,
-    student.category === undefined
-      ? undefined
-      : `${student.category.emoji} ${student.category.name}`,
-  ].filter((part) => part !== undefined);
-  if (pace.length > 0) {
-    text
-      .line()
-      .bold('⏱ Типичное время на шаг:')
-      .text(` ${pace.join(' · ')}`);
-  }
-  text.line();
-  if (student.reviews > 0) text.bold('📥 Отзывы:').text(` ${student.reviews}`);
-  else text.text('Отзывов нет');
-};
+}
 
 /** Пустое состояние без студента: вход Б — участий нет; вход А — студентов нет или все выбыли. */
 const emptyText = (data: NonNullable<Data>): string => {
@@ -178,7 +170,7 @@ const emptyText = (data: NonNullable<Data>): string => {
 /**
  * Карточка студента в беседе, ветвление по входу. Вход А: заголовок с
  * названием потока, сводка (сколько, статус, ненулевые строки положения),
- * под чертой «Текущий студент (i/N)» и его блок. Вход Б: «Студенчество», рамка
+ * под чертой «Студент i из N» и его блок. Вход Б: «Студенчество», рамка
  * итогов учёбы человека, под чертой «Поток i из N» и блок записи. Строки без
  * данных не рисуются. Данные и кнопки готовит код экрана; здесь только текст
  * и ряды: листание, затем окна «Менторство» и «Авторство».
@@ -190,16 +182,17 @@ export const StudentCardView = ScreenPresenter.of(StudentCardScreenDef, {
     if (data === undefined) return kit.message(StudentCardScreenDef.label);
     const zone = LocalZone.of(context.timeZone);
     const text = new TextBuilder();
+    const words = new StudentCardText(text, zone);
     if (data.entry === 'person') {
       text.bold('🎓 Студенчество');
       if (data.frame !== undefined) {
         text.paragraph();
-        addFrame(text, data.frame, zone);
+        words.frame(data.frame);
       }
     } else {
       text.bold(`👥 Студенты — «${data.streamTitle ?? ''}»`).paragraph();
       if (data.summary !== undefined) {
-        addSummary(text, data.summary, data.statusLabel ?? '');
+        words.summary(data.summary, data.statusLabel ?? '');
       }
     }
 
@@ -207,7 +200,7 @@ export const StudentCardView = ScreenPresenter.of(StudentCardScreenDef, {
       text.paragraph().text(emptyText(data));
     } else {
       text.paragraph().text(DIVIDER).paragraph();
-      addStudent(text, data, data.student, zone);
+      words.student(data, data.student);
     }
     return kit.message(
       text.build(),

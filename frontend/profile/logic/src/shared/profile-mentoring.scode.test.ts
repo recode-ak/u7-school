@@ -19,7 +19,6 @@ import {
   reviewOf,
   STREAM_START,
   streamIdOf,
-  studyRow,
 } from '../profile-world.test-kit';
 
 // Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно один
@@ -150,7 +149,6 @@ describe('окно «Менторство» — чтения', () => {
 
 describe('окно «Менторство» — сводка на каждой карточке', () => {
   const summary = {
-    people: 99,
     breakdown: breakdownOf({
       total: 31,
       studying: 2,
@@ -188,7 +186,7 @@ describe('окно «Менторство» — сводка на каждой �
     },
   );
 
-  test('«Студентов за все потоки» — breakdown итогов домена, а не people и не пересчёт строк', async () => {
+  test('«Студентов за все потоки» — breakdown итогов домена, а не пересчёт строк', async () => {
     const data = (await dataOf(world())) as {
       summary: { breakdown: { total: number } };
     };
@@ -382,44 +380,5 @@ describe('окно «Менторство» — действия карточк�
     for (const name of ['reviews', 'students', 'stream']) {
       expect(available(screen)).not.toContain(name);
     }
-  });
-});
-
-describe('окно «Менторство» — кнопки других окон', () => {
-  test('«Студенчество» и «Авторство» — когда у человека есть учёба и курсы', async () => {
-    const screen = await open(
-      new ProfileWorld()
-        .withMentoring(rowsOf(1))
-        .withStudy([studyRow(1)])
-        .withCourses(1)
-        .kit(),
-    );
-
-    expect(available(screen)).toEqual(
-      expect.arrayContaining(['study', 'authoring']),
-    );
-  });
-
-  test('«Студенчество» — карточка студента по человеку (вход Б): адрес — только userId', async () => {
-    const screen = await open(
-      new ProfileWorld()
-        .withMentoring(rowsOf(1))
-        .withStudy([studyRow(1)])
-        .kit(),
-    );
-
-    expect(await screen.act({ action: 'study', revision: 1, trace })).toEqual(
-      movedTo('studentCard', { userId: OWNER }),
-    );
-  });
-
-  test('учёбы и курсов нет — кнопок этих окон нет; своего окна «Менторство» среди них нет', async () => {
-    const screen = await open(
-      new ProfileWorld().withMentoring(rowsOf(1)).kit(),
-    );
-
-    expect(available(screen)).not.toContain('study');
-    expect(available(screen)).not.toContain('authoring');
-    expect(available(screen)).not.toContain('mentoring');
   });
 });

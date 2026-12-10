@@ -26,7 +26,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="authoring"></a>✍️ Авторство `openSchoolUi/streams/studentCard/authoring` | Вход Б. Окно «Авторство» того же человека; видно, если он писал курсы или модули. | hint: Что написал человек | → Ведёт на экран: [✍️ Авторство](../profile/profileAuthoring.md) |
+| <a id="authoring"></a>✍️ Авторство `openSchoolUi/streams/studentCard/authoring` | Вход Б. Окно «Авторство» того же человека; видно, если он писал курсы. | hint: Что написал человек | → Ведёт на экран: [✍️ Авторство](../profile/profileAuthoring.md) |
 | <a id="compare"></a>📋 Сравнить всех `openSchoolUi/streams/studentCard/compare` | Вход А. Таблица всех студентов потока с сортировками. | hint: Сравнить студентов потока | → Ведёт на экран: [📋 Сравнение студентов](streamCompare.md) |
 | <a id="hideLeft"></a>🙈 Скрыть выбывших `openSchoolUi/streams/studentCard/hideLeft` | Вход А. Листание без выбывших; если показан выбывший — открывается первый из остальных. | hint: Убрать выбывших из листания |  |
 | <a id="history"></a>📜 История шагов `openSchoolUi/streams/studentCard/history` | История шагов показанного студента; видна всем. | hint: Когда и какие шаги прошёл студент | → Ведёт на экран: [📜 История шагов](../mentoring/studentHistory.md) |

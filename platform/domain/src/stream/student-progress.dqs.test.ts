@@ -360,7 +360,7 @@ describe('StudentProgressDqs.computeStudentCard', () => {
     expect(card.hasActivity).toBe(false);
   });
 
-  it('dominantCategory — тот же computeAvgTime().dominant, что у строки списка', () => {
+  it('dominantCategory — карточка отдаёт computeAvgTime().dominant', () => {
     const student = timed([done(A, 2)], WHOLE);
     const card = dqs(student).computeStudentCard();
     expect(card.dominantCategory).toMatchObject({
@@ -442,6 +442,50 @@ describe('StudentProgressDqs.awaitsOutcome', () => {
     expect(dqs(studentOf(ALL, { status: 'advanced' })).awaitsOutcome()).toBe(
       false,
     );
+  });
+});
+
+describe('StudentProgressDqs.standing — положение записи', () => {
+  const ALL = [done(A), done(B), done(C), done(D)];
+  const LAG = (lagLevel: 'critical' | 'lagging' | 'on_track') => ({
+    lagLevel,
+    hoursSinceLastActivity: 1,
+    hasActivity: true,
+  });
+
+  it('уход — left при любом отставании и прогрессе', () => {
+    const student = studentOf(ALL, { status: 'abandoned' });
+    expect(dqs(student).standing(LAG('critical'))).toBe('left');
+  });
+
+  it('прошедший программу — awaiting_outcome, даже когда отставание critical', () => {
+    expect(dqs(studentOf(ALL)).standing(LAG('critical'))).toBe(
+      'awaiting_outcome',
+    );
+  });
+
+  it.each([
+    ['advanced', 'passed'],
+    ['not_advanced', 'not_mastered'],
+    ['unfinished', 'unfinished'],
+  ] as const)(
+    'итог %s — положение %s, а не awaiting_outcome',
+    (status, standing) => {
+      expect(dqs(studentOf(ALL, { status })).standing(LAG('critical'))).toBe(
+        standing,
+      );
+    },
+  );
+
+  it.each(['critical', 'lagging', 'on_track'] as const)(
+    'учится и программа не пройдена — по отставанию %s',
+    (level) => {
+      expect(dqs(studentOf([done(A)])).standing(LAG(level))).toBe(level);
+    },
+  );
+
+  it('отставание не задано (не участник состава) — on_track', () => {
+    expect(dqs(studentOf([done(A)])).standing()).toBe('on_track');
   });
 });
 

@@ -151,7 +151,7 @@ describe('UserMentoringDqs.build — строка потока', () => {
     expect(ids).toEqual([newest.uuid, middle.uuid, oldest.uuid]);
   });
 
-  it('поток без участников — нулевой breakdown; summary есть (people: 0)', () => {
+  it('поток без участников — нулевой breakdown; summary есть', () => {
     const result = build([stream()], []);
 
     expect(result.streams).toStrictEqual([
@@ -163,10 +163,7 @@ describe('UserMentoringDqs.build — строка потока', () => {
         breakdown: ZERO,
       },
     ]);
-    expect(result.summary).toStrictEqual({
-      people: 0,
-      breakdown: ZERO,
-    });
+    expect(result.summary).toStrictEqual({ breakdown: ZERO });
   });
 
   it('записи чужих потоков (не из списка потоков ментора) не считаются', () => {
@@ -179,56 +176,13 @@ describe('UserMentoringDqs.build — строка потока', () => {
   });
 });
 
-describe('UserMentoringDqs.build — участники и счёт людей', () => {
-  it('заявки и отклонённые не участники: ни в счёте людей, ни в корзинах', () => {
-    const result = build(
-      [stream()],
-      [
-        record(1, 'active'),
-        record(2, 'requested'),
-        record(3, 'declined', { declineReason: 'ПРИЧИНА-ОТКАЗА' }),
-      ],
-    );
-
-    expect(result.summary?.people).toBe(1);
-    expect(JSON.stringify(result)).not.toContain('ПРИЧИНА-ОТКАЗА');
-  });
-
-  it('участник потока — самая новая запись человека: повтор потока не удваивает исход', () => {
-    const result = build(
-      [stream()],
-      [
-        record(1, 'abandoned', { enrolledAt: T0, ...left('voluntary') }),
-        record(1, 'active', { enrolledAt: T0 + 10 * DAY }),
-      ],
-    );
-
-    expect(result.summary?.people).toBe(1);
-  });
-
-  it.each(['requested', 'declined'] as const)(
-    'поздняя %s при старой записи-участнике участие не стирает: человек считается по старой записи',
-    (status) => {
-      const result = build(
-        [stream()],
-        [
-          record(1, 'advanced', { enrolledAt: T0 }),
-          record(1, status, { enrolledAt: T0 + 10 * DAY }),
-        ],
-      );
-
-      expect(result.summary?.people).toBe(1);
-    },
-  );
-});
-
 describe('UserMentoringDqs.build — итоги summary', () => {
   it('потоков нет — пустой список и нет summary', () => {
     expect(build([], [])).toStrictEqual({ streams: [] });
     expect(build([], [record(1, 'active')])).toStrictEqual({ streams: [] });
   });
 
-  it('people — различные люди по всем потокам; breakdown — сумма по участиям', () => {
+  it('breakdown итогов — сумма по участиям всех потоков', () => {
     const second = stream({ uuid: SECOND_STREAM });
 
     const result = build(
@@ -241,7 +195,6 @@ describe('UserMentoringDqs.build — итоги summary', () => {
     );
 
     expect(result.summary).toStrictEqual({
-      people: 2,
       breakdown: {
         total: 3,
         studying: 2,
@@ -275,6 +228,5 @@ describe('UserMentoringDqs.build — итоги summary', () => {
       unfinished: 1,
       awaitingOutcome: 0,
     });
-    expect(result.summary?.people).toBe(2);
   });
 });

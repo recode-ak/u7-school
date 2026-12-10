@@ -149,7 +149,7 @@ describe('ProfileAchievements.load — отказ источника: вида �
     expect(loaded).toEqual(expected as never);
   });
 
-  test('курсов нет — автора нет: у человека одни модули (их никто не читает)', async () => {
+  test('курсов нет — автора нет', async () => {
     const stub = fullStub().answer(ListCoursesUcDef, ok([]));
 
     const loaded = await ProfileAchievements.load(stub.read, OWNER);

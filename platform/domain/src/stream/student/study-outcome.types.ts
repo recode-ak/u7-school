@@ -22,7 +22,7 @@ export const StudyOutcomeVo = v.pipe(
   }),
   v.description('Исход участия в потоке как есть'),
 );
-export type StudyOutcome = v.InferOutput<typeof StudyOutcomeVo>;
-
 /** Причина ухода участника. */
-export type AbandonCause = NonNullable<StudyOutcome['cause']>;
+export type AbandonCause = NonNullable<
+  v.InferOutput<typeof StudyOutcomeVo>['cause']
+>;

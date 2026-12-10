@@ -1,6 +1,7 @@
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { SchoolDay } from './school-day';
+import type { Standing } from './stream-progress.types';
 import { DurationSample } from './student/duration-sample';
 import type { StudentAr } from './student/student.ar';
 import type { StepRecord } from './student/student.state';
@@ -115,6 +116,20 @@ export class StudentProgressDqs {
     if (!this.student.isInProgress()) return false;
     const { completed, total } = this.computeProgress();
     return total > 0 && completed === total;
+  }
+
+  /**
+   * Положение записи: ушёл — `left`, завершил — знак исхода; учащийся,
+   * прошедший программу, — `awaiting_outcome` при любом отставании (у него
+   * отставание бессмысленно), остальные — по уровню отставания. Отставание не
+   * задано (запись вне состава потока) — `on_track`.
+   */
+  standing(lag?: LagInfo): Standing {
+    if (this.student.outcomeCategory() === 'abandoned') return 'left';
+    const sign = this.student.moduleSign();
+    if (sign !== undefined) return sign;
+    if (this.awaitsOutcome()) return 'awaiting_outcome';
+    return lag?.lagLevel ?? 'on_track';
   }
 
   /**

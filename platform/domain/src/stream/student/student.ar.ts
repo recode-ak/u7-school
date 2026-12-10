@@ -36,7 +36,6 @@ import {
   type SessionSummary,
   WARN_AFTER_DAYS,
 } from './student.types';
-import type { StudyOutcome } from './study-outcome.types';
 import { StudySessionLog, StudySessionViewVo } from './study-session-log';
 
 const {
@@ -434,20 +433,6 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       default:
         return undefined;
     }
-  }
-
-  /**
-   * Исход участия «как есть»: статус участника и причина ухода, если она
-   * записана (старые `abandoned` без `abandonDetails` — без причины).
-   * Единственная точка знания «статус + причина → исход»; не участник
-   * (заявка, отклонённая) — `undefined`.
-   */
-  studyOutcome(): StudyOutcome | undefined {
-    const status = MEMBER_STATUSES.find((it) => it === this.state.status);
-    if (status === undefined) return undefined;
-    const cause =
-      status === 'abandoned' ? this.state.abandonDetails?.cause : undefined;
-    return cause === undefined ? { status } : { status, cause };
   }
 
   /**

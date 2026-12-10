@@ -82,14 +82,14 @@ describe('GetUserMentoringUc', () => {
     );
   });
 
-  it('участники каждого потока подгружены: студенты в строках и люди в итогах — только из потоков ментора', async () => {
+  it('участники каждого потока подгружены: студенты в строках — только из потоков ментора', async () => {
     const res = expectOk(await ask(MENTOR_ID));
 
     const rowOf = (streamId: string) =>
       res.streams.find((row) => row.streamId === streamId);
     expect(rowOf(MY_STREAM)?.breakdown?.total).toBe(1);
     expect(rowOf(MY_SECOND_STREAM)?.breakdown?.total).toBe(1);
-    expect(res.summary?.people).toBe(2);
+    expect(res.summary?.breakdown.total).toBe(2);
   });
 
   it('«сейчас» (this.now()) передаётся в сборку сводки (DOM-14)', async () => {

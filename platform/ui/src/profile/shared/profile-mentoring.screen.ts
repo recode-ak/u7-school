@@ -146,7 +146,7 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
     authoring: {
       label: '✍️ Авторство',
       description:
-        'Окно «Авторство» того же человека; видно, если он писал курсы или модули.',
+        'Окно «Авторство» того же человека; видно, если он писал курсы.',
       hint: 'Что написал человек',
       to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
     },

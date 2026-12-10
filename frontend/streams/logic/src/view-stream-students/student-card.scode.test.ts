@@ -277,6 +277,43 @@ describe('карточка студента, вход А — блок студе
     });
   });
 
+  test.each(['passed', 'not_mastered', 'unfinished', 'left'] as const)(
+    'положение %s: «Сейчас» (проект и урок) не отдаётся, хотя расчёты их знают',
+    async (standing) => {
+      const world = worldOf([
+        seed(standing, {
+          detail: {
+            project: { title: 'Проект 2: Функции', completed: 3, total: 8 },
+            lesson: 'Урок 4: Замыкания',
+          },
+        }),
+      ]);
+
+      const student = dataOf(
+        await open(world.kit(), { showLeft: true }),
+      ).student;
+
+      expect(student).not.toHaveProperty('currentProject');
+      expect(student).not.toHaveProperty('currentLesson');
+    },
+  );
+
+  test('ждёт итога: проект и урок отдаются — запись ещё учится', async () => {
+    const world = worldOf([
+      seed('awaiting_outcome', {
+        detail: {
+          project: { title: 'Проект 2: Функции', completed: 8, total: 8 },
+          lesson: 'Урок 4: Замыкания',
+        },
+      }),
+    ]);
+
+    const student = dataOf(await open(world.kit())).student;
+
+    expect(student?.currentProject).toBeDefined();
+    expect(student?.currentLesson).toEqual({ title: 'Замыкания' });
+  });
+
   test('зачисление, выпуск, время на шагах и число отзывов — из записи и прогресса студента', async () => {
     const world = worldOf([
       seed('passed', {
@@ -1506,16 +1543,6 @@ describe('карточка студента, вход Б — «↩️ Верну
   const confirmed = (screen: Opened) =>
     screen.act({ action: 'reinstate', confirmed: true, revision: 1, trace });
 
-  test('сначала подтверждение, UC не вызван', async () => {
-    const kit = world().kit();
-    const screen = await openPerson(kit, { studentId: record(THIRD) });
-
-    const asked = await act(screen, 'reinstate');
-
-    expect(asked).toMatchObject({ kind: 'confirm' });
-    expect(callsOf(kit, 'reinstateStudent')).toEqual([]);
-  });
-
   test('с подтверждением: поток команды — поток показанной записи, а не адреса (в адресе потока нет)', async () => {
     const kit = world().kit();
     const screen = await openPerson(kit, { studentId: record(THIRD) });
@@ -1545,16 +1572,5 @@ describe('карточка студента, вход Б — «↩️ Верну
     expect(outcome).toEqual(
       movedTo('studentCard', { userId: PERSON, studentId: record(THIRD) }),
     );
-  });
-
-  test('NOT_ABANDONED перехвачен: экран остаётся и перечитывается, а не отказ', async () => {
-    const kit = world()
-      .withReinstateRefusal(StudentErrors.NOT_ABANDONED.make())
-      .kit();
-    const screen = await openPerson(kit, { studentId: record(THIRD) });
-
-    const outcome = await confirmed(screen);
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
   });
 });

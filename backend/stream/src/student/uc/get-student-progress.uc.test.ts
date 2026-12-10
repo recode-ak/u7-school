@@ -74,6 +74,18 @@ describe('GetStudentProgressUc', () => {
     expect(res.progress?.tree.projects).toHaveLength(1);
   });
 
+  it('standing — положение записи: учащийся с шагом впереди идёт по графику; ушедший — left', async () => {
+    expect(expectOk(await ask()).progress?.standing).toBe('on_track');
+
+    env.seedStudents(
+      studentState('abandoned', {
+        steps: [done(STEP_1)],
+        currentStepId: STEP_1,
+      }),
+    );
+    expect(expectOk(await ask()).progress?.standing).toBe('left');
+  });
+
   it('step и lesson заполняются только при переданных stepId/lessonId', async () => {
     const bare = expectOk(await ask());
     expect(bare.progress?.step).toBeUndefined();

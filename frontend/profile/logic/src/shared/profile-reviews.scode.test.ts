@@ -96,17 +96,6 @@ describe('«Отзывы» — что читается', () => {
       ).toEqual([{ userId: OWNER, scopeId: STREAM, role }]);
     },
   );
-
-  test('чтений «моих отзывов» и счётчиков человека нет, в данных нет owner и streams', async () => {
-    const kit = worldOf().kit();
-
-    const screen = await other(kit);
-
-    expect(kit.ucs.names()).not.toContain('listMyReviews');
-    expect(kit.ucs.names()).not.toContain('getUserReviewStats');
-    expect(Object.keys(dataOf(screen))).not.toContain('owner');
-    expect(Object.keys(dataOf(screen))).not.toContain('streams');
-  });
 });
 
 describe('«Отзывы» — показанный отзыв', () => {

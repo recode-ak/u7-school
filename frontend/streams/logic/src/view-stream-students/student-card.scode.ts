@@ -45,22 +45,13 @@ import {
   type Transition,
 } from 'dmg-ui';
 import { StandingMarks } from '../shared/standing-marks';
+import type { Target } from './student-card.types';
 
 type Screen = typeof StudentCardScreenDef;
 type Data = DataOf<Screen>;
 type Params = LoadContext<Screen>['params'];
 type Read = LoadContext<Screen>['read'];
 type Student = NonNullable<Data['student']>;
-
-/** Запись, которую показывает карточка: адреса прогресса, потока и человека. */
-type Target = {
-  readonly studentId: string;
-  readonly userId: string;
-  readonly streamId: string;
-};
-
-/** Блок студента с тем, что нужно при сборке: положение — из списка потока (вход А), иначе по записи. */
-type ListStanding = StreamProgressRow['standing'] | undefined;
 
 /**
  * Код карточки студента: один экран, два входа (`userId` в адресе — вход Б «по
@@ -243,7 +234,6 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
     const student = await this.studentOf(
       read,
       { studentId: current.studentId, userId: current.userId, streamId },
-      current.standing,
       true,
     );
     if (!student.ok) return student;
@@ -293,7 +283,6 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
       this.studentOf(
         read,
         { studentId: current.studentId, userId, streamId: current.streamId },
-        undefined,
         false,
       ),
     ]);
@@ -339,13 +328,12 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
 
   /**
    * Блок студента: прогресс записи (обязателен), отзывы за поток и — на входе А —
-   * имя человека; оба чтения декоративны. Положение берётся из списка потока,
-   * а без него (вход Б) выводится по состоянию записи.
+   * имя человека; оба чтения декоративны. Положение и «Сейчас» (проект и урок)
+   * — из прогресса записи; «Сейчас» есть только у живого участия.
    */
   private async studentOf(
     read: Read,
     target: Target,
-    standing: ListStanding,
     withPerson: boolean,
   ): Promise<Result<Student, DomainError>> {
     const [progress, person, about] = await Promise.all([
@@ -365,7 +353,8 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
     const record = progress.value.student;
     const card = calc.card;
     const state = StudyRecordStates.of(record, calc.awaitsOutcome);
-    const project = card.currentProject;
+    const live = state === 'studying' || state === 'programDone';
+    const project = live ? card.currentProject : undefined;
     return ok({
       studentId: target.studentId,
       userId: target.userId,
@@ -377,9 +366,7 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
       ...(calc.studyMs === undefined ? {} : { studyMs: calc.studyMs }),
       reviews: about.ok ? about.value.reviews.length : 0,
       ...(person === undefined ? {} : { person }),
-      mark: StandingMarks.mark(
-        standing ?? StandingMarks.standingOf(state, card.lagLevel),
-      ),
+      mark: StandingMarks.mark(calc.standing),
       state,
       ...StudyStatus.of(state, card),
       signs: record.outcome.signs,
@@ -397,7 +384,7 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
               total: project.progress.total,
             },
           }),
-      ...(card.currentLesson === undefined
+      ...(!live || card.currentLesson === undefined
         ? {}
         : {
             currentLesson: {

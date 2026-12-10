@@ -94,17 +94,6 @@ describe('UserStudyDqs.build — строки потоков', () => {
     });
   });
 
-  it('потока нет среди найденных — строка та же: сборка от потоков не зависит', () => {
-    const orphan = record('abandoned', { streamId: OTHER_STREAM });
-
-    const [row] = build([orphan]).streams;
-
-    expect<unknown>(row).toStrictEqual({
-      studentId: orphan.uuid,
-      streamId: OTHER_STREAM,
-    });
-  });
-
   it('порядок как у OwnStudentDqs.ordered(): живая первой, затем свежие сверху', () => {
     const old = record('abandoned', { enrolledAt: T0 });
     const fresh = record('advanced', { enrolledAt: T0 + 2 * DAY });

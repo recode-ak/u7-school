@@ -104,27 +104,6 @@ describe('StreamProgressDqs.build: строки — состав строки', 
   });
 });
 
-describe('StreamProgressDqs.build: строки — standing', () => {
-  it('уход — left при любом отставании и прогрессе', () => {
-    expect(rowsOf(member(1, 'abandoned', 4, 30 * DAY_HOURS))[0]?.standing).toBe(
-      'left',
-    );
-  });
-
-  it('⏳ побеждает 🛑: прошедший программу с 8 сутками тишины — awaiting_outcome, сырой lag остаётся critical', () => {
-    const [row] = rowsOf(member(1, 'active', 4, 8 * DAY_HOURS));
-
-    expect(row?.standing).toBe('awaiting_outcome');
-    expect(row?.lag.lagLevel).toBe('critical');
-  });
-
-  it('итог поставлен — passed, а не awaiting_outcome, хотя все шаги пройдены', () => {
-    expect(rowsOf(member(1, 'advanced', 4, 8 * DAY_HOURS))[0]?.standing).toBe(
-      'passed',
-    );
-  });
-});
-
 describe('StreamProgressDqs.build: строки — порядок', () => {
   it('critical → awaiting_outcome → lagging → on_track → завершённые', () => {
     const order = idsOf(

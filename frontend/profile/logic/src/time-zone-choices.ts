@@ -1,6 +1,6 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { TIME_ZONE_DATA } from '@u7-scl/ui';
-import type { TimeZoneRow } from './time-zone-choices.types';
+import type { SchoolZone, TimeZoneRow } from './time-zone-choices.types';
 
 /**
  * Часовые пояса экрана «Часовой пояс» для человека: строки выбора, город зоны
@@ -28,6 +28,19 @@ export class TimeZoneChoices {
           : `${label} (${TimeZoneChoices.offsetOf(value, at)}): ${value}`,
       current: value === current,
     }));
+  }
+
+  /**
+   * Зона школы — первая в списке: по ней идёт время, пока своя зона не
+   * задана. Единственное место, где это правило записано.
+   */
+  static school(at: number): SchoolZone {
+    const [first] = TIME_ZONE_DATA;
+    if (first === undefined) throw new Error('Список зон пуст');
+    return {
+      city: first.label,
+      offset: TimeZoneChoices.offsetOf(first.value, at),
+    };
   }
 
   /** Город зоны; зоны нет в списке — её имя. */

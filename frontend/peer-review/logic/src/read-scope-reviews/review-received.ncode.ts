@@ -20,12 +20,18 @@ type Note = typeof ReviewReceivedNotificationDef;
 type Payload = EventOf<typeof ReviewEvents.created>['payload'];
 type Relation = 'classmate' | 'student' | 'mentor';
 
-/** Кем автор приходится адресату — по направлению отзыва. */
-const relationOf = (direction: ReviewDirection): Relation =>
-  AUTHOR_ROLE[direction] === 'student' &&
-  RECIPIENT_ROLE[direction] === 'student'
-    ? 'classmate'
-    : AUTHOR_ROLE[direction];
+/** Кем автор приходится адресату. */
+class ReviewRelation {
+  private constructor() {}
+
+  /** По направлению отзыва: студент студенту — одногруппник, иначе роль автора. */
+  static of(direction: ReviewDirection): Relation {
+    return AUTHOR_ROLE[direction] === 'student' &&
+      RECIPIENT_ROLE[direction] === 'student'
+      ? 'classmate'
+      : AUTHOR_ROLE[direction];
+  }
+}
 
 /** Код `reviewReceived`: имя автора читается от имени адресата, роль — из направления; ссылка — карточка этого отзыва в отзывах потока. */
 export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
@@ -40,7 +46,7 @@ export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
     )?.name;
     return ok({
       ...(name === undefined ? {} : { name }),
-      relation: relationOf(created.direction),
+      relation: ReviewRelation.of(created.direction),
     });
   }
 

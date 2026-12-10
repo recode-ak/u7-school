@@ -10,10 +10,10 @@ export const ViewAuthoringStoryDef = StoryDef.define({
   name: 'viewAuthoring',
   label: 'Авторство человека',
   description:
-    'Человек смотрит, что написал другой человек: курсы и модули, по которым проходили потоки.',
+    'Человек смотрит, что написал другой человек: курсы, по которым проходили потоки.',
   hint: 'Что написал человек',
   callers: ['user'],
-  goal: 'чтобы увидеть, какие курсы и модули написал человек',
+  goal: 'чтобы увидеть, какие курсы написал человек',
   start: ProfileAuthoringScreenDef,
   screens: [ProfileAuthoringScreenDef],
   outcomes: {},

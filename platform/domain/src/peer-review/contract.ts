@@ -28,7 +28,7 @@ export type {
 export { CreateReviewUcDef } from './review/uc/create-review.uc';
 /** Кто: stories бота. Зачем: мой отзыв адресату. */
 export { GetMyReviewUcDef, type MyReview } from './review/uc/get-my-review.uc';
-/** Кто: модуль «Мой профиль». Зачем: отзывы о человеке по всем потокам. */
+/** Кто: окна профиля и карточка студента. Зачем: отзывы о человеке в роли — по всем потокам или за один. */
 export {
   ListReviewsAboutUcDef,
   type ReviewsAboutProjection,

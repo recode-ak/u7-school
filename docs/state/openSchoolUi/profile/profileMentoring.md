@@ -24,7 +24,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="authoring"></a>✍️ Авторство `openSchoolUi/profile/profileMentoring/authoring` | Окно «Авторство» того же человека; видно, если он писал курсы или модули. | hint: Что написал человек | → Ведёт на экран: [✍️ Авторство](profileAuthoring.md) |
+| <a id="authoring"></a>✍️ Авторство `openSchoolUi/profile/profileMentoring/authoring` | Окно «Авторство» того же человека; видно, если он писал курсы. | hint: Что написал человек | → Ведёт на экран: [✍️ Авторство](profileAuthoring.md) |
 | <a id="next"></a>След. ▶️ `openSchoolUi/profile/profileMentoring/next` | Следующий поток того же ментора. | hint: Показать более ранний поток | → Ведёт на экран: [🧭 Менторство](profileMentoring.md) |
 | <a id="prev"></a>◀️ Пред. `openSchoolUi/profile/profileMentoring/prev` | Предыдущий поток того же ментора. | hint: Вернуться к более свежему потоку | → Ведёт на экран: [🧭 Менторство](profileMentoring.md) |
 | <a id="reviews"></a>📥 Отзывы `openSchoolUi/profile/profileMentoring/reviews` | Отзывы студентов о человеке как о менторе в показанном потоке; видно, если они есть. | hint: Что пишут студенты потока | → Ведёт на экран: [📥 Отзывы](profileReviews.md) |

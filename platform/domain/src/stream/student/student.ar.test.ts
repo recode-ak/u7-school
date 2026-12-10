@@ -2586,38 +2586,3 @@ describe('StudentAr.endedAt — конец участия', () => {
     },
   );
 });
-
-describe('StudentAr.studyOutcome — исход «как есть»', () => {
-  it.each([
-    'enrolled',
-    'active',
-    'advanced',
-    'not_advanced',
-    'unfinished',
-  ] as const)('%s — статус без причины', (status) => {
-    expect(restore(status).studyOutcome()).toStrictEqual({ status });
-  });
-
-  it.each([
-    ['voluntary', 'self'],
-    ['by_mentor', 'mentor'],
-    ['inactivity', 'mentor'],
-  ] as const)('ушёл, причина %s — статус и причина', (cause, who) => {
-    const ar = restore('abandoned', { abandonDetails: { who, cause } });
-
-    expect(ar.studyOutcome()).toStrictEqual({ status: 'abandoned', cause });
-  });
-
-  it('старая запись abandoned без abandonDetails — ушёл, причина не записана', () => {
-    expect(restore('abandoned').studyOutcome()).toStrictEqual({
-      status: 'abandoned',
-    });
-  });
-
-  it.each(['requested', 'declined'] as const)(
-    '%s — не участник, исхода нет',
-    (status) => {
-      expect(restore(status).studyOutcome()).toBeUndefined();
-    },
-  );
-});

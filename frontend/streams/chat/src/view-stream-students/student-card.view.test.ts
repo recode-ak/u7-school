@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { StreamBreakdownLines } from '@u7-scl/fe-app';
 import { PlainText, type ViewOption } from 'dmg-ui/chat-ui';
 import { StudentCardView } from './student-card.view';
 
@@ -109,36 +108,4 @@ describe('карточка студента, вход Б — окна', () => {
     expect(rowOf(options, 'mentoring')).toBe(rowOf(options, 'authoring'));
     expect(rowOf(options, 'mentoring')).not.toBe(rowOf(options, 'prev'));
   });
-});
-
-describe('карточка студента — ветвление по входу', () => {
-  test('вход определяет шапку: на одном и том же студенте тексты входов различны', () => {
-    expect(textOf(BY_STREAM)).not.toBe(textOf(BY_PERSON));
-  });
-
-  test('вход А: разбивка потока — строки общего блока StreamBreakdownLines, не копия', () => {
-    const text = textOf(BY_STREAM);
-
-    const lines = StreamBreakdownLines.of(BY_STREAM.summary);
-    expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(text).toContain(line);
-  });
-
-  test('вход Б: рамки потока нет — строк разбивки в тексте нет, даже если бы они подошли', () => {
-    const text = textOf({ ...BY_PERSON, summary: BY_STREAM.summary });
-
-    for (const line of StreamBreakdownLines.of(BY_STREAM.summary)) {
-      expect(text).not.toContain(line);
-    }
-  });
-
-  test.each([
-    ['А', { ...BY_STREAM, student: undefined, place: undefined }],
-    ['Б', { ...BY_PERSON, student: undefined, place: undefined }],
-  ] as const)(
-    'вход %s без студента: пустое состояние, текст не пуст',
-    (_e, data) => {
-      expect(textOf(data).trim()).not.toBe('');
-    },
-  );
 });

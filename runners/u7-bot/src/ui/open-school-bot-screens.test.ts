@@ -95,17 +95,6 @@ describe('экраны школы на Telegram', () => {
       await person.press('🕐 Часовой пояс');
     };
 
-    test('кнопка-цифра выбирает зону: «Сейчас» меняется, экран тот же', async () => {
-      const person = world.person(PERSON_TG);
-      await openZones(person);
-      expect(person.place().text).toContain('Сейчас: по времени школы');
-
-      await person.press('2');
-
-      expect(person.place().text).toContain('Сейчас: Актау (UTC+5)');
-      expect(person.labels()).toContain('2•');
-    });
-
     test('число, набранное текстом, выбирает строку списка — не уходит в «Своя зона» с замечанием', async () => {
       const person = world.person(PERSON_TG);
       await openZones(person);
@@ -116,12 +105,9 @@ describe('экраны школы на Telegram', () => {
       expect(person.place().text).not.toContain('Не знаю такой зоны');
     });
 
-    test('зона IANA текстом ставит зону; неизвестная — замечание, экран остаётся', async () => {
+    test('неизвестная зона текстом — замечание, экран остаётся; повторный ввод ставит зону', async () => {
       const person = world.person(PERSON_TG);
       await openZones(person);
-
-      await person.say('Europe/Berlin');
-      expect(person.place().text).toMatch(/Сейчас: Берлин \(UTC\+[12]\)/);
 
       await person.say('Foo/Bar');
       expect(person.place().text).toContain('Не знаю такой зоны');

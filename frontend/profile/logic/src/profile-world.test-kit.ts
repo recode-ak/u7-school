@@ -165,7 +165,7 @@ const summaryOf = (rows: readonly UserMentoringRow[]): UserMentoringSummary => {
       sum[key] += breakdown[key];
     }
   }
-  return { people: sum.total, breakdown: sum };
+  return { breakdown: sum };
 };
 
 /** Использование курса, как его отдаёт `getCourseUsage`. */

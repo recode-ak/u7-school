@@ -28,7 +28,6 @@ export type UserMentoringRow = v.InferOutput<typeof UserMentoringRowVo>;
 /** Итоги сводки «Менторство» по всем потокам. */
 export const UserMentoringSummaryVo = v.pipe(
   v.object({
-    people: F.int('Различных людей среди участников всех потоков'),
     breakdown: v.pipe(
       StreamProgressSummaryVo,
       v.description(

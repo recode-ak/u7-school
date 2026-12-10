@@ -38,6 +38,9 @@ const ENROLLED = Date.UTC(2026, 8, 1, 10);
 /** Выпуск примеров: 20.06.2027. */
 const GRADUATED = Date.UTC(2027, 5, 20, 10);
 
+/** Выпуск весеннего потока человека в примерах входа Б: 20.06.2026, до последнего занятия рамки. */
+const SPRING_GRADUATED = Date.UTC(2026, 5, 20, 10);
+
 /** Начало учёбы человека в примерах входа Б: 02.02.2026. */
 const SINCE = Date.UTC(2026, 1, 2, 10);
 
@@ -132,7 +135,7 @@ const place = (index: number, total: number) => ({
   ...(index < total - 1 ? { nextId: record(index + 2) } : {}),
 });
 
-/** Блок студента без итога: итоговые записи не учатся, статуса и занятия у них нет. */
+/** Блок записи, которая не учится: статуса, занятия и «Сейчас» (проекта и урока) у неё нет. */
 const closed = (
   i: number,
   state: string,
@@ -144,6 +147,8 @@ const closed = (
     ...rest
   } = student(i, {
     state,
+    currentProject: undefined,
+    currentLesson: undefined,
     ...fields,
   });
   return rest;
@@ -190,6 +195,8 @@ const FrameVo = v.pipe(
  * «Итог» и «Вернуть в поток» (по праву на поток показанной записи) и
  * «Отзывы» (только если отзывы о студенте за поток есть). Порядок, положение,
  * сводку и прогресс отдаёт домен, экран их не пересчитывает (DOM-18).
+ *
+ * @see ../../../../../frontend/streams/logic/src/view-stream-students/student-card.scode.test.ts
  */
 export const StudentCardScreenDef = ScreenDef.define({
   name: 'studentCard',
@@ -485,7 +492,7 @@ export const StudentCardScreenDef = ScreenDef.define({
     authoring: {
       label: '✍️ Авторство',
       description:
-        'Вход Б. Окно «Авторство» того же человека; видно, если он писал курсы или модули.',
+        'Вход Б. Окно «Авторство» того же человека; видно, если он писал курсы.',
       hint: 'Что написал человек',
       to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
     },
@@ -598,8 +605,6 @@ export const StudentCardScreenDef = ScreenDef.define({
           studyMs: 36_000_000,
           module: { completed: 20, total: 20 },
           projects: { completed: 5, total: 5 },
-          currentProject: undefined,
-          currentLesson: undefined,
         }),
         place: place(3, 4),
       },
@@ -820,7 +825,7 @@ export const StudentCardScreenDef = ScreenDef.define({
     byPersonFinished: {
       label: 'По человеку: пройденный поток',
       description:
-        'Вторая карточка человека: поток пройден — выпуск с датой, время на шагах, статуса и последнего занятия нет; рамка итогов на каждой карточке; «Итог» скрыт, управляющему потоком виден «Прогресс».',
+        'Вторая карточка человека: модуль пройден — зачисление и выпуск с датами, прогресс 20 из 20 и время на шагах, статуса и последнего занятия нет; рамка итогов на каждой карточке; читатель управляет потоком — рядом с «Прогрессом» виден «Итог».',
       params: { userId: PERSON, studentId: record(2) },
       data: {
         entry: 'person',
@@ -833,12 +838,10 @@ export const StudentCardScreenDef = ScreenDef.define({
           userId: PERSON,
           mark: '✅',
           enrolledAt: SINCE,
-          graduatedAt: GRADUATED,
+          graduatedAt: SPRING_GRADUATED,
           studyMs: 36_000_000,
           module: { completed: 20, total: 20 },
           projects: { completed: 5, total: 5 },
-          currentProject: undefined,
-          currentLesson: undefined,
         }),
         place: place(1, 3),
       },

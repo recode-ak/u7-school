@@ -1,5 +1,6 @@
 import { allowAll, F, type OutputOf, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
+import { StandingVo } from '../../stream-progress.types';
 import { StudentArDef, StudentView } from '../student.ar';
 import { StudentErrors } from '../student.errors';
 import {
@@ -65,6 +66,12 @@ export const GetStudentProgressUcDef = UseCaseDef.define({
           graduatedAt: v.pipe(
             v.optional(F.timestamp('Момент выпуска')),
             v.description('Момент выпуска; у живой и ушедшей записи поля нет'),
+          ),
+          standing: v.pipe(
+            StandingVo,
+            v.description(
+              'Положение записи в потоке — то же, что строка getStreamProgress',
+            ),
           ),
           card: StudentCardVo,
           tree: NavigationTreeVo,

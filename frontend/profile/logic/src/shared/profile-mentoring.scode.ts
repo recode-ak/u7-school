@@ -5,6 +5,7 @@ import {
   type UserMentoringRow,
 } from '@u7-scl/domain/stream/contract';
 import {
+  CardGuard,
   PageWindow,
   ProfileAchievements,
   ProfileWindows,
@@ -25,11 +26,11 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import type { Review } from './profile-mentoring.types';
 
 type Screen = typeof ProfileMentoringScreenDef;
 type Data = DataOf<Screen>;
 type Row = NonNullable<Data['row']>;
-type Review = { readonly scopeId: string };
 
 /**
  * Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно один
@@ -159,10 +160,7 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
 
   /** Показанный поток: действия карточки доступны только при ней. */
   private static shown(data: Data): Row {
-    if (data.row === undefined) {
-      throw new Error('Действие карточки потока без потока');
-    }
-    return data.row;
+    return CardGuard.required(data.row, 'profileMentoring', 'потока');
   }
 
   private static rowOf(row: UserMentoringRow, reviews: number): Row {

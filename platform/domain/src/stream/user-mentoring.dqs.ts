@@ -1,5 +1,4 @@
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
-import { OwnStudentDqs } from './own-student.dqs';
 import type { StreamAr, StreamView } from './stream/stream.ar';
 import { StreamProgressDqs } from './stream-progress.dqs';
 import type { StreamProgressSummary } from './stream-progress.types';
@@ -12,11 +11,8 @@ type Stream = ReadonlyAr<StreamAr>;
 
 /**
  * DQS сводки «Менторство» человека (DOM-07): потоки, которые он ведёт, с
- * с разбивкой студентов (счёт — `StreamProgressDqs`) и итоги по всем потокам.
- * Различный человек считается по самой новой записи-участнику
- * (`OwnStudentDqs.inStream` среди `isMember`): повтор потока не удваивает
- * его, поздняя заявка не стирает участие. Идентичности студентов наружу не
- * отдаются. Только читает.
+ * разбивкой студентов (счёт — `StreamProgressDqs`) и итоги по всем потокам.
+ * Идентичности студентов наружу не отдаются. Только читает.
  */
 export class UserMentoringDqs {
   /**
@@ -34,23 +30,16 @@ export class UserMentoringDqs {
    */
   build(at: Timestamp): UserMentoring {
     if (this.streams.length === 0) return { streams: [] };
-    const people = new Set<string>();
     const breakdowns: StreamProgressSummary[] = [];
     const rows = this.ordered().map((stream) => {
       const view = stream.view();
-      for (const record of this.participants(view.uuid)) {
-        people.add(record.view().userId);
-      }
       const breakdown = this.breakdown(stream, at);
       breakdowns.push(breakdown);
       return this.row(view, breakdown);
     });
     return {
       streams: rows,
-      summary: {
-        people: people.size,
-        breakdown: StreamProgressSummaries.sum(breakdowns),
-      },
+      summary: { breakdown: StreamProgressSummaries.sum(breakdowns) },
     };
   }
 
@@ -86,19 +75,5 @@ export class UserMentoringDqs {
         return a.view.uuid < b.view.uuid ? -1 : 1;
       })
       .map(({ stream }) => stream);
-  }
-
-  /** Записи участников потока — по одной на человека. */
-  private participants(streamId: string): Student[] {
-    const byUser = new Map<string, Student[]>();
-    for (const record of this.students) {
-      if (!record.isMember() || !record.belongsToStream(streamId)) continue;
-      const userId = record.view().userId;
-      byUser.set(userId, [...(byUser.get(userId) ?? []), record]);
-    }
-    return [...byUser.values()].flatMap((records) => {
-      const newest = new OwnStudentDqs(records).inStream(streamId);
-      return newest === undefined ? [] : [newest];
-    });
   }
 }

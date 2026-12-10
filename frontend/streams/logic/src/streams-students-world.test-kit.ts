@@ -412,6 +412,7 @@ export class StudentsWorld extends StreamsWorld {
       module,
       projects: progressOf(detail.projects ?? { completed: 1, total: 4 }),
       awaitsOutcome: seed.standing === 'awaiting_outcome',
+      standing: seed.standing,
       ...(seed.graduatedAt === undefined
         ? {}
         : { graduatedAt: seed.graduatedAt }),

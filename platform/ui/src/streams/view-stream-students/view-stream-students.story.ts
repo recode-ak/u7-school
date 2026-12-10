@@ -11,13 +11,10 @@ import { StreamCompareScreenDef } from './stream-compare.screen';
 import { StudentCardScreenDef } from './student-card.screen';
 
 /**
- * Студенты потока: карточка студента (два входа — по потоку и по человеку) с
- * листанием и таблица сравнения. Карточка ведёт к прогрессу
- * (`viewStudentProgress`), итогу (`setStudentOutcome`), истории шагов
- * (`viewStudentHistory`), потоку (`viewStream`), профилю (`viewProfile`) и окнам человека — «Менторство»,
- * «Авторство» и «Отзывы» (`viewMentoring`, `viewAuthoring`, `viewReviews`): все связи — `leads`; сравнение — второй экран той же
- * сторис. Входы — действие «Студенты» карточки потока, «Студенчество» и
- * «Менторство» профиля и `/link`.
+ * Студенты потока: карточка студента (вход по потоку и по человеку) с
+ * листанием и таблица сравнения. Связи с прогрессом, итогом, историей шагов,
+ * потоком, профилем и окнами человека — `leads`. Входы — «Студенты» карточки
+ * потока, «Студенчество» и «Менторство» профиля и `/link`.
  */
 export const ViewStreamStudentsStoryDef = StoryDef.define({
   name: 'viewStreamStudents',
