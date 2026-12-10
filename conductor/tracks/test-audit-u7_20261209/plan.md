@@ -183,8 +183,9 @@
     - 491 → 460 `it`, `equivalence.test.ts` удалён; отчёт `inventory/f8/decisions-runner.md`; находка: владельца «↩️ Главное меню» ниже нет — путь держит `school.e2e`
 - [x] Task: ФР-5 — `tests/mentor/mentor.integration.test.ts` в `backend/stream` (интеграция UC на json-repo) или удалить при равном там; каталог `tests/mentor` удалён (Sonnet)
     - сделано в Ф5 (шаг «группы и smoke»): smoke `backend/stream/src/stream.module.test.ts`, каталог `tests/mentor` удалён, T-DEBT-25 снят; в Ф8 — проверено: каталога нет, smoke на месте
-- [ ] Task: Ревью — `dmg-reviewer` по чек-листу Ф1
-- [ ] Task: Conductor - User Manual Verification 'Аудит u7-bot' (Protocol in workflow.md)
+- [x] Task: Ревью — `dmg-reviewer` по чек-листу Ф1 `468728519` `66b261d8e` `ad9c8d878`
+    - скрипты до ревью: ссылки 0 ошибок; проводка сборки 8 из 8; дифференциальный прогон оболочки и сборки остановлен системой (память) после 32 из 657 — потерь нет, по таймауту (`q_oaq625rne1`, A) — выборка мутациями у ревью; постановка `inventory/f8/prompt-review.md`, отчёт `inventory/f8/review-opus-high.md`: 0 blocker, 0 major, 5 minor; все пути человека и эффекты сборки сохранили e2e, 29 уведомлений доставляются; правки Sonnet: e2e 74 → 73 (пара «`/start` посреди ввода», литералы карточки — снимку); `studentGroupSetup` — T-DEBT-27
+- [x] Task: Conductor - User Manual Verification 'Аудит u7-bot' (Protocol in workflow.md) (Автопилот — пройдена, отчёт в git note)
 
 **Приёмка Ф8:** как Ф4; каталога `runners/u7-bot/tests/mentor` нет; у каждого оставленного e2e — путь человека, который больше нигде сквозь стек не проверяется.
 
