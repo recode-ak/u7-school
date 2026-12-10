@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { ReviewAr } from './review.ar';
+import { RECIPIENT_ROLE } from './review.constants';
 import type { ReviewState } from './review.state';
 import { ReviewsAboutDqs } from './reviews-about.dqs';
 
@@ -84,6 +85,83 @@ describe('ReviewsAboutDqs.snapshots', () => {
       createdAt: H(10),
     });
     expect(second).not.toHaveProperty('authorOutcome');
+  });
+});
+
+describe('ReviewsAboutDqs.snapshots: фильтры', () => {
+  const mentorReview = (uuid: string, over: Partial<ReviewState> = {}) =>
+    review(uuid, {
+      direction: 'student_mentor',
+      authorOutcome: 'completed_passed',
+      ...over,
+    });
+  const ids = (list: { reviewId: string }[]) => list.map((r) => r.reviewId);
+
+  test('scopeId: только отзывы этого потока, порядок прежний', () => {
+    const list = new ReviewsAboutDqs([
+      review(U(1), { scopeId: SCOPE_A, createdAt: H(10) }),
+      review(U(2), { scopeId: SCOPE_B, createdAt: H(11) }),
+      review(U(3), { scopeId: SCOPE_A, createdAt: H(12) }),
+    ]).snapshots({ scopeId: SCOPE_A });
+    expect(ids(list)).toEqual([U(3), U(1)]);
+  });
+
+  test('role student: оба направления — student_student и mentor_student', () => {
+    const list = new ReviewsAboutDqs([
+      review(U(1), { createdAt: H(10) }),
+      review(U(2), {
+        direction: 'mentor_student',
+        authorId: MENTOR,
+        authorOutcome: undefined,
+        createdAt: H(11),
+      }),
+      mentorReview(U(3), { createdAt: H(12) }),
+    ]).snapshots({ role: 'student' });
+    expect(ids(list)).toEqual([U(2), U(1)]);
+  });
+
+  test('role mentor: только student_mentor', () => {
+    const list = new ReviewsAboutDqs([
+      review(U(1)),
+      mentorReview(U(2)),
+    ]).snapshots({ role: 'mentor' });
+    expect(ids(list)).toEqual([U(2)]);
+  });
+
+  test('роль адресата берётся из RECIPIENT_ROLE для каждого направления', () => {
+    for (const direction of [
+      'student_student',
+      'mentor_student',
+      'student_mentor',
+    ] as const) {
+      const list = new ReviewsAboutDqs([review(U(1), { direction })]).snapshots(
+        { role: RECIPIENT_ROLE[direction] },
+      );
+      expect(ids(list)).toEqual([U(1)]);
+    }
+  });
+
+  test('scopeId и role вместе — по «и»', () => {
+    const list = new ReviewsAboutDqs([
+      mentorReview(U(1), { scopeId: SCOPE_A }),
+      mentorReview(U(2), { scopeId: SCOPE_B }),
+      review(U(3), { scopeId: SCOPE_A }),
+    ]).snapshots({ scopeId: SCOPE_A, role: 'mentor' });
+    expect(ids(list)).toEqual([U(1)]);
+  });
+
+  test('ничего не подходит — пустой список', () => {
+    const list = new ReviewsAboutDqs([review(U(1))]).snapshots({
+      scopeId: SCOPE_B,
+      role: 'mentor',
+    });
+    expect(list).toEqual([]);
+  });
+
+  test('пустой фильтр и отсутствие фильтра — все отзывы', () => {
+    const dqs = new ReviewsAboutDqs([review(U(1)), mentorReview(U(2))]);
+    expect(ids(dqs.snapshots({}))).toEqual(ids(dqs.snapshots()));
+    expect(dqs.snapshots({})).toHaveLength(2);
   });
 });
 

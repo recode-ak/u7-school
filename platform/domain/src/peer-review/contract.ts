@@ -5,6 +5,7 @@
 export { PeerReviewModuleDef } from './peer-review.module';
 /** Кто: описание UI, ввод отзыва. Зачем: пределы поля и тексты. */
 export {
+  RECIPIENT_ROLE,
   REVIEW_TEXT_MAX_LENGTH,
   REVIEW_TEXT_MIN_LENGTH,
 } from './review/review.constants';
@@ -12,9 +13,9 @@ export { ReviewErrors } from './review/review.errors';
 /** Кто: уведомление UI `reviewReceived`. Зачем: событие первой записи отзыва. */
 export { ReviewEvents } from './review/review.events';
 /** Кто: stories и тесты бота. Зачем: направление отзывов и их снимки. */
-export type { ReviewDirection } from './review/review.state';
-/** Кто: форма ввода отзыва. Зачем: смысл и пределы поля текста. */
-export { ReviewTextSchema } from './review/review.state';
+export type { ReviewDirection, ReviewRole } from './review/review.state';
+/** Кто: форма ввода отзыва и фильтр по роли адресата. Зачем: поле текста, схема роли. */
+export { ReviewRoleSchema, ReviewTextSchema } from './review/review.state';
 export type {
   RecipientReviewsGroup,
   ReviewFilter,

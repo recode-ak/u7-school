@@ -1,5 +1,7 @@
 import type { ReadonlyAr } from 'dmg-core';
 import type { ReviewAr } from './review.ar';
+import { RECIPIENT_ROLE } from './review.constants';
+import type { ReviewRole } from './review.state';
 import type { ReviewSnapshot, UserReviewStats } from './review.types';
 
 type ReviewView = ReturnType<ReadonlyAr<ReviewAr>['view']>;
@@ -25,10 +27,21 @@ export class ReviewsAboutDqs {
     };
   }
 
-  /** Новые наверху: `createdAt` ↓, затем `uuid` ↓. */
-  snapshots(): ReviewSnapshot[] {
+  /**
+   * Новые наверху: `createdAt` ↓, затем `uuid` ↓. Фильтры — по «и»: поток и
+   * роль адресата (`RECIPIENT_ROLE`); без них — все отзывы.
+   */
+  snapshots(
+    filter: { scopeId?: string; role?: ReviewRole } = {},
+  ): ReviewSnapshot[] {
     return this.reviews
       .map((r) => r.view())
+      .filter(
+        (r) =>
+          (filter.scopeId === undefined || r.scopeId === filter.scopeId) &&
+          (filter.role === undefined ||
+            RECIPIENT_ROLE[r.direction] === filter.role),
+      )
       .sort((a, b) => b.createdAt - a.createdAt || b.uuid.localeCompare(a.uuid))
       .map(ReviewsAboutDqs.snapshotOf);
   }

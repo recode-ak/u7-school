@@ -1,13 +1,14 @@
 import { allowAll, F, type OutputOf, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { ReviewArDef } from '../review.ar';
+import { ReviewRoleSchema } from '../review.state';
 import { ReviewSnapshotSchema } from '../review.types';
 
 /**
  * Отзывы о человеке по всем потокам, новые наверху (`createdAt` ↓, затем
  * `uuid` ↓). `userId` — выбор читателя, а не субъект: тексты отзывов видит
  * любой пользователь (решение 6 spec трека `my-profile`), поэтому `allowAll`.
- * Неизвестный человек и человек без отзывов отвечают одинаково — пустым
+ * Фильтры `scopeId` и `role` — по «и», без них — все отзывы. Неизвестный человек и человек без отзывов отвечают одинаково — пустым
  * списком. Сборка — `ReviewsAboutDqs`.
  */
 export const ListReviewsAboutUcDef = UseCaseDef.define({
@@ -21,6 +22,13 @@ export const ListReviewsAboutUcDef = UseCaseDef.define({
   policy: allowAll,
   input: v.object({
     userId: F.uuid('человека, чьи отзывы нужны'),
+    scopeId: v.optional(F.uuid('потока, которым ограничить отзывы')),
+    role: v.pipe(
+      v.optional(ReviewRoleSchema),
+      v.description(
+        'Роль адресата: студенту адресованы отзывы студентов и ментора, ментору — студентов',
+      ),
+    ),
   }),
   output: v.object({
     reviews: v.pipe(

@@ -9,7 +9,7 @@ import type { PeerReviewDeps } from '../../peer-review.module';
 
 type Input = ParsedInputOf<typeof ListReviewsAboutUcDef>;
 
-/** Отзывы о человеке из входа: все потоки, без фильтра; сборка — `ReviewsAboutDqs`. */
+/** Отзывы о человеке из входа: фильтры потока и роли; сборка — `ReviewsAboutDqs`. */
 export class ListReviewsAboutUc extends UseCaseFromDef<
   typeof ListReviewsAboutUcDef,
   PeerReviewDeps,
@@ -24,8 +24,10 @@ export class ListReviewsAboutUc extends UseCaseFromDef<
     return ok(undefined);
   }
 
-  protected async execute({ userId }: Input) {
+  protected async execute({ userId, scopeId, role }: Input) {
     const found = await this.resolve.reviews.findByRecipient(userId);
-    return ok({ reviews: new ReviewsAboutDqs(found).snapshots() });
+    return ok({
+      reviews: new ReviewsAboutDqs(found).snapshots({ scopeId, role }),
+    });
   }
 }

@@ -37,6 +37,14 @@ export const ReviewDirectionSchema = F.picklist(
 
 export type ReviewDirection = v.InferOutput<typeof ReviewDirectionSchema>;
 
+/** Роль адресата отзыва: студент или ментор (отбор отзывов «о человеке как о ...»). */
+export const ReviewRoleSchema = F.picklist(
+  ['student', 'mentor'],
+  'роли адресата отзыва',
+);
+
+export type ReviewRole = v.InferOutput<typeof ReviewRoleSchema>;
+
 /**
  * Entity отзыва — единственное место структуры состояния. Пара (кампания,
  * автор, адресат) уникальна: повтор перезаписывает `text`. Legacy-записи

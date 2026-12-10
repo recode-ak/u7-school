@@ -36,14 +36,19 @@ function makeUc() {
 }
 
 /** Фейк отвечает `rows`; вызывает UC от имени ментора для `userId`. */
-const about = (userId: string, rows: ReviewState[]) => {
+const about = (
+  userId: string,
+  rows: ReviewState[],
+  filter: { scopeId?: string; role?: 'student' | 'mentor' } = {},
+) => {
   const findByRecipient = mock<ReviewRepo['findByRecipient']>(async () =>
     rows.map((r) => ReviewAr.restore(r)),
   );
   reviews.findByRecipient = findByRecipient;
   return {
     findByRecipient,
-    run: () => makeUc().handle({ userId }, as(IDS.mentor), TEST_TRACE),
+    run: () =>
+      makeUc().handle({ userId, ...filter }, as(IDS.mentor), TEST_TRACE),
   };
 };
 
@@ -62,5 +67,31 @@ describe('ListReviewsAboutUc', () => {
       authorId: IDS.alice,
       text: row.text,
     });
+  });
+
+  it('фильтры входа (scopeId, role) доходят до выборки', async () => {
+    const forMe = review({
+      recipientId: IDS.bob,
+      scopeId: IDS.scope,
+      direction: 'student_student',
+    });
+    const otherScope = review({
+      recipientId: IDS.bob,
+      scopeId: IDS.scope2,
+      direction: 'student_student',
+    });
+    const asMentor = review({
+      recipientId: IDS.bob,
+      scopeId: IDS.scope,
+      direction: 'student_mentor',
+    });
+    const { run } = about(IDS.bob, [forMe, otherScope, asMentor], {
+      scopeId: IDS.scope,
+      role: 'student',
+    });
+
+    const res = expectOk(await run());
+
+    expect(res.reviews.map((r) => r.reviewId)).toEqual([forMe.uuid]);
   });
 });
