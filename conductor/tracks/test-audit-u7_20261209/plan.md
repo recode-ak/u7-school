@@ -191,7 +191,8 @@
 
 ## Фаза 9: механика (ФР-7, ФР-8) и финал
 
-- [ ] Task: ФР-7 (flash): `#x` → `private x`, `public` убран в классах `runners/u7-bot/src/infra/**`, `runners/assembly/src/**`; исключения `!runners/…` override CODE-02 в `biome.json` сняты; `bun run check`
+- [x] Task: ФР-7 (flash): `#x` → `private x`, `public` убран в классах `runners/u7-bot/src/infra/**`, `runners/assembly/src/**`; исключения `!runners/…` override CODE-02 в `biome.json` сняты; `bun run check` `f27921360`
+    - замена скриптом (perl), не flash: механика без суждения, держат tsc, biome, тесты; 10 файлов, `#` в Корне — 0; конфликт имени — `ClockOffset`: поле `offsetMs` (имя `ms` у геттера); C-DEBT-60 снят здесь же — `arch:check` (ARC-12) требует снять погашенный долг
 - [ ] Task: ФР-8 (flash, затем Sonnet по списку `П-N`/`О-N`): ссылки на требования треков в комментариях (41 файл) — своими словами или `D-NN`; `bun run check`
 - [ ] Task: Долг — снять T-DEBT-12, T-DEBT-15, T-DEBT-24, T-DEBT-25, T-DEBT-26, C-DEBT-60, C-DEBT-62 из `roadmap/debt/`; ссылки на них в документах; `bun run docs:gen`
 - [ ] Task: Финальный гейт — `bun run check`, `CI=true bun test`: числа и время против базовой линии, триаж красного (workflow «Финальный гейт»)
