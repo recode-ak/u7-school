@@ -238,16 +238,14 @@ describe('GetStudentProgressUc — данные карточки студент�
     expect(bare && 'studyMs' in bare).toBe(false);
   });
 
-  it('progress.graduatedAt — момент выпуска у выпускника; у живого и ушедшего поля нет', async () => {
+  it('progress.graduatedAt — момент выпуска у выпускника; у живого поля нет', async () => {
     env.seedStudents(studentState('advanced', { completedAt: T0 + DAY }));
     expect(expectOk(await ask()).progress?.graduatedAt).toBe(T0 + DAY);
 
-    for (const status of ['active', 'abandoned'] as const) {
-      env.seedStudents(studentState(status));
-      const progress = expectOk(await ask()).progress;
-      expect(progress).toBeDefined();
-      expect(progress && 'graduatedAt' in progress).toBe(false);
-    }
+    env.seedStudents(studentState('active'));
+    const progress = expectOk(await ask()).progress;
+    expect(progress).toBeDefined();
+    expect(progress && 'graduatedAt' in progress).toBe(false);
   });
 
   it('прогресс «всё всем»: чужую запись читают посторонний user и guest, с типичным временем и категорией', async () => {

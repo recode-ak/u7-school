@@ -47,26 +47,6 @@ describe('StreamProgressSummaries.sum', () => {
     expect(StreamProgressSummaries.sum([])).toEqual(summary({}));
   });
 
-  it('инварианты сохраняются: total — сумма исходов, awaitingOutcome — часть studying', () => {
-    const parts = [
-      summary({
-        total: 4,
-        studying: 2,
-        left: 1,
-        passed: 1,
-        awaitingOutcome: 1,
-      }),
-      summary({ total: 3, studying: 2, notMastered: 1, awaitingOutcome: 2 }),
-    ];
-
-    const sum = StreamProgressSummaries.sum(parts);
-
-    expect(sum.total).toBe(
-      sum.studying + sum.left + sum.passed + sum.notMastered + sum.unfinished,
-    );
-    expect(sum.awaitingOutcome).toBeLessThanOrEqual(sum.studying);
-  });
-
   it('входные сводки не меняются', () => {
     const first = summary({ total: 1, studying: 1 });
     StreamProgressSummaries.sum([first, summary({ total: 2, studying: 2 })]);

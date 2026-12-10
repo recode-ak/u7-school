@@ -1,7 +1,7 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { epochMsField, StudentOutcomeSchema } from '../shared/campaign-fields';
-import { ReviewDirectionSchema } from './review.state';
+import { ReviewDirectionSchema, type ReviewRole } from './review.state';
 
 /**
  * Фильтр списков отзывов: поля сочетаются по И, все необязательные. Фильтрует
@@ -17,6 +17,12 @@ export const ReviewFilterSchema = v.pipe(
 );
 
 export type ReviewFilter = v.InferOutput<typeof ReviewFilterSchema>;
+
+/** Фильтр `ReviewsAboutDqs.snapshots`: поток и роль адресата, по «и». */
+export type ReviewsAboutFilter = {
+  readonly scopeId?: string;
+  readonly role?: ReviewRole;
+};
 
 /** Снимок отзыва для рендера: направление и снимок исхода автора. */
 export const ReviewSnapshotSchema = v.object({

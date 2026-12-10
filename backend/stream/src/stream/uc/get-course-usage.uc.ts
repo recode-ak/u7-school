@@ -1,6 +1,7 @@
 import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
+  ModuleErrors,
 } from '@u7-scl/domain/course/contract';
 import {
   CourseUsageDqs,
@@ -28,7 +29,7 @@ type Fetched = {
 
 /**
  * Использование курса: курс и снимки его модулей читаются через `course`
- * после Policy (API-07); модуль без читаемого снимка пропускается без отказа.
+ * после Policy (API-07); модуль без снимка (`MODULE_NOT_FOUND`) пропускается, прочие ошибки — отказ UC.
  * Расчёт — `CourseUsageDqs`. Потоки отбирает DQS из `findAll()`: в фильтре
  * репозитория нет модуля.
  */
@@ -65,8 +66,11 @@ export class GetCourseUsageUc extends UseCaseFromDef<
         caller,
         trace,
       );
-      if (snapshot.ok)
+      if (snapshot.ok) {
         stepsByModule[moduleId] = CourseUsageDqs.stepsOf(snapshot.value);
+      } else if (snapshot.error.code !== ModuleErrors.NOT_FOUND.code) {
+        return snapshot;
+      }
     }
     return ok({ moduleIds, stepsByModule });
   }

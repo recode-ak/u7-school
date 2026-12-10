@@ -39,7 +39,7 @@ export const UserMentoringRowVo = v.pipe(
     breakdown: v.pipe(
       v.optional(StreamProgressSummaryVo),
       v.description(
-        'Разбивка исходов как у `getStreamProgress`: тот же блок, что в шапке «Студентов» потока. Отдаётся всегда; необязательно до Ф4 profile-cards (совместимость экранов), затем станет обязательным',
+        'Разбивка исходов как у `getStreamProgress`: тот же блок, что в шапке «Студентов» потока.',
       ),
     ),
   }),
@@ -55,7 +55,7 @@ export const UserMentoringSummaryVo = v.pipe(
     breakdown: v.pipe(
       v.optional(StreamProgressSummaryVo),
       v.description(
-        'Сумма разбивок потоков: человек в двух потоках — в каждом. Отдаётся всегда; необязательно до Ф4 (совместимость экранов)',
+        'Сумма разбивок потоков: человек в двух потоках — в каждом',
       ),
     ),
   }),

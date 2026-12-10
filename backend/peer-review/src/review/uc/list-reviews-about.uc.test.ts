@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import {
   PeerReviewModuleDef,
   ReviewAr,
+  type ReviewRole,
   type ReviewState,
 } from '@u7-scl/domain/peer-review';
 import { type Identified, UserCaller } from 'dmg-core';
@@ -39,7 +40,7 @@ function makeUc() {
 const about = (
   userId: string,
   rows: ReviewState[],
-  filter: { scopeId?: string; role?: 'student' | 'mentor' } = {},
+  filter: { scopeId?: string; role?: ReviewRole } = {},
 ) => {
   const findByRecipient = mock<ReviewRepo['findByRecipient']>(async () =>
     rows.map((r) => ReviewAr.restore(r)),

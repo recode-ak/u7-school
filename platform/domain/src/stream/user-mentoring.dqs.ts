@@ -134,13 +134,16 @@ export class UserMentoringDqs {
 
   /** Потоки по `startDate` убыванию, при равенстве — по `uuid` (не зависит от входа). */
   private ordered(): Stream[] {
-    return [...this.streams].sort((x, y) => {
-      const a = x.view();
-      const b = y.view();
-      if (a.startDate !== b.startDate) return b.startDate - a.startDate;
-      if (a.uuid === b.uuid) return 0;
-      return a.uuid < b.uuid ? -1 : 1;
-    });
+    return this.streams
+      .map((stream) => ({ stream, view: stream.view() }))
+      .sort((a, b) => {
+        if (a.view.startDate !== b.view.startDate) {
+          return b.view.startDate - a.view.startDate;
+        }
+        if (a.view.uuid === b.view.uuid) return 0;
+        return a.view.uuid < b.view.uuid ? -1 : 1;
+      })
+      .map(({ stream }) => stream);
   }
 
   /** Записи участников потока — по одной на человека. */

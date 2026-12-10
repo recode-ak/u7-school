@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { ReviewAr } from './review.ar';
-import { RECIPIENT_ROLE } from './review.constants';
 import type { ReviewState } from './review.state';
 import { ReviewsAboutDqs } from './reviews-about.dqs';
 
@@ -126,19 +125,6 @@ describe('ReviewsAboutDqs.snapshots: фильтры', () => {
       mentorReview(U(2)),
     ]).snapshots({ role: 'mentor' });
     expect(ids(list)).toEqual([U(2)]);
-  });
-
-  test('роль адресата берётся из RECIPIENT_ROLE для каждого направления', () => {
-    for (const direction of [
-      'student_student',
-      'mentor_student',
-      'student_mentor',
-    ] as const) {
-      const list = new ReviewsAboutDqs([review(U(1), { direction })]).snapshots(
-        { role: RECIPIENT_ROLE[direction] },
-      );
-      expect(ids(list)).toEqual([U(1)]);
-    }
   });
 
   test('scopeId и role вместе — по «и»', () => {

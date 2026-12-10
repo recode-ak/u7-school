@@ -8,7 +8,7 @@ import type { StreamAr } from './stream/stream.ar';
  * модуля из `moduleIds` курса (DISC-OS-37: модуль в двух курсах учитывается в
  * каждом; поток вне всех курсов — ни в каком). «Проведён» — стартовал
  * (`StreamAr.isConducted`). Набор потоков передаёт вызывающий; только читает.
- * @see platform/domain/docs/stream.md §9
+ * @see platform/domain/docs/stream.md §10
  */
 export class CourseUsageDqs {
   constructor(private readonly streams: readonly ReadonlyAr<StreamAr>[]) {}
@@ -41,7 +41,7 @@ export class CourseUsageDqs {
     return {
       steps: moduleIds.reduce((sum, id) => sum + (stepsByModule[id] ?? 0), 0),
       streams: conducted.length,
-      schools: new Set(conducted.map((stream) => stream.view().schoolId)).size,
+      schools: new Set(conducted.map((stream) => stream.schoolId())).size,
       mentors: new Set(conducted.map((stream) => stream.mentorId())).size,
     };
   }

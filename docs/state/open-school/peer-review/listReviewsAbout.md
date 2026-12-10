@@ -4,7 +4,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/peer-review/listReviewsAbout` · открыт человеку
 
-Плоский список отзывов, адресованных указанному человеку.
+Плоский список отзывов, адресованных указанному человеку; можно сузить потоком и ролью адресата.
 
 Код: `platform/domain/src/peer-review/review/uc/list-reviews-about.uc.ts`, `backend/peer-review/src/review/uc/list-reviews-about.uc.ts`
 

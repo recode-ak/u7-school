@@ -394,6 +394,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.state.moduleId;
   }
 
+  /** Школа, в которой идёт поток. */
+  schoolId(): string {
+    return this.state.schoolId;
+  }
+
   /** Ментор, ведущий поток. */
   mentorId(): string {
     return this.state.mentorId;

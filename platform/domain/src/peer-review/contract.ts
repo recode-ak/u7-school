@@ -4,6 +4,7 @@
  */
 export { PeerReviewModuleDef } from './peer-review.module';
 /** Кто: описание UI, ввод отзыва. Зачем: пределы поля и тексты. */
+/** Кто: экраны отзывов. Зачем: роль адресата по направлению — одно место. */
 export {
   RECIPIENT_ROLE,
   REVIEW_TEXT_MAX_LENGTH,
@@ -20,6 +21,7 @@ export type {
   RecipientReviewsGroup,
   ReviewFilter,
   ReviewSnapshot,
+  ReviewsAboutFilter,
   UserReviewStats,
 } from './review/review.types';
 export { UserReviewStatsSchema } from './review/review.types';

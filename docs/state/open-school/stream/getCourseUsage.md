@@ -4,14 +4,14 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/getCourseUsage`
 
-Шаги программы курса и проведённые потоки по его модулям (набор не считается): число потоков, различных школ и менторов. «Модулей» нет — их число экран берёт из списка курсов.
+Шаги программы курса и проведённые потоки по его модулям (набор не считается): число потоков, различных школ и менторов.
 
 Код: `platform/domain/src/stream/stream/uc/get-course-usage.uc.ts`, `backend/stream/src/stream/uc/get-course-usage.uc.ts`
 
 ## Связи
 
 - → Вызывает UC: [Курс](../course/getCourse.md), [Снимок контента модуля](../course/getModuleSnapshot.md)
-- → Отказывает ошибкой: [Курс не найден](../course/errors.md#course/COURSE_NOT_FOUND)
+- → Отказывает ошибкой: [Курс не найден](../course/errors.md#course/COURSE_NOT_FOUND), [Модуль не найден](../course/errors.md#module/MODULE_NOT_FOUND)
 - → Работает с агрегатом: [Поток](stream.md)
 
 ## Свойства
