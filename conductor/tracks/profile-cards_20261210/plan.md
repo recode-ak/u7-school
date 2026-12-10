@@ -15,7 +15,7 @@
   - [x] С3. `4498b4f` `getUserMentoring`: `breakdown` (словарь `getStreamProgress`), `StreamProgressSummaries.sum`; старые поля — мост до Ф4.
   - [x] С4. `97a4264` `getCourseUsage(courseId)`, `StreamAr.isConducted()`, `stream.md`, DISC-OS-37.
   - [x] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md) — автопилот, отчёт в git note `450119c`
-- [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21. Бриф — [brief-phase4.md](./brief-phase4.md): С1 отзывы+профиль, С2 `studentCard`, С3 менторство, С4 авторство, С5 часовой пояс.
+- [x] **4. Экраны и представления.** [checkpoint: 2d09a64] `profile`, `streams`, `peer-review`; мелочь № 17, 21. Бриф — [brief-phase4.md](./brief-phase4.md): С1 отзывы+профиль, С2 `studentCard`, С3 менторство, С4 авторство, С5 часовой пояс.
   - [x] С1+С3. `927ea93` отзывы по потоку и роли, профиль без отзывов (№ 17), `AUTHOR_ROLE`, удалены `getUserReviewStats`/`listMyReviews`; «Менторство» на `breakdown`, `StreamBreakdownLines`, мосты Ф3 удалены (№ 20); № 21 — тест (закрыто Ф2).
   - [x] С2. `722a196` `studentCard` (входы А/Б), `profileStudy` удалён, `ProfileAchievements`/`ProfileWindows` → `fe-app`, сторис окон профиля (UI-03), домен сжат (№ 18).
   - [x] С4+С5. `f3fd894` «Авторство» на `getCourseUsage` (только курсы, № 19); экран `timeZone` вместо `profileSettings` (№ 23).
