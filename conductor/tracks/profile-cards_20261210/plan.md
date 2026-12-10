@@ -8,13 +8,13 @@
 
 - [x] **1. Проектирование.** `dmg-user` (посторонний, смотрящий чужой профиль; студент; ментор; автор; человек вне Уральска — часовой пояс) → `dmg-ux`: карточка студента в потоке (общая для «Студентов» и «Студенчества»), карточки ментора, карточка курса, «Отзывы» по наличию, часовой пояс одним экраном, форма имени. Что нужно от `dmg-ui` и домена. → **утверждение Нурболатом.**
 - [x] **2. `dmg-ui`.** Экран управляет показом поля мастера формы: пример, раскладка выбора (список с номерами, группы кнопок), «След.» в форме из одного поля, пустая строка в подсказке. Выпуск, подъём в u7-school. — `dmg-ui` `v0.27.0` (`4f351d7`, тег локально; D-UI-159, D-UI-160), бриф — [brief-phase2.md](./brief-phase2.md). **Push пакета ждёт «запушивай»**: до него u7-school стоит на `git+file:///home/nur/dev/tools/dmg/dmg-ui#v0.27.0`, после — вернуть `git+ssh://…#v0.27.0` во всех `package.json` и `bun install`.
-- [ ] **3. Домен.** Запросы карточек: курс (модули, шаги, проведённые потоки, школы, менторы), работа ментора, отзывы по потоку; снять `example` там, где он не нужен экрану (если не решит фаза 2).
+- [x] **3. Домен.** [checkpoint: 450119c] Запросы карточек: курс (модули, шаги, проведённые потоки, школы, менторы), работа ментора, отзывы по потоку; снять `example` там, где он не нужен экрану (если не решит фаза 2).
   Бриф — [brief-phase3.md](./brief-phase3.md); `example` — решён Ф2, домен не правится.
   - [x] С1. `5e42f6a` `listReviewsAbout {userId, scopeId?, role?}`, `RECIPIENT_ROLE` (`peer-review`).
   - [x] С2. `04516ad` `getStudentProgress`: `progress.studyMs`, `progress.graduatedAt`, `card.dominantCategory`; тест «всё всем».
   - [x] С3. `4498b4f` `getUserMentoring`: `breakdown` (словарь `getStreamProgress`), `StreamProgressSummaries.sum`; старые поля — мост до Ф4.
   - [x] С4. `97a4264` `getCourseUsage(courseId)`, `StreamAr.isConducted()`, `stream.md`, DISC-OS-37.
-  - [ ] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md)
+  - [x] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md) — автопилот, отчёт в git note `450119c`
 - [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21.
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
   - Отклонения Ф3 до экранов: `breakdown` у `getUserMentoring` — сделать обязательным; `getCourseUsage` — `visible: true` (сейчас `false`: UI-11, нет вызывающего экрана).
