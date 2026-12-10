@@ -37,8 +37,15 @@
       const s = document.querySelector('.bubbles .scrollable-y');
       if (s) s.scrollTop = s.scrollHeight;
     },
-    /** Последняя кнопка с текстом (эмодзи в innerText нет: сравнение без них). */
+    /** Текст без эмодзи и пробелов по краям: в `innerText` кнопок web Telegram эмодзи нет, а кейс может их написать. */
+    plain: (t) =>
+      String(t)
+        .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    /** Последняя кнопка с текстом (сравнение без эмодзи). */
     press(label) {
+      label = this.plain(label);
       const all = [
         ...document.querySelectorAll('.bubbles-inner .reply-markup-button'),
       ];
@@ -57,7 +64,7 @@
       if (!m) return 'нет сообщения';
       const btns = [...m.querySelectorAll('.reply-markup-button')];
       const t = label
-        ? btns.find((x) => x.innerText.includes(label))
+        ? btns.find((x) => x.innerText.includes(this.plain(label)))
         : btns.find((x) => !x.querySelector('a'));
       if (!t) return 'нет кнопки';
       t.click();
@@ -245,9 +252,9 @@
       const bs = bot.buttonsOf(m);
       if (s.absent && txt.includes(s.absent))
         throw new Error(`есть «${s.absent}», а не должно`);
-      if (s.expectBtn && !bs.some((x) => x.includes(s.expectBtn)))
+      if (s.expectBtn && !bs.some((x) => x.includes(bot.plain(s.expectBtn))))
         throw new Error(`нет кнопки «${s.expectBtn}»`);
-      if (s.absentBtn && bs.some((x) => x.includes(s.absentBtn)))
+      if (s.absentBtn && bs.some((x) => x.includes(bot.plain(s.absentBtn))))
         throw new Error(`есть кнопка «${s.absentBtn}», а не должно`);
       if (s.expect || s.absent || s.expectBtn || s.absentBtn)
         s.res = `проверка ✓${wasErr ? ' (перепроверка)' : ''}`;
