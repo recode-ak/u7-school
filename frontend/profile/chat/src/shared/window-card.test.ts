@@ -12,7 +12,7 @@ import { ProfileMentoringView } from '../view-profile/profile-mentoring.view';
 import { ProfileStudyView } from '../view-profile/profile-study.view';
 
 // Окна участия в беседе (общее — `WindowCard`) — листаемые карточки: «N из M» только при листании,
-// итоги только на первой карточке, «◀️»/«▶️» одним рядом, кнопки других окон —
+// итоги «Студенчества» и «Авторства» только на первой карточке (у «Менторства» — на каждой), «◀️»/«▶️» одним рядом, кнопки других окон —
 // другим. Тексты карточек — снимки примеров оболочки
 // (`open-school-bot.preview.test.ts`); здесь — правила, которых снимки не
 // держат, и пустые окна. Что попадает в данные — код окон
@@ -31,18 +31,29 @@ const STUDY: Study = {
   since: SEPTEMBER,
 };
 
+const BREAKDOWN = {
+  total: 3,
+  studying: 3,
+  left: 0,
+  passed: 0,
+  notMastered: 0,
+  unfinished: 0,
+  awaitingOutcome: 0,
+};
+
 const MENTORING: Mentoring = {
   row: {
+    streamId: '00000000-0000-4000-8000-0000000b0001',
     title: 'JS Core',
     status: 'active',
     startDate: SEPTEMBER,
-    students: 3,
-    outcomes: [],
+    breakdown: BREAKDOWN,
+    reviews: 1,
   },
+  summary: { active: 1, breakdown: BREAKDOWN },
   index: 0,
   total: 2,
-  people: 3,
-  outcomes: [],
+  canManage: true,
 };
 
 const AUTHORING: Authoring = {
@@ -55,6 +66,9 @@ const AUTHORING: Authoring = {
 const OPTIONS: ViewOption[] = [
   action('prev'),
   action('next'),
+  action('reviews'),
+  action('students'),
+  action('stream'),
   action('study'),
   action('mentoring'),
   action('authoring'),
@@ -75,7 +89,7 @@ describe('окна участия — пустые', () => {
     [
       'Менторство',
       ProfileMentoringView,
-      { index: 0, total: 0, outcomes: [] },
+      { index: 0, total: 0, canManage: false },
       '🧭 Менторство',
       'Потоков пока нет.',
     ],
@@ -113,7 +127,7 @@ describe('окна участия — номер карточки', () => {
   });
 });
 
-describe('окна участия — итоги только на первой карточке', () => {
+describe('окна «Студенчество» и «Авторство» — итоги только на первой карточке', () => {
   test('учёба: «В учёбе с» на первой, на второй нет', () => {
     const first = linesOf(ProfileStudyView, STUDY).join('\n');
     const second = linesOf(ProfileStudyView, {
@@ -123,17 +137,6 @@ describe('окна участия — итоги только на первой 
     }).join('\n');
     expect(first).toContain('В учёбе с');
     expect(second).not.toContain('В учёбе с');
-  });
-
-  test('менторство: «Студентов за все потоки» на первой, на второй нет', () => {
-    const first = linesOf(ProfileMentoringView, MENTORING).join('\n');
-    const second = linesOf(ProfileMentoringView, {
-      ...MENTORING,
-      index: 1,
-      people: undefined,
-    }).join('\n');
-    expect(first).toContain('Студентов за все потоки');
-    expect(second).not.toContain('Студентов за все потоки');
   });
 
   test('авторство: «Всего курсов: 1 · модулей: 1» на первой, на второй нет', () => {
@@ -162,4 +165,16 @@ describe('окна участия — ряды кнопок', () => {
       expect(rowOf(options, 'study')).not.toBe(rowOf(options, 'prev'));
     },
   );
+});
+
+describe('окно «Менторство» — ряд кнопок потока', () => {
+  test('«Отзывы», «Студенты», «Поток» — одним рядом, отдельным от листания и окон', () => {
+    const { options } = messageOf(ProfileMentoringView, MENTORING, OPTIONS);
+
+    expect(rowOf(options, 'reviews')).toBeDefined();
+    expect(rowOf(options, 'reviews')).toBe(rowOf(options, 'students'));
+    expect(rowOf(options, 'reviews')).toBe(rowOf(options, 'stream'));
+    expect(rowOf(options, 'reviews')).not.toBe(rowOf(options, 'prev'));
+    expect(rowOf(options, 'reviews')).not.toBe(rowOf(options, 'study'));
+  });
 });

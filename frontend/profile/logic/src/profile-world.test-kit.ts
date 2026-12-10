@@ -5,8 +5,6 @@ import {
 } from '@u7-scl/domain/course/contract';
 import {
   GetReviewOccasionsUcDef,
-  GetUserReviewStatsUcDef,
-  ListMyReviewsUcDef,
   ListReviewsAboutUcDef,
   type ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
@@ -16,6 +14,7 @@ import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
   StreamErrors,
+  type StreamProgressSummary,
   type UserMentoringRow,
   type UserMentoringSummary,
   type UserStudyRow,
@@ -36,7 +35,7 @@ import { ProfileTestSet } from './profile-test-set.test-kit';
 
 // Мир тестов кода профиля: что отвечают чтения и команды человека. Карточка
 // и настройки читают одну запись человека (`getUser`) и не пересчитывают её;
-// сводка учёбы, счётчик отзывов и списки «веду потоки», «писал курсы»,
+// сводка учёбы и списки «веду потоки», «писал курсы»,
 // «писал модули» мир отдаёт как есть: что из них показать, решает код экрана.
 // Кто смотрит, определяет субъект контекста. В записи человека есть
 // `telegramId` и роли: на экран они попадать не должны. Имена вымышленные.
@@ -137,7 +136,21 @@ export const reviewOf = (
   ...extra,
 });
 
-/** Поток номер `n` менторской сводки: завершён, трое участников, исходов нет. */
+/** Разбивка потока (`StreamProgressSummary`): нули, поверх — `extra`. */
+export const breakdownOf = (
+  extra: Partial<StreamProgressSummary> = {},
+): StreamProgressSummary => ({
+  total: 0,
+  studying: 0,
+  left: 0,
+  passed: 0,
+  notMastered: 0,
+  unfinished: 0,
+  awaitingOutcome: 0,
+  ...extra,
+});
+
+/** Поток номер `n` менторской сводки: завершён, трое прошли модуль. */
 export const mentoringRow = (
   n: number,
   extra: Partial<UserMentoringRow> = {},
@@ -146,10 +159,20 @@ export const mentoringRow = (
   title: `Поток ${n}`,
   status: 'completed',
   startDate: STREAM_START,
-  students: 3,
-  outcomes: [],
+  breakdown: breakdownOf({ total: 3, passed: 3 }),
   ...extra,
 });
+
+/** Сумма разбивок потоков — как итоги `getUserMentoring`. */
+const summaryOf = (rows: readonly UserMentoringRow[]): UserMentoringSummary => {
+  const sum = breakdownOf();
+  for (const { breakdown } of rows) {
+    for (const key of Object.keys(sum) as (keyof StreamProgressSummary)[]) {
+      sum[key] += breakdown[key];
+    }
+  }
+  return { people: sum.total, breakdown: sum };
+};
 
 const titlesOf = (count: number, noun: string) =>
   Array.from({ length: count }, (_, n) => `${noun} ${n + 1}`);
@@ -162,8 +185,6 @@ export class ProfileWorld {
   private person = personOf();
   private study: readonly UserStudyRow[] = [];
   private studySummary: UserStudySummary | undefined;
-  private received = 0;
-  private reviewedStreams = 0;
   private mentored = 0;
   private courses: readonly string[] = [];
   private programs: Readonly<Record<number, readonly string[]>> = {};
@@ -172,8 +193,9 @@ export class ProfileWorld {
   private mentoring: readonly UserMentoringRow[] = [];
   private mentoringSummary: UserMentoringSummary | undefined;
   private about: readonly ReviewSnapshot[] = [];
-  private mine: readonly ReviewSnapshot[] = [];
-  private stream: { title: string; startDate: number } | undefined = {
+  private stream:
+    | { title: string; startDate: number; canManage?: boolean }
+    | undefined = {
     title: 'JS Core — Поток 1',
     startDate: STREAM_START,
   };
@@ -191,20 +213,14 @@ export class ProfileWorld {
     return this;
   }
 
-  /** Человек получил `received` отзывов в `streams` потоках. */
-  withReviews(received: number, streams = 0): this {
-    this.received = received;
-    this.reviewedStreams = streams;
-    return this;
-  }
-
-  /** Потоки, где человек ментор, и итоги менторства — как их отдаёт домен. */
+  /** Потоки, где человек ментор, и итоги менторства — как их отдаёт домен; итоги по умолчанию — сумма разбивок (потоков нет — итогов нет). */
   withMentoring(
     rows: readonly UserMentoringRow[],
     summary?: UserMentoringSummary,
   ): this {
     this.mentoring = rows;
-    this.mentoringSummary = summary;
+    this.mentoringSummary =
+      summary ?? (rows.length === 0 ? undefined : summaryOf(rows));
     return this;
   }
 
@@ -214,14 +230,12 @@ export class ProfileWorld {
     return this;
   }
 
-  /** Отзывы вызывающему (`listMyReviews`) — новые сверху. */
-  withMyReviews(reviews: readonly ReviewSnapshot[]): this {
-    this.mine = reviews;
-    return this;
-  }
-
-  /** Поток отзыва: название и старт; `undefined` — потока нет (`STREAM_NOT_FOUND`). */
-  withStream(stream: { title: string; startDate: number } | undefined): this {
+  /** Поток мира: название и старт, `canManage` — читатель управляет потоком (нет — не управляет); `undefined` — потока нет (`STREAM_NOT_FOUND`). */
+  withStream(
+    stream:
+      | { title: string; startDate: number; canManage?: boolean }
+      | undefined,
+  ): this {
     this.stream = stream;
     return this;
   }
@@ -282,9 +296,6 @@ export class ProfileWorld {
           : { summary: this.studySummary }),
       }),
     );
-    kit.ucs.answer(GetUserReviewStatsUcDef, () =>
-      ok({ received: this.received, streams: this.reviewedStreams }),
-    );
     kit.ucs.answer(ListStreamsUcDef, (call) =>
       (call.input as { mentorId?: string }).mentorId === undefined
         ? ok(
@@ -318,10 +329,9 @@ export class ProfileWorld {
     kit.ucs.answer(ListReviewsAboutUcDef, () =>
       ok({ reviews: [...this.about] }),
     );
-    kit.ucs.answer(ListMyReviewsUcDef, () => ok({ reviews: [...this.mine] }));
     kit.ucs.answer(GetReviewOccasionsUcDef, (call) => {
       const asked = (call.input as { campaignIds: string[] }).campaignIds;
-      const known = [...this.about, ...this.mine];
+      const known = this.about;
       return ok({
         occasions: asked
           .map((id) => known.find((review) => review.campaignId === id))
@@ -347,6 +357,7 @@ export class ProfileWorld {
         : ok({
             uuid: (call.input as { streamId: string }).streamId,
             ...this.stream,
+            canManage: this.stream.canManage ?? false,
           }),
     );
     kit.ucs.answer(GetUsersByIdsUcDef, (call) =>

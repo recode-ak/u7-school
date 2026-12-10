@@ -19,7 +19,7 @@
 | Вид | Узлов |
 |---|---|
 | Агрегат | 2 |
-| UC | 10 |
+| UC | 8 |
 | Реакция на событие | 2 |
 | Доменное правило | 2 |
 | [Событие](events.md) | 2 |
@@ -41,8 +41,6 @@
 | [Мои кампании отзывов](getMyCampaigns.md) `getMyCampaigns` | Живые кампании отзывов, где пользователь — субъект окна или ментор потока: роль, остаток окна и прогресс отзывов. | type: query; callers: user |
 | [Мой отзыв адресату](getMyReview.md) `getMyReview` | Текст моего отзыва адресату в кампании, если он уже написан. | type: query; callers: user |
 | [Поводы отзывов](getReviewOccasions.md) `getReviewOccasions` | Кампании отзывов по id: контекст, субъект, исход, ментор и момент итога — повод в карточке отзыва. | type: query; callers: user |
-| [Счётчики отзывов о человеке](getUserReviewStats.md) `getUserReviewStats` | Сколько отзывов получил человек и из скольких потоков (различные потоки, а не кампании). | type: query; callers: user |
-| [Отзывы мне](listMyReviews.md) `listMyReviews` | Плоский список отзывов, адресованных пользователю. | type: query; callers: user |
 | [Отзывы о человеке](listReviewsAbout.md) `listReviewsAbout` | Плоский список отзывов, адресованных указанному человеку; можно сузить потоком и ролью адресата. | type: query; callers: user |
 | [Факты отзывов скоупа](listScopeFacts.md) `listScopeFacts` | Есть ли в скоупе отзывы и сколько их. | type: query; callers: user |
 | [Отзывы скоупов](listScopeReviews.md) `listScopeReviews` | Отзывы списка скоупов по адресатам: группы в порядке первого появления, внутри — по времени создания. | type: query; callers: user |

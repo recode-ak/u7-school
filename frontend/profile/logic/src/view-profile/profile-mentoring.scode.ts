@@ -1,5 +1,6 @@
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
+  GetStreamUcDef,
   GetUserMentoringUcDef,
   type UserMentoringRow,
 } from '@u7-scl/domain/stream/contract';
@@ -7,7 +8,10 @@ import { PageWindow, Visible } from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
+  ProfileReviewsScreenDef,
   ProfileStudyScreenDef,
+  StreamCardScreenDef,
+  StreamStudentsScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -23,13 +27,15 @@ import { ProfileWindows } from './profile-windows';
 type Screen = typeof ProfileMentoringScreenDef;
 type Data = DataOf<Screen>;
 type Row = NonNullable<Data['row']>;
+type Review = { readonly scopeId: string };
 
 /**
  * Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно один
- * раз, отказ — отказ экрана; `listReviewsAbout` декоративно, из него берётся
- * только число отзывов студентов о человеке как о менторе. Карточка — поток
- * номер `page` (за концом — последний); итоги за все потоки — на первой
- * карточке. Идентичностей студентов и идентификаторов потоков в данных нет.
+ * раз, отказ — отказ экрана. Декоративно (отказ не ломает экран):
+ * `listReviewsAbout{userId, role:'mentor'}` — одно чтение, из него отзывы о
+ * менторе и отзывы показанного потока (отбор по `scopeId`); `getStream`
+ * показанного потока — признак `canManage` для «Студентов». Карточка — поток
+ * номер `page` (за концом — последний); итоги за все потоки — на каждой.
  *
  * @see ./profile-mentoring.scode.test.ts
  */
@@ -49,6 +55,27 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
           page: data.index + 1,
         }),
     },
+    reviews: {
+      done: ({ params, data }) =>
+        ProfileReviewsScreenDef.at({
+          userId: params.userId,
+          streamId: ProfileMentoringScreenCode.shown(data).streamId,
+          role: 'mentor',
+          page: 0,
+        }),
+    },
+    students: {
+      done: ({ data }) =>
+        StreamStudentsScreenDef.at({
+          streamId: ProfileMentoringScreenCode.shown(data).streamId,
+        }),
+    },
+    stream: {
+      done: ({ data }) =>
+        StreamCardScreenDef.at({
+          streamId: ProfileMentoringScreenCode.shown(data).streamId,
+        }),
+    },
     study: {
       done: ({ params }) =>
         ProfileStudyScreenDef.at({ userId: params.userId, page: 0 }),
@@ -63,6 +90,10 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
     prev: ({ data }) => Visible.when(PageWindow.hasPrev(data.index)),
     next: ({ data }) =>
       Visible.when(PageWindow.hasNext(data.index, data.total)),
+    reviews: ({ data }) => Visible.when((data.row?.reviews ?? 0) > 0),
+    students: ({ data }) =>
+      Visible.when(data.row !== undefined && data.canManage),
+    stream: ({ data }) => Visible.when(data.row !== undefined),
     ...ProfileWindows.switches('mentor'),
   };
 
@@ -73,50 +104,77 @@ export class ProfileMentoringScreenCode extends ScreenCode<Screen> {
     const userId = params.userId;
     const [mentoring, about, others] = await Promise.all([
       read(GetUserMentoringUcDef, { userId }),
-      read(ListReviewsAboutUcDef, { userId }),
+      read(ListReviewsAboutUcDef, { userId, role: 'mentor' }),
       ProfileAchievements.load(read, userId, 'mentor'),
     ]);
     if (!mentoring.ok) return mentoring;
 
     const { streams, summary } = mentoring.value;
+    const reviews: readonly Review[] = about.ok ? about.value.reviews : [];
     const {
       rows: [row],
       page: index,
     } = PageWindow.of(streams, params.page, 1);
-    const card = {
+
+    return ok({
       ...(others.kinds.length === 0 ? {} : { otherAchievements: others.kinds }),
       ...(row === undefined
         ? {}
-        : { row: ProfileMentoringScreenCode.rowOf(row) }),
+        : {
+            row: ProfileMentoringScreenCode.rowOf(
+              row,
+              reviews.filter((review) => review.scopeId === row.streamId)
+                .length,
+            ),
+          }),
+      ...(summary === undefined
+        ? {}
+        : {
+            summary: {
+              active: streams.filter((stream) => stream.status === 'active')
+                .length,
+              breakdown: summary.breakdown,
+              ...(reviews.length === 0
+                ? {}
+                : { reviewsAsMentor: reviews.length }),
+            },
+          }),
       index,
       total: streams.length,
-    };
-    if (index > 0) return ok({ ...card, outcomes: [] });
-
-    const asMentor = about.ok
-      ? about.value.reviews.filter(
-          (review) => review.direction === 'student_mentor',
-        ).length
-      : 0;
-    return ok({
-      ...card,
-      ...(summary === undefined ? {} : { people: summary.people }),
-      outcomes: summary?.outcomes ?? [],
-      ...(asMentor === 0 ? {} : { reviewsAsMentor: asMentor }),
+      canManage:
+        row !== undefined &&
+        (await ProfileMentoringScreenCode.manages(read, row.streamId)),
     });
   }
 
-  /** Строка потока без идентификатора. */
-  private static rowOf(row: UserMentoringRow): Row {
+  /** Читатель управляет потоком; отказ чтения — нет. */
+  private static async manages(
+    read: LoadContext<Screen>['read'],
+    streamId: string,
+  ): Promise<boolean> {
+    const stream = await read(GetStreamUcDef, { streamId });
+    return stream.ok && stream.value.canManage;
+  }
+
+  /** Показанный поток: действия карточки доступны только при ней. */
+  private static shown(data: Data): Row {
+    if (data.row === undefined) {
+      throw new Error('Действие карточки потока без потока');
+    }
+    return data.row;
+  }
+
+  private static rowOf(row: UserMentoringRow, reviews: number): Row {
     return {
+      streamId: row.streamId,
       title: row.title,
       status: row.status,
       startDate: row.startDate,
       ...(row.completedAt === undefined
         ? {}
         : { completedAt: row.completedAt }),
-      students: row.students,
-      outcomes: row.outcomes,
+      breakdown: row.breakdown,
+      reviews,
     };
   }
 }

@@ -22,10 +22,18 @@ export class WindowCard {
     return text;
   }
 
-  /** Кнопки окна: «◀️ Пред.» и «След. ▶️» рядом, кнопки окон рядом. */
-  static rows(options: readonly ViewOption[]): readonly ViewOption[] {
-    return ViewRows.of(options)
-      .join('pages', ['prev', 'next'])
-      .join('windows', ['study', 'mentoring', 'authoring']).options;
+  /**
+   * Кнопки окна: «◀️ Пред.» и «След. ▶️» рядом, кнопки самой карточки
+   * (`card`, если есть) рядом, кнопки окон рядом.
+   */
+  static rows(
+    options: readonly ViewOption[],
+    card: readonly string[] = [],
+  ): readonly ViewOption[] {
+    const rows = ViewRows.of(options).join('pages', ['prev', 'next']);
+    return (card.length === 0 ? rows : rows.join('card', card)).join(
+      'windows',
+      ['study', 'mentoring', 'authoring'],
+    ).options;
   }
 }

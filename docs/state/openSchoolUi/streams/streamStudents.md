@@ -13,7 +13,7 @@
 - → Перехватывает ошибку: [Нельзя вернуть студента: он не выбывал](../../open-school/stream/errors.md#student/STUDENT_NOT_ABANDONED), [Студент не найден](../../open-school/stream/errors.md#student/STUDENT_NOT_FOUND)
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [Прогресс студентов потока](../../open-school/stream/getStreamProgress.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Студенты потока](viewStreamStudents.md)
-- ← Ведёт на экран: [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon), [✅ Пройден](../mentoring/studentOutcome.md#advanced), [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced), [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent), [❌ Не пройден](../mentoring/studentOutcome.md#unfinished), [👥 Студенты](streamCard.md#students), [⬅️ К студентам](streamCompare.md#toStudents), [След. ▶️](streamStudents.md#next), [◀️ Пред.](streamStudents.md#prev), [↩️ Вернуть в поток](streamStudents.md#reinstate)
+- ← Ведёт на экран: [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon), [✅ Пройден](../mentoring/studentOutcome.md#advanced), [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced), [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent), [❌ Не пройден](../mentoring/studentOutcome.md#unfinished), [👥 Студенты](../profile/profileMentoring.md#students), [👥 Студенты](streamCard.md#students), [⬅️ К студентам](streamCompare.md#toStudents), [След. ▶️](streamStudents.md#next), [◀️ Пред.](streamStudents.md#prev), [↩️ Вернуть в поток](streamStudents.md#reinstate)
 - ← Ведёт на экран: [Новый студент](studentEnrolled.md)
 
 ## Состав

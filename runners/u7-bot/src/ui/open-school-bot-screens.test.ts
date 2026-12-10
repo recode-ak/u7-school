@@ -75,4 +75,16 @@ describe('экраны школы на Telegram', () => {
 
     expect(person.place().text).toContain(HUB_TITLE);
   });
+
+  test('/start → «👤 Профиль» → «✏️ Имя» — форма имени без «Пример:» и без «След.» (№ 21)', async () => {
+    const person = world.person(PERSON_TG);
+    await person.say('/start');
+    await person.press('👤 Профиль');
+
+    await person.press('✏️ Имя');
+
+    expect(person.place().text).not.toContain('Пример:');
+    expect(person.labels()).toContain('❌ Отмена');
+    expect(person.labels()).not.toContain('След. ▶️');
+  });
 });

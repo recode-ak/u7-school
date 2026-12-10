@@ -1,14 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
+  GetStreamUcDef,
   GetUserMentoringUcDef,
   type UserMentoringRow,
 } from '@u7-scl/domain/stream/contract';
 import { ProfileMentoringScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
-import type { DataOf } from 'dmg-ui';
+import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  breakdownOf,
   mentoringRow,
   movedTo,
   OWNER,
@@ -16,16 +18,21 @@ import {
   refuse,
   reviewOf,
   STREAM_START,
+  streamIdOf,
+  studyRow,
 } from '../profile-world.test-kit';
 
-// Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно
-// один раз; отзывы о человеке (`listReviewsAbout`) декоративны: из них
-// берётся только число отзывов студентов о нём как о менторе. Карточка —
-// поток номер `page` в порядке домена (за концом — последний); итоги за все
-// потоки (люди, исходы, отзывы) — на первой карточке. Идентичностей
-// студентов и идентификаторов потоков в данных нет. Слова — вид окна.
-
-type Data = DataOf<typeof ProfileMentoringScreenDef>;
+// Код окна «Менторство»: обязательное чтение `getUserMentoring` — ровно один
+// раз. Декоративно (отказ не ломает экран): `listReviewsAbout{userId,
+// role:'mentor'}` — одно чтение, из него число отзывов о менторе и отзывы
+// по потоку (отбор по `scopeId` в коде, число = `reviews.length`, роль уже
+// отобрал домен); `getStream` показанного потока — признак `canManage`.
+// Карточка — поток номер `page` в порядке домена (за концом — последний);
+// сводка (`summary`: «Идёт сейчас», разбивка домена, отзывы о менторе) — на
+// каждой карточке. «Вёл потоков» — `total`. Данные карточки: `row`
+// (`streamId`, `title`, `status`, `startDate`, `completedAt?`, `breakdown`,
+// `reviews`), `summary` (`active`, `breakdown`, `reviewsAsMentor?`),
+// `canManage`. Слова — вид окна, снимки — примеры.
 
 const trace = requestTrace('r-act');
 
@@ -37,29 +44,58 @@ const open = (kit: RuntimeKit, page = 0) =>
     RuntimeKit.options(),
   );
 
-const dataOf = async (world: ProfileWorld, page = 0): Promise<Data> =>
-  (await open(world.kit(), page)).view().data as Data;
+const dataOf = async (
+  world: ProfileWorld,
+  page = 0,
+): Promise<Record<string, unknown>> =>
+  (await open(world.kit(), page)).view().data as Record<string, unknown>;
+
+const available = (screen: ScreenInstance) =>
+  screen
+    .view()
+    .actions.filter((action) => action.availability.kind === 'available')
+    .map((action) => action.name)
+    .sort();
+
+const callsOf = (kit: RuntimeKit, uc: string) =>
+  kit.ucs.calls.filter((call) => call.uc === uc);
 
 const rowsOf = (count: number): UserMentoringRow[] =>
   Array.from({ length: count }, (_, n) => mentoringRow(n + 1));
 
+/** Два отзыва потока 1 и один — потока 2; потоку 3 отзывов нет. */
+const REVIEWS = [
+  reviewOf(1),
+  reviewOf(5, { scopeId: streamIdOf(1) }),
+  reviewOf(2),
+];
+
 describe('окно «Менторство» — чтения', () => {
-  test('getUserMentoring и listReviewsAbout — по одному разу, с userId адреса', async () => {
-    const kit = new ProfileWorld().withMentoring(rowsOf(2)).kit();
+  test('getUserMentoring, listReviewsAbout (роль ментора) и getStream показанного потока — по одному разу', async () => {
+    const kit = new ProfileWorld()
+      .withMentoring(rowsOf(3))
+      .withReviewsAbout(REVIEWS)
+      .kit();
+
+    await open(kit, 1);
+
+    expect(
+      callsOf(kit, GetUserMentoringUcDef.name).map((call) => call.input),
+    ).toStrictEqual([{ userId: OWNER }]);
+    expect(
+      callsOf(kit, ListReviewsAboutUcDef.name).map((call) => call.input),
+    ).toStrictEqual([{ userId: OWNER, role: 'mentor' }]);
+    expect(
+      callsOf(kit, GetStreamUcDef.name).map((call) => call.input),
+    ).toStrictEqual([{ streamId: streamIdOf(2) }]);
+  });
+
+  test('потоков нет — getStream не читается', async () => {
+    const kit = new ProfileWorld().kit();
 
     await open(kit);
 
-    expect(
-      kit.ucs.calls
-        .filter((call) =>
-          ['getUserMentoring', 'listReviewsAbout'].includes(call.uc),
-        )
-        .map((call) => [call.uc, call.input])
-        .sort(),
-    ).toStrictEqual([
-      ['getUserMentoring', { userId: OWNER }],
-      ['listReviewsAbout', { userId: OWNER }],
-    ]);
+    expect(callsOf(kit, GetStreamUcDef.name)).toEqual([]);
   });
 
   test('отказ getUserMentoring — отказ экрана', async () => {
@@ -76,103 +112,176 @@ describe('окно «Менторство» — чтения', () => {
       refusal: { code: 'SERVER_INTERNAL' },
     });
   });
+
+  test('отказ listReviewsAbout — окно открыто, отзывов о менторе и по потоку нет, дефекта нет', async () => {
+    const kit = new ProfileWorld()
+      .withMentoring(rowsOf(1))
+      .withReviewsAbout(REVIEWS)
+      .kit();
+    kit.ucs.answer(
+      ListReviewsAboutUcDef,
+      refuse(CoreErrors.SERVER_INTERNAL.make()),
+    );
+
+    const screen = await open(kit);
+    const data = screen.view().data as {
+      row: { reviews: number };
+      summary: object;
+    };
+
+    expect(screen.view().status).toBe('ready');
+    expect(data.row.reviews).toBe(0);
+    expect(Object.keys(data.summary)).not.toContain('reviewsAsMentor');
+    expect(available(screen)).not.toContain('reviews');
+    expect(kit.faults).toEqual([]);
+  });
+
+  test('отказ getStream — окно открыто, «Студенты» скрыты, дефекта нет', async () => {
+    const kit = new ProfileWorld().withMentoring(rowsOf(1)).kit();
+    kit.ucs.answer(GetStreamUcDef, refuse(CoreErrors.SERVER_INTERNAL.make()));
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect(available(screen)).not.toContain('students');
+    expect(kit.faults).toEqual([]);
+  });
 });
 
-describe('окно «Менторство» — итоги на первой карточке', () => {
-  test('потоков всего — число строк домена', async () => {
-    const data = await dataOf(new ProfileWorld().withMentoring(rowsOf(3)));
+describe('окно «Менторство» — сводка на каждой карточке', () => {
+  const summary = {
+    people: 99,
+    breakdown: breakdownOf({
+      total: 31,
+      studying: 2,
+      passed: 20,
+      notMastered: 4,
+      left: 5,
+    }),
+  };
+  const world = () =>
+    new ProfileWorld()
+      .withMentoring(
+        [
+          mentoringRow(1, { status: 'active' }),
+          mentoringRow(2),
+          mentoringRow(3, { status: 'active' }),
+          mentoringRow(4, { status: 'enrollment' }),
+        ],
+        summary,
+      )
+      .withReviewsAbout(REVIEWS);
 
-    expect(data.total).toBe(3);
+  test.each([0, 1, 3, 9])(
+    'карточка %p: потоков, «Идёт сейчас» (только active), разбивка домена как есть, отзывы о менторе',
+    async (page) => {
+      const data = await dataOf(world(), page);
+
+      expect(data).toMatchObject({
+        total: 4,
+        summary: {
+          active: 2,
+          breakdown: summary.breakdown,
+          reviewsAsMentor: 3,
+        },
+      });
+    },
+  );
+
+  test('«Студентов за все потоки» — breakdown итогов домена, а не people и не пересчёт строк', async () => {
+    const data = (await dataOf(world())) as {
+      summary: { breakdown: { total: number } };
+    };
+
+    expect(data.summary.breakdown.total).toBe(31);
   });
 
-  test('люди и исходы — итоги домена как есть', async () => {
-    const outcomes = [
-      { status: 'advanced', count: 8 },
-      { status: 'abandoned', cause: 'voluntary', count: 2 },
-    ] as const;
-    const world = new ProfileWorld().withMentoring(rowsOf(2), {
-      people: 10,
-      outcomes: [...outcomes],
-    });
+  test('число отзывов о менторе — все, что вернул домен для роли (направление в коде не пересчитывается)', async () => {
+    const data = await dataOf(
+      new ProfileWorld()
+        .withMentoring(rowsOf(1))
+        .withReviewsAbout([
+          reviewOf(1),
+          reviewOf(2, { direction: 'student_student' }),
+        ]),
+    );
 
-    const data = await dataOf(world);
-
-    expect(data.people).toBe(10);
-    expect(data.outcomes).toStrictEqual([...outcomes]);
+    expect(data).toMatchObject({ summary: { reviewsAsMentor: 2 } });
   });
 
-  test('на второй карточке итогов нет: ни людей, ни исходов, ни отзывов', async () => {
-    const world = new ProfileWorld()
-      .withMentoring(rowsOf(2), {
-        people: 10,
-        outcomes: [{ status: 'advanced', count: 8 }],
-      })
-      .withReviewsAbout([reviewOf(1, { direction: 'student_mentor' })]);
+  test('отзывов о менторе нет — поля нет', async () => {
+    const data = (await dataOf(
+      new ProfileWorld().withMentoring(rowsOf(1)),
+    )) as { summary: object };
 
-    const data = await dataOf(world, 1);
-
-    expect(data).toStrictEqual({
-      row: {
-        title: 'Поток 2',
-        status: 'completed',
-        startDate: STREAM_START,
-        students: 3,
-        outcomes: [],
-      },
-      index: 1,
-      total: 2,
-      outcomes: [],
-    });
+    expect(Object.keys(data.summary)).not.toContain('reviewsAsMentor');
   });
 
-  test('потоков нет: карточки нет, людей нет', async () => {
+  test('потоков нет: карточки и сводки нет', async () => {
     const data = await dataOf(new ProfileWorld());
 
-    expect(data).toStrictEqual({ index: 0, total: 0, outcomes: [] });
+    expect(data).toMatchObject({ index: 0, total: 0 });
+    expect(Object.keys(data)).not.toContain('row');
+    expect(Object.keys(data)).not.toContain('summary');
   });
 });
 
 describe('окно «Менторство» — карточка потока', () => {
-  test('название, статус, старт, конец, участники и исходы; идентификатора потока нет', async () => {
-    const outcomes = [{ status: 'advanced', count: 3 }] as const;
-    const world = new ProfileWorld().withMentoring([
-      mentoringRow(1, {
-        status: 'completed',
-        completedAt: FINISHED,
-        students: 3,
-        outcomes: [...outcomes],
-      }),
-    ]);
+  test('идентификатор, название, статус, старт, конец, разбивка домена и число отзывов потока', async () => {
+    const breakdown = breakdownOf({ total: 8, passed: 6, unfinished: 2 });
+    const world = new ProfileWorld()
+      .withMentoring([
+        mentoringRow(1, {
+          status: 'completed',
+          completedAt: FINISHED,
+          breakdown,
+        }),
+      ])
+      .withReviewsAbout(REVIEWS);
 
     const data = await dataOf(world);
 
-    expect(data.row).toStrictEqual({
+    expect((data as { row: unknown }).row).toStrictEqual({
+      streamId: streamIdOf(1),
       title: 'Поток 1',
       status: 'completed',
       startDate: STREAM_START,
       completedAt: FINISHED,
-      students: 3,
-      outcomes: [...outcomes],
+      breakdown,
+      reviews: 2,
     });
   });
 
   test('поток не завершён — конца нет', async () => {
-    const world = new ProfileWorld().withMentoring([
-      mentoringRow(1, { status: 'active' }),
-    ]);
+    const data = (await dataOf(
+      new ProfileWorld().withMentoring([mentoringRow(1, { status: 'active' })]),
+    )) as { row: object };
 
-    const data = await dataOf(world);
-
-    expect(Object.keys(data.row ?? {})).not.toContain('completedAt');
+    expect(Object.keys(data.row)).not.toContain('completedAt');
   });
+
+  test.each([
+    [0, 2],
+    [1, 1],
+    [2, 0],
+  ])(
+    'отзывы по потоку: карточка %p — %p (отбор по scopeId из одного чтения)',
+    async (page, reviews) => {
+      const data = await dataOf(
+        new ProfileWorld().withMentoring(rowsOf(3)).withReviewsAbout(REVIEWS),
+        page,
+      );
+
+      expect(data).toMatchObject({ row: { reviews } });
+    },
+  );
 });
 
 describe('окно «Менторство» — листание', () => {
   test('номер за концом — последний поток', async () => {
     const data = await dataOf(new ProfileWorld().withMentoring(rowsOf(3)), 7);
 
-    expect(data.row?.title).toBe('Поток 3');
-    expect(data.index).toBe(2);
+    expect(data).toMatchObject({ index: 2, row: { title: 'Поток 3' } });
   });
 
   test.each([
@@ -186,11 +295,8 @@ describe('окно «Менторство» — листание', () => {
     );
 
     expect(
-      screen
-        .view()
-        .actions.map((action) => action.name)
-        .filter((name) => name === 'prev' || name === 'next'),
-    ).toEqual([...shown]);
+      available(screen).filter((name) => name === 'prev' || name === 'next'),
+    ).toEqual([...shown].sort());
   });
 
   test.each([
@@ -213,45 +319,100 @@ describe('окно «Менторство» — листание', () => {
   );
 });
 
-describe('окно «Менторство» — отзывы о человеке как о менторе', () => {
-  test('считаются только отзывы студентов о менторе', async () => {
-    const world = new ProfileWorld()
-      .withMentoring(rowsOf(1))
-      .withReviewsAbout([
-        reviewOf(1, { direction: 'student_mentor' }),
-        reviewOf(2, { direction: 'mentor_student' }),
-        reviewOf(3, { direction: 'student_student' }),
-        reviewOf(4, { direction: 'student_mentor' }),
-      ]);
+describe('окно «Менторство» — действия карточки', () => {
+  const managed = (reviews = REVIEWS) =>
+    new ProfileWorld()
+      .withMentoring(rowsOf(3))
+      .withReviewsAbout(reviews)
+      .withStream({ title: 'Поток', startDate: STREAM_START, canManage: true });
 
-    const data = await dataOf(world);
+  test('«Отзывы» — только если по потоку есть отзывы; ведёт на отзывы ментора этого потока с первой карточки', async () => {
+    const withReviews = await open(managed().kit(), 1);
+    const without = await open(managed().kit(), 2);
 
-    expect(data.reviewsAsMentor).toBe(2);
+    expect(available(withReviews)).toContain('reviews');
+    expect(available(without)).not.toContain('reviews');
+    expect(
+      await withReviews.act({ action: 'reviews', revision: 1, trace }),
+    ).toEqual(
+      movedTo('profileReviews', {
+        userId: OWNER,
+        streamId: streamIdOf(2),
+        role: 'mentor',
+        page: 0,
+      }),
+    );
   });
 
-  test('отзывов как о менторе нет — поля нет', async () => {
-    const world = new ProfileWorld()
-      .withMentoring(rowsOf(1))
-      .withReviewsAbout([reviewOf(1, { direction: 'mentor_student' })]);
+  test('«Студенты» — только если читатель управляет потоком; ведёт на студентов этого потока', async () => {
+    const own = await open(managed().kit(), 1);
+    const foreign = await open(
+      managed()
+        .withStream({
+          title: 'Поток',
+          startDate: STREAM_START,
+          canManage: false,
+        })
+        .kit(),
+      1,
+    );
 
-    const data = await dataOf(world);
-
-    expect(Object.keys(data)).not.toContain('reviewsAsMentor');
+    expect(available(own)).toContain('students');
+    expect(available(foreign)).not.toContain('students');
+    expect(
+      await own.act({ action: 'students', revision: 1, trace }),
+    ).toMatchObject({
+      kind: 'moved',
+      address: {
+        screen: expect.stringMatching(/\/(studentCard|streamStudents)$/),
+        params: { streamId: streamIdOf(2) },
+      },
+    });
   });
 
-  test('отказ listReviewsAbout — окно открыто, поля нет, дефекта нет', async () => {
-    const kit = new ProfileWorld().withMentoring(rowsOf(1)).kit();
-    kit.ucs.answer(
-      ListReviewsAboutUcDef,
-      refuse(CoreErrors.SERVER_INTERNAL.make()),
+  test('«Поток» — на карточку потока; виден всегда, когда карточка есть', async () => {
+    const screen = await open(
+      new ProfileWorld().withMentoring(rowsOf(3)).kit(),
+      1,
     );
 
-    const screen = await open(kit);
-
-    expect(screen.view().status).toBe('ready');
-    expect(Object.keys(screen.view().data as Data)).not.toContain(
-      'reviewsAsMentor',
+    expect(available(screen)).toContain('stream');
+    expect(await screen.act({ action: 'stream', revision: 1, trace })).toEqual(
+      movedTo('streamCard', { streamId: streamIdOf(2) }),
     );
-    expect(kit.faults).toEqual([]);
+  });
+
+  test('потоков нет — ни «Отзывы», ни «Студенты», ни «Поток»', async () => {
+    const screen = await open(new ProfileWorld().kit());
+
+    for (const name of ['reviews', 'students', 'stream']) {
+      expect(available(screen)).not.toContain(name);
+    }
+  });
+});
+
+describe('окно «Менторство» — кнопки других окон', () => {
+  test('«Студенчество» и «Авторство» — когда у человека есть учёба и курсы', async () => {
+    const screen = await open(
+      new ProfileWorld()
+        .withMentoring(rowsOf(1))
+        .withStudy([studyRow(1)])
+        .withCourses(1)
+        .kit(),
+    );
+
+    expect(available(screen)).toEqual(
+      expect.arrayContaining(['study', 'authoring']),
+    );
+  });
+
+  test('учёбы и курсов нет — кнопок этих окон нет; своего окна «Менторство» среди них нет', async () => {
+    const screen = await open(
+      new ProfileWorld().withMentoring(rowsOf(1)).kit(),
+    );
+
+    expect(available(screen)).not.toContain('study');
+    expect(available(screen)).not.toContain('authoring');
+    expect(available(screen)).not.toContain('mentoring');
   });
 });

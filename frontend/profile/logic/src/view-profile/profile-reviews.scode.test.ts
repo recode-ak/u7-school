@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
   GetReviewOccasionsUcDef,
-  GetUserReviewStatsUcDef,
-  ListMyReviewsUcDef,
   ListReviewsAboutUcDef,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -24,25 +22,41 @@ import {
   VIEWER,
 } from '../profile-world.test-kit';
 
-// Код экрана «Отзывы»: свои отзывы (без `userId` или со своим) читаются
-// `listMyReviews`, чужие — `listReviewsAbout`; список новые сверху, как его
-// отдаёт домен. Показан один отзыв: номер больше последнего — последний.
-// Повод, потоки и имена читаются только для показанного отзыва. Счётчики
-// шапки (`getUserReviewStats`) и поток (`getStream`) декоративны, остальные
-// чтения — отказ экрана. Листание — `prev`/`next` на тот же экран с тем же
-// `userId`. Тексты и ряд листания — `profile-reviews.view.test.ts`.
+// Код экрана «Отзывы»: отзывы о человеке `userId` по потоку `streamId` и роли
+// `role` — всегда `listReviewsAbout` с этими тремя полями, для любого
+// читателя (свои и чужие — один путь); список новые сверху, как его отдаёт
+// домен. Показан один отзыв: номер больше последнего — последний. Повод,
+// потоки и имена читаются только для показанного отзыва. Поток (`getStream`)
+// декоративен, остальные чтения — отказ экрана. Листание — `prev`/`next` на
+// тот же экран с теми же `userId`, `streamId`, `role`. Тексты и ряд листания —
+// `profile-reviews.view.test.ts`.
 
 const trace = requestTrace('r-act');
 
 type Data = DataOf<typeof ProfileReviewsScreenDef>;
 
-type Params = { readonly userId?: string; readonly page: number };
+/** Поток, роль и человек адреса: отзывы студентов о менторе потока. */
+const STREAM = streamIdOf(1);
+
+type Params = {
+  readonly userId: string;
+  readonly streamId: string;
+  readonly role: 'student' | 'mentor';
+  readonly page: number;
+};
+
+const addressOf = (page: number, role: Params['role'] = 'mentor'): Params => ({
+  userId: OWNER,
+  streamId: STREAM,
+  role,
+  page,
+});
 
 /** Три отзыва о человеке в порядке домена: новые сверху. */
 const THREE = [reviewOf(3), reviewOf(2), reviewOf(1)];
 
 const worldOf = (reviews = THREE) =>
-  new ProfileWorld().withMyReviews(reviews).withReviewsAbout(reviews);
+  new ProfileWorld().withReviewsAbout(reviews);
 
 /** Открыть экран глазами `subject`: адрес — `params`. */
 const open = (kit: RuntimeKit, subject: string, params: Params) =>
@@ -51,10 +65,7 @@ const open = (kit: RuntimeKit, subject: string, params: Params) =>
     RuntimeKit.options(subjectContext(subject)),
   );
 
-const own = (kit: RuntimeKit, page = 0) => open(kit, OWNER, { page });
-
-const other = (kit: RuntimeKit, page = 0) =>
-  open(kit, VIEWER, { userId: OWNER, page });
+const other = (kit: RuntimeKit, page = 0) => open(kit, VIEWER, addressOf(page));
 
 const dataOf = (screen: ScreenInstance): Data => screen.view().data as Data;
 
@@ -68,35 +79,33 @@ const available = (screen: ScreenInstance) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
-describe('«Отзывы» — чьи отзывы', () => {
+describe('«Отзывы» — что читается', () => {
   test.each([
-    ['без userId', { page: 0 }],
-    ['userId — свой же', { userId: OWNER, page: 0 }],
+    ['читатель — сам человек', OWNER, 'mentor'],
+    ['читатель — другой', VIEWER, 'mentor'],
+    ['роль студента', VIEWER, 'student'],
   ] as const)(
-    '%s: свои — listMyReviews без фильтра, owner',
-    async (_title, params) => {
+    '%s: один listReviewsAbout по userId, потоку и роли',
+    async (_title, subject, role) => {
       const kit = worldOf().kit();
 
-      const screen = await open(kit, OWNER, params);
+      await open(kit, subject, addressOf(0, role));
 
-      expect(dataOf(screen).owner).toBe(true);
-      expect(callsOf(kit, ListMyReviewsUcDef.name).map((c) => c.input)).toEqual(
-        [{}],
-      );
-      expect(callsOf(kit, ListReviewsAboutUcDef.name)).toEqual([]);
+      expect(
+        callsOf(kit, ListReviewsAboutUcDef.name).map((c) => c.input),
+      ).toEqual([{ userId: OWNER, scopeId: STREAM, role }]);
     },
   );
 
-  test('чужие — listReviewsAbout по userId, не owner', async () => {
+  test('чтений «моих отзывов» и счётчиков человека нет, в данных нет owner и streams', async () => {
     const kit = worldOf().kit();
 
     const screen = await other(kit);
 
-    expect(dataOf(screen).owner).toBe(false);
-    expect(
-      callsOf(kit, ListReviewsAboutUcDef.name).map((c) => c.input),
-    ).toEqual([{ userId: OWNER }]);
-    expect(callsOf(kit, ListMyReviewsUcDef.name)).toEqual([]);
+    expect(kit.ucs.names()).not.toContain('listMyReviews');
+    expect(kit.ucs.names()).not.toContain('getUserReviewStats');
+    expect(Object.keys(dataOf(screen))).not.toContain('owner');
+    expect(Object.keys(dataOf(screen))).not.toContain('streams');
   });
 });
 
@@ -150,67 +159,21 @@ describe('«Отзывы» — показанный отзыв', () => {
 });
 
 describe('«Отзывы» — пусто', () => {
-  test.each([
-    ['свои', true],
-    ['чужие', false],
-  ] as const)(
-    '%s: отзыва нет, одно чтение списка, ни повода, ни имён, ни потока',
-    async (_title, isOwner) => {
-      const kit = worldOf([]).kit();
-
-      const screen = await (isOwner ? own(kit) : other(kit));
-
-      expect(screen.view().status).toBe('ready');
-      expect(dataOf(screen)).toMatchObject({
-        owner: isOwner,
-        index: 0,
-        total: 0,
-      });
-      expect(Object.keys(dataOf(screen))).not.toContain('review');
-      for (const uc of ['getReviewOccasions', 'getUsersByIds', 'getStream']) {
-        expect(callsOf(kit, uc)).toEqual([]);
-      }
-    },
-  );
-});
-
-describe('«Отзывы» — шапка и поток', () => {
-  test('счётчики человека: число потоков из getUserReviewStats по цели', async () => {
-    const kit = worldOf().withReviews(3, 2).kit();
-
-    const screen = await other(kit);
-
-    expect(dataOf(screen).streams).toBe(2);
-    expect(
-      callsOf(kit, GetUserReviewStatsUcDef.name).map((c) => c.input),
-    ).toEqual([{ userId: OWNER }]);
-  });
-
-  test('свои отзывы: счётчики — по субъекту', async () => {
-    const kit = worldOf().kit();
-
-    await own(kit);
-
-    expect(
-      callsOf(kit, GetUserReviewStatsUcDef.name).map((c) => c.input),
-    ).toEqual([{ userId: OWNER }]);
-  });
-
-  test('getUserReviewStats отказал — экран готов, потоков в шапке нет, дефекта нет', async () => {
-    const kit = worldOf().kit();
-    kit.ucs.answer(
-      GetUserReviewStatsUcDef,
-      refuse(CoreErrors.SERVER_INTERNAL.make()),
-    );
+  test('отзыва нет: одно чтение списка, ни повода, ни имён, ни потока', async () => {
+    const kit = worldOf([]).kit();
 
     const screen = await other(kit);
 
     expect(screen.view().status).toBe('ready');
-    expect(Object.keys(dataOf(screen))).not.toContain('streams');
-    expect(dataOf(screen).total).toBe(3);
-    expect(kit.faults).toEqual([]);
+    expect(dataOf(screen)).toMatchObject({ index: 0, total: 0 });
+    expect(Object.keys(dataOf(screen))).not.toContain('review');
+    for (const uc of ['getReviewOccasions', 'getUsersByIds', 'getStream']) {
+      expect(callsOf(kit, uc)).toEqual([]);
+    }
   });
+});
 
+describe('«Отзывы» — поток', () => {
   test('поток не найден — экран готов, карточка без названия потока и начала учёбы', async () => {
     const kit = worldOf([reviewOf(1)])
       .withStream(undefined)
@@ -230,15 +193,14 @@ describe('«Отзывы» — шапка и поток', () => {
 
 describe('«Отзывы» — отказ чтения', () => {
   test.each([
-    ['listMyReviews', ListMyReviewsUcDef, true],
-    ['listReviewsAbout', ListReviewsAboutUcDef, false],
-    ['getReviewOccasions', GetReviewOccasionsUcDef, true],
-    ['getUsersByIds', GetUsersByIdsUcDef, true],
-  ] as const)('отказ %s — отказ экрана', async (_name, def, isOwner) => {
+    ['listReviewsAbout', ListReviewsAboutUcDef],
+    ['getReviewOccasions', GetReviewOccasionsUcDef],
+    ['getUsersByIds', GetUsersByIdsUcDef],
+  ] as const)('отказ %s — отказ экрана', async (_name, def) => {
     const kit = worldOf().kit();
     kit.ucs.answer(def, refuse(CoreErrors.SERVER_INTERNAL.make()));
 
-    const screen = await (isOwner ? own(kit) : other(kit));
+    const screen = await other(kit);
 
     expect(screen.view()).toMatchObject({
       status: 'refused',
@@ -264,39 +226,29 @@ describe('«Отзывы» — листание', () => {
     ['next', 2],
     ['prev', 0],
   ] as const)(
-    'свои, вторая из трёх: «%s» — тот же экран на страницу %p, без userId',
-    async (action, page) => {
-      const screen = await own(worldOf().kit(), 1);
-
-      const outcome = await screen.act({ action, revision: 1, trace });
-
-      expect(outcome).toEqual(movedTo('profileReviews', { page }));
-    },
-  );
-
-  test.each([
-    ['next', 2],
-    ['prev', 0],
-  ] as const)(
-    'чужие, вторая из трёх: «%s» — на страницу %p с тем же userId',
+    'вторая из трёх: «%s» — на страницу %p с теми же userId, streamId и role',
     async (action, page) => {
       const screen = await other(worldOf().kit(), 1);
 
       const outcome = await screen.act({ action, revision: 1, trace });
 
-      expect(outcome).toEqual(
-        movedTo('profileReviews', { userId: OWNER, page }),
-      );
+      expect(outcome).toEqual(movedTo('profileReviews', addressOf(page)));
     },
   );
+
+  test('роль студента сохраняется при листании', async () => {
+    const screen = await open(worldOf().kit(), VIEWER, addressOf(1, 'student'));
+
+    const outcome = await screen.act({ action: 'next', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('profileReviews', addressOf(2, 'student')));
+  });
 
   test('номер больше последнего — «Пред.» листает от фактического номера', async () => {
     const screen = await other(worldOf().kit(), 7);
 
     const outcome = await screen.act({ action: 'prev', revision: 1, trace });
 
-    expect(outcome).toEqual(
-      movedTo('profileReviews', { userId: OWNER, page: 1 }),
-    );
+    expect(outcome).toEqual(movedTo('profileReviews', addressOf(1)));
   });
 });

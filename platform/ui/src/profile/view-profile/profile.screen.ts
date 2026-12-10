@@ -2,7 +2,6 @@ import {
   ListCoursesUcDef,
   ListModulesUcDef,
 } from '@u7-scl/domain/course/contract';
-import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
@@ -20,7 +19,6 @@ import { ParticipationVo } from '../shared/participation-data';
 import { PersonVo } from '../shared/person-data';
 import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
 import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
-import { ProfileReviewsScreenDef } from './profile-reviews.screen';
 import { ProfileStudyScreenDef } from './profile-study.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
@@ -44,7 +42,6 @@ const MARINA_CARD = {
   createdAt: REGISTERED,
   owner: true,
   participation: { student: 2, mentor: 1 },
-  reviewsReceived: 4,
   communityUrl: COMMUNITY,
 } as const;
 
@@ -54,7 +51,6 @@ const ASKAR_CARD = {
   createdAt: REGISTERED,
   owner: false,
   participation: { student: 1, author: { courses: 0, modules: 2 } },
-  reviewsReceived: 1,
   communityUrl: COMMUNITY,
 } as const;
 
@@ -66,7 +62,7 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: «Это твой профиль» или «Профиль пользователя», имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов и модулей написал (только то, что есть), число полученных отзывов. Владелец (без userId или со своим) видит «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы» и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку.',
+    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов и модулей написал (только то, что есть). Владелец (без userId или со своим) видит «Имя» и «Настройки»; чужой — без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
@@ -74,7 +70,6 @@ export const ProfileScreenDef = ScreenDef.define({
   reads: [
     GetUserUcDef,
     GetUserStudyUcDef,
-    GetUserReviewStatsUcDef,
     ListStreamsUcDef,
     ListCoursesUcDef,
     ListModulesUcDef,
@@ -87,10 +82,6 @@ export const ProfileScreenDef = ScreenDef.define({
       v.description('Профиль свой: смотрит сам человек'),
     ),
     participation: ParticipationVo,
-    reviewsReceived: v.pipe(
-      v.optional(F.int('Полученных отзывов')),
-      v.description('Сколько отзывов получил человек; чтение не удалось — нет'),
-    ),
     communityUrl: v.pipe(
       v.string(),
       v.description('Ссылка на группу сообщества школы — связь без ника'),
@@ -138,20 +129,6 @@ export const ProfileScreenDef = ScreenDef.define({
       hint: 'Что написал человек',
       to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
     },
-    myReviews: {
-      label: '📥 Отзывы мне',
-      description:
-        'Владелец открывает отзывы о себе (`listMyReviews`); видно, когда число отзывов известно, и при нуле.',
-      hint: 'Что обо мне пишут',
-      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
-    },
-    reviews: {
-      label: '📥 Отзывы',
-      description:
-        'Чужой открывает отзывы о человеке (`listReviewsAbout`); видно, когда число отзывов известно, и при нуле.',
-      hint: 'Что пишут об этом человеке',
-      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
-    },
   },
   exits: {
     renamed: {
@@ -162,7 +139,7 @@ export const ProfileScreenDef = ScreenDef.define({
   examples: {
     own: {
       label: 'Свой профиль',
-      description: 'Владелец: «Это твой профиль», «Имя» и «Настройки».',
+      description: 'Владелец: «Имя» и «Настройки».',
       params: {},
       data: MARINA_CARD,
     },
@@ -181,7 +158,6 @@ export const ProfileScreenDef = ScreenDef.define({
         createdAt: REGISTERED,
         owner: true,
         participation: {},
-        reviewsReceived: 0,
         communityUrl: COMMUNITY,
       },
     },
@@ -200,7 +176,7 @@ export const ProfileScreenDef = ScreenDef.define({
     },
     newcomer: {
       label: 'Новичок',
-      description: 'Участия нет; отзывы не прочитались — строк нет.',
+      description: 'Участия нет — сводки нет.',
       params: { userId: NEWBIE },
       data: {
         person: { uuid: NEWBIE, name: 'Дина Серикова', nick: 'dina_s' },
@@ -223,7 +199,6 @@ export const ProfileScreenDef = ScreenDef.define({
           mentor: 3,
           author: { courses: 1, modules: 4 },
         },
-        reviewsReceived: 12,
       },
     },
   },

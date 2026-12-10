@@ -12,3 +12,10 @@ export const RECIPIENT_ROLE: Record<ReviewDirection, ReviewRole> = {
   mentor_student: 'student',
   student_mentor: 'mentor',
 };
+
+/** Единственное место отображения направления в роль автора. */
+export const AUTHOR_ROLE: Record<ReviewDirection, ReviewRole> = {
+  student_student: 'student',
+  mentor_student: 'mentor',
+  student_mentor: 'student',
+};

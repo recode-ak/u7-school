@@ -4,17 +4,12 @@ import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ContactLinks } from '../shared/contact-links';
 import { ParticipationText } from '../shared/participation-text';
 
-/** Первая строка своей карточки. */
-const OWN_TITLE = 'Это твой профиль';
-/** Первая строка чужой карточки, следом — имя. */
-const OTHER_TITLE = 'Профиль пользователя';
-
 /**
  * Карточка профиля в беседе: чей профиль, имя (временное — как есть), ник,
- * дата в школе, сводка участия (`ParticipationText`) и отзывы; пустые строки
- * скрыты. Строки одинаковы для владельца и чужого, кроме первой; чужому —
+ * дата в школе и сводка участия (`ParticipationText`); пустые строки скрыты.
+ * Строки одинаковы для владельца и чужого; чужому —
  * связь (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы). Кнопки
- * рядами: правки рядом, окна рядом, «Отзывы» отдельно. Дата — по зоне места
+ * рядами: правки рядом, окна рядом. Дата — по зоне места
  * беседы.
  *
  * @see ./profile.view.test.ts
@@ -25,10 +20,7 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     const contact = ContactLinks.of(data.person, data.communityUrl);
     const zone = LocalZone.of(context.timeZone);
 
-    const text = new TextBuilder()
-      .text(data.owner ? OWN_TITLE : OTHER_TITLE)
-      .line()
-      .bold(`👤 ${data.person.name}`);
+    const text = new TextBuilder().bold(`👤 ${data.person.name}`);
 
     text.paragraph();
     if (contact.hasNick) {
@@ -42,13 +34,6 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
       else text.line();
       text.text(line);
     });
-
-    if (data.reviewsReceived !== undefined) {
-      text
-        .paragraph()
-        .bold('📥 Отзывов получено:')
-        .text(` ${data.reviewsReceived}`);
-    }
 
     const options = ViewRows.of(kit.options)
       .join('me', ['rename', 'settings'])

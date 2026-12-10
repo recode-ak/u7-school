@@ -1,8 +1,9 @@
-import type {
-  RecipientReviewsGroup,
-  ReviewDirection,
-  ReviewOccasions,
-  ReviewSnapshot,
+import {
+  AUTHOR_ROLE,
+  RECIPIENT_ROLE,
+  type RecipientReviewsGroup,
+  type ReviewOccasions,
+  type ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
 import type { GetStreamMembersUcDef } from '@u7-scl/domain/stream/contract';
 import type { ReviewCard, ReviewPersonStatus } from '@u7-scl/ui';
@@ -25,15 +26,6 @@ export type OccasionStream = {
 export type PlacedReview = {
   readonly recipientId: string;
   readonly review: ReviewSnapshot;
-};
-
-/** Роли «кто о ком» из направления отзыва. */
-const SIDES: Readonly<
-  Record<ReviewDirection, { readonly recipient: Side; readonly author: Side }>
-> = {
-  student_mentor: { recipient: 'mentor', author: 'student' },
-  mentor_student: { recipient: 'student', author: 'mentor' },
-  student_student: { recipient: 'student', author: 'student' },
 };
 
 /** Статус студента в потоке → статус участника на карточке. */
@@ -99,7 +91,7 @@ export class ReviewCardOf {
   /** Адресат — одногруппник: его статус берётся из состава потока. */
   get needsMembers(): boolean {
     return (
-      SIDES[this.placed.review.direction].recipient === 'student' &&
+      RECIPIENT_ROLE[this.placed.review.direction] === 'student' &&
       this.placed.recipientId !== this.occasion?.subjectId
     );
   }
@@ -120,7 +112,8 @@ export class ReviewCardOf {
     stream?: OccasionStream,
   ): ReviewCard {
     const { review, recipientId } = this.placed;
-    const sides = SIDES[review.direction];
+    const author = AUTHOR_ROLE[review.direction];
+    const recipient = RECIPIENT_ROLE[review.direction];
     return {
       ...(this.occasion === undefined
         ? {}
@@ -128,15 +121,13 @@ export class ReviewCardOf {
       writtenAt: review.createdAt,
       author: ReviewCardOf.person(
         names.get(review.authorId),
-        sides.author,
-        sides.author === 'student' ? review.authorOutcome : undefined,
+        author,
+        author === 'student' ? review.authorOutcome : undefined,
       ),
       recipient: ReviewCardOf.person(
         names.get(recipientId),
-        sides.recipient,
-        sides.recipient === 'student'
-          ? this.recipientStatus(members)
-          : undefined,
+        recipient,
+        recipient === 'student' ? this.recipientStatus(members) : undefined,
       ),
       text: review.text,
     };

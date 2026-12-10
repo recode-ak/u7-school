@@ -159,7 +159,6 @@ export type {
   StudentGroupKey,
 } from './student-group.types';
 export type {
-  OutcomeCount,
   UserMentoring,
   UserMentoringRow,
   UserMentoringSummary,

@@ -11,6 +11,7 @@ export { ProfilePerson } from './profile-person';
 export { ProgramTitle } from './program-title';
 export { ProgressBar } from './progress-bar';
 export { ROW_LABEL_LIMIT, RowLabel } from './row-label';
+export { StreamBreakdownLines } from './stream-breakdown-lines';
 export { StreamStatusMarks, type StreamStatusName } from './stream-status';
 export { StudyDuration } from './study-duration';
 export { StudyRecordStates } from './study-record-states';

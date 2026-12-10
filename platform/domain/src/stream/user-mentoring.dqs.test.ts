@@ -10,10 +10,10 @@ import type { StudentState } from './student/student.state';
 import { UserMentoringDqs } from './user-mentoring.dqs';
 
 // Сводка человека «Менторство»: по потокам ментора и участникам этих
-// потоков. Исход участия — `StudentAr.studyOutcome` (student.ar.test.ts), выбор
-// записи человека в потоке — `OwnStudentDqs.inStream` (own-student.dqs.test.ts);
-// здесь — раскладка по корзинам «статус + причина», счёт людей и `breakdown`
-// (единый словарь исходов — как у шапки «Студентов»; считает `StreamProgressDqs`).
+// потоков. Выбор записи человека в потоке — `OwnStudentDqs.inStream`
+// (own-student.dqs.test.ts); здесь — строка потока, счёт людей и `breakdown`
+// (единый словарь исходов — как у шапки «Студентов»; считает `StreamProgressDqs`,
+// инвариант сумм — stream-progress-summary.test.ts).
 
 const SECOND_STREAM = testUuid(2, '22222222');
 const UNKNOWN_STREAM = testUuid(9, '22222222');
@@ -60,7 +60,7 @@ const build = (streams: readonly StreamAr[], students: readonly StudentAr[]) =>
   new UserMentoringDqs(streams, students).build(AT);
 
 describe('UserMentoringDqs.build — строка потока', () => {
-  it('поток как есть: название, статус, старт, завершение; число людей и корзины исходов', () => {
+  it('поток как есть: название, статус, старт, завершение, breakdown', () => {
     const completedStream = stream({
       status: 'completed',
       completedAt: T0 + 30 * DAY,
@@ -77,11 +77,6 @@ describe('UserMentoringDqs.build — строка потока', () => {
       status: 'completed',
       startDate: completedStream.view().startDate,
       completedAt: T0 + 30 * DAY,
-      students: 2,
-      outcomes: [
-        { status: 'advanced', count: 1 },
-        { status: 'unfinished', count: 1 },
-      ],
       breakdown: {
         total: 2,
         studying: 0,
@@ -114,7 +109,7 @@ describe('UserMentoringDqs.build — строка потока', () => {
     ).toEqual(new StreamProgressDqs(second, [foreign]).build(AT).summary);
   });
 
-  it('несколько потоков: у каждого свои участники и корзины', () => {
+  it('несколько потоков: у каждого свой breakdown', () => {
     const second = stream({ uuid: SECOND_STREAM, title: 'Поток JS-2' });
 
     const result = build(
@@ -131,13 +126,10 @@ describe('UserMentoringDqs.build — строка потока', () => {
     const rowOf = (streamId: string) =>
       result.streams.find((row) => row.streamId === streamId);
 
-    expect(rowOf(STREAM)).toMatchObject({
-      students: 2,
-      outcomes: [{ status: 'active', count: 2 }],
-    });
-    expect(rowOf(SECOND_STREAM)).toMatchObject({
-      students: 1,
-      outcomes: [{ status: 'abandoned', cause: 'inactivity', count: 1 }],
+    expect(rowOf(STREAM)?.breakdown).toMatchObject({ total: 2, studying: 2 });
+    expect(rowOf(SECOND_STREAM)?.breakdown).toMatchObject({
+      total: 1,
+      left: 1,
     });
   });
 
@@ -159,7 +151,7 @@ describe('UserMentoringDqs.build — строка потока', () => {
     expect(ids).toEqual([newest.uuid, middle.uuid, oldest.uuid]);
   });
 
-  it('поток без участников — строка с students: 0 и пустыми корзинами; summary есть (people: 0)', () => {
+  it('поток без участников — нулевой breakdown; summary есть (people: 0)', () => {
     const result = build([stream()], []);
 
     expect(result.streams).toStrictEqual([
@@ -168,14 +160,11 @@ describe('UserMentoringDqs.build — строка потока', () => {
         title: 'Поток JS-1',
         status: 'active',
         startDate: stream().view().startDate,
-        students: 0,
-        outcomes: [],
         breakdown: ZERO,
       },
     ]);
     expect(result.summary).toStrictEqual({
       people: 0,
-      outcomes: [],
       breakdown: ZERO,
     });
   });
@@ -186,40 +175,11 @@ describe('UserMentoringDqs.build — строка потока', () => {
       [record(1, 'active'), record(2, 'active', { streamId: UNKNOWN_STREAM })],
     ).streams;
 
-    expect(row?.students).toBe(1);
+    expect(row?.breakdown?.total).toBe(1);
   });
 });
 
-describe('UserMentoringDqs.build — корзины исходов «статус + причина»', () => {
-  it('порядок корзин: статусы участника, у ушедших — без причины (старая запись), добровольно, снят ментором, за бездействие', () => {
-    const result = build(
-      [stream()],
-      [
-        record(9, 'abandoned'),
-        record(1, 'unfinished'),
-        record(2, 'abandoned', left('inactivity')),
-        record(3, 'advanced'),
-        record(4, 'abandoned', left('by_mentor')),
-        record(5, 'not_advanced'),
-        record(6, 'active'),
-        record(7, 'abandoned', left('voluntary')),
-        record(8, 'enrolled'),
-      ],
-    );
-
-    expect(result.streams[0]?.outcomes).toStrictEqual([
-      { status: 'enrolled', count: 1 },
-      { status: 'active', count: 1 },
-      { status: 'abandoned', count: 1 },
-      { status: 'abandoned', cause: 'voluntary', count: 1 },
-      { status: 'abandoned', cause: 'by_mentor', count: 1 },
-      { status: 'abandoned', cause: 'inactivity', count: 1 },
-      { status: 'advanced', count: 1 },
-      { status: 'not_advanced', count: 1 },
-      { status: 'unfinished', count: 1 },
-    ]);
-  });
-
+describe('UserMentoringDqs.build — участники и счёт людей', () => {
   it('заявки и отклонённые не участники: ни в счёте людей, ни в корзинах', () => {
     const result = build(
       [stream()],
@@ -230,10 +190,6 @@ describe('UserMentoringDqs.build — корзины исходов «стату�
       ],
     );
 
-    expect(result.streams[0]).toMatchObject({
-      students: 1,
-      outcomes: [{ status: 'active', count: 1 }],
-    });
     expect(result.summary?.people).toBe(1);
     expect(JSON.stringify(result)).not.toContain('ПРИЧИНА-ОТКАЗА');
   });
@@ -247,13 +203,7 @@ describe('UserMentoringDqs.build — корзины исходов «стату�
       ],
     );
 
-    expect(result.streams[0]).toMatchObject({
-      students: 1,
-      outcomes: [{ status: 'active', count: 1 }],
-    });
-    expect(result.summary?.outcomes).toStrictEqual([
-      { status: 'active', count: 1 },
-    ]);
+    expect(result.summary?.people).toBe(1);
   });
 
   it.each(['requested', 'declined'] as const)(
@@ -267,10 +217,6 @@ describe('UserMentoringDqs.build — корзины исходов «стату�
         ],
       );
 
-      expect(result.streams[0]).toMatchObject({
-        students: 1,
-        outcomes: [{ status: 'advanced', count: 1 }],
-      });
       expect(result.summary?.people).toBe(1);
     },
   );
@@ -282,7 +228,7 @@ describe('UserMentoringDqs.build — итоги summary', () => {
     expect(build([], [record(1, 'active')])).toStrictEqual({ streams: [] });
   });
 
-  it('people — различные люди по всем потокам; outcomes — суммы по участиям', () => {
+  it('people — различные люди по всем потокам; breakdown — сумма по участиям', () => {
     const second = stream({ uuid: SECOND_STREAM });
 
     const result = build(
@@ -296,10 +242,6 @@ describe('UserMentoringDqs.build — итоги summary', () => {
 
     expect(result.summary).toStrictEqual({
       people: 2,
-      outcomes: [
-        { status: 'active', count: 2 },
-        { status: 'advanced', count: 1 },
-      ],
       breakdown: {
         total: 3,
         studying: 2,

@@ -1,6 +1,7 @@
-import type {
-  ReviewDirection,
-  ReviewOccasions,
+import {
+  AUTHOR_ROLE,
+  RECIPIENT_ROLE,
+  type ReviewOccasions,
 } from '@u7-scl/domain/peer-review/contract';
 import type { ReviewCard } from '@u7-scl/ui';
 import type {
@@ -9,7 +10,6 @@ import type {
 } from './profile-review-card.types';
 
 type Occasion = ReviewOccasions['occasions'][number];
-type Side = ReviewCard['author']['role'];
 
 /**
  * Карточка отзыва профиля: собирает общую `ReviewCard` из снимка отзыва,
@@ -21,14 +21,6 @@ type Side = ReviewCard['author']['role'];
  * @see ./profile-review-card.test.ts
  */
 export class ProfileReviewCard {
-  private static readonly SIDES: Readonly<
-    Record<ReviewDirection, { author: Side; recipient: Side }>
-  > = {
-    student_mentor: { author: 'student', recipient: 'mentor' },
-    mentor_student: { author: 'mentor', recipient: 'student' },
-    student_student: { author: 'student', recipient: 'student' },
-  };
-
   /** Люди, чьи имена нужны карточке: автор, адресат и ментор повода, без повторов. */
   readonly people: string[];
 
@@ -58,11 +50,12 @@ export class ProfileReviewCard {
     stream?: ProfileReviewStream,
   ): ReviewCard {
     const { review, recipientId } = this.input;
-    const sides = ProfileReviewCard.SIDES[review.direction];
+    const authorRole = AUTHOR_ROLE[review.direction];
+    const recipientRole = RECIPIENT_ROLE[review.direction];
     const authorName = names.get(review.authorId);
     const recipientName = names.get(recipientId);
     const recipientStatus =
-      sides.recipient === 'student' &&
+      recipientRole === 'student' &&
       this.occasion !== undefined &&
       this.occasion.subjectId === recipientId
         ? this.occasion.subjectOutcome
@@ -74,14 +67,14 @@ export class ProfileReviewCard {
       writtenAt: review.createdAt,
       author: {
         ...(authorName === undefined ? {} : { name: authorName }),
-        role: sides.author,
-        ...(sides.author === 'student' && review.authorOutcome !== undefined
+        role: authorRole,
+        ...(authorRole === 'student' && review.authorOutcome !== undefined
           ? { status: review.authorOutcome }
           : {}),
       },
       recipient: {
         ...(recipientName === undefined ? {} : { name: recipientName }),
-        role: sides.recipient,
+        role: recipientRole,
         ...(recipientStatus === undefined ? {} : { status: recipientStatus }),
       },
       text: review.text,

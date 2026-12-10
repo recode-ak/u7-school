@@ -4,8 +4,9 @@
  */
 export { PeerReviewModuleDef } from './peer-review.module';
 /** Кто: описание UI, ввод отзыва. Зачем: пределы поля и тексты. */
-/** Кто: экраны отзывов. Зачем: роль адресата по направлению — одно место. */
+/** Кто: экраны отзывов. Зачем: роли автора и адресата по направлению — одно место. */
 export {
+  AUTHOR_ROLE,
   RECIPIENT_ROLE,
   REVIEW_TEXT_MAX_LENGTH,
   REVIEW_TEXT_MIN_LENGTH,
@@ -22,23 +23,11 @@ export type {
   ReviewFilter,
   ReviewSnapshot,
   ReviewsAboutFilter,
-  UserReviewStats,
 } from './review/review.types';
-export { UserReviewStatsSchema } from './review/review.types';
 /** Кто: stories бота. Зачем: написать или перезаписать отзыв. */
 export { CreateReviewUcDef } from './review/uc/create-review.uc';
 /** Кто: stories бота. Зачем: мой отзыв адресату. */
 export { GetMyReviewUcDef, type MyReview } from './review/uc/get-my-review.uc';
-/** Кто: модуль «Мой профиль». Зачем: счётчики отзывов о человеке. */
-export {
-  GetUserReviewStatsUcDef,
-  type UserReviewStatsView,
-} from './review/uc/get-user-review-stats.uc';
-/** Кто: stories бота. Зачем: «Отзывы мне». */
-export {
-  ListMyReviewsUcDef,
-  type MyReviewsProjection,
-} from './review/uc/list-my-reviews.uc';
 /** Кто: модуль «Мой профиль». Зачем: отзывы о человеке по всем потокам. */
 export {
   ListReviewsAboutUcDef,

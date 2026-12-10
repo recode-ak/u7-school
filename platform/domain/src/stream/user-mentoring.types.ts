@@ -2,24 +2,6 @@ import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { StreamState } from './stream/stream.state';
 import { StreamProgressSummaryVo } from './stream-progress.types';
-import { StudyOutcomeVo } from './student/study-outcome.types';
-
-/** Корзина исходов: участников с одним исходом «статус + причина». */
-export const OutcomeCountVo = v.pipe(
-  v.object({
-    ...StudyOutcomeVo.entries,
-    count: F.int('Участников с этим исходом'),
-  }),
-  v.description('Число участников с одним исходом'),
-);
-export type OutcomeCount = v.InferOutput<typeof OutcomeCountVo>;
-
-const OutcomeCountsVo = v.pipe(
-  v.array(OutcomeCountVo),
-  v.description(
-    'Исходы участников: статусы по порядку участника (зачислен, учится, ушёл, пройден; пройден, но не освоен; не пройден), у ушедших — без причины, сам, снят ментором, за бездействие; нулевые не отдаются',
-  ),
-);
 
 /** Строка сводки «Менторство»: поток, который человек ведёт или вёл. */
 export const UserMentoringRowVo = v.pipe(
@@ -32,18 +14,14 @@ export const UserMentoringRowVo = v.pipe(
       v.optional(F.timestamp('завершения потока')),
       v.description('Завершение потока; не завершён — нет'),
     ),
-    students: F.int(
-      'Участников потока: людей, у человека с повтором — одна самая новая запись-участник',
-    ),
-    outcomes: OutcomeCountsVo,
     breakdown: v.pipe(
-      v.optional(StreamProgressSummaryVo),
+      StreamProgressSummaryVo,
       v.description(
-        'Разбивка исходов как у `getStreamProgress`: тот же блок, что в шапке «Студентов» потока.',
+        'Студенты потока: число и исходы так же, как у `getStreamProgress` — тот же блок, что в шапке «Студентов»; `total` — «Студентов» потока',
       ),
     ),
   }),
-  v.description('Поток ментора с исходами участников'),
+  v.description('Поток ментора с разбивкой его студентов'),
 );
 export type UserMentoringRow = v.InferOutput<typeof UserMentoringRowVo>;
 
@@ -51,11 +29,10 @@ export type UserMentoringRow = v.InferOutput<typeof UserMentoringRowVo>;
 export const UserMentoringSummaryVo = v.pipe(
   v.object({
     people: F.int('Различных людей среди участников всех потоков'),
-    outcomes: OutcomeCountsVo,
     breakdown: v.pipe(
-      v.optional(StreamProgressSummaryVo),
+      StreamProgressSummaryVo,
       v.description(
-        'Сумма разбивок потоков: человек в двух потоках — в каждом',
+        'Сумма разбивок потоков: человек в двух потоках — в каждом; `total` — «Студентов за все потоки»',
       ),
     ),
   }),

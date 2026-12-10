@@ -431,6 +431,7 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [ProfileStudyScreenDef, 'empty'],
   [ProfileStudyScreenDef, 'switches'],
   [ProfileMentoringScreenDef, 'first'],
+  [ProfileMentoringScreenDef, 'managed'],
   [ProfileMentoringScreenDef, 'finished'],
   [ProfileMentoringScreenDef, 'single'],
   [ProfileMentoringScreenDef, 'empty'],
@@ -438,10 +439,9 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [ProfileAuthoringScreenDef, 'module'],
   [ProfileAuthoringScreenDef, 'noStreams'],
   [ProfileAuthoringScreenDef, 'empty'],
-  [ProfileReviewsScreenDef, 'ownSingle'],
-  [ProfileReviewsScreenDef, 'otherMiddle'],
-  [ProfileReviewsScreenDef, 'ownEmpty'],
-  [ProfileReviewsScreenDef, 'otherEmpty'],
+  [ProfileReviewsScreenDef, 'single'],
+  [ProfileReviewsScreenDef, 'middle'],
+  [ProfileReviewsScreenDef, 'empty'],
 ];
 
 const NOTIFICATION_CASES: readonly [AnyNotificationDef, string][] = [

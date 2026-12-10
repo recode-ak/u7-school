@@ -1,4 +1,9 @@
-import { OpenSchoolUiSetDef, ProfileUiModuleDef } from '@u7-scl/ui';
+import { ForeignCodes } from '@u7-scl/fe-app/testing';
+import {
+  OpenSchoolUiSetDef,
+  ProfileUiModuleDef,
+  StreamsUiModuleDef,
+} from '@u7-scl/ui';
 import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
 import { ProfileCodes } from './profile-codes';
 
@@ -7,8 +12,9 @@ export const COMMUNITY_URL = 'https://t.me/+communityInvite';
 
 /**
  * Набор `profile` под именем и приложением полного набора: тесты кода экрана
- * не зависят от прочих модулей (UI-06). Экраны профиля ведут только друг к
- * другу, чужих модулей в наборе нет.
+ * не зависят от прочих модулей (UI-06). Экраны профиля ведут друг к другу и
+ * в `streams` (поток, студенты потока): код `streams` в тесте не открывается,
+ * адрес перехода — открывается.
  */
 export class ProfileTestSet {
   private static readonly SET = UiSetDef.define({
@@ -16,15 +22,16 @@ export class ProfileTestSet {
     label: 'UI платформы',
     description: 'Набор профиля для тестов кода профиля.',
     app: OpenSchoolUiSetDef.app,
-    modules: [ProfileUiModuleDef],
+    modules: [ProfileUiModuleDef, StreamsUiModuleDef],
   });
 
   private constructor() {}
 
-  /** Реестр кода набора: настоящий код профиля с данными сборки теста. */
+  /** Реестр кода набора: настоящий код профиля с данными сборки теста, пустой — для `streams`. */
   static codes(): AppCodeLoaders {
     return AppCodeLoaders.ofSet(ProfileTestSet.SET, [
       ProfileCodes.of({ communityUrl: COMMUNITY_URL }),
+      ForeignCodes.of(StreamsUiModuleDef),
     ]);
   }
 }

@@ -1,7 +1,6 @@
 import type { StreamView } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { StudyOutcomeVo } from './study-data';
 
 /** Статусы потока — значения домена в порядке жизни потока. */
 export const MENTORING_STATUSES = [
@@ -17,17 +16,26 @@ const StreamStatusVo = v.pipe(
   v.description('Статус потока как есть'),
 );
 
-/** Корзина исходов: участников с одним исходом «статус + причина». */
-export const OutcomeBucketVo = v.object({
-  ...StudyOutcomeVo.entries,
-  count: F.int('Участников с этим исходом'),
-});
+/** Разбивка студентов потока: те же числа, что в шапке «Студентов». */
+export const BreakdownVo = v.pipe(
+  v.object({
+    total: F.int('Студентов'),
+    studying: F.int('Учатся, включая ждущих итога'),
+    left: F.int('Выбыли'),
+    passed: F.int('Модуль пройден'),
+    notMastered: F.int('Модуль пройден, но не освоен'),
+    unfinished: F.int('Модуль не пройден'),
+    awaitingOutcome: F.int('Программа пройдена, ждут итога'),
+  }),
+  v.description('Студенты по положению; `total` — их число'),
+);
 
-/** Корзина исходов участников. */
-export type OutcomeBucketVo = v.InferOutput<typeof OutcomeBucketVo>;
+/** Разбивка студентов. */
+export type BreakdownVo = v.InferOutput<typeof BreakdownVo>;
 
-/** Поток ментора: даты, число участников и корзины их исходов. */
+/** Поток ментора: идентификатор, даты, разбивка студентов и число отзывов. */
 export const MentoringRowVo = v.object({
+  streamId: F.uuid('потока'),
   title: v.pipe(v.string(), v.description('Название потока')),
   status: StreamStatusVo,
   startDate: F.timestamp('начала потока'),
@@ -35,12 +43,25 @@ export const MentoringRowVo = v.object({
     v.optional(F.timestamp('завершения потока')),
     v.description('Завершение потока; не завершён — нет'),
   ),
-  students: F.int('Участников потока'),
-  outcomes: v.pipe(
-    v.array(OutcomeBucketVo),
-    v.description('Исходы участников; нулевые не отдаются'),
-  ),
+  breakdown: BreakdownVo,
+  reviews: F.int('Отзывов студентов о человеке как о менторе в этом потоке'),
 });
 
 /** Поток ментора — карточка окна «Менторство». */
 export type MentoringRowVo = v.InferOutput<typeof MentoringRowVo>;
+
+/** Итоги менторства по всем потокам — на каждой карточке. */
+export const MentoringSummaryVo = v.object({
+  active: F.int('Потоков, которые идут сейчас'),
+  breakdown: v.pipe(
+    BreakdownVo,
+    v.description('Сумма разбивок потоков; `total` — студентов за все потоки'),
+  ),
+  reviewsAsMentor: v.pipe(
+    v.optional(F.int('Отзывов студентов о человеке как о менторе')),
+    v.description('Число отзывов о нём как о менторе; нет — поля нет'),
+  ),
+});
+
+/** Итоги менторства. */
+export type MentoringSummaryVo = v.InferOutput<typeof MentoringSummaryVo>;

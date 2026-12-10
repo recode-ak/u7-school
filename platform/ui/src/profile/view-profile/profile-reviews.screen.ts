@@ -1,8 +1,7 @@
 import {
   GetReviewOccasionsUcDef,
-  GetUserReviewStatsUcDef,
-  ListMyReviewsUcDef,
   ListReviewsAboutUcDef,
+  ReviewRoleSchema,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -12,6 +11,7 @@ import * as v from 'valibot';
 import { ReviewCard } from '../../peer-review/shared/review-card';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
+const STREAM = 'c0a1b2c3-9999-4a5b-8c6d-7e8f90a1b399';
 
 /** Старт потока примеров: 01.09.2026. */
 const STARTED = Date.UTC(2026, 8, 1, 4, 0);
@@ -43,12 +43,12 @@ export const ProfileReviewsScreenDef = ScreenDef.define({
   name: 'profileReviews',
   label: '📥 Отзывы',
   description:
-    'Отзывы о человеке по одному, новые сверху: свои (адрес без userId или со своим) — `listMyReviews`, чужие — `listReviewsAbout`. Шапка: сколько отзывов и из скольких потоков; повод, поток, ментор и имена — для показанной карточки. Читаются обязательно список, повод и имена; число потоков (`getUserReviewStats`) и поток (`getStream`) декоративны — без них шапка и карточка короче.',
+    'Отзывы о человеке в одном потоке по роли адресата («как о студенте» или «как о менторе»), по одному, новые сверху: всегда `listReviewsAbout` с `userId`, потоком и ролью — для своих и чужих один путь. Шапка: сколько отзывов; повод, поток, ментор и имена — для показанной карточки. Читаются обязательно список, повод и имена; поток (`getStream`) декоративен — без него карточка короче.',
   hint: 'Что пишут о человеке студенты и менторы',
   params: v.strictObject({
-    userId: v.optional(
-      F.uuid('человека, чьи отзывы показаны; нет — свои отзывы'),
-    ),
+    userId: F.uuid('человека, чьи отзывы показаны'),
+    streamId: F.uuid('потока, в котором написаны отзывы'),
+    role: ReviewRoleSchema,
     page: v.pipe(
       v.number(),
       v.integer(),
@@ -57,18 +57,12 @@ export const ProfileReviewsScreenDef = ScreenDef.define({
     ),
   }),
   reads: [
-    ListMyReviewsUcDef,
     ListReviewsAboutUcDef,
-    GetUserReviewStatsUcDef,
     GetReviewOccasionsUcDef,
     GetStreamUcDef,
     GetUsersByIdsUcDef,
   ],
   data: v.object({
-    owner: v.pipe(
-      v.boolean(),
-      v.description('Отзывы свои: смотрит сам человек'),
-    ),
     review: v.optional(ReviewCard),
     index: v.pipe(
       v.number(),
@@ -80,40 +74,35 @@ export const ProfileReviewsScreenDef = ScreenDef.define({
       v.number(),
       v.integer(),
       v.minValue(0),
-      v.description('Число отзывов о человеке'),
-    ),
-    streams: v.pipe(
-      v.optional(F.int('Потоков с отзывами')),
-      v.description('Из скольких потоков отзывы; чтение не удалось — нет'),
+      v.description('Число отзывов о человеке в этом потоке и роли'),
     ),
   }),
   actions: {
     prev: {
       label: '◀️ Пред.',
-      description: 'Предыдущий отзыв того же человека.',
+      description: 'Предыдущий отзыв: тот же человек, поток и роль.',
       hint: 'Вернуться к более новому отзыву',
       to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
     },
     next: {
       label: 'След. ▶️',
-      description: 'Следующий отзыв того же человека.',
+      description: 'Следующий отзыв: тот же человек, поток и роль.',
       hint: 'Показать более ранний отзыв',
       to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
     },
   },
   examples: {
-    ownSingle: {
-      label: 'Свой единственный',
-      description: 'Один отзыв о тебе: без индикатора и листания.',
-      params: { page: 0 },
-      data: { owner: true, review: CARD, index: 0, total: 1, streams: 1 },
+    single: {
+      label: 'Единственный',
+      description: 'Один отзыв: без индикатора и листания.',
+      params: { userId: MARINA, streamId: STREAM, role: 'mentor', page: 0 },
+      data: { review: CARD, index: 0, total: 1 },
     },
-    otherMiddle: {
-      label: 'Чужие, вторая из трёх',
-      description: 'Средняя карточка: листание в обе стороны, число потоков.',
-      params: { userId: MARINA, page: 1 },
+    middle: {
+      label: 'Вторая из трёх',
+      description: 'Средняя карточка: листание в обе стороны.',
+      params: { userId: MARINA, streamId: STREAM, role: 'mentor', page: 1 },
       data: {
-        owner: false,
         review: {
           ...CARD,
           author: { ...CARD.author, status: 'completed_not_passed' },
@@ -122,20 +111,14 @@ export const ProfileReviewsScreenDef = ScreenDef.define({
         },
         index: 1,
         total: 3,
-        streams: 2,
       },
     },
-    ownEmpty: {
-      label: 'Свои, отзывов нет',
-      description: 'О тебе ещё не писали.',
-      params: { page: 0 },
-      data: { owner: true, index: 0, total: 0 },
-    },
-    otherEmpty: {
-      label: 'Чужие, отзывов нет',
-      description: 'Об этом человеке ещё не писали; нейтральная фраза.',
-      params: { userId: MARINA, page: 0 },
-      data: { owner: false, index: 0, total: 0 },
+    empty: {
+      label: 'Отзывов нет',
+      description:
+        'Об этом человеке в потоке ещё не писали; нейтральная фраза.',
+      params: { userId: MARINA, streamId: STREAM, role: 'student', page: 0 },
+      data: { index: 0, total: 0 },
     },
   },
 });

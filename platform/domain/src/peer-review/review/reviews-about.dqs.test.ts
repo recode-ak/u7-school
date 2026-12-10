@@ -150,19 +150,3 @@ describe('ReviewsAboutDqs.snapshots: фильтры', () => {
     expect(dqs.snapshots({})).toHaveLength(2);
   });
 });
-
-describe('ReviewsAboutDqs.stats', () => {
-  test('streams — различные потоки: два отзыва одного потока считаются за один', () => {
-    const stats = new ReviewsAboutDqs([
-      review(U(1), { scopeId: SCOPE_A }),
-      review(U(2), {
-        scopeId: SCOPE_A,
-        direction: 'mentor_student',
-        authorId: MENTOR,
-        authorOutcome: undefined,
-      }),
-      review(U(3), { scopeId: SCOPE_B }),
-    ]).stats();
-    expect(stats).toEqual({ received: 3, streams: 2 });
-  });
-});

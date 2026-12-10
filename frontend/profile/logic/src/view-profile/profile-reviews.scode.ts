@@ -1,7 +1,5 @@
 import {
   GetReviewOccasionsUcDef,
-  GetUserReviewStatsUcDef,
-  ListMyReviewsUcDef,
   ListReviewsAboutUcDef,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
@@ -14,7 +12,6 @@ import {
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
-  type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
 import type { ProfileSubject } from '../profile-subject.types';
@@ -22,15 +19,14 @@ import { ProfileReviewCard } from './profile-review-card';
 
 type Screen = typeof ProfileReviewsScreenDef;
 type Data = DataOf<Screen>;
-type Params = ParamsOf<Screen>;
 
 /**
- * Код экрана «Отзывы»: свои отзывы (адрес без `userId` или со своим) —
- * `listMyReviews`, чужие — `listReviewsAbout`; список новые сверху, как его
- * отдаёт домен. Показан один отзыв: номер больше последнего — последний.
- * Повод, поток и имена читаются только для показанного отзыва; число потоков
- * (`getUserReviewStats`) и поток (`getStream`) декоративны, остальные чтения —
- * отказ экрана. Листание — на тот же экран, чужому — с тем же `userId`.
+ * Код экрана «Отзывы»: отзывы о человеке `userId` по потоку `streamId` и роли
+ * `role` — всегда `listReviewsAbout`, для любого читателя; список новые сверху,
+ * как его отдаёт домен. Показан один отзыв: номер больше последнего —
+ * последний. Повод, поток и имена читаются только для показанного отзыва;
+ * поток (`getStream`) декоративен, остальные чтения — отказ экрана. Листание —
+ * на тот же экран с теми же `userId`, `streamId`, `role`.
  *
  * @see ./profile-reviews.scode.test.ts
  */
@@ -41,15 +37,11 @@ export class ProfileReviewsScreenCode extends ScreenCode<
   override readonly actions: Partial<ActionSteps<Screen, ProfileSubject>> = {
     prev: {
       done: ({ params, data }) =>
-        ProfileReviewsScreenDef.at(
-          ProfileReviewsScreenCode.addressOf(params, data, data.index - 1),
-        ),
+        ProfileReviewsScreenDef.at({ ...params, page: data.index - 1 }),
     },
     next: {
       done: ({ params, data }) =>
-        ProfileReviewsScreenDef.at(
-          ProfileReviewsScreenCode.addressOf(params, data, data.index + 1),
-        ),
+        ProfileReviewsScreenDef.at({ ...params, page: data.index + 1 }),
     },
   };
 
@@ -64,20 +56,13 @@ export class ProfileReviewsScreenCode extends ScreenCode<
   override async load({
     params,
     read,
-    context,
   }: LoadContext<Screen, ProfileSubject>): Promise<Result<Data, DomainError>> {
-    if (context.subject === undefined) throw new Error('отзывы без субъекта');
-    const target = params.userId ?? context.subject.uuid;
-    const owner = target === context.subject.uuid;
-
-    const [listed, stats] = await Promise.all([
-      owner
-        ? read(ListMyReviewsUcDef, {})
-        : read(ListReviewsAboutUcDef, { userId: target }),
-      read(GetUserReviewStatsUcDef, { userId: target }),
-    ]);
+    const listed = await read(ListReviewsAboutUcDef, {
+      userId: params.userId,
+      scopeId: params.streamId,
+      role: params.role,
+    });
     if (!listed.ok) return listed;
-    const streams = stats.ok ? { streams: stats.value.streams } : {};
 
     const { reviews } = listed.value;
     // Номер больше последнего — последний отзыв; `index` — фактический.
@@ -86,7 +71,7 @@ export class ProfileReviewsScreenCode extends ScreenCode<
       page: index,
     } = PageWindow.of(reviews, params.page, 1);
     if (review === undefined) {
-      return ok({ owner, index: 0, total: 0, ...streams });
+      return ok({ index: 0, total: 0 });
     }
 
     const [occasions, stream] = await Promise.all([
@@ -95,7 +80,7 @@ export class ProfileReviewsScreenCode extends ScreenCode<
     ]);
     if (!occasions.ok) return occasions;
     const card = ProfileReviewCard.of(
-      { recipientId: target, review },
+      { recipientId: params.userId, review },
       occasions.value.occasions[0],
     );
     const users = await read(GetUsersByIdsUcDef, { userIds: card.people });
@@ -103,7 +88,6 @@ export class ProfileReviewsScreenCode extends ScreenCode<
 
     const names = new Map(users.value.map((user) => [user.uuid, user.name]));
     return ok({
-      owner,
       review: card.build(
         names,
         stream.ok
@@ -112,14 +96,6 @@ export class ProfileReviewsScreenCode extends ScreenCode<
       ),
       index,
       total: reviews.length,
-      ...streams,
     });
-  }
-
-  /** Адрес соседней страницы: чужому — с тем же `userId`, своему — без него. */
-  private static addressOf(params: Params, data: Data, page: number) {
-    return data.owner || params.userId === undefined
-      ? { page }
-      : { userId: params.userId, page };
   }
 }

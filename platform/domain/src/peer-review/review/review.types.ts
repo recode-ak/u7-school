@@ -50,11 +50,3 @@ export const RecipientReviewsGroupSchema = v.object({
 export type RecipientReviewsGroup = v.InferOutput<
   typeof RecipientReviewsGroupSchema
 >;
-
-/** Счётчики отзывов о человеке: сколько получил и из скольких потоков. */
-export const UserReviewStatsSchema = v.object({
-  received: F.int('Получено отзывов'),
-  streams: F.int('Потоков, в которых человеку писали отзывы'),
-});
-
-export type UserReviewStats = v.InferOutput<typeof UserReviewStatsSchema>;

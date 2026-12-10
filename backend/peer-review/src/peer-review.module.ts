@@ -4,8 +4,6 @@ import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { ReviewRepo } from './review/review.repo';
 import { CreateReviewUc } from './review/uc/create-review.uc';
 import { GetMyReviewUc } from './review/uc/get-my-review.uc';
-import { GetUserReviewStatsUc } from './review/uc/get-user-review-stats.uc';
-import { ListMyReviewsUc } from './review/uc/list-my-reviews.uc';
 import { ListReviewsAboutUc } from './review/uc/list-reviews-about.uc';
 import { ListScopeFactsUc } from './review/uc/list-scope-facts.uc';
 import { ListScopeReviewsUc } from './review/uc/list-scope-reviews.uc';
@@ -35,12 +33,10 @@ export const peerReviewMap = {
     getCampaignRecipients: GetCampaignRecipientsUc,
     createReview: CreateReviewUc,
     getMyReview: GetMyReviewUc,
-    listMyReviews: ListMyReviewsUc,
     listScopeReviews: ListScopeReviewsUc,
     listScopeFacts: ListScopeFactsUc,
     getReviewOccasions: GetReviewOccasionsUc,
     listReviewsAbout: ListReviewsAboutUc,
-    getUserReviewStats: GetUserReviewStatsUc,
     // gen:defs:useCases
   },
   reactions: {

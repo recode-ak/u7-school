@@ -1,6 +1,6 @@
 import {
-  ModuleOutcomeWords,
   ProgressBar,
+  StreamBreakdownLines,
   StudyStatusLines,
 } from '@u7-scl/fe-app';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
@@ -16,42 +16,19 @@ const NO_PERSON = 'Студент';
 /** Черта между сводкой потока и текущим студентом. */
 const DIVIDER = '—————';
 
-/** Строки итогов в порядке показа: подпись и поле сводки; слова итога — `ModuleOutcomeWords`. */
-const OUTCOME_LINES: readonly {
-  readonly label: string;
-  readonly field: 'passed' | 'notMastered' | 'unfinished' | 'left';
-}[] = [
-  { label: `✅ ${ModuleOutcomeWords.of('advanced')}:`, field: 'passed' },
-  {
-    label: `🟡 ${ModuleOutcomeWords.of('not_advanced')}:`,
-    field: 'notMastered',
-  },
-  { label: `❌ ${ModuleOutcomeWords.of('unfinished')}:`, field: 'unfinished' },
-  { label: '🚪 выбыли:', field: 'left' },
-];
-
 /**
- * Сводка потока: сколько студентов, статус потока и разбивка по положению —
- * только ненулевые строки. Ждущие итога входят в учащихся — названы в той же
- * строке. Свободная функция — локальная форма текста одного вида.
+ * Сводка потока: сколько студентов, статус потока и разбивка по положению
+ * (`StreamBreakdownLines`). Свободная функция — локальная форма текста одного
+ * вида.
  */
 const addSummary = (text: TextBuilder, data: NonNullable<Data>): void => {
-  const { summary } = data;
   text
-    .text(`Студентов — ${summary.total}`)
+    .text(`Студентов — ${data.summary.total}`)
     .line()
     .bold('Статус потока:')
     .text(` ${data.statusLabel}`);
-  if (summary.studying > 0) {
-    text.line().text(`  📚 учатся: ${summary.studying}`);
-    if (summary.awaitingOutcome > 0) {
-      text.text(` (из них ⏳ ждут итога: ${summary.awaitingOutcome})`);
-    }
-  }
-  for (const item of OUTCOME_LINES) {
-    if (summary[item.field] > 0) {
-      text.line().text(`  ${item.label} ${summary[item.field]}`);
-    }
+  for (const line of StreamBreakdownLines.of(data.summary)) {
+    text.line().text(`  ${line}`);
   }
 };
 

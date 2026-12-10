@@ -4,7 +4,7 @@
 
 Вид: Сторис (`story`) · id: `openSchoolUi/profile/viewProfile`
 
-Человек смотрит свой или чужой профиль: имя, ник, достижения, потоки и число отзывов; из карточки открываются окна «Учёба», «Менторство», «Авторство» (по достижениям) и экран «Отзывы»; владелец меняет имя и открывает настройки, чужой — связывается по нику или через группу сообщества.
+Человек смотрит свой или чужой профиль: имя, ник, достижения, потоки; из карточки открываются окна «Учёба», «Менторство», «Авторство» (по достижениям); экран «Отзывы» открывается из окон (по потоку и роли); из «Менторства» — поток и его студенты (последние — управляющему потоком); владелец меняет имя и открывает настройки, чужой — связывается по нику или через группу сообщества.
 
 Код: `platform/ui/src/profile/view-profile/view-profile.story.ts`
 
@@ -20,16 +20,16 @@
 
 ## Переходы
 
-- [👤 Профиль](profile.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [📥 Отзывы](profileReviews.md) (📥 Отзывы мне, 📥 Отзывы), [⚙️ Настройки](profileSettings.md) (⚙️ Настройки), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
+- [👤 Профиль](profile.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [⚙️ Настройки](profileSettings.md) (⚙️ Настройки), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
 - [✍️ Авторство](profileAuthoring.md) → [✍️ Авторство](profileAuthoring.md) (След. ▶️, ◀️ Пред.), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
-- [🧭 Менторство](profileMentoring.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (След. ▶️, ◀️ Пред.), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество)
+- [🧭 Менторство](profileMentoring.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (След. ▶️, ◀️ Пред.), [📥 Отзывы](profileReviews.md) (📥 Отзывы), [🎓 Студенчество](profileStudy.md) (🎓 Студенчество), [Карточка потока](../streams/streamCard.md) (🔎 Поток), [👥 Студенты](../streams/streamStudents.md) (👥 Студенты)
 - [📥 Отзывы](profileReviews.md) → [📥 Отзывы](profileReviews.md) (След. ▶️, ◀️ Пред.)
 - [🎓 Студенчество](profileStudy.md) → [✍️ Авторство](profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](profileMentoring.md) (🧭 Менторство), [🎓 Студенчество](profileStudy.md) (След. ▶️, ◀️ Пред.)
 
 ## Связи
 
 - → Включает: [👤 Профиль](profile.md), [✍️ Авторство](profileAuthoring.md), [🧭 Менторство](profileMentoring.md), [📥 Отзывы](profileReviews.md), [🎓 Студенчество](profileStudy.md)
-- → Ведёт в сторис: [Настройки профиля](editProfile.md)
+- → Ведёт в сторис: [Настройки профиля](editProfile.md), [Поток](../streams/viewStream.md), [Студенты потока](../streams/viewStreamStudents.md)
 - → Направляет исход: [👤 Профиль](profile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Главное меню](../home/openMenu.md), [История шагов](../mentoring/viewStudentHistory.md), [Заявка в поток](../streams/decideEnrollmentRequest.md), [Заявка в группу студентов](../streams/decideGroupJoin.md), [Поток](../streams/viewStream.md), [Студенты потока](../streams/viewStreamStudents.md)

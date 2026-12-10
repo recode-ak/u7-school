@@ -9,9 +9,8 @@ import { waitUntil } from '../helpers/wait-until';
 // экран с новой зоной (город, код и смещение). Только проводка: правило имени, строки карточки и
 // форма пояса проверены в `frontend/profile`. Человек —
 // новый: Telegram прислал имя, которое правило не принимает, поэтому у него
-// временное «Без имени». Окна и «Отзывы»: у студента с записью и одним
-// полученным отзывом карточка ведёт в «🎓 Студенчество» и «📥 Отзывы мне», «Назад»
-// возвращает в карточку; что показывают окна — тесты `frontend/profile`.
+// временное «Без имени». Окна: у студента с записью карточка ведёт в
+// «🎓 Студенчество», «Назад» возвращает в карточку; что показывают окна — тесты `frontend/profile`.
 // Чужая карточка: студент с карточки своего потока («👤 Ментор») открывает
 // профиль ментора и его окно «🧭 Менторство», листает до своего потока; вход из заявки в поток — отдельная
 // проверка.
@@ -27,17 +26,14 @@ const NAME_HINT = 'Напиши своё настоящее имя';
 const RENAMED = '✅ Имя сохранено';
 const NEW_NAME = 'Марина Иванова';
 
-/** «Марина»: учится в «JS Core — Поток 2», один отзыв — от Андрея. */
+/** «Марина»: учится в «JS Core — Поток 2». */
 const MARINA_TG = 1007;
 const STUDY = '🎓 Студенчество';
-const MY_REVIEWS = '📥 Отзывы мне';
 const BACK = 'Назад';
 const STUDY_STREAM = 'JS Core — Поток 2';
 const MENTORING = '🧭 Менторство';
 const NEXT = 'След. ▶️';
-const OTHERS_REVIEWS = '📥 Отзывы';
 const GUEST_NAME = 'Гость';
-const REVIEW_TEXT = 'Работать в паре было легко';
 
 /** `/start` человека, которого нет в мире: имя из Telegram — «.». */
 const rawStart = {
@@ -131,7 +127,7 @@ describe('E2E: профиль — имя и часовой пояс', () => {
   });
 });
 
-describe('E2E: профиль — окна и «Отзывы»', () => {
+describe('E2E: профиль — окна', () => {
   let world: BotWorld;
   let marina: BotPerson;
 
@@ -145,25 +141,15 @@ describe('E2E: профиль — окна и «Отзывы»', () => {
     await world.cleanup();
   });
 
-  test('карточка → «🎓 Студенчество» → «Назад» → «📥 Отзывы мне» → «Назад»: окно и отзыв открываются, карточка возвращается', async () => {
+  test('карточка → «🎓 Студенчество» → «Назад»: окно открывается, карточка возвращается', async () => {
     await marina.press(PROFILE);
 
-    expect(labelsOfLast(marina)).toEqual(
-      expect.arrayContaining([STUDY, MY_REVIEWS]),
-    );
+    expect(labelsOfLast(marina)).toContain(STUDY);
 
     await marina.press(STUDY);
 
     expect(marina.last().text).toContain(STUDY);
     expect(marina.last().text).toContain(STUDY_STREAM);
-
-    await marina.press(BACK);
-
-    expect(marina.last().text).toContain('👤 Марина');
-
-    await marina.press(MY_REVIEWS);
-
-    expect(marina.last().text).toContain(REVIEW_TEXT);
 
     await marina.press(BACK);
 
@@ -219,7 +205,6 @@ describe('E2E: профиль — вход из заявки в поток', () 
   const STREAM_ROW = '🔵 JS Core — Поток 2';
   const ENROLL = '📝 Записаться';
   const APPROVE = '✅ Принять';
-  const NO_REVIEWS = 'Отзывов об этом человеке пока нет';
 
   let world: BotWorld;
   let guest: BotPerson;
@@ -235,7 +220,7 @@ describe('E2E: профиль — вход из заявки в поток', () 
     await world.cleanup();
   });
 
-  test('заявка гостя → экран заявки → «👤 Профиль» → «📥 Отзывы» → «Назад» ×2: профиль подавшего, пустые «Отзывы», возврат на заявку', async () => {
+  test('заявка гостя → экран заявки → «👤 Профиль» → «Назад»: профиль подавшего, возврат на заявку', async () => {
     await guest.say('/start');
     await guest.press('🏫 Школа');
     await guest.press('📚 Потоки');
@@ -261,16 +246,6 @@ describe('E2E: профиль — вход из заявки в поток', () 
     await mentor.press(PROFILE);
 
     expect(mentor.last().text).toContain(`👤 ${GUEST_NAME}`);
-    expect(labelsOfLast(mentor)).toContain(OTHERS_REVIEWS);
-
-    await mentor.press(OTHERS_REVIEWS);
-
-    expect(mentor.last().text).toContain(NO_REVIEWS);
-
-    await mentor.press(BACK);
-
-    expect(mentor.last().text).toContain(`👤 ${GUEST_NAME}`);
-
     await mentor.press(BACK);
 
     expect(mentor.last().text).toContain('Заявка в поток');

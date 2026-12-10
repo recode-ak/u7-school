@@ -4,8 +4,6 @@ import { ModuleDef } from 'dmg-core';
 import { ReviewArDef } from './review/review.ar';
 import { CreateReviewUcDef } from './review/uc/create-review.uc';
 import { GetMyReviewUcDef } from './review/uc/get-my-review.uc';
-import { GetUserReviewStatsUcDef } from './review/uc/get-user-review-stats.uc';
-import { ListMyReviewsUcDef } from './review/uc/list-my-reviews.uc';
 import { ListReviewsAboutUcDef } from './review/uc/list-reviews-about.uc';
 import { ListScopeFactsUcDef } from './review/uc/list-scope-facts.uc';
 import { ListScopeReviewsUcDef } from './review/uc/list-scope-reviews.uc';
@@ -34,9 +32,7 @@ export const PeerReviewModuleDef = ModuleDef.define({
     GetReviewOccasionsUcDef,
     CreateReviewUcDef,
     GetMyReviewUcDef,
-    ListMyReviewsUcDef,
     ListReviewsAboutUcDef,
-    GetUserReviewStatsUcDef,
     ListScopeReviewsUcDef,
     ListScopeFactsUcDef,
   ],

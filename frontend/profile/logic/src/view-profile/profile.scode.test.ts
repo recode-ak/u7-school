@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { GetUserStudyUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUserUcDef, UserErrors } from '@u7-scl/domain/user/contract';
 import { ProfileScreenDef } from '@u7-scl/ui';
@@ -21,8 +20,8 @@ import {
 // Код экрана «Профиль»: цель — `userId` из адреса, без него — сам человек;
 // «свой» — цель совпала с субъектом (явный свой `userId` тоже свой). Данные
 // от «свой» не зависят: строки одинаковы для владельца и чужого, различаются
-// только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна и
-// «Отзывы» — у всех, окна по сводке участия, «Отзывы» по известному числу.
+// только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна —
+// у всех, по сводке участия. Отзывов на карточке нет: они — в окнах.
 // Сводку участия считает `ProfileAchievements` (его тесты); карточка берёт её
 // как есть. Кроме записи человека все чтения декоративны: отказ скрывает
 // свою строку, экран открыт. Карточка не зовёт
@@ -55,7 +54,6 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
 const fullWorld = () =>
   new ProfileWorld()
     .withStudy([studyRow(1)])
-    .withReviews(5)
     .withMentoredStreams(1)
     .withCourses(1)
     .withModules(1);
@@ -80,17 +78,13 @@ describe('профиль — чья карточка и чьи действия'
   );
 
   test.each([
-    [
-      'владелец, ни учёбы, ни достижений: правки и «Отзывы мне»',
-      OWNER,
-      undefined,
-    ],
-    ['чужой, ни учёбы, ни достижений: только «Отзывы»', VIEWER, OWNER],
+    ['владелец, ни учёбы, ни достижений: только правки', OWNER, undefined],
+    ['чужой, ни учёбы, ни достижений: ни одной кнопки', VIEWER, OWNER],
   ] as const)('%s', async (_title, subject, userId) => {
     const screen = await open(new ProfileWorld().kit(), subject, userId);
 
     expect(actionNames(screen).sort()).toEqual(
-      subject === OWNER ? ['myReviews', 'rename', 'settings'] : ['reviews'],
+      subject === OWNER ? ['rename', 'settings'] : [],
     );
   });
 
@@ -118,44 +112,6 @@ describe('профиль — чья карточка и чьи действия'
   );
 
   test.each([
-    [
-      'владельцу — «Отзывы мне» и при нуле отзывов',
-      OWNER,
-      undefined,
-      0,
-      'myReviews',
-    ],
-    ['чужому — «Отзывы» и при нуле отзывов', VIEWER, OWNER, 0, 'reviews'],
-  ] as const)('%s', async (_title, subject, userId, received, shown) => {
-    const kit = new ProfileWorld().withReviews(received).kit();
-
-    const names = actionNames(await open(kit, subject, userId));
-
-    expect(
-      names.filter((name) => ['myReviews', 'reviews'].includes(name)),
-    ).toEqual([shown]);
-  });
-
-  test.each([
-    ['владельцу', OWNER, undefined],
-    ['чужому', VIEWER, OWNER],
-  ] as const)(
-    'число отзывов неизвестно (getUserReviewStats отказал) — %s ни одной кнопки отзывов',
-    async (_title, subject, userId) => {
-      const kit = new ProfileWorld().kit();
-      kit.ucs.answer(
-        GetUserReviewStatsUcDef,
-        refuse(CoreErrors.SERVER_INTERNAL.make()),
-      );
-
-      const names = actionNames(await open(kit, subject, userId));
-
-      expect(names).not.toContain('myReviews');
-      expect(names).not.toContain('reviews');
-    },
-  );
-
-  test.each([
     ['study', 'profileStudy'],
     ['mentoring', 'profileMentoring'],
     ['authoring', 'profileAuthoring'],
@@ -170,28 +126,6 @@ describe('профиль — чья карточка и чьи действия'
     },
   );
 
-  test('«Отзывы мне» — переход на profileReviews на первую страницу без userId', async () => {
-    const screen = await open(new ProfileWorld().kit(), OWNER);
-
-    const outcome = await screen.act({
-      action: 'myReviews',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual(movedTo('profileReviews', { page: 0 }));
-  });
-
-  test('«Отзывы» чужого — переход на profileReviews с userId человека карточки, страница первая', async () => {
-    const screen = await open(new ProfileWorld().kit(), VIEWER, OWNER);
-
-    const outcome = await screen.act({ action: 'reviews', revision: 1, trace });
-
-    expect(outcome).toEqual(
-      movedTo('profileReviews', { userId: OWNER, page: 0 }),
-    );
-  });
-
   test('строки одинаковы: данные владельца и чужого равны по всем полям, кроме owner', async () => {
     const own = await open(fullWorld().kit(), OWNER);
     const other = await open(fullWorld().kit(), VIEWER, OWNER);
@@ -201,15 +135,14 @@ describe('профиль — чья карточка и чьи действия'
 });
 
 describe('профиль — данные', () => {
-  test('отзывы — из счётчика, дата — из записи человека, группа — из данных сборки', async () => {
+  test('дата — из записи человека, группа — из данных сборки', async () => {
     const kit = new ProfileWorld()
       .withPerson({ createdAt: REGISTERED_AT })
-      .withReviews(7)
       .kit();
 
     const data = dataOf(await open(kit, OWNER));
 
-    expect(data.reviewsReceived).toBe(7);
+    expect(Object.keys(data)).not.toContain('reviewsReceived');
     expect(data.createdAt).toBe(REGISTERED_AT);
     expect(data.communityUrl).toBe(COMMUNITY_URL);
   });
@@ -226,22 +159,18 @@ describe('профиль — данные', () => {
 });
 
 describe('профиль — цена чтений', () => {
-  test('карточка читает человека, отзывы и достижения; getUserMentoring не зовётся', async () => {
+  test('карточка читает человека и достижения, отзывов не читает; getUserMentoring не зовётся', async () => {
     const kit = fullWorld().kit();
 
     await open(kit, VIEWER, OWNER);
 
     expect([...kit.ucs.names()].sort()).toEqual([
       'getUser',
-      'getUserReviewStats',
       'getUserStudy',
       'listCourses',
       'listModules',
       'listStreams',
     ]);
-    expect(callsOf(kit, GetUserReviewStatsUcDef.name)[0]?.input).toStrictEqual({
-      userId: OWNER,
-    });
   });
 });
 
@@ -254,12 +183,6 @@ describe('профиль — отказы чтений', () => {
       (data: ProfileData) => {
         expect(data.participation.student).toBeUndefined();
       },
-    ],
-    [
-      'getUserReviewStats',
-      GetUserReviewStatsUcDef,
-      () => fullWorld(),
-      (data: ProfileData) => expect(data.reviewsReceived).toBeUndefined(),
     ],
   ] as const)(
     'отказ %s скрывает свою строку: экран открыт, дефекта нет',

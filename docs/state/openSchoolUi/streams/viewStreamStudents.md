@@ -17,6 +17,7 @@
 - Действие [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [❌ Не пройден](../mentoring/studentOutcome.md#unfinished) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
+- Действие [👥 Студенты](../profile/profileMentoring.md#students) на экране [🧭 Менторство](../profile/profileMentoring.md) → [👥 Студенты](streamStudents.md)
 - Действие [👥 Студенты](streamCard.md#students) на экране [Карточка потока](streamCard.md) → [👥 Студенты](streamStudents.md)
 
 ## Переходы
@@ -29,7 +30,7 @@
 - → Включает: [📋 Сравнение студентов](streamCompare.md), [👥 Студенты](streamStudents.md)
 - → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
-- ← Ведёт в сторис: [Итог студента](../mentoring/setStudentOutcome.md), [Поток](viewStream.md)
+- ← Ведёт в сторис: [Итог студента](../mentoring/setStudentOutcome.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 
 ## Свойства
 

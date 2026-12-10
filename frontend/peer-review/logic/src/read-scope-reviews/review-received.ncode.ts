@@ -1,6 +1,8 @@
-import type {
-  ReviewDirection,
-  ReviewEvents,
+import {
+  AUTHOR_ROLE,
+  RECIPIENT_ROLE,
+  type ReviewDirection,
+  type ReviewEvents,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import {
@@ -19,11 +21,11 @@ type Payload = EventOf<typeof ReviewEvents.created>['payload'];
 type Relation = 'classmate' | 'student' | 'mentor';
 
 /** Кем автор приходится адресату — по направлению отзыва. */
-const RELATIONS: Readonly<Record<ReviewDirection, Relation>> = {
-  student_student: 'classmate',
-  student_mentor: 'student',
-  mentor_student: 'mentor',
-};
+const relationOf = (direction: ReviewDirection): Relation =>
+  AUTHOR_ROLE[direction] === 'student' &&
+  RECIPIENT_ROLE[direction] === 'student'
+    ? 'classmate'
+    : AUTHOR_ROLE[direction];
 
 /** Код `reviewReceived`: имя автора читается от имени адресата, роль — из направления; ссылка — карточка этого отзыва в отзывах потока. */
 export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
@@ -38,7 +40,7 @@ export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
     )?.name;
     return ok({
       ...(name === undefined ? {} : { name }),
-      relation: RELATIONS[created.direction],
+      relation: relationOf(created.direction),
     });
   }
 

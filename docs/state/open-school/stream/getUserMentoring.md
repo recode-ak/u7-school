@@ -4,7 +4,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/getUserMentoring` · открыт человеку
 
-Потоки, где человек — ментор: статус, даты, число участников и их исходы как есть; итоги — различных людей и исходы по всем потокам. Разбивка исходов — как у getStreamProgress. Заявки и отклонённые не считаются.
+Потоки, где человек — ментор: статус, даты и разбивка студентов (как у getStreamProgress; total — число студентов потока); итоги — различных людей и сумма разбивок по всем потокам. Заявки и отклонённые не считаются.
 
 Код: `platform/domain/src/stream/stream/uc/get-user-mentoring.uc.ts`, `backend/stream/src/stream/uc/get-user-mentoring.uc.ts`
 

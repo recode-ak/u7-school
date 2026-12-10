@@ -4,19 +4,28 @@ import {
 } from '@u7-scl/domain/course/contract';
 import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
+  GetStreamUcDef,
   GetUserMentoringUcDef,
   GetUserStudyUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { MentoringRowVo, OutcomeBucketVo } from '../shared/mentoring-data';
+import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
+import { StreamStudentsScreenDef } from '../../streams/view-stream-students/stream-students.screen';
+import { MentoringRowVo, MentoringSummaryVo } from '../shared/mentoring-data';
 import { WindowIndexVo, WindowPageParam } from '../shared/window-page-data';
 import { OtherAchievementsVo } from '../shared/window-switch-data';
 import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
+import { ProfileReviewsScreenDef } from './profile-reviews.screen';
 import { ProfileStudyScreenDef } from './profile-study.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
+
+/** Потоки примеров. */
+const AUTUMN_STREAM = '00000000-0000-4000-8000-0000000b0001';
+const SPRING_STREAM = '00000000-0000-4000-8000-0000000b0002';
+const WINTER_STREAM = '00000000-0000-4000-8000-0000000b0003';
 
 /** Старты и завершения потоков примеров. */
 const MARCH = Date.UTC(2026, 2, 1, 5);
@@ -24,29 +33,49 @@ const SEPTEMBER = Date.UTC(2026, 8, 1, 5);
 const JUNE = Date.UTC(2026, 5, 20, 10);
 const DECEMBER = Date.UTC(2026, 11, 20, 10);
 
+/** Разбивка студентов потока «осень»: восемь, шестеро учатся, двое выбыли. */
+const AUTUMN_BREAKDOWN = {
+  total: 8,
+  studying: 6,
+  left: 2,
+  passed: 0,
+  notMastered: 0,
+  unfinished: 0,
+  awaitingOutcome: 1,
+} as const;
+
+/** Итоги всех потоков ментора примеров. */
+const ALL_STREAMS = {
+  total: 31,
+  studying: 2,
+  left: 5,
+  passed: 20,
+  notMastered: 4,
+  unfinished: 0,
+  awaitingOutcome: 0,
+} as const;
+
 /** Поток примеров: идёт, часть студентов снята ментором. */
 const AUTUMN = {
+  streamId: AUTUMN_STREAM,
   title: 'Fullstack JavaScript — осень',
   status: 'active',
   startDate: SEPTEMBER,
-  students: 8,
-  outcomes: [
-    { status: 'active', count: 6 },
-    { status: 'abandoned', cause: 'by_mentor', count: 2 },
-  ],
+  breakdown: AUTUMN_BREAKDOWN,
+  reviews: 2,
 } as const;
 
 /**
  * Окно «🧭 Менторство» карточки человека: по карточке на поток, который он
- * вёл, — даты, студенты и их исходы числами, без мест и сравнений. Итоги за
- * все потоки — на первой карточке. Идентичностей студентов и
- * идентификаторов потоков в данных нет.
+ * вёл, — даты, студенты и их разбивка числами, без мест и сравнений. Итоги за
+ * все потоки показаны на каждой карточке. Идентичностей студентов в данных
+ * нет; идентификатор потока — для кнопок «Отзывы», «Студенты» и «Поток».
  */
 export const ProfileMentoringScreenDef = ScreenDef.define({
   name: 'profileMentoring',
   label: '🧭 Менторство',
   description:
-    'Потоки, которые вёл человек, по одной карточке, свежие по старту сверху: название и статус, даты, студентов и их исходы; «Поток N из M» и листание. На первой карточке — итоги: различных студентов за все потоки, их исходы и «Отзывов как ментору» — число отзывов студентов о нём (нет таких или чтение не удалось — строки нет). `getUserMentoring` обязательно: отказ — отказ экрана; `listReviewsAbout` декоративно. Остальные участия человека (учёба, курсы и модули) читаются декоративно и дают кнопки других окон.',
+    'Потоки, которые вёл человек, по одной карточке, свежие по старту сверху: название, статус, даты, «Студентов» и их разбивка (как в шапке «Студентов»), «Отзывы» по потоку; «Поток N из M» и листание. На каждой карточке — итоги: «Вёл потоков», «Идёт сейчас», «Студентов за все потоки» с разбивкой и «Отзывов о менторе» (ноль или чтение не удалось — строки нет). Кнопки: «📥 Отзывы» — если по потоку есть отзывы; «👥 Студенты» — только тому, кто управляет потоком (ментор потока или администратор); «🔎 Поток» — карточка потока; окна других участий человека. `getUserMentoring` обязательно: отказ — отказ экрана; `listReviewsAbout` и `getStream` показанного потока декоративны. Остальные участия человека (учёба, курсы) читаются декоративно и дают кнопки других окон.',
   hint: 'Какие потоки вёл человек и как они закончились',
   params: v.strictObject({
     userId: F.uuid('человека, чьё менторство показано'),
@@ -55,6 +84,7 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
   reads: [
     GetUserMentoringUcDef,
     ListReviewsAboutUcDef,
+    GetStreamUcDef,
     GetUserStudyUcDef,
     ListCoursesUcDef,
     ListModulesUcDef,
@@ -64,21 +94,19 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
       v.optional(MentoringRowVo),
       v.description('Показанный поток; потоков нет — нет'),
     ),
+    summary: v.pipe(
+      v.optional(MentoringSummaryVo),
+      v.description('Итоги по всем потокам; потоков нет — нет'),
+    ),
     index: WindowIndexVo,
     total: F.int('Потоков, которые вёл человек'),
-    people: v.pipe(
-      v.optional(F.int('Различных студентов')),
-      v.description('Различных людей среди участников всех потоков'),
-    ),
-    outcomes: v.pipe(
-      v.array(OutcomeBucketVo),
-      v.description('Исходы всех студентов; нулевые не отдаются'),
+    canManage: v.pipe(
+      v.boolean(),
+      v.description(
+        'Читатель управляет показанным потоком; потока нет или чтение не удалось — нет',
+      ),
     ),
     otherAchievements: OtherAchievementsVo,
-    reviewsAsMentor: v.pipe(
-      v.optional(F.int('Отзывов студентов о человеке как о менторе')),
-      v.description('Число отзывов студентов о нём; ноль или отказ — нет'),
-    ),
   }),
   actions: {
     prev: {
@@ -92,6 +120,26 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
       description: 'Следующий поток того же ментора.',
       hint: 'Показать более ранний поток',
       to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
+    },
+    reviews: {
+      label: '📥 Отзывы',
+      description:
+        'Отзывы студентов о человеке как о менторе в показанном потоке; видно, если они есть.',
+      hint: 'Что пишут студенты потока',
+      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
+    },
+    students: {
+      label: '👥 Студенты',
+      description:
+        'Студенты показанного потока; видно только тому, кто управляет потоком.',
+      hint: 'Как учатся студенты потока',
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+    },
+    stream: {
+      label: '🔎 Поток',
+      description: 'Карточка показанного потока.',
+      hint: 'Открыть поток',
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
     study: {
       label: '🎓 Студенчество',
@@ -110,69 +158,116 @@ export const ProfileMentoringScreenDef = ScreenDef.define({
   },
   examples: {
     first: {
-      label: 'Первый поток из шести',
+      label: 'Первый поток из шести, с отзывами',
       description:
-        'Идущий поток и итоги за все потоки: студенты, исходы, отзывы как ментору; листать можно вперёд.',
+        'Идущий поток с отзывами и итоги за все потоки с отзывами о менторе; читатель не управляет потоком — кнопки «Студенты» нет; листать можно вперёд.',
       params: { userId: MARINA, page: 0 },
       data: {
         row: AUTUMN,
+        summary: {
+          active: 1,
+          breakdown: ALL_STREAMS,
+          reviewsAsMentor: 6,
+        },
         index: 0,
         total: 6,
-        people: 31,
-        outcomes: [
-          { status: 'advanced', count: 20 },
-          { status: 'not_advanced', count: 4 },
-          { status: 'abandoned', cause: 'voluntary', count: 5 },
-          { status: 'active', count: 2 },
-        ],
-        reviewsAsMentor: 6,
+        canManage: false,
+      },
+    },
+    managed: {
+      label: 'Поток читателя',
+      description:
+        'Читатель управляет потоком — рядом с «Отзывы» кнопка «Студенты».',
+      params: { userId: MARINA, page: 0 },
+      data: {
+        row: AUTUMN,
+        summary: {
+          active: 1,
+          breakdown: ALL_STREAMS,
+          reviewsAsMentor: 6,
+        },
+        index: 0,
+        total: 6,
+        canManage: true,
       },
     },
     finished: {
-      label: 'Завершённый поток',
+      label: 'Завершённый поток без отзывов',
       description:
-        'Вторая карточка: поток с датой завершения и исходами; итогов нет — они на первой.',
+        'Вторая карточка: поток с датой завершения, итоги тоже на ней; отзывов по потоку нет — «Отзывов нет» и кнопки «Отзывы» нет.',
       params: { userId: MARINA, page: 1 },
       data: {
         row: {
+          streamId: SPRING_STREAM,
           title: 'Основы JavaScript — весна',
           status: 'completed',
           startDate: MARCH,
           completedAt: JUNE,
-          students: 9,
-          outcomes: [
-            { status: 'advanced', count: 8 },
-            { status: 'not_advanced', count: 1 },
-          ],
+          breakdown: {
+            total: 9,
+            studying: 0,
+            left: 0,
+            passed: 8,
+            notMastered: 1,
+            unfinished: 0,
+            awaitingOutcome: 0,
+          },
+          reviews: 0,
+        },
+        summary: {
+          active: 1,
+          breakdown: ALL_STREAMS,
+          reviewsAsMentor: 6,
         },
         index: 1,
         total: 6,
-        outcomes: [],
+        canManage: false,
       },
     },
     single: {
       label: 'Один поток в наборе',
       description:
-        'Единственный поток ещё набирается: студентов нет, исходов нет, отзывов нет; листания нет.',
+        'Единственный поток ещё набирается: студентов нет, отзывов нет, у итогов нет строки об отзывах; листания нет.',
       params: { userId: MARINA, page: 0 },
       data: {
         row: {
+          streamId: WINTER_STREAM,
           title: 'Fullstack JavaScript — зима',
           status: 'enrollment',
           startDate: DECEMBER,
-          students: 0,
-          outcomes: [],
+          breakdown: {
+            total: 0,
+            studying: 0,
+            left: 0,
+            passed: 0,
+            notMastered: 0,
+            unfinished: 0,
+            awaitingOutcome: 0,
+          },
+          reviews: 0,
+        },
+        summary: {
+          active: 0,
+          breakdown: {
+            total: 0,
+            studying: 0,
+            left: 0,
+            passed: 0,
+            notMastered: 0,
+            unfinished: 0,
+            awaitingOutcome: 0,
+          },
         },
         index: 0,
         total: 1,
-        outcomes: [],
+        canManage: false,
       },
     },
     empty: {
       label: 'Потоков нет',
       description: 'Человек не вёл потоков: одна фраза.',
       params: { userId: MARINA, page: 0 },
-      data: { index: 0, total: 0, outcomes: [] },
+      data: { index: 0, total: 0, canManage: false },
     },
   },
 });
