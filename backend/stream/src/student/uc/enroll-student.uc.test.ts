@@ -230,7 +230,7 @@ describe('EnrollStudentUc — отказы', () => {
   });
 });
 
-describe('EnrollStudentUc — идущий поток: заявка (ФР-1)', () => {
+describe('EnrollStudentUc — идущий поток: заявка', () => {
   it('поток со словом, слово верное — исход requested со studentId; студент requested без шагов, enrolledAt — момент подачи', async () => {
     running({ enrollmentKey: KEY });
 

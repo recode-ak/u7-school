@@ -51,7 +51,7 @@ const {
 } = StudentRules.rules;
 
 // Прежний блок `streamEnrolling` удалён (TST-08): «active → ENROLLMENT_CLOSED»
-// отменено входом в идущий поток (ФР-1); граница «открыт» — здесь.
+// отменено входом в идущий поток; граница «открыт» — здесь.
 // Статусы потока правила не перечисляют — решают `isInProgress()`/`isRunning()`
 // (переходы Def потока, снимок `docs/state`): по строке на исход.
 describe('streamOpen', () => {
@@ -123,7 +123,7 @@ const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 // Какие статусы — «выбыл», «прошёл», «ждёт» — решают `outcomeCategory()` и
 // `isRequested()`/`isInProgress()` (`student.ar.test.ts`, «вопросы»): здесь по
 // строке на исход; запись другого потока — отдельная ветка `belongsToStream`.
-describe('notLeftThisStream (ФР-7)', () => {
+describe('notLeftThisStream', () => {
   it('записей пользователя нет — ok', () => {
     expectOk(notLeftThisStream.check({ ...baseCtx, userStudents: [] }));
   });

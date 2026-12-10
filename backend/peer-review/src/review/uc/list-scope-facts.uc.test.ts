@@ -28,7 +28,7 @@ function ask(scopeId = IDS.scope) {
   ).handle({ scopeId }, caller, TEST_TRACE);
 }
 
-describe('ListScopeFactsUc (ФР-8)', () => {
+describe('ListScopeFactsUc', () => {
   it('отзывов нет — hasReviews false, count 0', async () => {
     expect(expectOk(await ask())).toEqual({
       hasReviews: false,

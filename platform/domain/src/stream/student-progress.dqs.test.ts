@@ -72,7 +72,7 @@ const lesson = (
 ) => closedSession(T + from * MIN, T + to * MIN, 'self', extra);
 /** Занятие на сутки: накрывает любой шаг тестов, где время — не предмет проверки. */
 const WHOLE = lesson(-10, 24 * 60);
-/** Студент с занятиями `sessions`: время шага считается только в них (Р-6). */
+/** Студент с занятиями `sessions`: время шага считается только в них. */
 const timed = (steps: Step[], ...sessions: StudySession[]) =>
   studentOf(steps, { studySessions: sessions });
 
@@ -368,7 +368,7 @@ describe('StudentProgressDqs.computeStudentCard', () => {
   });
 });
 
-describe('StudentProgressDqs: зачтённые синхронизацией шаги (ФР-6а)', () => {
+describe('StudentProgressDqs: зачтённые синхронизацией шаги', () => {
   const credit = (stepId: string): Step => ({
     stepId,
     status: 'completed',

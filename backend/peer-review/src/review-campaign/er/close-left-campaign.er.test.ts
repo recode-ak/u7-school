@@ -17,7 +17,7 @@ import { campaign, DAY } from '../review-campaign.fixture';
 import { ReviewCampaignRepoFake } from '../review-campaign.repo.fake';
 import { CloseLeftCampaignEr } from './close-left-campaign.er';
 
-// Возврат студента закрывает окно «ушёл» этой пары (Ф4, О-1, решение B):
+// Возврат студента закрывает окно «ушёл» этой пары:
 // кампания `completed` и чужие пары не затрагиваются, события не публикуются.
 
 const SCOPE = '11111111-1111-4111-8111-111111111111';

@@ -1381,7 +1381,7 @@ describe('StudentAr — бездействие', () => {
     );
   });
 
-  describe('ждёт итога (spec Р-14): признак по снимку потока даёт `StudentProgressDqs`', () => {
+  describe('ждёт итога: признак по снимку потока даёт `StudentProgressDqs`', () => {
     const awaiting = { awaitsOutcome: true };
 
     it('7 дней тишины: уведомлять нечего — ни студенту, ни ментору', () => {
@@ -2317,7 +2317,7 @@ describe('StudentAr.creditStep — занятие', () => {
   });
 });
 
-// ── Время шага и число занятий (Р-6, Р-8) ──
+// ── Время шага и число занятий ──
 // Время шага по сценариям считает потребитель — `StudentProgressDqs`
 // (student-progress.dqs.test.ts); здесь — границы и отказы самого вопроса.
 
@@ -2327,7 +2327,7 @@ const mins = (n: number) => n * MINUTE;
 /** Зачтённый синхронизацией шаг `n`: выдача и зачёт — в момент `at`. */
 const credit = (n: number, at: number) => credited(testUuid(n), at, at);
 
-describe('StudentAr.studyTimeOf (Р-6)', () => {
+describe('StudentAr.studyTimeOf', () => {
   const STEP = testUuid(1);
   const stepWith = (issuedAt: number, at: number) =>
     completed(STEP, issuedAt, at);
@@ -2392,7 +2392,7 @@ describe('StudentAr.studyTimeOf (Р-6)', () => {
   });
 });
 
-describe('StudentAr.sessionStats (Р-8)', () => {
+describe('StudentAr.sessionStats', () => {
   const stats = (...studySessions: StudySession[]) =>
     restore('active', { studySessions }).sessionStats();
   const closed = (

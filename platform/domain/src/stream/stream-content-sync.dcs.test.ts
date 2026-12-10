@@ -271,7 +271,7 @@ describe('StreamContentSyncDcs — строки 17–20: пограничные'
     expect(s.snapshot().version).toBe(studentVersion);
   });
 
-  it('19: повтор после частичного зачёта (поток не заменён) с исходным списком — доводит обновление (ФР-8а)', () => {
+  it('19: повтор после частичного зачёта (поток не заменён) с исходным списком — доводит обновление', () => {
     const first = walking(1, C, [done(A), done(B), open(C)]);
     const second = walking(2, C, [done(A), done(B), open(C)]);
     const after = flat([A, N, B, C]);

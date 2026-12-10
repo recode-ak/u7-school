@@ -24,7 +24,7 @@ import {
   T0,
 } from './student-uc.fixture';
 
-// История шагов студента (spec Р-8, Р-20, `docs/stream.md` §8): вход
+// История шагов студента (`docs/stream.md` §8): вход
 // `{ streamId, studentId }`, выход — массив по шагам по возрастанию выдачи,
 // история публична. Расчёт — `StudentProgressDqs.buildStepHistory` (его тест
 // — в домене), здесь — отбор записи, права и сборка ответа.

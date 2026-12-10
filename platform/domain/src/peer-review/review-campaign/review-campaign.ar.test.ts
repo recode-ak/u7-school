@@ -74,7 +74,7 @@ describe('ReviewCampaignAr.create (бывш. ReviewCampaignFactory.createStudent
     expect(two.snapshot().participants).toEqual([UUIDS.alice, UUIDS.bob]);
   });
 
-  it('событие created из create: peer-review.review-campaign.created с полными данными для UI (ФР-5)', () => {
+  it('событие created из create: peer-review.review-campaign.created с полными данными для UI', () => {
     const campaign = expectOk(ReviewCampaignAr.create(input(), T0));
     expect(campaign.pullEvents()).toEqual([
       ReviewCampaignEvents.created.make({
@@ -144,7 +144,7 @@ describe('ReviewCampaignAr: окно жизни', () => {
   });
 });
 
-describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)', () => {
+describe('ReviewCampaignAr: роль автора и адресаты', () => {
   it('authorRoleOf: субъект, ментор; соученик и посторонний — не авторы', () => {
     const c = ar();
     expect(c.authorRoleOf(UUIDS.subject)).toBe('subject');

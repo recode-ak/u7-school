@@ -14,8 +14,8 @@ export type StudentFate = {
 };
 
 /**
- * DQS: проекция события судьбы студента и состава потока в данные кампании
- * (ФР-1, ФР-2). Только читает.
+ * DQS: проекция события судьбы студента и состава потока в данные кампании.
+ * Только читает.
  */
 export class StudentFateDqs {
   constructor(private readonly members: FateMembers) {}

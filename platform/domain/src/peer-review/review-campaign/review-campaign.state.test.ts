@@ -28,7 +28,7 @@ function legacy(overrides: Record<string, unknown> = {}) {
 
 const parse = (input: unknown) => v.safeParse(ReviewCampaignArDef.state, input);
 
-describe('ReviewCampaignState — форма (ФР-1, ФР-3)', () => {
+describe('ReviewCampaignState — форма', () => {
   test('схема state: валидно/невалидно', () => {
     const cases: [string, unknown, boolean][] = [
       [

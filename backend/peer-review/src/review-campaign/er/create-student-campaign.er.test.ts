@@ -164,7 +164,7 @@ describe('CreateStudentCampaignEr — создание кампании', () => 
     ]);
   });
 
-  it('публикует peer-review.review-campaign.created после сохранения, с данными для UI (ФР-5)', async () => {
+  it('публикует peer-review.review-campaign.created после сохранения, с данными для UI', async () => {
     expectOk(await makeEr().handle(completed()));
 
     const [saved] = stored();

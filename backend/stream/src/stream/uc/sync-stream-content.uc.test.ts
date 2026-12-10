@@ -26,7 +26,7 @@ import {
 } from './stream-uc.fixture';
 import { SyncStreamContentUc } from './sync-stream-content.uc';
 
-// F-80, ФР-7…ФР-8а. Исходы DCS (таблица Ф1) здесь не повторяются: проверяется
+// F-80. Исходы DCS (таблица Ф1) здесь не повторяются: проверяется
 // то, что добавляет UC — загрузка, права, версия, порядок записи, события.
 
 const OLD = snap(SA, SB, SC);
@@ -202,7 +202,7 @@ describe('SyncStreamContentUc — запись и события', () => {
   });
 });
 
-describe('SyncStreamContentUc — сбой посередине (ФР-8а)', () => {
+describe('SyncStreamContentUc — сбой посередине', () => {
   it('сбой записи второго студента: поток со старым снимком; повтор доводит до конца', async () => {
     env.students.failOn(STUDENT_2);
 
