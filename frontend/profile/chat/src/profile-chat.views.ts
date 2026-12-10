@@ -6,10 +6,6 @@ import { ProfileAuthoringView } from './view-profile/profile-authoring.view';
 import { ProfileMentoringView } from './view-profile/profile-mentoring.view';
 import { ProfileReviewsView } from './view-profile/profile-reviews.view';
 import { ProfileStudyView } from './view-profile/profile-study.view';
-import { ProfileMessageView } from './write-message/profile-message.view';
-import { ProfileMessageReceivedView } from './write-message/profile-message-received.view';
-import { ProfileMessageSentView } from './write-message/profile-message-sent.view';
-import { ProfileReplyView } from './write-message/profile-reply.view';
 // gen:imports
 
 /** Представления модуля `profile` в канале `chat`. */
@@ -20,9 +16,5 @@ export const profileChatViews = ChatViews.of(ProfileUiModuleDef, [
   ProfileMentoringView,
   ProfileAuthoringView,
   ProfileReviewsView,
-  ProfileMessageView,
-  ProfileReplyView,
-  ProfileMessageSentView,
-  ProfileMessageReceivedView,
   // gen:views
 ]);

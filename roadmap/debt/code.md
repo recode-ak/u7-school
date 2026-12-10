@@ -131,14 +131,6 @@
 - **Триггер:** `students.json` больше ~3 000 записей или 20 МБ; жалоба на задержку карточки профиля
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
 
-### C-DEBT-81: правило достижимости адресата продублировано в UI
-- **Место:** `frontend/profile/logic/src/direct-channel-gate.ts` — `DirectChannelGate` ветвится по полю `directChannel` записи (`UserView` = состояние агрегата) рядом с `UserAr.isDirectChannelReachable` домена; отступление от DOM-18 записано в JSDoc класса
-- **Признак:** `directChannel === 'blocked'`
-- **Корень:** `frontend/*/logic/src/**/*.ts`
-- **Причина:** трек `my-profile_20261209`, Ф10: UI не создаёт `Ar`, а вывода `reachable` в контракте `user` нет; правка контракта — вне среза UI. Сервер перепроверяет каждую отправку (`RECIPIENT_UNREACHABLE`), расхождение безопасно.
-- **Триггер:** новое состояние признака личного канала (`muted` и т. п.) или правка `UserView`
-- **Критерий снятия:** контракт `user` отдаёт `reachable` (или вопрос о достижимости), UI читает его; признака в Месте нет
-
 ### C-DEBT-82: слова исхода учёбы в трёх местах фронта
 - **Место:** `frontend/profile/chat/src/shared/study-outcome-text.ts`, `frontend/streams/chat/src/choose-next/outcome-words.ts`, `frontend/app/src/study-status-lines.ts` — «пройден», «пройден, но не освоен», «не пройден» и строки статуса записаны трижды
 - **Признак:** `пройден, но не освоен`
@@ -152,7 +144,7 @@
 - **Признак:** `ReviewCard`
 - **Корень:** `frontend/profile/logic/src/view-profile/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
 - **Причина:** трек `my-profile_20261209`, Ф9 (Q-2 брифа `achievements` → А): сборка из `peer-review` модулю профиля недоступна (UI-30), вынос в общий код трогает `frontend/school` и `frontend/peer-review` соседнего трека `test-audit-u7`.
-- **Триггер:** слияние `main` с треком `test-audit-u7` или четвёртая сборка
+- **Триггер:** четвёртая сборка карточки отзыва или правка листания отзывов школы (прежний триггер — слияние с `test-audit-u7` — сработал 2026-12-10; подходящего трека нет, Нурболат: пусть висит)
 - **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`
 
 ### C-DEBT-84: второй формат человека `GroupPerson` рядом с именем человека

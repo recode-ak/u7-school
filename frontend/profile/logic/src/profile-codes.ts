@@ -1,10 +1,6 @@
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-  ProfileMessageReceivedNotificationDef,
-  ProfileMessageScreenDef,
-  ProfileMessageSentScreenDef,
-  ProfileReplyScreenDef,
   ProfileReviewsScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
@@ -66,34 +62,6 @@ export class ProfileCodes {
           new (
             await import('./view-profile/profile-reviews.scode')
           ).ProfileReviewsScreenCode(),
-      ),
-      CodeLoader.screen(
-        ProfileMessageScreenDef,
-        async () =>
-          new (
-            await import('./write-message/profile-message.scode')
-          ).ProfileMessageScreenCode(facts),
-      ),
-      CodeLoader.screen(
-        ProfileReplyScreenDef,
-        async () =>
-          new (
-            await import('./write-message/profile-reply.scode')
-          ).ProfileReplyScreenCode(facts),
-      ),
-      CodeLoader.screen(
-        ProfileMessageSentScreenDef,
-        async () =>
-          new (
-            await import('./write-message/profile-message-sent.scode')
-          ).ProfileMessageSentScreenCode(),
-      ),
-      CodeLoader.notification(
-        ProfileMessageReceivedNotificationDef,
-        async () =>
-          new (
-            await import('./write-message/profile-message-received.ncode')
-          ).ProfileMessageReceivedNotificationCode(),
       ),
       // gen:codes
     ]);

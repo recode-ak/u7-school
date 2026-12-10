@@ -51,14 +51,6 @@
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
       },
     },
-    "backend/messages": {
-      "name": "@u7-scl/be-messages",
-      "dependencies": {
-        "@u7-scl/domain": "workspace:*",
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
-        "valibot": "^1.0.0",
-      },
-    },
     "backend/peer-review": {
       "name": "@u7-scl/be-peer-review",
       "version": "0.1.0",
@@ -339,7 +331,6 @@
       "dependencies": {
         "@u7-scl/be-course": "workspace:*",
         "@u7-scl/be-dossier": "workspace:*",
-        "@u7-scl/be-messages": "workspace:*",
         "@u7-scl/be-peer-review": "workspace:*",
         "@u7-scl/be-questionnaire": "workspace:*",
         "@u7-scl/be-stream": "workspace:*",
@@ -471,8 +462,6 @@
     "@u7-scl/be-course": ["@u7-scl/be-course@workspace:backend/course"],
 
     "@u7-scl/be-dossier": ["@u7-scl/be-dossier@workspace:backend/dossier"],
-
-    "@u7-scl/be-messages": ["@u7-scl/be-messages@workspace:backend/messages"],
 
     "@u7-scl/be-peer-review": ["@u7-scl/be-peer-review@workspace:backend/peer-review"],
 

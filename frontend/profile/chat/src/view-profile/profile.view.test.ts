@@ -10,7 +10,7 @@ import { ProfileView } from './profile.view';
 // нет ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
 // `contact-links.test.ts`). Остальные тексты карточки — снимки примеров
 // оболочки (`open-school-bot.preview.test.ts`). Кнопки собираются рядами:
-// правки рядом, окна рядом, «Отзывы» и «Написать» отдельно.
+// правки рядом, окна рядом, «Отзывы» отдельно.
 
 type Data = DataOf<typeof ProfileScreenDef>;
 
@@ -97,7 +97,6 @@ describe('профиль — ряды кнопок', () => {
     'authoring',
     'myReviews',
     'reviews',
-    'message',
   ];
   const options: ViewOption[] = names.map((name) => ({
     kind: 'action',
@@ -109,7 +108,7 @@ describe('профиль — ряды кнопок', () => {
       (option) => 'name' in option && option.name === name,
     )?.row;
 
-  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд, «Отзывы» и «Написать» без ряда', () => {
+  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд, «Отзывы» без ряда', () => {
     expect(rowOf('rename')).toBeDefined();
     expect(rowOf('rename')).toBe(rowOf('settings'));
     expect(rowOf('study')).toBeDefined();
@@ -118,6 +117,5 @@ describe('профиль — ряды кнопок', () => {
     expect(rowOf('study')).not.toBe(rowOf('rename'));
     expect(rowOf('myReviews')).toBeUndefined();
     expect(rowOf('reviews')).toBeUndefined();
-    expect(rowOf('message')).toBeUndefined();
   });
 });

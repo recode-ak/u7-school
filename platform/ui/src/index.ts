@@ -101,11 +101,6 @@ export { ProfileMentoringScreenDef } from './profile/view-profile/profile-mentor
 export { ProfileReviewsScreenDef } from './profile/view-profile/profile-reviews.screen';
 export { ProfileStudyScreenDef } from './profile/view-profile/profile-study.screen';
 export { ViewProfileStoryDef } from './profile/view-profile/view-profile.story';
-export { ProfileMessageScreenDef } from './profile/write-message/profile-message.screen';
-export { ProfileMessageReceivedNotificationDef } from './profile/write-message/profile-message-received.notification';
-export { ProfileMessageSentScreenDef } from './profile/write-message/profile-message-sent.screen';
-export { ProfileReplyScreenDef } from './profile/write-message/profile-reply.screen';
-export { WriteMessageStoryDef } from './profile/write-message/write-message.story';
 export { FillQuestionnaireStoryDef } from './questionnaire/fill-questionnaire/fill-questionnaire.story';
 export { QuestionnaireScreenDef } from './questionnaire/fill-questionnaire/questionnaire.screen';
 export { QuestionnaireClosedNotificationDef } from './questionnaire/fill-questionnaire/questionnaire-closed.notification';

@@ -1,7 +1,6 @@
 import { AppDef } from 'dmg-core';
 import { CourseModuleDef } from './course/contract';
 import { DossierModuleDef } from './dossier/contract';
-import { MessagesModuleDef } from './messages/contract';
 import { PeerReviewModuleDef } from './peer-review/contract';
 import { QuestionnaireModuleDef } from './questionnaire/contract';
 import { StreamModuleDef } from './stream/contract';
@@ -24,7 +23,6 @@ export const OpenSchoolAppDef = AppDef.define({
     WishModuleDef,
     PeerReviewModuleDef,
     DossierModuleDef,
-    MessagesModuleDef,
     // gen:modules
   ],
 });

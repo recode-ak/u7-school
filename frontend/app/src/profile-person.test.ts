@@ -23,24 +23,21 @@ const personOf = (extra: Partial<UserView> = {}): UserView => ({
 });
 
 describe('человек для экрана', () => {
-  test('приватность: от записи со всеми полями идут только uuid, name, nick, nameSource, directChannel', () => {
+  test('приватность: от записи со всеми полями идут только uuid, name, nick, nameSource', () => {
     const person = ProfilePerson.of(personOf({ directChannel: 'blocked' }));
 
     expect(Object.keys(person).sort()).toEqual([
-      'directChannel',
       'name',
       'nameSource',
       'nick',
       'uuid',
     ]);
-    expect(person.directChannel).toBe('blocked');
   });
 
   test('запись без необязательных полей — без этих ключей', () => {
     const user = personOf({
       nick: undefined,
       nameSource: undefined,
-      directChannel: undefined,
     });
 
     expect(ProfilePerson.of(user)).toStrictEqual({

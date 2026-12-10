@@ -22,9 +22,8 @@ import {
 // «свой» — цель совпала с субъектом (явный свой `userId` тоже свой). Данные
 // от «свой» не зависят: строки одинаковы для владельца и чужого, различаются
 // только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна и
-// «Отзывы» — у всех, окна по достижениям, «Отзывы» по известному числу;
-// «Написать» — только чужому, отключена при `blocked` (сам признак решает
-// `DirectChannelGate`). Кроме записи человека все чтения декоративны: отказ
+// «Отзывы» — у всех, окна по достижениям, «Отзывы» по известному числу.
+// Кроме записи человека все чтения декоративны: отказ
 // скрывает свою строку или достижение, экран открыт. Карточка не зовёт
 // тяжёлое лишний раз: сводка учёбы читается один раз, «веду потоки» берётся
 // из `listStreams`, а не из `getUserMentoring`. Правило имени, пояс и сами
@@ -85,14 +84,12 @@ describe('профиль — чья карточка и чьи действия'
       OWNER,
       undefined,
     ],
-    ['чужой, ни учёбы, ни достижений: «Написать» и «Отзывы»', VIEWER, OWNER],
+    ['чужой, ни учёбы, ни достижений: только «Отзывы»', VIEWER, OWNER],
   ] as const)('%s', async (_title, subject, userId) => {
     const screen = await open(new ProfileWorld().kit(), subject, userId);
 
     expect(actionNames(screen).sort()).toEqual(
-      subject === OWNER
-        ? ['myReviews', 'rename', 'settings']
-        : ['message', 'reviews'],
+      subject === OWNER ? ['myReviews', 'rename', 'settings'] : ['reviews'],
     );
   });
 
@@ -199,31 +196,6 @@ describe('профиль — чья карточка и чьи действия'
     const other = await open(fullWorld().kit(), VIEWER, OWNER);
 
     expect({ ...dataOf(own), owner: false }).toEqual(dataOf(other));
-  });
-});
-
-describe('профиль — «Написать»', () => {
-  const messageAction = (screen: Opened) =>
-    screen.view().actions.find((action) => action.name === 'message');
-
-  test('чужой, адресат закрыл бота (blocked) — кнопка отключена', async () => {
-    const kit = new ProfileWorld()
-      .withPerson({ directChannel: 'blocked' })
-      .kit();
-
-    const screen = await open(kit, VIEWER, OWNER);
-
-    expect(messageAction(screen)?.availability).toMatchObject({
-      kind: 'disabled',
-    });
-  });
-
-  test('переход — на форму profileMessage с toUserId человека карточки', async () => {
-    const screen = await open(new ProfileWorld().kit(), VIEWER, OWNER);
-
-    const outcome = await screen.act({ action: 'message', revision: 1, trace });
-
-    expect(outcome).toEqual(movedTo('profileMessage', { toUserId: OWNER }));
   });
 });
 

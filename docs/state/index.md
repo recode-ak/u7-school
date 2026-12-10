@@ -15,14 +15,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Модуль | 8 |
-| Агрегат | 17 |
-| UC | 122 |
+| Модуль | 7 |
+| Агрегат | 16 |
+| UC | 120 |
 | Реакция на событие | 9 |
 | Задание | 7 |
-| Доменное правило | 22 |
-| Событие | 41 |
-| Ошибка | 80 |
+| Доменное правило | 19 |
+| Событие | 40 |
+| Ошибка | 76 |
 
 ### Модуль
 
@@ -30,7 +30,6 @@
 |---|---|---|
 | [Курсы](open-school/course/index.md) `course` | Курсы, модули, уроки и шаги учебного контента. |  |
 | [Досье](open-school/dossier/index.md) `dossier` | Агрегация фактов об учёбе студента (peer-review, sessions, stream) в досье; предъявление — модуль passport. Пока — только схемы навыков (категории, баллы); агрегатов, UC, ER и Job нет. |  |
-| [Личные сообщения](open-school/messages/index.md) `messages` | Сообщения одного человека другому: отправка, ответ и чтение участниками. |  |
 | [Взаимные проверки](open-school/peer-review/index.md) `peer-review` | Кампании и рецензии взаимных проверок студентов. |  |
 | [Анкеты](open-school/questionnaire/index.md) `questionnaire` | Анкеты респондентов: запуск, заполнение, завершение. |  |
 | [Потоки](open-school/stream/index.md) `stream` | Потоки обучения по модулям курсов и участие студентов в них. |  |
@@ -46,7 +45,6 @@
 | Модуль | Файлы |
 |---|---|
 | [Курсы](open-school/course/index.md) | [errors.md](open-school/course/errors.md) 4 |
-| [Личные сообщения](open-school/messages/index.md) | [events.md](open-school/messages/events.md) 1 · [errors.md](open-school/messages/errors.md) 4 |
 | [Взаимные проверки](open-school/peer-review/index.md) | [events.md](open-school/peer-review/events.md) 2 · [errors.md](open-school/peer-review/errors.md) 5 |
 | [Анкеты](open-school/questionnaire/index.md) | [events.md](open-school/questionnaire/events.md) 6 · [errors.md](open-school/questionnaire/errors.md) 9 |
 | [Потоки](open-school/stream/index.md) | [events.md](open-school/stream/events.md) 30 · [errors.md](open-school/stream/errors.md) 46 |
@@ -63,7 +61,7 @@
 ### Связи
 
 - → Вход: [Карточка курса](openSchoolUi/courses/courseCard.md), [Главное меню](openSchoolUi/home/homeMenu.md), [🎓 Моя учёба](openSchoolUi/learning/studyHub.md), [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)
-- → Включает: [Приглашение на поток](openSchoolUi/courses/answerInvite.md), [Каталог курсов](openSchoolUi/courses/browseCourses.md), [Желание подтверждено](openSchoolUi/courses/wishConfirmed.md), [Желание пройти курс](openSchoolUi/courses/wishCourse.md), [Открылся набор](openSchoolUi/courses/wishInvited.md), [Желание пройти модуль](openSchoolUi/courses/wishModule.md), [Главное меню](openSchoolUi/home/openMenu.md), [Моя учёба](openSchoolUi/learning/myStudy.md), [Занятие скоро закроется](openSchoolUi/learning/sessionReminder.md), [Занятие закрыто по таймеру](openSchoolUi/learning/sessionTimedOut.md), [Программа модуля](openSchoolUi/learning/viewProgram.md), [Прогресс студента](openSchoolUi/learning/viewStudentProgress.md), [Мои потоки](openSchoolUi/mentoring/myStreams.md), [Итог студента](openSchoolUi/mentoring/setStudentOutcome.md), [История шагов](openSchoolUi/mentoring/viewStudentHistory.md), [Окно отзывов о подопечном](openSchoolUi/peer-review/mentorInvited.md), [Отзывы потока](openSchoolUi/peer-review/readScopeReviews.md), [Новый отзыв](openSchoolUi/peer-review/reviewReceived.md), [Окно отзывов открыто](openSchoolUi/peer-review/subjectInvited.md), [Отзывы](openSchoolUi/peer-review/writeReviews.md), [Настройки профиля](openSchoolUi/profile/editProfile.md), [Тебе написали](openSchoolUi/profile/profileMessageReceived.md), [Профиль](openSchoolUi/profile/viewProfile.md), [Написать через бота](openSchoolUi/profile/writeMessage.md), [Заполнение анкеты](openSchoolUi/questionnaire/fillQuestionnaire.md), [Анкета закрыта](openSchoolUi/questionnaire/questionnaireClosed.md), [Продолжим анкету](openSchoolUi/questionnaire/questionnaireContinue.md), [Приглашение на анкету](openSchoolUi/questionnaire/questionnaireInvited.md), [Анкета скоро закроется](openSchoolUi/questionnaire/questionnaireWarning.md), [Знакомство со школой](openSchoolUi/school/exploreSchool.md), [Пора пересмотреть выпускников](openSchoolUi/streams/alumniReviewDue.md), [Каталог потоков](openSchoolUi/streams/browseStreams.md), [Кандидат на снятие](openSchoolUi/streams/candidateNotice.md), [Что дальше?](openSchoolUi/streams/chooseNext.md), [Заявка в поток](openSchoolUi/streams/decideEnrollmentRequest.md), [Заявка в группу студентов](openSchoolUi/streams/decideGroupJoin.md), [Запись на поток](openSchoolUi/streams/enrollInStream.md), [Заявка принята](openSchoolUi/streams/enrollmentApproved.md), [Заявка отклонена](openSchoolUi/streams/enrollmentDeclined.md), [Заявка в поток](openSchoolUi/streams/enrollmentRequested.md), [Заявка в группу студентов](openSchoolUi/streams/groupJoinRequest.md), [Управление потоком](openSchoolUi/streams/manageStream.md), [Новый поток](openSchoolUi/streams/newStream.md), [🏁 Студент прошёл программу](openSchoolUi/streams/programFinished.md), [Пересмотр выпускников](openSchoolUi/streams/reviewAlumni.md), [Участники без основания](openSchoolUi/streams/reviewOutsiders.md), [🎓 Поток завершён](openSchoolUi/streams/streamCompleted.md), [Поток завершён: сообщение в тему](openSchoolUi/streams/streamTopicFinished.md), [Тема потока создана: приветствие](openSchoolUi/streams/streamTopicWelcome.md), [Новый студент](openSchoolUi/streams/studentEnrolled.md), [Студент покинул группу](openSchoolUi/streams/studentGroupLeft.md), [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md), [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md), [Студент покинул учёбу](openSchoolUi/streams/studentLeft.md), [Возврат в поток](openSchoolUi/streams/studentReinstated.md), [Ты снят с учёбы](openSchoolUi/streams/studentRemoved.md), [🎓 Итог по модулю](openSchoolUi/streams/studyOutcome.md), [🎓 Итог по модулю изменён](openSchoolUi/streams/studyOutcomeChanged.md), [Учёба стоит](openSchoolUi/streams/studyStalled.md), [⏳ Тема потока скоро удалится](openSchoolUi/streams/topicRemovalSoon.md), [Поток](openSchoolUi/streams/viewStream.md), [Студенты потока](openSchoolUi/streams/viewStreamStudents.md)
+- → Включает: [Приглашение на поток](openSchoolUi/courses/answerInvite.md), [Каталог курсов](openSchoolUi/courses/browseCourses.md), [Желание подтверждено](openSchoolUi/courses/wishConfirmed.md), [Желание пройти курс](openSchoolUi/courses/wishCourse.md), [Открылся набор](openSchoolUi/courses/wishInvited.md), [Желание пройти модуль](openSchoolUi/courses/wishModule.md), [Главное меню](openSchoolUi/home/openMenu.md), [Моя учёба](openSchoolUi/learning/myStudy.md), [Занятие скоро закроется](openSchoolUi/learning/sessionReminder.md), [Занятие закрыто по таймеру](openSchoolUi/learning/sessionTimedOut.md), [Программа модуля](openSchoolUi/learning/viewProgram.md), [Прогресс студента](openSchoolUi/learning/viewStudentProgress.md), [Мои потоки](openSchoolUi/mentoring/myStreams.md), [Итог студента](openSchoolUi/mentoring/setStudentOutcome.md), [История шагов](openSchoolUi/mentoring/viewStudentHistory.md), [Окно отзывов о подопечном](openSchoolUi/peer-review/mentorInvited.md), [Отзывы потока](openSchoolUi/peer-review/readScopeReviews.md), [Новый отзыв](openSchoolUi/peer-review/reviewReceived.md), [Окно отзывов открыто](openSchoolUi/peer-review/subjectInvited.md), [Отзывы](openSchoolUi/peer-review/writeReviews.md), [Настройки профиля](openSchoolUi/profile/editProfile.md), [Профиль](openSchoolUi/profile/viewProfile.md), [Заполнение анкеты](openSchoolUi/questionnaire/fillQuestionnaire.md), [Анкета закрыта](openSchoolUi/questionnaire/questionnaireClosed.md), [Продолжим анкету](openSchoolUi/questionnaire/questionnaireContinue.md), [Приглашение на анкету](openSchoolUi/questionnaire/questionnaireInvited.md), [Анкета скоро закроется](openSchoolUi/questionnaire/questionnaireWarning.md), [Знакомство со школой](openSchoolUi/school/exploreSchool.md), [Пора пересмотреть выпускников](openSchoolUi/streams/alumniReviewDue.md), [Каталог потоков](openSchoolUi/streams/browseStreams.md), [Кандидат на снятие](openSchoolUi/streams/candidateNotice.md), [Что дальше?](openSchoolUi/streams/chooseNext.md), [Заявка в поток](openSchoolUi/streams/decideEnrollmentRequest.md), [Заявка в группу студентов](openSchoolUi/streams/decideGroupJoin.md), [Запись на поток](openSchoolUi/streams/enrollInStream.md), [Заявка принята](openSchoolUi/streams/enrollmentApproved.md), [Заявка отклонена](openSchoolUi/streams/enrollmentDeclined.md), [Заявка в поток](openSchoolUi/streams/enrollmentRequested.md), [Заявка в группу студентов](openSchoolUi/streams/groupJoinRequest.md), [Управление потоком](openSchoolUi/streams/manageStream.md), [Новый поток](openSchoolUi/streams/newStream.md), [🏁 Студент прошёл программу](openSchoolUi/streams/programFinished.md), [Пересмотр выпускников](openSchoolUi/streams/reviewAlumni.md), [Участники без основания](openSchoolUi/streams/reviewOutsiders.md), [🎓 Поток завершён](openSchoolUi/streams/streamCompleted.md), [Поток завершён: сообщение в тему](openSchoolUi/streams/streamTopicFinished.md), [Тема потока создана: приветствие](openSchoolUi/streams/streamTopicWelcome.md), [Новый студент](openSchoolUi/streams/studentEnrolled.md), [Студент покинул группу](openSchoolUi/streams/studentGroupLeft.md), [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md), [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md), [Студент покинул учёбу](openSchoolUi/streams/studentLeft.md), [Возврат в поток](openSchoolUi/streams/studentReinstated.md), [Ты снят с учёбы](openSchoolUi/streams/studentRemoved.md), [🎓 Итог по модулю](openSchoolUi/streams/studyOutcome.md), [🎓 Итог по модулю изменён](openSchoolUi/streams/studyOutcomeChanged.md), [Учёба стоит](openSchoolUi/streams/studyStalled.md), [⏳ Тема потока скоро удалится](openSchoolUi/streams/topicRemovalSoon.md), [Поток](openSchoolUi/streams/viewStream.md), [Студенты потока](openSchoolUi/streams/viewStreamStudents.md)
 
 ### Состав
 
@@ -144,10 +142,10 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 29 |
-| Экран | 58 |
-| Уведомление | 33 |
-| Действие экрана | 234 |
+| Сторис | 28 |
+| Экран | 55 |
+| Уведомление | 32 |
+| Действие экрана | 230 |
 | Действие уведомления | 4 |
 | UI-модуль | 9 |
 

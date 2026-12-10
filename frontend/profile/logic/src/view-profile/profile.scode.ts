@@ -5,7 +5,6 @@ import { ProfilePerson, Visible } from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-  ProfileMessageScreenDef,
   ProfileReviewsScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
@@ -16,13 +15,11 @@ import {
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
-  Availability,
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { DirectChannelGate } from '../direct-channel-gate';
 import type { ProfileFacts } from '../profile-facts.types';
 import type { ProfileSubject } from '../profile-subject.types';
 import { ProfileAchievements } from './profile-achievements';
@@ -59,10 +56,6 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       done: ({ data }) =>
         ProfileReviewsScreenDef.at({ userId: data.person.uuid, page: 0 }),
     },
-    message: {
-      done: ({ data }) =>
-        ProfileMessageScreenDef.at({ toUserId: data.person.uuid }),
-    },
   };
 
   override readonly availability: Partial<
@@ -75,10 +68,6 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       Visible.when(data.owner && data.reviewsReceived !== undefined),
     reviews: ({ data }) =>
       Visible.when(!data.owner && data.reviewsReceived !== undefined),
-    message: ({ data }) =>
-      data.owner
-        ? Availability.hidden()
-        : DirectChannelGate.of(data.person).availability(),
   };
 
   constructor(private readonly facts: ProfileFacts) {
