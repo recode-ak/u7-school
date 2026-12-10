@@ -128,3 +128,6 @@ UI-11, UI-14, UI-19, UI-20, NM-01, CODE-02, CODE-04, CODE-05, DOM-04, DOM-18, AP
 
 - **С1 + С3 — один коммит.** После С1 экран `profileReviews` недостижим (UI-07, `arch:check`): кнопки отзывов ушли из `profile`, вход дают карточки окон. С3 (менторство) меньше С2 и даёт вход первым; `StreamBreakdownLines` появляется в С3, С2 его переиспользует.
 - Документа `peer-review` в `platform/domain/docs` нет — `AUTHOR_ROLE` и удаление UC видны в `docs/state`.
+- **С2:** `ProfileAchievements`/`ProfileWindows` → `fe-app` (не связь `fe-streams → fe-profile`). Вход из `streams` в окна профиля — сторис `viewMentoring`/`viewAuthoring`/`viewReviews` со стартом-окном (UI-03 пускает только на старт, UI-35 — свои экраны), экраны окон → `profile/shared` (NM-01).
+- **На ревью С2:** положение записи во входе Б — `StandingMarks.standingOf` (копия классификации, DOM-18?); у выбывшего в `byPersonLeft`/`byStreamLeft` видны текущие проект и урок (ux: «Сейчас» — только живое участие); имя теста в `student-progress.dqs.test.ts` («строки списка»).
+- e2e `streams-group` упал по таймауту хука под нагрузкой (load 8) — ловушка K-20261124-qllg; отдельно и на повторе зелёный.

@@ -17,7 +17,7 @@
   - [x] Conductor - User Manual Verification 'Домен' (Protocol in workflow.md) — автопилот, отчёт в git note `450119c`
 - [ ] **4. Экраны и представления.** `profile`, `streams`, `peer-review`; мелочь № 17, 21. Бриф — [brief-phase4.md](./brief-phase4.md): С1 отзывы+профиль, С2 `studentCard`, С3 менторство, С4 авторство, С5 часовой пояс.
   - [x] С1+С3. `927ea93` отзывы по потоку и роли, профиль без отзывов (№ 17), `AUTHOR_ROLE`, удалены `getUserReviewStats`/`listMyReviews`; «Менторство» на `breakdown`, `StreamBreakdownLines`, мосты Ф3 удалены (№ 20); № 21 — тест (закрыто Ф2).
-  - [ ] С2. `studentCard` (№ 18).
+  - [x] С2. `722a196` `studentCard` (входы А/Б), `profileStudy` удалён, `ProfileAchievements`/`ProfileWindows` → `fe-app`, сторис окон профиля (UI-03), домен сжат (№ 18).
   - [ ] С4. «Авторство» на `getCourseUsage` (№ 19).
   - [ ] С5. «🕐 Часовой пояс» (№ 23).
   - Чистка мостов Ф3 (обязательна): `UserMentoring.outcomes`, `students`, `OutcomeTally`, `OutcomeCountVo` (с тестами «корзин исходов»); `StreamProgressRow.medianTimeMinutes`/`dominantCategory`, если карточка перейдёт на `card.*`; `getUserReviewStats`, `listMyReviews` — если останутся без читателей; поля-дубли `getUserStudy.streams[]`.
