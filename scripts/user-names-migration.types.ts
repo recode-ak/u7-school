@@ -1,9 +1,10 @@
 import type { UserRepo } from '@u7-scl/be-user';
 
-/** Запись, которую миграция приведёт к «имени по умолчанию»; «станет» — всегда `USER_NAME_DEFAULT`. */
+/** Запись, которую миграция изменит: `to` — имя без знаков, если оно пригодно, иначе `USER_NAME_DEFAULT`. */
 export type NameChange = {
   readonly uuid: string;
   readonly from: string;
+  readonly to: string;
   readonly reason: string;
 };
 
@@ -50,5 +51,5 @@ export type MigrationRepo = Pick<UserRepo, 'findAll' | 'findById' | 'save'>;
 /** Класс записи по правилам миграции. */
 export type Verdict =
   | { readonly kind: 'given' }
-  | { readonly kind: 'change'; readonly reason: string }
+  | { readonly kind: 'change'; readonly to: string; readonly reason: string }
   | { readonly kind: 'suitable'; readonly cleaned: string };

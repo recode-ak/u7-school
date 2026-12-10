@@ -37,6 +37,10 @@ const invisible = row({ name: '​' });
 const suitable = row({ name: 'Ли' });
 const alreadyDefault = row({ name: USER_NAME_DEFAULT, nameSource: 'default' });
 const spaced = row({ name: 'Анна  Иванова' });
+const atBefore = row({ name: '@Кайсар' });
+const atAfter = row({ name: 'Аиша@' });
+const emojiOnly = row({ name: '☘️🦊☘️' });
+const letterAndDot = row({ name: 'А.' });
 
 const getDir = useTempDir('user-names-migration-');
 
@@ -91,10 +95,39 @@ describe('UserNamesMigration.plan — класс записи', () => {
         {
           uuid: record.uuid,
           from: record.name,
+          to: USER_NAME_DEFAULT,
           reason: verdict.issues?.[0]?.message ?? '',
         },
       ]);
       expect(plan.changes[0]?.reason).not.toBe('');
+    },
+  );
+
+  it.each([
+    { record: atBefore, to: 'Кайсар' },
+    { record: atAfter, to: 'Аиша' },
+  ])(
+    'имя с @ и знаками ($record.name) — в changes, станет очищенным: $to',
+    async ({ record, to }) => {
+      const { migration } = await setup([record]);
+      const plan = await migration.plan();
+      expect(plan.changes).toHaveLength(1);
+      expect(plan.changes[0]).toMatchObject({ uuid: record.uuid, to });
+    },
+  );
+
+  it.each([
+    { title: 'одни эмодзи', record: emojiOnly },
+    { title: 'без знаков — одна буква', record: letterAndDot },
+  ])(
+    'без знаков имя всё ещё непригодно ($title) — станет «Без имени»',
+    async ({ record }) => {
+      const { migration } = await setup([record]);
+      const plan = await migration.plan();
+      expect(plan.changes[0]).toMatchObject({
+        uuid: record.uuid,
+        to: USER_NAME_DEFAULT,
+      });
     },
   );
 
@@ -175,6 +208,20 @@ describe('UserNamesMigration.apply', () => {
     const second = await migration.apply(firstPlan);
     expect(second.written).toBe(0);
     expect(await Bun.file(path).text()).toBe(afterFirst);
+  });
+
+  it('очищенное имя: записано без знаков, nameSource не задан, version+1', async () => {
+    const { path, migration } = await setup([atBefore]);
+    const result = await migration.apply(await migration.plan());
+    expect(result).toMatchObject({ written: 1, stale: 0, failed: [] });
+    const after = byUuid(await readRows(path), atBefore.uuid);
+    expect(after).toEqual({
+      ...atBefore,
+      name: 'Кайсар',
+      version: atBefore.version + 1,
+      updatedAt: NOW,
+    });
+    expect(after).not.toHaveProperty('nameSource');
   });
 
   it('отказ записи одной записи не мешает остальным: она в failed', async () => {

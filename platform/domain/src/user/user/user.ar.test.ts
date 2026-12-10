@@ -138,6 +138,28 @@ describe('UserAr.resetName', () => {
   });
 });
 
+describe('UserAr.cleanName', () => {
+  it('«Без имени» с default — очищенное имя, nameSource снят, version и updatedAt обновлены', () => {
+    const ar = UserAr.restore(
+      stored({ name: '@Кайсар', nameSource: 'default' }),
+    );
+    expectOk(ar.cleanName('Кайсар', T1));
+    expect(ar.snapshot()).toEqual({
+      ...stored({ name: 'Кайсар' }),
+      updatedAt: T1,
+      version: 1,
+    });
+    expect(ar.snapshot()).not.toHaveProperty('nameSource');
+  });
+
+  it('то же имя без nameSource — без изменений', () => {
+    const initial = stored({ name: 'Кайсар' });
+    const ar = UserAr.restore(initial);
+    expectOk(ar.cleanName('Кайсар', T1));
+    expect(ar.snapshot()).toEqual(initial);
+  });
+});
+
 describe('UserAr.setTimeZone', () => {
   it('задаёт зону, version и updatedAt обновлены', () => {
     const ar = UserAr.restore(stored());

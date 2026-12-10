@@ -11,7 +11,6 @@
 import { resolve } from 'node:path';
 import { DATA_FILES } from '@u7-scl/assembly';
 import { UserJsonRepo } from '@u7-scl/be-user';
-import { USER_NAME_DEFAULT } from '@u7-scl/domain/user/contract';
 import type { Timestamp } from 'dmg-core';
 import { UserNamesMigration } from './user-names-migration';
 import type { MigrationIo, NamePlan } from './user-names-migration.types';
@@ -88,7 +87,7 @@ export class MigrateUserNamesCli {
   private report(plan: NamePlan): void {
     for (const c of plan.changes) {
       this.io.log(
-        `${c.uuid.slice(0, 8)}  ${JSON.stringify(c.from)} (${[...c.from].length} зн.) → ${JSON.stringify(USER_NAME_DEFAULT)}  — ${c.reason}`,
+        `${c.uuid.slice(0, 8)}  ${JSON.stringify(c.from)} (${[...c.from].length} зн.) → ${JSON.stringify(c.to)}  — ${c.reason}`,
       );
     }
     if (plan.cleanable.length > 0) {

@@ -1,4 +1,8 @@
-import { type UserAr, UserName } from '@u7-scl/domain/user/contract';
+import {
+  USER_NAME_DEFAULT,
+  type UserAr,
+  UserName,
+} from '@u7-scl/domain/user/contract';
 import type { Timestamp } from 'dmg-core';
 import * as v from 'valibot';
 import type {
@@ -20,8 +24,17 @@ const LEGACY_DEFAULT_NAME = 'друг';
 const LEGACY_REASON = 'прежнее имя по умолчанию бота';
 
 /**
- * Приведение имён пользователей к правилу `UserName`: непригодные имена и
- * прежнее «друг» становятся именем по умолчанию. Порядок работы: `plan`
+ * Знаки, которые миграция убирает из непригодного имени, прежде чем сбросить
+ * его: `@`, символы (`\p{S}`), эмодзи и их соединители. Нурболат (выкатка
+ * 0.17.0): «некоторые содержат имена, но со спецсимволами — просто убрать
+ * символы». Ссылки так не спасаются: их отвергает `UserName`.
+ */
+const STRIPPED = /@|\p{S}|\p{Extended_Pictographic}|\uFE0F|\u200D/gu;
+
+/**
+ * Приведение имён пользователей к правилу `UserName`: из непригодного имени
+ * убираются знаки (`STRIPPED`) — пригодный остаток становится именем без
+ * источника, иначе имя по умолчанию; прежнее «друг» — имя по умолчанию. Порядок работы: `plan`
  * (только чтение) → подтверждение оператора → `apply`. Применение заново
  * читает каждую запись из плана: подтверждённое множество — верхняя граница,
  * изменившиеся за это время записи не перезаписываются. Имя, заданное самим
@@ -45,7 +58,12 @@ export class UserNamesMigration {
       if (verdict.kind === 'given') {
         given += 1;
       } else if (verdict.kind === 'change') {
-        changes.push({ uuid, from: name, reason: verdict.reason });
+        changes.push({
+          uuid,
+          from: name,
+          to: verdict.to,
+          reason: verdict.reason,
+        });
       } else {
         suitable += 1;
         if (verdict.cleaned !== name) {
@@ -60,14 +78,20 @@ export class UserNamesMigration {
     let written = 0;
     let stale = 0;
     const failed: FailedName[] = [];
-    for (const { uuid } of plan.changes) {
+    for (const { uuid, to } of plan.changes) {
       try {
         const ar = await this.repo.findById(uuid);
-        if (ar === undefined || this.verdict(ar).kind !== 'change') {
+        const verdict = ar === undefined ? undefined : this.verdict(ar);
+        if (
+          ar === undefined ||
+          verdict?.kind !== 'change' ||
+          verdict.to !== to
+        ) {
           stale += 1;
           continue;
         }
-        ar.resetName(this.now());
+        if (to === USER_NAME_DEFAULT) ar.resetName(this.now());
+        else ar.cleanName(to, this.now());
         await this.repo.save(ar);
         written += 1;
       } catch (error) {
@@ -85,12 +109,18 @@ export class UserNamesMigration {
     const { name, nameSource } = ar.snapshot();
     if (nameSource === 'given') return { kind: 'given' };
     if (name === LEGACY_DEFAULT_NAME) {
-      return { kind: 'change', reason: LEGACY_REASON };
+      return { kind: 'change', to: USER_NAME_DEFAULT, reason: LEGACY_REASON };
     }
     const parsed = v.safeParse(UserName, name);
-    if (!parsed.success) {
-      return { kind: 'change', reason: parsed.issues[0].message };
-    }
-    return { kind: 'suitable', cleaned: parsed.output };
+    if (parsed.success) return { kind: 'suitable', cleaned: parsed.output };
+    const reason = parsed.issues[0].message;
+    const stripped = v.safeParse(UserName, name.replace(STRIPPED, ''));
+    return stripped.success
+      ? {
+          kind: 'change',
+          to: stripped.output,
+          reason: `${reason}; знаки убраны`,
+        }
+      : { kind: 'change', to: USER_NAME_DEFAULT, reason };
   }
 }

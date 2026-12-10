@@ -210,6 +210,23 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     });
   }
 
+  /**
+   * Имя из Telegram, очищенное оператором (миграция имён): приходит очищенным
+   * схемой `UserName`, источник снимается — как у пригодного имени при
+   * регистрации. Имя, заданное человеком, вызывающий не трогает. То же имя без
+   * источника — без изменений.
+   */
+  cleanName(name: string, at: Timestamp): Result<void, never> {
+    if (this.state.name === name && this.state.nameSource === undefined) {
+      return ok();
+    }
+    return this.change(at, (draft) => {
+      draft.name = name;
+      delete draft.nameSource;
+      return ok();
+    });
+  }
+
   /** Часовая зона; `undefined` — сброс к зоне школы (ключ убирается). Та же — без изменений. */
   setTimeZone(
     timeZone: TimeZoneVo | undefined,
