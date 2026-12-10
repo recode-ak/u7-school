@@ -333,6 +333,17 @@ describe('StreamAr.lessonSteps', () => {
   });
 });
 
+describe('StreamAr.isConducted — проведён: стартовал, набор не считается', () => {
+  it.each([
+    { status: 'enrollment', conducted: false },
+    { status: 'active', conducted: true },
+    { status: 'completed', conducted: true },
+    { status: 'archived', conducted: true },
+  ] as const)('$status — $conducted', ({ status, conducted }) => {
+    expect(restore(status).isConducted()).toBe(conducted);
+  });
+});
+
 describe('StreamAr.view (D-60, С1)', () => {
   it.each([
     { title: 'ключ задан', extra: { enrollmentKey: 'секрет' }, requires: true },

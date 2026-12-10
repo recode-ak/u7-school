@@ -34,6 +34,7 @@ import { ArchiveStreamUc } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUc } from './stream/uc/complete-stream.uc';
 import { CreateStreamUc } from './stream/uc/create-stream.uc';
 import { EditStreamUc } from './stream/uc/edit-stream.uc';
+import { GetCourseUsageUc } from './stream/uc/get-course-usage.uc';
 import { GetStreamUc } from './stream/uc/get-stream.uc';
 import { GetStreamEnrollmentKeyUc } from './stream/uc/get-stream-enrollment-key.uc';
 import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
@@ -153,6 +154,7 @@ export const streamMap = {
     getStreamLessonSteps: GetStreamLessonStepsUc,
     previewStreamContentSync: PreviewStreamContentSyncUc,
     syncStreamContent: SyncStreamContentUc,
+    getCourseUsage: GetCourseUsageUc,
     listCourseMentors: ListCourseMentorsUc,
     listStreamMentors: ListStreamMentorsUc,
     listStreamGroupRecipients: ListStreamGroupRecipientsUc,

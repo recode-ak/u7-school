@@ -31,6 +31,7 @@ import { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 import { CreateStreamUcDef } from './stream/uc/create-stream.uc';
 import { EditStreamUcDef } from './stream/uc/edit-stream.uc';
+import { GetCourseUsageUcDef } from './stream/uc/get-course-usage.uc';
 import { GetStreamUcDef } from './stream/uc/get-stream.uc';
 import { GetStreamEnrollmentKeyUcDef } from './stream/uc/get-stream-enrollment-key.uc';
 import { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.uc';
@@ -116,6 +117,7 @@ export const StreamModuleDef = ModuleDef.define({
     GetStreamLessonStepsUcDef,
     PreviewStreamContentSyncUcDef,
     SyncStreamContentUcDef,
+    GetCourseUsageUcDef,
     ListCourseMentorsUcDef,
     ListStreamMentorsUcDef,
     ListStreamGroupRecipientsUcDef,

@@ -12,12 +12,13 @@
 
 - → Отказывает ошибкой: [Курс не найден](errors.md#course/COURSE_NOT_FOUND)
 - → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Использование курса](../stream/getCourseUsage.md)
 - ← Читает UC: [Карточка курса](../../openSchoolUi/courses/courseCard.md), [Желание пройти курс](../../openSchoolUi/courses/courseWish.md), [Карточка урока](../../openSchoolUi/courses/lessonCard.md), [Карточка модуля](../../openSchoolUi/courses/moduleCard.md), [Карточка проекта](../../openSchoolUi/courses/projectCard.md), [Карточка этапа](../../openSchoolUi/courses/stageCard.md), [Приглашение на поток](../../openSchoolUi/courses/streamInvite.md), [Желание подтверждено](../../openSchoolUi/courses/wishConfirmed.md), [Открылся набор](../../openSchoolUi/courses/wishInvited.md), [Анкета закрыта](../../openSchoolUi/questionnaire/questionnaireClosed.md), [Продолжим анкету](../../openSchoolUi/questionnaire/questionnaireContinue.md), [Анкета скоро закроется](../../openSchoolUi/questionnaire/questionnaireWarning.md)
 
 ## Свойства
 
 - `type`: query
-- `callers`: user, guest
+- `callers`: user, guest, system
 - `policy`: без ограничений
 
 ### `input`

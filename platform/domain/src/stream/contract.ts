@@ -54,6 +54,7 @@ export { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 export { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 export { CreateStreamUcDef } from './stream/uc/create-stream.uc';
 export { EditStreamUcDef } from './stream/uc/edit-stream.uc';
+export { GetCourseUsageUcDef } from './stream/uc/get-course-usage.uc';
 export {
   GetStreamUcDef,
   type StreamWithRights,

@@ -36,7 +36,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Курс](getCourse.md) `getCourse` | Курс по идентификатору: программа из модулей и этапы, любого статуса. | type: query; callers: user, guest |
+| [Курс](getCourse.md) `getCourse` | Курс по идентификатору: программа из модулей и этапы, любого статуса. | type: query; callers: user, guest, system |
 | [Курс модуля](getCourseByModule.md) `getCourseByModule` | Курс, в программу которого входит модуль, любого статуса; модуль вне курсов — пусто. | type: query; callers: user, guest |
 | [Запись на курс](getCourseEnrollment.md) `getCourseEnrollment` | Доступен ли курс для записи и с какого модуля она начинается — для других модулей. | type: query; callers: system |
 | [Курсы, включающие модуль](getCoursesIncludingModule.md) `getCoursesIncludingModule` | Какие из переданных курсов включают модуль в свою программу, в том числе исторически, — для других модулей. | type: query; callers: system |

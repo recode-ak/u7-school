@@ -11,6 +11,8 @@ export * from './content-sync.types';
 export * from './contract';
 export * from './course-mentors.dqs';
 export type { ModuleCourses } from './course-mentors.types';
+export * from './course-usage.dqs';
+export type { CourseUsage } from './course-usage.types';
 export * from './enrollment-attempt/enrollment-attempt.ar';
 export * from './enrollment-attempt/enrollment-attempt.const';
 export type { EnrollmentAttemptState } from './enrollment-attempt/enrollment-attempt.state';

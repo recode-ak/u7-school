@@ -14,7 +14,7 @@ export const GetCourseUcDef = UseCaseDef.define({
     'Курс по идентификатору: программа из модулей и этапы, любого статуса.',
   type: 'query',
   aggregate: CourseArDef,
-  callers: ['user', 'guest'],
+  callers: ['user', 'guest', 'system'],
   visible: true,
   policy: allowAll,
   input: v.object({ courseId: F.uuid('курса') }),

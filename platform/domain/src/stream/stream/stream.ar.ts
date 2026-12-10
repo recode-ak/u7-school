@@ -379,6 +379,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.state.status === 'enrollment' || this.state.status === 'active';
   }
 
+  /** Проведён: стартовал, набор не считается (`active`, `completed`, `archived`). */
+  isConducted(): boolean {
+    return this.state.status !== 'enrollment';
+  }
+
   /** Принадлежит ли поток школе. */
   belongsToSchool(schoolId: string): boolean {
     return this.state.schoolId === schoolId;
