@@ -1,4 +1,7 @@
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
+import {
+  type ContentSnapshot,
+  ContentSnapshotTree,
+} from '@u7-scl/domain/course/contract';
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { SchoolDay } from './school-day';
 import type { Standing } from './stream-progress.types';
@@ -69,13 +72,6 @@ function nodesOf(stepIds: readonly string[], student: Student): StepNode[] {
   });
 }
 
-function countSteps(snapshot: ContentSnapshot): number {
-  return snapshot.reduce(
-    (sum, p) => sum + p.lessons.reduce((s, l) => s + l.stepIds.length, 0),
-    0,
-  );
-}
-
 function categoriesOf(stats: StepTimeStats): TimeCategory[] {
   const counts = [stats.runner, stats.fast, stats.normal, stats.deep];
   return TIME_CATEGORIES.map((category, index) => ({
@@ -104,7 +100,7 @@ export class StudentProgressDqs {
     const done = stepsOf(this.student).filter(
       (step) => step.status === 'completed' && inSnapshot.has(step.stepId),
     ).length;
-    return progressOf(done, countSteps(this.snapshot));
+    return progressOf(done, new ContentSnapshotTree(this.snapshot).stepCount());
   }
 
   /**
