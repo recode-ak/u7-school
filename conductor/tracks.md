@@ -45,5 +45,5 @@
 
 ---
 
-- [~] **Track: Стратегия тестов и аудит «польза на тест» u7-school (T-DEBT-15, с ним T-DEBT-12, T-DEBT-24–26, C-DEBT-60, C-DEBT-62) — п. 21 очереди**
+- [x] **Track: Стратегия тестов и аудит «польза на тест» u7-school (T-DEBT-15, с ним T-DEBT-12, T-DEBT-24–26, C-DEBT-60, C-DEBT-62) — п. 21 очереди**
 *Link: [./tracks/test-audit-u7_20261209/](./tracks/test-audit-u7_20261209/)*
