@@ -12,6 +12,7 @@ import {
   ListPlace,
   ProfilePerson,
   ProgramTitle,
+  StreamStatusMarks,
   StudyRecordStates,
   StudyStatus,
   Visible,
@@ -164,6 +165,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
 
     const header = {
       streamTitle: stream.value.title,
+      statusLabel: StreamStatusMarks.label(stream.value.status),
       summary: progress.value.summary,
       canManage: stream.value.canManage,
       canReinstate: stream.value.canReinstate,

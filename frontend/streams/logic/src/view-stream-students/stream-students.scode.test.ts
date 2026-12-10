@@ -42,6 +42,7 @@ type Params = { studentId?: string; showLeft?: boolean };
 
 type Data = {
   streamTitle: string;
+  statusLabel: string;
   summary: {
     total: number;
     studying: number;
@@ -137,6 +138,15 @@ describe('карточка студентов — шапка и выбор ст�
       awaitingOutcome: 2,
     });
     expect(shownId(screen)).toBe(record(0));
+  });
+
+  test('статус потока — подпись карточки потока: значок и словами', async () => {
+    const kit = new StudentsWorld()
+      .withStream(streamOf(1, { status: 'active' }))
+      .withStudents(STREAM, students(1, 'on_track'))
+      .kit();
+
+    expect(dataOf(await open(kit)).statusLabel).toBe('🔵 Идёт обучение');
   });
 
   test('порядок листания — как в ответе домена: экран не сортирует, все 8 положений в обратном порядке внимания', async () => {

@@ -1,25 +1,59 @@
-import { ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
+import {
+  ModuleOutcomeWords,
+  ProgressBar,
+  StudyStatusLines,
+} from '@u7-scl/fe-app';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 type Data = DataOf<typeof StreamStudentsScreenDef>;
-type Summary = Data['summary'];
 type Student = NonNullable<Data['student']>;
 
 /** Слово вместо имени, когда профиль студента не прочитан. */
 const NO_PERSON = 'Студент';
 
-/** Строки итогов в порядке показа: подпись и поле сводки. */
+/** Черта между сводкой потока и текущим студентом. */
+const DIVIDER = '—————';
+
+/** Строки итогов в порядке показа: подпись и поле сводки; слова итога — `ModuleOutcomeWords`. */
 const OUTCOME_LINES: readonly {
   readonly label: string;
-  readonly field: Exclude<keyof Summary, 'total' | 'studying' | 'left'>;
+  readonly field: 'passed' | 'notMastered' | 'unfinished' | 'left';
 }[] = [
-  { label: '⏳ ждут итога:', field: 'awaitingOutcome' },
-  { label: '✅ модуль пройден:', field: 'passed' },
-  { label: '🟡 пройден, но не освоен:', field: 'notMastered' },
-  { label: '❌ не пройден:', field: 'unfinished' },
+  { label: `✅ ${ModuleOutcomeWords.of('advanced')}:`, field: 'passed' },
+  {
+    label: `🟡 ${ModuleOutcomeWords.of('not_advanced')}:`,
+    field: 'notMastered',
+  },
+  { label: `❌ ${ModuleOutcomeWords.of('unfinished')}:`, field: 'unfinished' },
+  { label: '🚪 выбыли:', field: 'left' },
 ];
+
+/**
+ * Сводка потока: сколько студентов, статус потока и разбивка по положению —
+ * только ненулевые строки. Ждущие итога входят в учащихся — названы в той же
+ * строке. Свободная функция — локальная форма текста одного вида.
+ */
+const addSummary = (text: TextBuilder, data: NonNullable<Data>): void => {
+  const { summary } = data;
+  text
+    .text(`Студентов — ${summary.total}`)
+    .line()
+    .bold('Статус потока:')
+    .text(` ${data.statusLabel}`);
+  if (summary.studying > 0) {
+    text.line().text(`  📚 учатся: ${summary.studying}`);
+    if (summary.awaitingOutcome > 0) {
+      text.text(` (из них ⏳ ждут итога: ${summary.awaitingOutcome})`);
+    }
+  }
+  for (const item of OUTCOME_LINES) {
+    if (summary[item.field] > 0) {
+      text.line().text(`  ${item.label} ${summary[item.field]}`);
+    }
+  }
+};
 
 /**
  * Блок студента: заголовок, строки статуса, прогресс, проект и урок, темп.
@@ -31,10 +65,11 @@ const addStudent = (
   place: Data['place'],
 ): void => {
   const who = student.person === undefined ? NO_PERSON : student.person.name;
-  text.bold(`${student.mark} ${who}`);
-  if (place !== undefined && place.position.total > 1) {
-    text.text(`  ${place.position.index + 1}/${place.position.total}`);
-  }
+  const at =
+    place !== undefined && place.position.total > 1
+      ? ` (${place.position.index + 1}/${place.position.total})`
+      : '';
+  text.bold(`Текущий студент${at}:`).text(` ${student.mark} `).bold(who);
   const status = StudyStatusLines.of(
     student.state,
     student.status,
@@ -46,8 +81,8 @@ const addStudent = (
   const module = ProgressBar.of(student.module.completed, student.module.total);
   text
     .paragraph()
-    .bold('Модуль:')
-    .text(` ${module.text} | ${module.percent}%`)
+    .bold('Прогресс по модулю:')
+    .text(` ${module.text} · ${module.percent}%`)
     .line()
     .bold('📁 Проекты:')
     .text(` ${student.projects.completed} из ${student.projects.total}`);
@@ -75,9 +110,10 @@ const addStudent = (
 
 /**
  * Карточка студентов потока в беседе: заголовок с названием, сводка по всему
- * потоку, итоги — только ненулевые, затем блок
- * одного студента с местом «i/N» или пустое состояние. Строки без данных не рисуются. Данные и кнопки
- * готовит код экрана; здесь только текст и ряд листания.
+ * потоку (сколько, статус потока, ненулевые строки положения), под чертой —
+ * «Текущий студент (i/N)» и его блок или пустое состояние. Строки без данных
+ * не рисуются. Данные и кнопки готовит код экрана; здесь только текст и ряд
+ * листания.
  */
 export const StreamStudentsView = ScreenPresenter.of(StreamStudentsScreenDef, {
   render: ({ data }, kit) => {
@@ -85,17 +121,8 @@ export const StreamStudentsView = ScreenPresenter.of(StreamStudentsScreenDef, {
     const { summary } = data;
     const text = new TextBuilder()
       .bold(`${StreamStudentsScreenDef.label} — «${data.streamTitle}»`)
-      .paragraph()
-      .text(
-        `Студентов ${summary.total}, учатся ${summary.studying}, выбыли ${summary.left}`,
-      );
-
-    const outcomes = OUTCOME_LINES.filter((item) => summary[item.field] > 0);
-    outcomes.forEach((item, i) => {
-      if (i === 0) text.line();
-      else text.text(' · ');
-      text.bold(item.label).text(` ${summary[item.field]}`);
-    });
+      .paragraph();
+    addSummary(text, data);
 
     if (data.student === undefined) {
       text
@@ -104,7 +131,7 @@ export const StreamStudentsView = ScreenPresenter.of(StreamStudentsScreenDef, {
           summary.total === 0 ? 'Студентов пока нет' : 'Все студенты выбыли',
         );
     } else {
-      text.paragraph();
+      text.paragraph().text(DIVIDER).paragraph();
       addStudent(text, data.student, data.place);
     }
     return kit.message(

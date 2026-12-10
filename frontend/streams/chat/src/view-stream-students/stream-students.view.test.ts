@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamStudentsView } from './stream-students.view';
 
-// Итоги карточки «Студенты потока», которых снимки примеров `streamStudents`
-// не показывают: «❌ не пройден» и «🟡 пройден, но не освоен». Остальной текст
+// Строки сводки карточки «Студенты потока», которых снимки примеров
+// `streamStudents` не показывают: «❌ не пройден» и «🟡 пройден, но не освоен».
+// Остальной текст
 // (заголовок, сводка, блок студента, пустые состояния) — снимки примеров; кнопки
 // и данные — код экрана (`stream-students.scode.test.ts`).
 
@@ -23,6 +24,7 @@ const textOf = (summary: Partial<typeof NONE>): string => {
     {
       data: {
         streamTitle: 'Поток 1',
+        statusLabel: '🔵 Идёт обучение',
         summary: { ...NONE, ...summary },
         student: undefined,
       },
@@ -37,7 +39,7 @@ describe('карточка студентов — итоги без пример
   test('ненулевые итоги названы с числом, нулевые отсутствуют', () => {
     const text = textOf({ total: 4, studying: 3, passed: 3, unfinished: 1 });
 
-    expect(text).toMatch(/✅ модуль пройден[^\d\n]*3/);
+    expect(text).toMatch(/✅ пройден[^\d\n]*3/);
     expect(text).toMatch(/❌ не пройден[^\d\n]*1/);
     expect(text).not.toContain('🟡 пройден, но не освоен');
     expect(text).not.toContain('⏳ ждут итога');

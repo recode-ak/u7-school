@@ -134,7 +134,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
   name: 'streamStudents',
   label: '👥 Студенты',
   description:
-    'Студенты потока: шапка со сводкой по всему потоку и итогами, под ней один студент — значок положения и имя, место «i из N», состояние и последнее занятие, прогресс по модулю и проектам, текущий проект и урок, типичное время на шаг и категория. Листание «Пред.» и «След.» идёт по записям в порядке домена, выбывшие скрыты, пока их не показали. Видят все; «🎯 Итог» — только тому, кто управляет потоком, и не для выбывшего.',
+    'Студенты потока: шапка — сколько студентов, статус потока и разбивка по положению (учатся, ждут итога, итоги, выбыли — только ненулевые), под чертой текущий студент — место «i/N» и имя, состояние и последнее занятие, прогресс по модулю и проектам, текущий проект и урок, типичное время на шаг и категория. Листание «Пред.» и «След.» идёт по записям в порядке домена, выбывшие скрыты, пока их не показали. Видят все; «🎯 Итог» — только тому, кто управляет потоком, и не для выбывшего.',
   hint: 'Кто учится в потоке и как продвигается',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -156,6 +156,10 @@ export const StreamStudentsScreenDef = ScreenDef.define({
   ],
   data: v.object({
     streamTitle: v.pipe(v.string(), v.description('Название потока')),
+    statusLabel: v.pipe(
+      v.string(),
+      v.description('Статус потока: значок и словами, как в карточке потока'),
+    ),
     summary: v.pipe(
       v.object({
         total: count('Студентов в потоке'),
@@ -388,6 +392,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: record(2) },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 3 }),
         canManage: true,
         canReinstate: false,
@@ -401,6 +406,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: record(2) },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 3 }),
         canManage: false,
         canReinstate: false,
@@ -420,6 +426,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({
           total: 4,
           studying: 3,
@@ -447,6 +454,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: record(4) },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({
           total: 4,
           studying: 3,
@@ -472,6 +480,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: record(3), showLeft: true },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 2, left: 1 }),
         canManage: true,
         canReinstate: true,
@@ -491,6 +500,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: record(3), showLeft: true },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, studying: 2, left: 1 }),
         canManage: true,
         canReinstate: false,
@@ -509,6 +519,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 1, studying: 1 }),
         canManage: true,
         canReinstate: false,
@@ -522,6 +533,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
         canReinstate: false,
@@ -536,6 +548,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
         canReinstate: false,
@@ -552,6 +565,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
         canReinstate: false,
@@ -581,6 +595,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
         canReinstate: false,
@@ -602,6 +617,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({ total: 3, left: 3 }),
         canManage: true,
         canReinstate: false,
@@ -613,6 +629,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
+        statusLabel: '🔵 Идёт обучение',
         summary: summary({}),
         canManage: true,
         canReinstate: false,

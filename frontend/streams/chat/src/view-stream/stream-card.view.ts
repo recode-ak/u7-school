@@ -29,8 +29,9 @@ const cut = (text: string): string => {
 export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StreamCardScreenDef.label);
-    // Однотипные — рядом: сведения о потоке, управление, переходы.
-    // Число ждущих заявок — в подписи кнопки: «📨 Заявки (N)».
+    // Однотипные — рядом: сведения о потоке («Детали», «Отзывы»), люди
+    // («Студенты», «Ментор»), управление, переходы. Число ждущих заявок — в
+    // подписи кнопки: «📨 Заявки (N)».
     const labelled = kit.options.map((option) =>
       option.kind === 'action' &&
       option.name === 'requests' &&
@@ -39,7 +40,8 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
         : option,
     );
     const options = ViewRows.of(labelled)
-      .join('about', ['details', 'students', 'reviews'])
+      .join('about', ['details', 'reviews'])
+      .join('people', ['students', 'profile'])
       .join('manage', ['edit', 'activate', 'complete', 'archive'])
       .join('exits', ['myStreams', 'mainMenu']).options;
     const text = new TextBuilder()
