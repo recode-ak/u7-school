@@ -22,21 +22,8 @@
 Использовать их, а не ручные операции:
 
 - `bun run backup` (= `bash scripts/backup.sh <причина>`) — **системный** бэкап в `data/backup/` (ротация, offsite; server-ops). `bun run backup:adhoc <причина> <путь...>` (или `--courses`) — ручная копия «на всякий случай» в `data/backup-adhoc/`: в ротацию и offsite не попадает.
-- Точечные операции — скрипты `scripts/` (`call-uc.ts`, `distribute-lesson.ts`, `distribute-mentor.ts`, `update-stream-snapshot.ts`, `migrate-user-names.ts`, `list-lessons.ts`), а не ручная правка JSON.
+- Точечные операции — скрипты `scripts/` (`call-uc.ts`, `distribute-lesson.ts`, `distribute-mentor.ts`, `update-stream-snapshot.ts`, `list-lessons.ts`), а не ручная правка JSON.
   - `update-stream-snapshot.ts` — привести идущий поток к текущей версии модуля через UC `stream` (предпросмотр → подтверждение → применение, `--dry-run` — только предпросмотр); перед применением на живых данных — остановить бота и `bun run backup`.
-  - `migrate-user-names.ts` — привести имена пользователей к правилу трека `my-profile` (непригодные: сначала убираются `@`, символы и эмодзи — пригодный остаток становится именем без `nameSource` («@Кайсар» → «Кайсар», 0.17.1), иначе «Без имени» + `nameSource: 'default'`; «друг» → «Без имени»; имена, заданные людьми, не трогаются; одноразово; `--dry-run` — только отчёт). Порядок при выкатке:
-    0. код на сервере — уже новая сборка (с полем `nameSource`): старый код при первой записи пользователя молча теряет поле и снова регистрирует гостей как «друг»;
-    1. остановить бота: `pm2 stop u7-school-bot`; `pm2 status` — `u7-school-bot` в `stopped` (запись бота во время миграции теряется целиком: файл пишется весь);
-    2. `bun run backup --name=before-migrate-names` — именованный снимок вне ротации; код выхода 0, имя снимка записать (`bun run backup` без причины при неизменных данных снимок не создаёт);
-    3. `DB_DIR=./data bun run data:audit` — файл разбирается целиком;
-    4. `DB_DIR=./data bun run scripts/migrate-user-names.ts --dry-run > data/backup-adhoc/<дата>-names-report.txt` — прочитать отчёт (в нём имена — персональные данные, файл вне git); **ждать подтверждения Нурболата**;
-    5. `DB_DIR=./data bun run scripts/migrate-user-names.ts`, ответить `y`; код выхода 1 — прочитать `failed`, запустить повторно (безопасно), оставшийся `data/users/*.tmp` удалить после проверки;
-    6. `DB_DIR=./data bun run data:audit` и повтор `--dry-run`: «Менять нечего.»; блок «чистка изменила бы» остаётся — эти имена не меняются, решение по ним — Нурболату;
-    7. запустить бота: `pm2 start u7-school-bot`.
-
-    Любая запись приводит к схеме **все** записи файла: legacy получают `version`/`updatedAt`, края `name`/`nick` обрезаются, неизвестные поля отбрасываются (бот делает то же при своей записи) — «нетронуты» значит по значению, не по байтам.
-
-    Откат до шага 7 — восстановление из снимка шага 2 (`docs/ops/backup.md`, «Восстановление»). После запуска бота полный откат теряет его записи: только точечно `users/users.json` из снимка, сохранив текущий через `bun run backup:adhoc`. Обратного скрипта нет — прежние имена в снимке и отчёте шага 4. Руками JSON не править.
   - `call-uc.ts` отказывает в командах, чью Telegram-часть делает только бот (тема, уведомления, группа: `create-stream`, `complete-stream`, `drop-student` и др.) — их выполняют через бота.
 - `bun run seed:fixtures` и `DB_DIR=./data/fixtures` — тестовые фикстуры; генерацию и seed — никогда в сторону реальных данных.
 - `bun run start:prod` / `start:prod:stop` / `start:prod:restart` — прод под pm2; перезапуск влияет на живой сервис.
