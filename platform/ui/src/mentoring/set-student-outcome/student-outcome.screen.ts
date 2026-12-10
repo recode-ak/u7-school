@@ -35,7 +35,8 @@ const OUTCOMES = ['advanced', 'not_advanced', 'unfinished'] as const;
  * студента с учёбы. Права — `canManage` потока из адреса, положение записи —
  * из признаков записи (`GetStudentProgressUcDef`): экран их не пересчитывает
  * (D-72). Запись должна принадлежать потоку адреса, иначе — «студент не
- * найден». Адрес — поток и запись: значения адреса попадают в `data/links`.
+ * найден». Адрес — поток и запись: значения адреса попадают в `data/links`;
+ * человек в адресе — вход возврата «по человеку» карточки студента (D-DEBT-28).
  */
 export const StudentOutcomeScreenDef = ScreenDef.define({
   name: 'studentOutcome',
@@ -48,6 +49,11 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     studentId: F.uuid('записи студента'),
     nextStudentId: v.optional(
       F.uuid('записи следующего студента карточки; после итога открывается он'),
+    ),
+    userId: v.optional(
+      F.uuid(
+        'человека — пришли из карточки «по человеку»: возврат в неё; нет — в карточку «по потоку»',
+      ),
     ),
   }),
   reads: [GetStreamUcDef, GetStudentProgressUcDef, GetUsersByIdsUcDef],
@@ -82,7 +88,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     advanced: {
       label: '✅ Пройден',
       description:
-        'Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студентов.',
+        'Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студента входа, откуда пришли.',
       hint: 'Студент прошёл модуль',
       uc: CompleteStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
@@ -94,7 +100,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     notAdvanced: {
       label: '🟡 Пройден, но не освоен',
       description:
-        'Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
+        'Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студента входа, откуда пришли.',
       hint: 'Студент прошёл модуль, но не освоил его',
       uc: CompleteStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
@@ -106,7 +112,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     unfinished: {
       label: '❌ Не пройден',
       description:
-        'Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
+        'Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студента входа, откуда пришли.',
       hint: 'Студент не прошёл модуль',
       uc: CompleteStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
@@ -118,7 +124,7 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     abandon: {
       label: '⛔ Снять с учёбы',
       description:
-        'Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студентов.',
+        'Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студента входа, откуда пришли.',
       hint: 'Снять студента с учёбы',
       uc: MarkAbandonedUcDef,
       to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
@@ -130,7 +136,8 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     },
     toStudent: {
       label: '⬅️ К студенту',
-      description: 'Возврат к карточке студента в списке студентов потока.',
+      description:
+        'Возврат к карточке студента того входа, откуда пришли: «по потоку» или «по человеку».',
       hint: 'Вернуться к студенту',
       to: (): readonly AnyScreenDef[] => [StudentCardScreenDef],
     },

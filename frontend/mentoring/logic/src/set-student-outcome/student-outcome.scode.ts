@@ -39,7 +39,8 @@ const OUTCOME_OF: Readonly<
  * итога — один комплект и для постановки, и для смены; снятие — всегда по
  * решению ментора. После успеха — карточка студентов: следующий студент, если
  * адрес его назвал (итоги ставят подряд), иначе текущий; «К студенту» ведёт на
- * текущего. Отказы домена, о которых
+ * текущего. Человек в адресе — пришли из карточки «по человеку»: и возврат, и
+ * переход после успеха — в неё. Отказы домена, о которых
  * кнопка не знала, перехвачены: адрес перечитывается и показывает новое
  * положение.
  *
@@ -63,7 +64,7 @@ export class StudentOutcomeScreenCode extends ScreenCode<
       caught: ({ params }) => this.reread(params),
     },
     toStudent: {
-      done: ({ params }) => this.cardOf(params.streamId, params.studentId),
+      done: ({ params }) => this.cardOf(params, params.studentId),
     },
   };
 
@@ -124,23 +125,17 @@ export class StudentOutcomeScreenCode extends ScreenCode<
 
   /** После успеха — карточка следующего студента, если адрес его назвал, иначе текущего. */
   private afterOutcome(params: Params): Transition {
-    return this.cardOf(
-      params.streamId,
-      params.nextStudentId ?? params.studentId,
-    );
+    return this.cardOf(params, params.nextStudentId ?? params.studentId);
   }
 
-  private cardOf(streamId: string, studentId: string): Transition {
-    return StudentCardScreenDef.at({ streamId, studentId });
+  /** Карточка записи `studentId` входа, откуда пришли: «по человеку» или «по потоку». */
+  private cardOf(params: Params, studentId: string): Transition {
+    return params.userId === undefined
+      ? StudentCardScreenDef.at({ streamId: params.streamId, studentId })
+      : StudentCardScreenDef.at({ userId: params.userId, studentId });
   }
 
   private reread(params: Params): Transition {
-    return StudentOutcomeScreenDef.at({
-      streamId: params.streamId,
-      studentId: params.studentId,
-      ...(params.nextStudentId === undefined
-        ? {}
-        : { nextStudentId: params.nextStudentId }),
-    });
+    return StudentOutcomeScreenDef.at(params);
   }
 }

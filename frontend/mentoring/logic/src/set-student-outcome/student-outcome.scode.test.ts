@@ -32,7 +32,8 @@ import {
 // успеха — карточка студентов: на следующем студенте, если адрес его
 // называет, иначе на том же; «К студенту» — всегда на текущем; отказы домена,
 // о которых кнопка не знала заранее, перехвачены: тот же адрес перечитан, и
-// экран показывает новое положение записи. Подтверждение объявлено в Def, но
+// экран показывает новое положение записи. Пришли из карточки «по человеку»
+// (`userId` в адресе) — возврат и переход после успеха в неё, а не в поток. Подтверждение объявлено в Def, но
 // в снимок состояния не попадает — его держит этот тест; «скрытое не
 // исполняется» — рантайм (`screen-instance.test.ts` dmg-ui).
 
@@ -372,6 +373,55 @@ describe('итог — отказы домена', () => {
     expect(outcome).toMatchObject({
       kind: 'refused',
       refusal: { code: 'ACCESS_DENIED', caught: false },
+    });
+  });
+});
+
+describe('итог — вход возврата «по человеку»', () => {
+  /** Пришли из карточки «по человеку»: человек в адресе. */
+  const openFromPerson = (kit: RuntimeKit) =>
+    kit.runtime.open(
+      StudentOutcomeScreenDef.at({
+        streamId: STREAM,
+        studentId: STUDENT_RECORD,
+        userId: STUDENT_USER,
+      }),
+      RuntimeKit.options(subjectContext(MENTOR)),
+    );
+
+  /** Карточка человека на той же записи. */
+  const TO_PERSON = movedTo('studentCard', {
+    userId: STUDENT_USER,
+    studentId: STUDENT_RECORD,
+  });
+
+  test('«⬅️ К студенту» — карточка человека на той же записи, не карточка потока', async () => {
+    const screen = await openFromPerson(worldOf('active').kit());
+
+    expect(await act(screen, 'toStudent')).toEqual(TO_PERSON);
+  });
+
+  test.each([['advanced'], ['abandon']] as const)(
+    '%s: после успеха — карточка человека',
+    async (action) => {
+      const screen = await openFromPerson(worldOf('active').kit());
+
+      expect(await act(screen, action, true)).toEqual(TO_PERSON);
+    },
+  );
+
+  test('отказ домена: перечитан тот же адрес с человеком — «К студенту» по-прежнему в его карточку', async () => {
+    const kit = worldOf('active')
+      .withCompleteRefusal(StudentErrors.NOT_COMPLETABLE.make())
+      .kit();
+    const screen = await openFromPerson(kit);
+
+    expect(await act(screen, 'advanced', true)).toEqual({
+      kind: 'stayed',
+      revision: 2,
+    });
+    expect(screen.view().address.params).toMatchObject({
+      userId: STUDENT_USER,
     });
   });
 });
