@@ -49,6 +49,34 @@ export class StudyStatusLines {
     return lines;
   }
 
+  /**
+   * Значение строки «Статус»: итог или причина ухода — как в `of`; живая запись —
+   * «идёт учёба», «ждёт старта» или «ждёт итога»; заявки и отказы статуса не
+   * имеют.
+   */
+  static headline(
+    state: StudyRecordStateName,
+    signs: readonly string[],
+  ): string | undefined {
+    if (state === 'left') return StudyStatusLines.left(signs);
+    if (state === 'studying') return '📚 идёт учёба';
+    if (state === 'waiting') return '⏳ ждёт старта потока';
+    if (state === 'programDone') return '⏳ программа пройдена, ждёт итога';
+    return END_LINES[state];
+  }
+
+  /**
+   * Строки положения и последнего занятия без итога: он назван в `headline`,
+   * поэтому «ждёт итога» здесь не повторяется.
+   */
+  static details(
+    status: StudyStatusData | undefined,
+    lastActivity: { readonly hours: number } | undefined,
+  ): string[] {
+    const shown = status?.kind === 'awaitsOutcome' ? undefined : status;
+    return StudyStatusLines.of('studying', shown, lastActivity, []);
+  }
+
   /** Причина ухода по признакам исхода; «не начинал» сильнее причины, нет признаков — без причины. */
   private static left(signs: readonly string[]): string {
     if (signs.includes('never_started')) return '🚪 Не начинал';

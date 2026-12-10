@@ -1,8 +1,8 @@
-import { TextBuilder, type ViewOption, ViewRows } from 'dmg-ui/chat-ui';
+import { type TextBuilder, type ViewOption, ViewRows } from 'dmg-ui/chat-ui';
 
 /**
  * Общее окон участия («Менторство», «Авторство»): заголовок
- * окна с номером карточки и ряды кнопок — листание одним рядом, другие окна —
+ * окна: строка с номером карточки и ряды кнопок — листание одним рядом, другие окна —
  * другим. Номер показан, только когда есть что листать.
  *
  * @see ./window-card.test.ts
@@ -10,16 +10,21 @@ import { TextBuilder, type ViewOption, ViewRows } from 'dmg-ui/chat-ui';
 export class WindowCard {
   private constructor() {}
 
-  /** Заголовок окна и, при листании, «<noun> N из M» строкой ниже. */
-  static head(
-    label: string,
-    noun: string,
-    index: number,
-    total: number,
-  ): TextBuilder {
-    const text = new TextBuilder().bold(label);
-    if (total > 1) text.line().text(`${noun} ${index + 1} из ${total}`);
-    return text;
+  /**
+   * Подпись карточки в одной строке с названием: «<noun> N из M:» при
+   * листании, иначе «<noun>:» не нужен — пустая строка, название идёт без номера.
+   */
+  static counter(noun: string, index: number, total: number): string {
+    return total > 1 ? `${noun} ${index + 1} из ${total}:` : '';
+  }
+
+  /**
+   * Первая строка карточки: подпись жирным и название после неё; подписи нет
+   * (карточка одна) — название одно.
+   */
+  static titleLine(text: TextBuilder, counter: string, title: string): void {
+    if (counter !== '') text.bold(counter).text(' ');
+    text.text(title);
   }
 
   /**

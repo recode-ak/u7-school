@@ -28,6 +28,9 @@ const REGISTERED = Date.UTC(2026, 2, 3, 9);
 /** Группа сообщества школы в примерах. */
 const COMMUNITY = 'https://t.me/+communityInvite';
 
+/** Название школы в примерах. */
+const SCHOOL = 'U7 School';
+
 /** Карточка Марины: учится, ведёт поток, получила отзывы. */
 const MARINA_CARD = {
   person: {
@@ -40,6 +43,7 @@ const MARINA_CARD = {
   owner: true,
   participation: { student: 2, mentor: 1 },
   communityUrl: COMMUNITY,
+  schoolName: SCHOOL,
 } as const;
 
 /** Карточка Аскара: ника нет, поток прошёл, писал курсы. */
@@ -49,6 +53,7 @@ const ASKAR_CARD = {
   owner: false,
   participation: { student: 1, author: { courses: 2 } },
   communityUrl: COMMUNITY,
+  schoolName: SCHOOL,
 } as const;
 
 /**
@@ -59,7 +64,7 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, в школе с какого дня, сводка участия — сколько потоков учился, сколько вёл, сколько курсов написал (только то, что есть). Владелец (без userId или со своим) видит «Имя» и «Часовой пояс»; чужой — без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, «веду потоки», курсов декоративны: отказ скрывает свою строку.',
+    'Карточка человека: имя (временное — «Без имени», как есть), ник-ссылка, дата регистрации, название школы, сводка участия — сколько потоков учился, сколько вёл, сколько курсов написал (только то, что есть). Владелец (без userId или со своим) видит «Имя» и «Часовой пояс»; чужой — без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Студенчество», «Менторство» и «Авторство» — у всех, по участию. Чтения потоков, «веду потоки», курсов декоративны: отказ скрывает свою строку.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
@@ -77,6 +82,7 @@ export const ProfileScreenDef = ScreenDef.define({
       v.string(),
       v.description('Ссылка на группу сообщества школы — связь без ника'),
     ),
+    schoolName: v.pipe(v.string(), v.description('Название школы')),
   }),
   actions: {
     rename: {
@@ -152,6 +158,7 @@ export const ProfileScreenDef = ScreenDef.define({
         owner: true,
         participation: {},
         communityUrl: COMMUNITY,
+        schoolName: SCHOOL,
       },
     },
     other: {
@@ -177,6 +184,7 @@ export const ProfileScreenDef = ScreenDef.define({
         owner: false,
         participation: {},
         communityUrl: COMMUNITY,
+        schoolName: SCHOOL,
       },
     },
     everything: {

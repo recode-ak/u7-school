@@ -12,6 +12,9 @@ type Summary = NonNullable<Data['summary']>;
 /** Кнопки самой карточки потока — одним рядом, перед кнопками окон. */
 const CARD_ACTIONS = ['reviews', 'students', 'stream'] as const;
 
+/** Черта между итогами за все потоки и карточкой потока. */
+const DIVIDER = '—————';
+
 /** Слова карточки «Менторство»: строка без данных не показывается. */
 class MentoringCardText {
   constructor(
@@ -19,30 +22,43 @@ class MentoringCardText {
     private readonly zone: LocalZone,
   ) {}
 
-  /** Поток: «Поток N из M» при листании, название, статус, даты, студенты с разбивкой и отзывы. */
+  /**
+   * Поток под чертой: «Поток N из M: 📚 «название»» одной строкой, статус,
+   * даты, студенты с разбивкой, отзывы после пустой строки.
+   */
   row(row: Row, index: number, total: number): void {
-    this.text.paragraph();
-    if (total > 1) this.text.text(`Поток ${index + 1} из ${total}`).line();
-    this.text.bold(`📚 «${row.title}»`);
+    this.text.paragraph().text(DIVIDER).paragraph();
+    WindowCard.titleLine(
+      this.text,
+      WindowCard.counter('Поток', index, total),
+      `📚 «${row.title}»`,
+    );
     this.labelled('Статус:', StreamStatusMarks.label(row.status));
-    this.labelled('Старт:', this.zone.formatDate(row.startDate));
+    this.labelled('📅 Старт:', this.zone.formatDate(row.startDate));
     if (row.completedAt !== undefined) {
-      this.labelled('Завершён:', this.zone.formatDate(row.completedAt));
+      this.labelled('🏁 Завершён:', this.zone.formatDate(row.completedAt));
     }
     this.labelled('👥 Студентов:', String(row.breakdown.total));
     this.breakdown(row.breakdown);
-    if (row.reviews > 0) this.labelled('Отзывы:', String(row.reviews));
-    else this.text.line().text('Отзывов нет');
+    this.text.paragraph();
+    if (row.reviews > 0) this.text.bold('📥 Отзывы:').text(` ${row.reviews}`);
+    else this.text.text('📥 Отзывов нет');
   }
 
-  /** Итоги за все потоки — на каждой карточке, над потоком. */
+  /** Итоги за все потоки — на каждой карточке, над чертой; группы через пустую строку. */
   summary(total: number, summary: Summary): void {
-    this.text.paragraph().bold('Вёл потоков:').text(` ${total}`);
-    this.labelled('Идёт сейчас:', String(summary.active));
-    this.labelled('Студентов за все потоки:', String(summary.breakdown.total));
+    this.text.paragraph().bold('🧭 Вёл потоков:').text(` ${total}`);
+    this.labelled('▶️ Ведёт сейчас:', String(summary.active));
+    this.text.paragraph();
+    this.text
+      .bold('👥 Студентов за все потоки:')
+      .text(` ${summary.breakdown.total}`);
     this.breakdown(summary.breakdown);
     if (summary.reviewsAsMentor !== undefined) {
-      this.labelled('Отзывов о менторе:', String(summary.reviewsAsMentor));
+      this.text
+        .paragraph()
+        .bold('📥 Отзывов о менторе:')
+        .text(` ${summary.reviewsAsMentor}`);
     }
   }
 
@@ -77,7 +93,7 @@ export const ProfileMentoringView = ScreenPresenter.of(
       const label = ProfileMentoringScreenDef.label;
       const options = WindowCard.rows(kit.options, CARD_ACTIONS);
       if (data.row === undefined || data.summary === undefined) {
-        const text = WindowCard.head(label, 'Поток', data.index, data.total);
+        const text = new TextBuilder().bold(label);
         text.paragraph().text('Потоков пока нет.');
         return kit.message(text.build(), options);
       }

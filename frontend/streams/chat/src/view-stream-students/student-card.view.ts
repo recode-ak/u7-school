@@ -28,7 +28,8 @@ class StudentCardText {
   /** Вход А, сверху: сводка потока — студентов, статус и разбивка по положению. */
   summary(summary: NonNullable<Data['summary']>, statusLabel: string): void {
     this.text
-      .text(`Студентов — ${summary.total}`)
+      .bold('👥 Студентов:')
+      .text(` ${summary.total}`)
       .line()
       .bold('Статус потока:')
       .text(` ${statusLabel}`);
@@ -40,7 +41,7 @@ class StudentCardText {
   /** Вход Б, сверху: итоги учёбы человека. */
   frame(frame: NonNullable<Data['frame']>): void {
     const lines: [string, string][] = [
-      ['📅 Учится с:', this.zone.formatDate(frame.since)],
+      ['📅 Первое зачисление:', this.zone.formatDate(frame.since)],
     ];
     if (frame.lastStudyAt !== undefined) {
       lines.push([
@@ -70,13 +71,16 @@ class StudentCardText {
    */
   student(data: NonNullable<Data>, student: Student): void {
     this.heading(data, student);
-    const status = StudyStatusLines.of(
-      student.state,
+    const headline = StudyStatusLines.headline(student.state, student.signs);
+    if (headline !== undefined) {
+      this.text.line().bold('Статус:').text(` ${headline}`);
+    }
+    for (const line of StudyStatusLines.details(
       student.status,
       student.lastActivity,
-      student.signs,
-    );
-    for (const line of status) this.text.line().text(line);
+    )) {
+      this.text.line().text(line);
+    }
     this.text
       .line()
       .bold('⏳ Зачисление:')
@@ -94,7 +98,7 @@ class StudentCardText {
     );
     this.text
       .paragraph()
-      .bold('Прогресс по модулю:')
+      .bold('📊 Прогресс по модулю:')
       .text(` ${module.text} · ${module.percent}%`)
       .line()
       .bold('📁 Проекты:')
@@ -104,11 +108,14 @@ class StudentCardText {
     if (project !== undefined) {
       this.text
         .line()
-        .bold(`Проект «${project.title}»:`)
+        .bold(`📁 Проект «${project.title}»:`)
         .text(` ${project.completed}/${project.total}`);
     }
     if (student.currentLesson !== undefined) {
-      this.text.line().bold('Урок:').text(` «${student.currentLesson.title}»`);
+      this.text
+        .line()
+        .bold('📝 Урок:')
+        .text(` «${student.currentLesson.title}»`);
     }
     if (student.studyMs !== undefined) {
       this.text
@@ -130,10 +137,10 @@ class StudentCardText {
         .bold('⏱ Типичное время на шаг:')
         .text(` ${pace.join(' · ')}`);
     }
-    this.text.line();
+    this.text.paragraph();
     if (student.reviews > 0) {
       this.text.bold('📥 Отзывы:').text(` ${student.reviews}`);
-    } else this.text.text('Отзывов нет');
+    } else this.text.text('📥 Отзывов нет');
   }
 
   /**
@@ -206,6 +213,9 @@ export const StudentCardView = ScreenPresenter.of(StudentCardScreenDef, {
       text.build(),
       ViewRows.of(kit.options)
         .join('pages', ['prev', 'next'])
+        .join('study', ['progress', 'result'])
+        .join('links', ['profile', 'stream', 'reviews'])
+        .join('stream-tools', ['compare', 'showLeft', 'hideLeft'])
         .join('windows', ['mentoring', 'authoring']).options,
     );
   },

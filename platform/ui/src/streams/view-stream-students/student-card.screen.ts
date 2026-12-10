@@ -16,7 +16,6 @@ import * as v from 'valibot';
 import { StudyProgressScreenDef } from '../../learning/shared/study-progress.screen';
 import { StudyRecordState } from '../../learning/shared/study-record-state';
 import { StudentOutcomeScreenDef } from '../../mentoring/set-student-outcome/student-outcome.screen';
-import { StudentHistoryScreenDef } from '../../mentoring/view-student-history/student-history.screen';
 import { PersonVo } from '../../profile/shared/person-data';
 import { ProfileAuthoringScreenDef } from '../../profile/shared/profile-authoring.screen';
 import { ProfileMentoringScreenDef } from '../../profile/shared/profile-mentoring.screen';
@@ -190,8 +189,9 @@ const FrameVo = v.pipe(
  * человеку» (`userId`) — из «Студенчества» профиля: рамка итогов учёбы
  * человека, листаются его потоки в порядке домена (запись — ключ листания),
  * имя человека не читается; кнопки окон «Менторство» и «Авторство» — по его
- * достижениям. Режим определяет наличие `userId` в адресе; нет ни его, ни
- * `streamId` — «студент не найден». Общее для входов: прогресс, история,
+ * достижениям, «Поток» ведёт в карточку потока записи. Режим определяет
+ * наличие `userId` в адресе; нет ни его, ни `streamId` — «студент не найден».
+ * «Прогресс» (из него — история шагов) только на входе А. Общее для входов:
  * «Итог» и «Вернуть в поток» (по праву на поток показанной записи) и
  * «Отзывы» (только если отзывы о студенте за поток есть). Порядок, положение,
  * сводку и прогресс отдаёт домен, экран их не пересчитывает (DOM-18).
@@ -432,7 +432,8 @@ export const StudentCardScreenDef = ScreenDef.define({
     },
     progress: {
       label: '📊 Прогресс',
-      description: 'Прогресс показанного студента.',
+      description:
+        'Вход А. Прогресс показанного студента; история шагов — из него.',
       hint: 'Подробно о прогрессе студента',
       to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
     },
@@ -450,11 +451,12 @@ export const StudentCardScreenDef = ScreenDef.define({
       hint: 'Посмотреть профиль',
       to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
     },
-    history: {
-      label: '📜 История шагов',
-      description: 'История шагов показанного студента; видна всем.',
-      hint: 'Когда и какие шаги прошёл студент',
-      to: (): readonly AnyScreenDef[] => [StudentHistoryScreenDef],
+    stream: {
+      label: '🔎 Поток',
+      description:
+        'Вход Б. Карточка потока показанной записи: статус, даты, ментор.',
+      hint: 'Открыть поток, в котором учился человек',
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
     reviews: {
       label: '📥 Отзывы',
@@ -520,7 +522,7 @@ export const StudentCardScreenDef = ScreenDef.define({
     byStreamStudying: {
       label: 'Учится (ментор)',
       description:
-        'Студент в темпе, ментор потока: прогресс, итог, история и сравнение; листание в обе стороны.',
+        'Студент в темпе, ментор потока: прогресс, итог и сравнение; листание в обе стороны.',
       params: { streamId: STREAM, studentId: record(2) },
       data: {
         entry: 'stream',

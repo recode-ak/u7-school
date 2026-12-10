@@ -84,6 +84,7 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       owner: userId === context.subject.uuid,
       participation: earned.participation,
       communityUrl: this.facts.communityUrl,
+      schoolName: this.facts.schoolName,
     });
   }
 }

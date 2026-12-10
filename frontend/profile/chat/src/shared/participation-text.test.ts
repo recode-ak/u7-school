@@ -18,9 +18,9 @@ describe('ParticipationText — строки сводки', () => {
         student: 2,
       }),
     ).toEqual([
-      '🎓 Студент — 2 потока',
-      '🧭 Ментор — 3 потока',
-      '✍️ Автор — 1 курс',
+      '🎓 Студент: 2 потока',
+      '🧭 Ментор: 3 потока',
+      '✍️ Автор: 1 курс',
     ]);
   });
 
@@ -31,7 +31,7 @@ describe('ParticipationText — строки сводки', () => {
     [12, '12 потоков'],
   ] as const)('потоков %p — «%s»', (count, words) => {
     expect(ParticipationText.lines({ student: count })).toEqual([
-      `🎓 Студент — ${words}`,
+      `🎓 Студент: ${words}`,
     ]);
   });
 
@@ -40,9 +40,9 @@ describe('ParticipationText — строки сводки', () => {
     [2, '2 курса'],
     [5, '5 курсов'],
     [21, '21 курс'],
-  ] as const)('курсов %p — «✍️ Автор — %s»', (courses, words) => {
+  ] as const)('курсов %p — «✍️ Автор: %s»', (courses, words) => {
     expect(ParticipationText.lines({ author: { courses } })).toEqual([
-      `✍️ Автор — ${words}`,
+      `✍️ Автор: ${words}`,
     ]);
   });
 });

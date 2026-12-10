@@ -31,7 +31,6 @@ import {
   StreamCardScreenDef,
   StreamCompareScreenDef,
   StudentCardScreenDef,
-  StudentHistoryScreenDef,
   StudentOutcomeScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
@@ -110,13 +109,6 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
       done: ({ data }) =>
         ProfileScreenDef.at({ userId: this.shownPerson(data).uuid }),
     },
-    history: {
-      done: ({ data }) =>
-        StudentHistoryScreenDef.at({
-          streamId: this.shown(data).streamId,
-          studentId: this.shown(data).studentId,
-        }),
-    },
     reviews: {
       done: ({ data }) =>
         ProfileReviewsScreenDef.at({
@@ -160,6 +152,10 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
           false,
         ),
     },
+    stream: {
+      done: ({ data }) =>
+        StreamCardScreenDef.at({ streamId: this.shown(data).streamId }),
+    },
     toStream: {
       done: ({ params }) =>
         StreamCardScreenDef.at({ streamId: this.streamOf(params) }),
@@ -171,7 +167,10 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
       Visible.when(data.student?.state === 'left' && data.canReinstate),
     prev: ({ data }) => Visible.when(data.place?.prevId !== undefined),
     next: ({ data }) => Visible.when(data.place?.nextId !== undefined),
-    progress: ({ data }) => Visible.when(data.student !== undefined),
+    progress: ({ data }) =>
+      Visible.when(data.entry === 'stream' && data.student !== undefined),
+    stream: ({ data }) =>
+      Visible.when(data.entry === 'person' && data.student !== undefined),
     result: ({ data }) =>
       Visible.when(
         data.student !== undefined &&
@@ -179,7 +178,6 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
           data.student.state !== 'left',
       ),
     profile: ({ data }) => Visible.when(data.student?.person !== undefined),
-    history: ({ data }) => Visible.when(data.student !== undefined),
     reviews: ({ data }) => Visible.when((data.student?.reviews ?? 0) > 0),
     compare: ({ data }) =>
       Visible.when(data.entry === 'stream' && data.student !== undefined),

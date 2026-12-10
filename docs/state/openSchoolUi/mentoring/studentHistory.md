@@ -12,7 +12,7 @@
 
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [История шагов студента](../../open-school/stream/getStudentHistory.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [История шагов](viewStudentHistory.md)
-- ← Ведёт на экран: [📜 История шагов](../learning/studyProgress.md#history), [📜 История шагов](../streams/studentCard.md#history)
+- ← Ведёт на экран: [📜 История шагов](../learning/studyProgress.md#history)
 
 ## Состав
 

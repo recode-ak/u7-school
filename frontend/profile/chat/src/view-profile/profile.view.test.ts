@@ -26,6 +26,7 @@ const FULL: Data = {
   owner: false,
   participation: { student: 1 },
   communityUrl: COMMUNITY,
+  schoolName: 'U7 School',
 };
 
 const NEWCOMER: Data = {

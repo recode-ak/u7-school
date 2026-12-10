@@ -10,6 +10,9 @@ import { ProfileCodes } from './profile-codes';
 /** Адрес группы сообщества, который сборка передаёт коду профиля. */
 export const COMMUNITY_URL = 'https://t.me/+communityInvite';
 
+/** Название школы, которое сборка передаёт коду профиля. */
+export const SCHOOL_NAME = 'U7 School';
+
 /**
  * Набор `profile` под именем и приложением полного набора: тесты кода экрана
  * не зависят от прочих модулей (UI-06). Экраны профиля ведут друг к другу и
@@ -30,7 +33,10 @@ export class ProfileTestSet {
   /** Реестр кода набора: настоящий код профиля с данными сборки теста, пустой — для `streams`. */
   static codes(): AppCodeLoaders {
     return AppCodeLoaders.ofSet(ProfileTestSet.SET, [
-      ProfileCodes.of({ communityUrl: COMMUNITY_URL }),
+      ProfileCodes.of({
+        communityUrl: COMMUNITY_URL,
+        schoolName: SCHOOL_NAME,
+      }),
       ForeignCodes.of(StreamsUiModuleDef),
     ]);
   }

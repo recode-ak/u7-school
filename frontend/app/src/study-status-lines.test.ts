@@ -86,3 +86,30 @@ describe('последнее занятие', () => {
     ).toEqual(['🏃 Учёба идёт в темпе', '📅 Последнее занятие: 3 дн. назад']);
   });
 });
+
+describe('строка «Статус» карточки — headline', () => {
+  test.each([
+    ['studying', [], '📚 идёт учёба'],
+    ['waiting', [], '⏳ ждёт старта потока'],
+    ['programDone', [], '⏳ программа пройдена, ждёт итога'],
+    ['advanced', [], '✅ Модуль пройден'],
+    ['left', ['left_voluntarily'], '🚪 Ушёл сам'],
+  ] as const)('%s %j — «%s»', (state, signs, line) => {
+    expect(StudyStatusLines.headline(state, signs)).toBe(line);
+  });
+
+  test('заявка статуса не имеет', () => {
+    expect(StudyStatusLines.headline('requested', [])).toBeUndefined();
+  });
+});
+
+describe('строки под «Статусом» — details', () => {
+  test('положение и занятие как в of, «ждёт итога» не повторяется', () => {
+    expect(
+      StudyStatusLines.details({ kind: 'pause', days: 4 }, { hours: 96 }),
+    ).toEqual(['⚠️ Пауза в учёбе: 4 дн.', '📅 Последнее занятие: 4 дн. назад']);
+    expect(
+      StudyStatusLines.details({ kind: 'awaitsOutcome' }, undefined),
+    ).toEqual([]);
+  });
+});

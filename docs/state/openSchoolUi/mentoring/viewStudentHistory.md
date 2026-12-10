@@ -12,7 +12,6 @@
 
 - Старт: [📜 История шагов](studentHistory.md)
 - Действие [📜 История шагов](../learning/studyProgress.md#history) на экране [📊 Прогресс студента](../learning/studyProgress.md) → [📜 История шагов](studentHistory.md)
-- Действие [📜 История шагов](../streams/studentCard.md#history) на экране [🎓 Карточка студента](../streams/studentCard.md) → [📜 История шагов](studentHistory.md)
 
 ## Переходы
 
@@ -23,7 +22,7 @@
 - → Включает: [📜 История шагов](studentHistory.md)
 - → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Профиль](../profile/viewProfile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
-- ← Ведёт в сторис: [Моя учёба](../learning/myStudy.md), [Прогресс студента](../learning/viewStudentProgress.md), [Студенты потока](../streams/viewStreamStudents.md)
+- ← Ведёт в сторис: [Моя учёба](../learning/myStudy.md), [Прогресс студента](../learning/viewStudentProgress.md)
 
 ## Свойства
 

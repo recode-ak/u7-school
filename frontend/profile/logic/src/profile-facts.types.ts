@@ -5,4 +5,6 @@
 export type ProfileFacts = {
   /** Ссылка на группу сообщества школы: связь с человеком без ника. */
   readonly communityUrl: string;
+  /** Название школы — строка «Школа» карточки. */
+  readonly schoolName: string;
 };

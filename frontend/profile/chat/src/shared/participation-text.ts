@@ -23,13 +23,13 @@ export class ParticipationText {
     const { student, mentor, author } = participation;
     const lines: string[] = [];
     if (student !== undefined) {
-      lines.push(`🎓 Студент — ${ParticipationText.STREAMS.text(student)}`);
+      lines.push(`🎓 Студент: ${ParticipationText.STREAMS.text(student)}`);
     }
     if (mentor !== undefined) {
-      lines.push(`🧭 Ментор — ${ParticipationText.STREAMS.text(mentor)}`);
+      lines.push(`🧭 Ментор: ${ParticipationText.STREAMS.text(mentor)}`);
     }
     if (author !== undefined) {
-      lines.push(`✍️ Автор — ${ParticipationText.COURSES.text(author.courses)}`);
+      lines.push(`✍️ Автор: ${ParticipationText.COURSES.text(author.courses)}`);
     }
     return lines;
   }

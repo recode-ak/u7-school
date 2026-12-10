@@ -575,14 +575,14 @@ describe('карточка студента, вход А — фильтр «вы
 });
 
 describe('карточка студента, вход А — кнопки', () => {
-  const ALWAYS = ['progress', 'history', 'compare', 'toStream'];
+  const ALWAYS = ['progress', 'compare', 'toStream'];
 
   test.each([
     [false, 'on_track', false],
     [true, 'on_track', true],
     [true, 'left', false],
   ] as const)(
-    'canManage %s, положение %s: «🎯 Итог» %s; прогресс, история, сравнение и «К потоку» — всегда',
+    'canManage %s, положение %s: «🎯 Итог» %s; прогресс, сравнение и «К потоку» — всегда',
     async (canManage, standing, withResult) => {
       const world = worldOf([seed(standing)], canManage);
 
@@ -629,16 +629,6 @@ describe('карточка студента, вход А — переходы', 
 
     expect(outcome).toEqual(
       movedTo('studentOutcome', { streamId: STREAM, studentId: record(2) }),
-    );
-  });
-
-  test('«📜 История шагов» — история текущего студента этого потока', async () => {
-    const screen = await open(world().kit(), { studentId: record(1) });
-
-    const outcome = await act(screen, 'history');
-
-    expect(outcome).toEqual(
-      movedTo('studentHistory', { streamId: STREAM, studentId: record(1) }),
     );
   });
 
@@ -1157,7 +1147,7 @@ describe('карточка студента, вход Б — режим, пор�
       'prev',
       'next',
       'progress',
-      'history',
+      'stream',
       'result',
       'reinstate',
       'reviews',
@@ -1320,9 +1310,7 @@ describe('карточка студента, вход Б — права из п�
     });
     expect(actionNames(screen)).not.toContain('result');
     expect(actionNames(screen)).not.toContain('reinstate');
-    expect(actionNames(screen)).toEqual(
-      expect.arrayContaining(['progress', 'history']),
-    );
+    expect(actionNames(screen)).toContain('stream');
     expect(kit.faults).toEqual([]);
   });
 });
@@ -1371,19 +1359,14 @@ describe('карточка студента, вход Б — кнопки и п�
     }
   });
 
-  test('«📊 Прогресс» и «📜 История шагов» — по показанной записи; поток истории — поток записи, а не адреса', async () => {
+  test('«📊 Прогресс» на входе Б скрыт; «🔎 Поток» — карточка потока показанной записи, а не адреса', async () => {
     const screen = await openPerson(personWorld().kit(), {
       studentId: record(SECOND),
     });
 
-    expect(await act(screen, 'progress')).toEqual(
-      movedTo('studyProgress', { studentId: record(SECOND) }),
-    );
-    expect(await act(screen, 'history')).toEqual(
-      movedTo('studentHistory', {
-        streamId: streamId(2),
-        studentId: record(SECOND),
-      }),
+    expect(actionNames(screen)).not.toContain('progress');
+    expect(await act(screen, 'stream')).toEqual(
+      movedTo('streamCard', { streamId: streamId(2) }),
     );
   });
 

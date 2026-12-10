@@ -6,7 +6,7 @@ import { ParticipationText } from '../shared/participation-text';
 
 /**
  * Карточка профиля в беседе: имя (временное — как есть), ник,
- * дата в школе и сводка участия (`ParticipationText`); пустые строки скрыты.
+ * дата регистрации, школа и сводка участия (`ParticipationText`); пустые строки скрыты.
  * Строки одинаковы для владельца и чужого; чужому —
  * связь (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы). Кнопки
  * рядами: правки рядом, окна рядом. Дата — по зоне места
@@ -27,7 +27,8 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
       contact.appendNick(text);
       text.line();
     }
-    text.bold('📅 В школе с:').text(` ${zone.formatDate(data.createdAt)}`);
+    text.bold('📅 Регистрация:').text(` ${zone.formatDate(data.createdAt)}`);
+    text.line().bold('🏫 Школа:').text(` ${data.schoolName}`);
     const participation = ParticipationText.lines(data.participation);
     participation.forEach((line, at) => {
       if (at === 0) text.paragraph();

@@ -41,7 +41,10 @@ export class OpenSchoolBotCodes {
       mentoringCodes(),
       peerReviewCodes(),
       questionnaireCodes(),
-      ProfileCodes.of({ communityUrl: facts.communityGroup.url }),
+      ProfileCodes.of({
+        communityUrl: facts.communityGroup.url,
+        schoolName: facts.name,
+      }),
     ];
   }
 }

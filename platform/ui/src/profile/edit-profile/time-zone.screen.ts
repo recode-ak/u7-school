@@ -121,7 +121,7 @@ export const TimeZoneScreenDef = ScreenDef.define({
           v.transform((name) => name.trim()),
           v.check(
             knownZone,
-            'Не знаю такой зоны — напиши имя из списка, например Europe/Berlin',
+            'Не знаю такой зоны — напиши имя в формате IANA. Открой ссылку в сообщении выше, найди свой город и вставь его код сюда, например Europe/Berlin.',
           ),
         ),
       }),

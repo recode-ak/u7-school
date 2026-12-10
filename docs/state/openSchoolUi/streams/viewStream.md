@@ -30,6 +30,7 @@
 - Действие [К потоку](streamEnrolled.md#toStream) на экране [✅ Запись прошла](streamEnrolled.md) → [Карточка потока](streamCard.md)
 - Действие [К потоку](streamNext.md#toStream) на экране [🤔 Что дальше?](streamNext.md) → [Карточка потока](streamCard.md)
 - Действие [📋 К потоку](streamNextChosen.md#toStream) на экране [✅ Выбор записан](streamNextChosen.md) → [Карточка потока](streamCard.md)
+- Действие [🔎 Поток](studentCard.md#stream) на экране [🎓 Карточка студента](studentCard.md) → [Карточка потока](streamCard.md)
 - Действие [⬅️ К потоку](studentCard.md#toStream) на экране [🎓 Карточка студента](studentCard.md) → [Карточка потока](streamCard.md)
 
 ## Переходы

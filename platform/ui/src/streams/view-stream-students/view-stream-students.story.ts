@@ -1,7 +1,6 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewStudentProgressStoryDef } from '../../learning/view-student-progress/view-student-progress.story';
 import { SetStudentOutcomeStoryDef } from '../../mentoring/set-student-outcome/set-student-outcome.story';
-import { ViewStudentHistoryStoryDef } from '../../mentoring/view-student-history/view-student-history.story';
 import { ViewAuthoringStoryDef } from '../../profile/view-authoring/view-authoring.story';
 import { ViewMentoringStoryDef } from '../../profile/view-mentoring/view-mentoring.story';
 import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
@@ -12,15 +11,15 @@ import { StudentCardScreenDef } from './student-card.screen';
 
 /**
  * Студенты потока: карточка студента (вход по потоку и по человеку) с
- * листанием и таблица сравнения. Связи с прогрессом, итогом, историей шагов,
- * потоком, профилем и окнами человека — `leads`. Входы — «Студенты» карточки
+ * листанием и таблица сравнения. Связи с прогрессом, итогом, потоком,
+ * профилем и окнами человека — `leads`. Входы — «Студенты» карточки
  * потока, «Студенчество» и «Менторство» профиля и `/link`.
  */
 export const ViewStreamStudentsStoryDef = StoryDef.define({
   name: 'viewStreamStudents',
   label: 'Студенты потока',
   description:
-    'Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием — по потоку (с итогами потока) или по человеку (с итогами его учёбы), таблица сравнения с сортировками; открывает прогресс, итог, историю шагов и отзывы о студенте или возвращается к потоку.',
+    'Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием — по потоку (с итогами потока) или по человеку (с итогами его учёбы), таблица сравнения с сортировками; открывает прогресс, итог и отзывы о студенте или возвращается к потоку.',
   hint: 'Узнай, как идёт учёба в потоке',
   callers: ['user'],
   goal: 'чтобы увидеть, как продвигается поток, и найти студента, которому нужно внимание',
@@ -30,7 +29,6 @@ export const ViewStreamStudentsStoryDef = StoryDef.define({
   leads: (): readonly AnyStoryDef[] => [
     ViewStudentProgressStoryDef,
     SetStudentOutcomeStoryDef,
-    ViewStudentHistoryStoryDef,
     ViewStreamStoryDef,
     ViewProfileStoryDef,
     ViewMentoringStoryDef,

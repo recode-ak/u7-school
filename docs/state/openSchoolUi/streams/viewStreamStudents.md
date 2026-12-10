@@ -4,7 +4,7 @@
 
 Вид: Сторис (`story`) · id: `openSchoolUi/streams/viewStreamStudents`
 
-Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием — по потоку (с итогами потока) или по человеку (с итогами его учёбы), таблица сравнения с сортировками; открывает прогресс, итог, историю шагов и отзывы о студенте или возвращается к потоку.
+Человек смотрит, кто учится в потоке и как продвигается: карточка студента с листанием — по потоку (с итогами потока) или по человеку (с итогами его учёбы), таблица сравнения с сортировками; открывает прогресс, итог и отзывы о студенте или возвращается к потоку.
 
 Код: `platform/ui/src/streams/view-stream-students/view-stream-students.story.ts`
 
@@ -26,12 +26,12 @@
 ## Переходы
 
 - [📋 Сравнение студентов](streamCompare.md) → [🎓 Карточка студента](studentCard.md) (⬅️ К студентам)
-- [🎓 Карточка студента](studentCard.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [👤 Профиль](../profile/profile.md) (👤 Профиль), [✍️ Авторство](../profile/profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](../profile/profileMentoring.md) (🧭 Менторство), [📥 Отзывы](../profile/profileReviews.md) (📥 Отзывы), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [🎓 Карточка студента](studentCard.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
+- [🎓 Карточка студента](studentCard.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [👤 Профиль](../profile/profile.md) (👤 Профиль), [✍️ Авторство](../profile/profileAuthoring.md) (✍️ Авторство), [🧭 Менторство](../profile/profileMentoring.md) (🧭 Менторство), [📥 Отзывы](../profile/profileReviews.md) (📥 Отзывы), [Карточка потока](streamCard.md) (🔎 Поток, ⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [🎓 Карточка студента](studentCard.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
 
 ## Связи
 
 - → Включает: [📋 Сравнение студентов](streamCompare.md), [🎓 Карточка студента](studentCard.md)
-- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Авторство человека](../profile/viewAuthoring.md), [Менторство человека](../profile/viewMentoring.md), [Профиль](../profile/viewProfile.md), [Отзывы о человеке](../profile/viewReviews.md), [Поток](viewStream.md)
+- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [Авторство человека](../profile/viewAuthoring.md), [Менторство человека](../profile/viewMentoring.md), [Профиль](../profile/viewProfile.md), [Отзывы о человеке](../profile/viewReviews.md), [Поток](viewStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Итог студента](../mentoring/setStudentOutcome.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 

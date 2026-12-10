@@ -4,7 +4,7 @@ import { GetUserUcDef, UserErrors } from '@u7-scl/domain/user/contract';
 import { ProfileScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { COMMUNITY_URL } from '../profile-test-set.test-kit';
+import { COMMUNITY_URL, SCHOOL_NAME } from '../profile-test-set.test-kit';
 import {
   movedTo,
   OWNER,
@@ -151,6 +151,7 @@ describe('профиль — данные', () => {
     expect(Object.keys(data)).not.toContain('reviewsReceived');
     expect(data.createdAt).toBe(REGISTERED_AT);
     expect(data.communityUrl).toBe(COMMUNITY_URL);
+    expect(data.schoolName).toBe(SCHOOL_NAME);
   });
 
   test('сводка участия — из ProfileAchievements: потоки студента, потоки ментора, курсы (модули не считаются)', async () => {
