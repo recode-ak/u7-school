@@ -15,4 +15,43 @@
 
 ## Проектирование — `plan.md`
 
-*Шаги — по `docs/product/processes/shared/design.md`, после утверждения spec.*
+- [x] 1. Проверка модели → tech-lead домена, tech-lead UI — 2 возврата в spec (ux SC-4.2, ui SC-3)
+- [x] 2. Устройство → tech-lead'ы (architect — триггер не сработал)
+- [x] 3. Нарезка → tech-lead — Ф1–Ф3 (Ф3 — по вопросу 1)
+- [x] 4. Условные взгляды → data-keeper, security-auditor
+- [x] 5. Сверка со spec → product
+- [x] 6. Заключительный круг → все
+- [ ] 7. Утверждение по саммари → человек (`tech-lead`), через координатора
+
+## Ф1. Заявка: «дошла», отказ со словом, «приняли»
+
+- [ ] Бриф Ф1 → tech-lead'ы домена и UI, test-designer, data-keeper, security-auditor — `briefs/1-request.md`
+- [ ] Домен: `note` у заявки, `userId` в `joinDeclined` и `joinApproved` → test-designer, developer (домен) — Айгерим US-1, US-2; «вниз» US-2
+- [ ] UI: уведомления «дошла», «не приняли», «приняли» → test-designer, developer (UI) — Айгерим US-1, US-2, US-3, US-5; «вверх» US-1, US-6
+- [ ] UI: «Отклонить» со словом на экране заявки и карточке, строка «написать не сможет», тексты подтверждений → test-designer, developer (UI) — «вниз» US-6; «вверх» US-4, US-5
+- [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer
+
+## Ф2. Исключение
+
+- [ ] Бриф Ф2 → tech-lead'ы, test-designer, data-keeper, security-auditor — `briefs/2-exclusion.md`
+- [ ] Домен: `note` у участника, `userId` и `note` в `outsiderExcluded` → test-designer, developer — Тимур US-1, US-2
+- [ ] UI: уведомление «ты больше не в группе», «Исключить» со словом на карточке, тексты на списке → test-designer, developer — Тимур US-1…US-4; «вниз» US-3; «вверх» US-2
+- [ ] Гейт фазы, ревью Ф2 → менеджер, reviewer
+
+## Ф3. Задержка — только при A или A′ вопроса 1
+
+- [ ] Бриф Ф3, домен (поле, событие, Job), UI (уведомление, срок в «дошла»), гейт, ревью — Айгерим US-4; «вверх» US-3; «вниз» US-4
+
+## Приёмка
+
+- [ ] Полный гейт `bun run check` (через `flock`)
+- [ ] Глазами пользователя: персоны, ux, ui, product — альбом сообщений и экранов
+- [ ] Ручная проверка (путь человека менялся): tester и человек — в т. ч. служебная строка Telegram при выводе (К-7)
+- [ ] Хвосты
+
+## Закрытие работы
+
+- [ ] Знание оседает → documentalist: `platform/domain/docs/school.md` (§ «Заявка без основания», «Отклонённому бот не пишет»), `platform/ui/docs/` потоков и задач, `docs/ux.md` при нужде; запись DISC-OS-38 в `roadmap/discussion.md`
+- [ ] Итог → менеджер: `summary.md`
+- [ ] Фасилитация
+- [ ] Архив → `work/archive/` (spec и итог)
