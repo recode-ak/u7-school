@@ -201,6 +201,43 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
     }
   }
 
+  // 6. Участники группы студентов: человек есть в мире; вошедший без
+  // основания — не студент и без роли школы (иначе у него было бы основание)
+  const SCHOOL_ROLES = ['MENTOR', 'AUTHOR', 'ADMIN'];
+  const streamMentorIds = new Set(state.streams.map((s) => s.mentorId));
+  for (const gp of state.groupParticipants) {
+    const user = usersById.get(gp.userId);
+    if (!user) {
+      violations.push({
+        code: 'GROUP_PARTICIPANT_USER_NOT_FOUND',
+        message: `Участник группы ${gp.uuid} ссылается на неизвестного пользователя ${gp.userId}`,
+        entity: 'GroupParticipant',
+        id: gp.uuid,
+      });
+      continue;
+    }
+    if (!gp.outsider) continue;
+    if (state.students.some((st) => st.userId === gp.userId)) {
+      violations.push({
+        code: 'OUTSIDER_HAS_STUDENT_RECORD',
+        message: `Вошедший без основания "${user.name}" — студент потока: основание у него есть`,
+        entity: 'GroupParticipant',
+        id: gp.uuid,
+      });
+    }
+    if (
+      user.roles.some((r) => SCHOOL_ROLES.includes(r)) ||
+      streamMentorIds.has(gp.userId)
+    ) {
+      violations.push({
+        code: 'OUTSIDER_HAS_SCHOOL_ROLE',
+        message: `Вошедший без основания "${user.name}" имеет роль школы: основание у него есть`,
+        entity: 'GroupParticipant',
+        id: gp.uuid,
+      });
+    }
+  }
+
   return violations;
 }
 

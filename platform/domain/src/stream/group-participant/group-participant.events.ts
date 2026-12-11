@@ -5,7 +5,9 @@ import * as v from 'valibot';
  * События участника группы студентов школы. `joinRequested` —
  * заявка ждёт решения; `joinApproved`/`joinDeclined` — решение принято;
  * `outsiderJoined` — человек вошёл в группу без основания;
- * `outsiderExcluded` — его вывели из группы.
+ * `outsiderExcluded` — его вывели из группы; `outsiderKept` — его оставили
+ * решением организатора; `outsiderLeft` — он сам вышел из группы, о нём ещё
+ * не решали.
  */
 export const GroupParticipantEvents = EventDef.define(
   'stream.group-participant',
@@ -49,6 +51,23 @@ export const GroupParticipantEvents = EventDef.define(
       description: 'Человека без основания вывели из группы студентов школы.',
       payload: v.object({
         participantId: F.uuid('участника группы'),
+      }),
+    },
+    outsiderKept: {
+      label: 'Участник без основания оставлен в группе студентов',
+      description:
+        'Организатор школы решил оставить в группе студентов человека без основания: решение организатора — его основание.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+      }),
+    },
+    outsiderLeft: {
+      label: 'Участник без основания вышел из группы студентов',
+      description:
+        'Человек, о котором организаторы ещё не решили, сам вышел из группы студентов школы: решать по нему больше нечего.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+        userId: F.uuid('пользователя'),
       }),
     },
   },

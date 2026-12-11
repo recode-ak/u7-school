@@ -10,6 +10,7 @@ import {
   approvedBy,
   DECLINED,
   EXCLUDED,
+  KEPT,
   LISTED,
   PARTICIPANT,
   PENDING,
@@ -48,6 +49,13 @@ const outsiderJoined = () =>
   });
 const outsiderExcluded = () =>
   GroupParticipantEvents.outsiderExcluded.make({ participantId: PARTICIPANT });
+const outsiderLeft = () =>
+  GroupParticipantEvents.outsiderLeft.make({
+    participantId: PARTICIPANT,
+    userId: USER,
+  });
+const outsiderKept = () =>
+  GroupParticipantEvents.outsiderKept.make({ participantId: PARTICIPANT });
 
 describe('GroupParticipantAr.create', () => {
   it('пустой участник: заявки и входа нет, createdAt = updatedAt = at, version 0, событий нет', () => {
@@ -171,6 +179,20 @@ describe('GroupParticipantAr.requestJoin', () => {
     });
     expect(ar.pullEvents()).toEqual([approved('organizer')]);
   });
+
+  it('оставленный без основания подал заявку (сигнал выхода пропущен): `by` basis — решение «оставить» не переживает выход, К-7', () => {
+    const ar = restore({ outsider: KEPT });
+
+    expect(expectOk(ar.requestJoin(true, T1))).toBe('changed');
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'approved',
+      by: 'basis',
+      requestedAt: T1,
+      decidedAt: T1,
+    });
+    expect(ar.pullEvents()).toEqual([approved('basis')]);
+  });
 });
 
 describe('GroupParticipantAr.noteJoined', () => {
@@ -214,6 +236,21 @@ describe('GroupParticipantAr.noteJoined', () => {
     expect(ar.snapshot()).toStrictEqual(stored());
     expect(ar.pullEvents()).toEqual([]);
   });
+
+  it.each([
+    ['основания нет', false],
+    ['основание есть', true],
+  ] as const)(
+    'оставлен, %s: unchanged — решение организатора не стирается повтором сигнала, событий нет',
+    (_, hasBasis) => {
+      const ar = restore({ outsider: KEPT });
+
+      expect(expectOk(ar.noteJoined(hasBasis, T1))).toBe('unchanged');
+
+      expect(ar.snapshot()).toStrictEqual(stored({ outsider: KEPT }));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
 
   it('основание появилось у исключённого: вход снимается, события нет, заявка не тронута', () => {
     const ar = restore({ outsider: EXCLUDED, request: DECLINED });
@@ -318,6 +355,7 @@ describe('GroupParticipantAr.exclude', () => {
   it.each([
     ['входа в обход не было', undefined],
     ['уже исключён', EXCLUDED],
+    ['оставлен организатором', KEPT],
   ] as const)(
     '%s — GROUP_PARTICIPANT_NOT_OUTSIDER, состояние и события не меняются',
     (_, outsider) => {
@@ -348,6 +386,100 @@ describe('GroupParticipantAr.exclude', () => {
   });
 });
 
+describe('GroupParticipantAr.keep', () => {
+  it('вошедший в обход без основания: keptAt = at, since прежний; событие outsiderKept, версия растёт', () => {
+    const ar = restore({ outsider: LISTED });
+
+    expectOk(ar.keep(false, T1));
+
+    expect(ar.snapshot()).toStrictEqual({
+      ...stored(),
+      outsider: { since: T0, keptAt: T1 },
+      updatedAt: T1,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([outsiderKept()]);
+  });
+
+  it.each([
+    [
+      'входа в обход не было',
+      undefined,
+      false,
+      'GROUP_PARTICIPANT_NOT_OUTSIDER',
+    ],
+    ['уже исключён', EXCLUDED, false, 'GROUP_PARTICIPANT_NOT_OUTSIDER'],
+    ['уже оставлен', KEPT, false, 'GROUP_PARTICIPANT_NOT_OUTSIDER'],
+    [
+      'в списке, основание появилось',
+      LISTED,
+      true,
+      'GROUP_PARTICIPANT_HAS_BASIS',
+    ],
+    [
+      'входа нет и основание есть — сначала NOT_OUTSIDER',
+      undefined,
+      true,
+      'GROUP_PARTICIPANT_NOT_OUTSIDER',
+    ],
+  ] as const)(
+    '%s: отказ, состояние и события не меняются',
+    (_, outsider, hasBasis, code) => {
+      const before = stored(outsider === undefined ? {} : { outsider });
+      const ar = GroupParticipantAr.restore(before);
+
+      expectErr(ar.keep(hasBasis, T1), code);
+
+      expect(ar.snapshot()).toStrictEqual(before);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
+describe('GroupParticipantAr: вопросы об оставленном', () => {
+  it.each([
+    ['оставлен', { outsider: KEPT }, false, true, true],
+    ['в списке', { outsider: LISTED }, true, false, false],
+    [
+      'заявка одобрена организатором',
+      { request: approvedBy('organizer') },
+      false,
+      false,
+      true,
+    ],
+    [
+      'заявка одобрена по основанию',
+      { request: approvedBy('basis') },
+      false,
+      false,
+      false,
+    ],
+  ] as const)(
+    '%s: isOutsider, isKept, isAdmittedByOrganizer',
+    (_, extra, outsider, kept, admitted) => {
+      const ar = restore(extra);
+
+      expect(ar.isOutsider()).toBe(outsider);
+      expect(ar.isKept()).toBe(kept);
+      expect(ar.isAdmittedByOrganizer()).toBe(admitted);
+    },
+  );
+});
+
+describe('GroupParticipantAr: оставленный вышел и вошёл снова', () => {
+  it('noteLeft убирает вход вместе с keptAt; новый вход без основания — снова в списке и outsiderJoined', () => {
+    const ar = restore({ outsider: KEPT });
+
+    expect(expectOk(ar.noteLeft(T1))).toBe('changed');
+    expect(ar.snapshot().outsider).toBeUndefined();
+    expect(expectOk(ar.noteJoined(false, T1))).toBe('changed');
+
+    expect(ar.snapshot().outsider).toStrictEqual({ since: T1 });
+    expect(ar.isOutsider()).toBe(true);
+    expect(ar.pullEvents()).toEqual([outsiderJoined()]);
+  });
+});
+
 describe('GroupParticipantAr.noteLeft', () => {
   it('вышел из группы (исключён): вход в обход убран, события нет, заявка не тронута', () => {
     const ar = restore({ request: PENDING, outsider: EXCLUDED });
@@ -360,6 +492,15 @@ describe('GroupParticipantAr.noteLeft', () => {
       version: 1,
     });
     expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('вышел тот, о ком не решали: вход убран, событие outsiderLeft', () => {
+    const ar = restore({ outsider: LISTED });
+
+    expect(expectOk(ar.noteLeft(T1))).toBe('changed');
+
+    expect(ar.snapshot().outsider).toBeUndefined();
+    expect(ar.pullEvents()).toEqual([outsiderLeft()]);
   });
 
   it('входа не было: ничего не меняется (повтор сигнала)', () => {

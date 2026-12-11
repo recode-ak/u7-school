@@ -17,7 +17,7 @@ import {
 import { AcceptOutsiderLeaveUc } from './accept-outsider-leave.uc';
 
 // Второй сигнал `left`: вышел из группы — человек уходит из «Участников
-// без основания», событий нет. Что именно убирается, — `GroupParticipantAr.noteLeft`;
+// без основания». Что именно убирается, — `GroupParticipantAr.noteLeft`;
 // здесь — поиск участника по id человека, пустой успех без записи, запись в UoW.
 
 let env: ReturnType<typeof makeEnv>;
@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 describe('AcceptOutsiderLeaveUc', () => {
-  it('вышел вошедший в обход: вход убран и записан, событий нет', async () => {
+  it('вышел вошедший в обход: вход убран и записан, опубликовано outsiderLeft', async () => {
     env.participants.seed(participantState({ outsider: LISTED }));
 
     expect(expectOk(await ask())).toEqual({});
@@ -48,7 +48,12 @@ describe('AcceptOutsiderLeaveUc', () => {
       updatedAt: T0 + 60_000,
     });
     expect(env.participants.saved[0]).not.toHaveProperty('outsider');
-    expect(eventsOf(env)).toEqual([]);
+    expect(eventsOf(env)).toEqual([
+      [
+        'stream.group-participant.outsiderLeft',
+        { participantId: PARTICIPANT, userId: USER },
+      ],
+    ]);
   });
 
   it('участника нет — пустой успех, участник не создаётся', async () => {

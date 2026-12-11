@@ -1,0 +1,58 @@
+<!-- dmg-core docs gen — не править -->
+
+# 📋 Мои задачи
+
+Вид: Экран (`screen`) · id: `openSchoolUi/tasks/myTasks`
+
+Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Карточка начинается видом дела и пояснением: что за дело, о какой группе и чего ждут от организатора. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» с подтверждением и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка) и сколько ждёт — с момента входа, «Исключить» и «Оставить» с подтверждением и «Профиль» участника. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».
+
+Код: `platform/ui/src/tasks/view-my-tasks/my-tasks.screen.ts`, `frontend/tasks/logic/src/view-my-tasks/my-tasks.scode.ts`, `frontend/tasks/chat/src/view-my-tasks/my-tasks.view.ts`
+
+## Связи
+
+- → Перехватывает ошибку: [У участника появилось основание — решать нечего](../../open-school/stream/errors.md#group-participant/GROUP_PARTICIPANT_HAS_BASIS), [Участник группы не найден](../../open-school/stream/errors.md#group-participant/GROUP_PARTICIPANT_NOT_FOUND), [Участник уже не в списке](../../open-school/stream/errors.md#group-participant/GROUP_PARTICIPANT_NOT_OUTSIDER), [Заявка уже решена](../../open-school/stream/errors.md#group-participant/GROUP_PARTICIPANT_REQUEST_NOT_PENDING)
+- → Читает UC: [Заявка на вход в группу](../../open-school/stream/getGroupJoinRequest.md), [Участник без основания](../../open-school/stream/getGroupOutsider.md), [Мои задачи](../../open-school/task/listMyTasks.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
+- ← Открывает экран: [Мои задачи](../../index.md#openSchoolBot/enter-tasks)
+- ← Вход: [Бот платформы](../../index.md#openSchoolBot)
+- ← Включает: [Мои задачи](viewMyTasks.md)
+- ← Ведёт на экран: [📋 Мои задачи](../home/homeMenu.md#tasks), [След. ▶️](myTasks.md#next), [◀️ Пред.](myTasks.md#prev)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 8 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="approve"></a>✅ Принять заявку `openSchoolUi/tasks/myTasks/approve` | Принимает заявку карточки: человека пускают в группу студентов; на месте карточки — следующая со строкой итога. | hint: Пустить в группу студентов школы | → Вызывает UC: [Одобрить заявку на вход в группу](../../open-school/stream/approveJoinRequest.md) |
+| <a id="decline"></a>❌ Отклонить заявку `openSchoolUi/tasks/myTasks/decline` | Отклоняет заявку карточки: человека в группу не пускают, бот ему ничего не пишет; на месте карточки — следующая со строкой итога. | hint: Отказать — человеку бот ничего не напишет | → Вызывает UC: [Отклонить заявку на вход в группу](../../open-school/stream/declineJoinRequest.md) |
+| <a id="exclude"></a>🚪 Исключить `openSchoolUi/tasks/myTasks/exclude` | Исключает участника карточки из группы студентов; на месте карточки — следующая со строкой итога. | hint: Вывести участника из группы студентов | → Вызывает UC: [Исключить постороннего из группы](../../open-school/stream/excludeOutsider.md) |
+| <a id="keep"></a>✅ Оставить `openSchoolUi/tasks/myTasks/keep` | Оставляет участника карточки в группе студентов; на месте карточки — следующая со строкой итога. | hint: Оставить человека в группе студентов | → Вызывает UC: [Оставить участника без основания](../../open-school/stream/keepOutsider.md) |
+| <a id="mainMenu"></a>↩️ Главное меню `openSchoolUi/tasks/myTasks/mainMenu` | Возврат в главное меню. |  |  |
+| <a id="next"></a>След. ▶️ `openSchoolUi/tasks/myTasks/next` | Следующее дело — то, что ждёт меньше. | hint: Показать следующее дело | → Ведёт на экран: [📋 Мои задачи](myTasks.md) |
+| <a id="prev"></a>◀️ Пред. `openSchoolUi/tasks/myTasks/prev` | Предыдущее дело — то, что ждёт дольше. | hint: Вернуться к предыдущему делу | → Ведёт на экран: [📋 Мои задачи](myTasks.md) |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/tasks/myTasks/profile` | Профиль человека карточки — подавшего заявку или участника без основания: имя, достижения, связь с ним; виден, когда профиль прочитан. | hint: Посмотреть профиль | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
+
+## Свойства
+
+- `hint`: Дела, которые ждут твоего решения
+- `primary`: approve
+- `examples`: request, noNick, noProfile, today, noMoment, approvedNext, declinedLast, already, empty, other, long, outsider, outsiderToday, outsiderNoMoment, keptNext, excludedLast, outsiderAlready, outsiderGone, outsiderLong
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `page` | integer | нет | Номер карточки с нуля; нет — первая |
+| `decidedKind` | "groupJoinRequest" \| "groupOutsider" | нет | Вид дела, решённого последним нажатием: заявка в группу студентов или участник без основания |
+| `decidedKey` | string (uuid) | нет | Идентификатор дела, решённого последним нажатием, у владельца: у заявки в группу и участника без основания — участник группы; без вида строки итога нет |
+| `alreadyDecided` | boolean | нет | Решение отказало: дело уже решил кто-то другой; нет — решено этим нажатием |
+
+### `exits`
+
+```json
+[{"name":"mainMenu","label":"В главное меню","description":"Открываю главное меню."}]
+```

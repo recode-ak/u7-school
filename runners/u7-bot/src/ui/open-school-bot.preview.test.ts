@@ -21,6 +21,7 @@ import {
   MentorStreamsScreenDef,
   ModuleCardScreenDef,
   ModuleWishScreenDef,
+  MyTasksScreenDef,
   OpenSchoolUiSetDef,
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
@@ -379,6 +380,25 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [GroupRequestScreenDef, 'long'],
   [GroupRequestScreenDef, 'noNick'],
   [GroupRequestScreenDef, 'temporary'],
+  [MyTasksScreenDef, 'request'],
+  [MyTasksScreenDef, 'noNick'],
+  [MyTasksScreenDef, 'noProfile'],
+  [MyTasksScreenDef, 'today'],
+  [MyTasksScreenDef, 'noMoment'],
+  [MyTasksScreenDef, 'approvedNext'],
+  [MyTasksScreenDef, 'declinedLast'],
+  [MyTasksScreenDef, 'already'],
+  [MyTasksScreenDef, 'empty'],
+  [MyTasksScreenDef, 'other'],
+  [MyTasksScreenDef, 'long'],
+  [MyTasksScreenDef, 'outsider'],
+  [MyTasksScreenDef, 'outsiderToday'],
+  [MyTasksScreenDef, 'outsiderNoMoment'],
+  [MyTasksScreenDef, 'keptNext'],
+  [MyTasksScreenDef, 'excludedLast'],
+  [MyTasksScreenDef, 'outsiderAlready'],
+  [MyTasksScreenDef, 'outsiderGone'],
+  [MyTasksScreenDef, 'outsiderLong'],
   [EnrollmentRequestsScreenDef, 'page1'],
   [EnrollmentRequestsScreenDef, 'last'],
   [EnrollmentRequestsScreenDef, 'single'],
@@ -673,6 +693,7 @@ const WITHOUT_SNAPSHOT: Readonly<Record<string, string>> = {
   'homeMenu helpOpen': 'снимок в open-school-bot-home.test.ts',
   'homeMenu anonymous': 'снимок в open-school-bot-home.test.ts',
   'homeMenu nameMissing': 'снимок в open-school-bot-home.test.ts',
+  'homeMenu organizer': 'снимок в open-school-bot-home.test.ts',
   'reviewInput rewriteLong':
     'предельный текст на 4096 знаков: точечная проверка «ввод отзыва — цитата перезаписи»',
   'scopeReviews longest':
@@ -719,10 +740,10 @@ describe('полнота таблиц снимков', () => {
 });
 
 describe('группа студентов — примеры и точечные проверки', () => {
-  test('заявка ждёт решения: показаны «✅ Принять» и «❌ Отклонить», причина «Основания войти нет.»', async () => {
+  test('заявка ждёт решения: показаны «✅ Принять» и «❌ Отклонить», причина «Основания войти нет: …»', async () => {
     const text = await preview().screen(GroupRequestScreenDef, 'pending');
 
-    expect(text).toContain('Основания войти нет.');
+    expect(text).toContain('Основания войти нет:');
     expect(text).toContain('[✅ Принять] [❌ Отклонить]');
   });
 
@@ -745,7 +766,7 @@ describe('группа студентов — примеры и точечные
 
     expect(text.match(/\[🚪 Исключить: [^\]]+\]/g)?.length).toBeGreaterThan(1);
     expect(text).toContain(
-      'Исключение выводит из группы: вернуться человек сможет по ссылке с заявкой.',
+      'Исключение выводит из группы студентов школы: вернуться человек сможет по ссылке с заявкой.',
     );
   });
 

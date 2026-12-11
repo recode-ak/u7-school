@@ -17,10 +17,12 @@ import { refuse, subjectContext } from '../streams-world.test-kit';
 
 // Экран «Участники без основания» (UI-38): строки — ответ
 // `listGroupOutsiders` в его порядке (давние первыми — порядок домена, экран
-// не пересортировывает), имя и ник — одним чтением `getUsersByIds`. Одно
-// действие строки «🚪 Исключить»: вход — только `participantId`, подпись
-// строки готовая (`🚪 Исключить: <имя>`, до 44 знаков), подтверждение
-// обязательно. Исключение оставляет на том же адресе и перечитывает; отказы
+// не пересортировывает), имя и ник — одним чтением `getUsersByIds`. Два
+// действия строки, каждое на своём списке (UI-38): «🚪 Исключить» — строки
+// `outsiders`, «✅ Оставить» — строки `keepRows` тех же людей в том же
+// порядке. Вход — только `participantId`, подпись строки готовая
+// (`🚪 Исключить: <имя>`, `✅ Оставить: <имя>`, до 44 знаков), подтверждение
+// обязательно. Решение оставляет на том же адресе и перечитывает; отказы
 // `NOT_OUTSIDER`, `HAS_BASIS`, `NOT_FOUND` перехвачены. Основания и право
 // считает домен (его тесты), экран их не пересчитывает (TST-08). Тексты вида —
 // `group-outsiders.view.test.ts`.
@@ -29,6 +31,7 @@ const trace = requestTrace('r-act');
 
 const PREFIX = '🚪 Исключить: ';
 const NO_NAME_LABEL = '🚪 Исключить: без имени';
+const KEEP_PREFIX = '✅ Оставить: ';
 
 /** Мир с двумя посторонними и профилями обоих (у второго нет ника). */
 const world = () =>
@@ -62,8 +65,13 @@ type Row = {
 const rowsOf = (screen: Opened) =>
   (screen.view().data as { outsiders: Row[] }).outsiders;
 
+type KeepRow = { participantId: string; label: string };
+
+const keepRowsOf = (screen: Opened) =>
+  (screen.view().data as { keepRows: KeepRow[] }).keepRows;
+
 describe('«Участники без основания» — данные', () => {
-  test('строки — по порядку ответа: участник, готовая подпись, имя, ник и момент входа; чтение пустым входом', async () => {
+  test('строки — по порядку ответа: участник, готовая подпись, имя, ник и момент входа; «Оставить» — те же люди в том же порядке; чтение пустым входом', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
@@ -84,6 +92,16 @@ describe('«Участники без основания» — данные', ()
           since: OUTSIDER_TWO.since,
         },
       ],
+      keepRows: [
+        {
+          participantId: OUTSIDER_ONE.participantId,
+          label: `${KEEP_PREFIX}${OUTSIDER_ONE_NAME}`,
+        },
+        {
+          participantId: OUTSIDER_TWO.participantId,
+          label: `${KEEP_PREFIX}${OUTSIDER_TWO_NAME}`,
+        },
+      ],
     });
     expect(
       callsOf(kit, 'listGroupOutsiders').map((call) => call.input),
@@ -100,7 +118,7 @@ describe('«Участники без основания» — данные', ()
     ]);
   });
 
-  test('профиля нет — строка без имени и ника, подпись «🚪 Исключить: без имени», остальные строки целы', async () => {
+  test('профиля нет — строка без имени и ника, подписи «🚪 Исключить: без имени» и «✅ Оставить: без имени», остальные строки целы', async () => {
     const kit = new GroupWorld()
       .withOutsiders(OUTSIDER_ONE, OUTSIDER_TWO)
       .withPerson(OUTSIDER_TWO.userId, OUTSIDER_TWO_NAME)
@@ -114,6 +132,10 @@ describe('«Участники без основания» — данные', ()
       since: OUTSIDER_ONE.since,
     });
     expect(rowsOf(screen)[1]?.name).toBe(OUTSIDER_TWO_NAME);
+    expect(keepRowsOf(screen)[0]).toStrictEqual({
+      participantId: OUTSIDER_ONE.participantId,
+      label: '✅ Оставить: без имени',
+    });
   });
 
   test('отказ getUsersByIds — все строки без имени, экран открыт', async () => {
@@ -134,25 +156,26 @@ describe('«Участники без основания» — данные', ()
     expect(rowsOf(screen).every((row) => row.name === undefined)).toBe(true);
   });
 
-  test('список пуст — данные без строк, действие «Исключить» скрыто; профили не читаются', async () => {
+  test('список пуст — данные без строк, действия «Исключить» и «Оставить» скрыты; профили не читаются', async () => {
     const kit = new GroupWorld().kit();
 
     const screen = await open(kit);
 
-    expect(screen.view().data).toStrictEqual({ outsiders: [] });
+    expect(screen.view().data).toStrictEqual({ outsiders: [], keepRows: [] });
     expect(actionNames(screen)).toEqual([]);
     expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
 });
 
 describe('«Участники без основания» — «Исключить»', () => {
-  test('в списке есть строки — действие одно, доступно', async () => {
+  test('в списке есть строки — действий два, «Исключить» и «Оставить», оба доступны', async () => {
     const screen = await open(world().kit());
 
-    expect(actionNames(screen)).toEqual(['exclude']);
-    expect(screen.view().actions[0]?.availability).toEqual({
-      kind: 'available',
-    });
+    expect(actionNames(screen)).toEqual(['exclude', 'keep']);
+    expect(screen.view().actions.map((action) => action.availability)).toEqual([
+      { kind: 'available' },
+      { kind: 'available' },
+    ]);
   });
 
   test('сначала подтверждение, UC не вызван', async () => {
@@ -238,5 +261,67 @@ describe('«Участники без основания» — «Исключи�
       refusal: { code: 'ACCESS_DENIED', caught: false },
     });
     expect(rowsOf(screen)).toHaveLength(2);
+  });
+});
+
+describe('«Участники без основания» — «Оставить»', () => {
+  test('сначала подтверждение, UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const asked = await screen.act({
+      action: 'keep',
+      input: { participantId: OUTSIDER_TWO.participantId },
+      revision: 1,
+      trace,
+    });
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'keepOutsider')).toEqual([]);
+  });
+
+  test('с подтверждением: keepOutsider со строкой, по которой нажали; экран перечитан — строки нет в обоих списках, соседняя на месте', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'keep',
+      input: { participantId: OUTSIDER_TWO.participantId },
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
+
+    expect(callsOf(kit, 'keepOutsider').map((call) => call.input)).toEqual([
+      { participantId: OUTSIDER_TWO.participantId },
+    ]);
+    expect(callsOf(kit, 'excludeOutsider')).toEqual([]);
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(keepRowsOf(screen).map((row) => row.participantId)).toEqual([
+      OUTSIDER_ONE.participantId,
+    ]);
+    expect(rowsOf(screen).map((row) => row.participantId)).toEqual([
+      OUTSIDER_ONE.participantId,
+    ]);
+  });
+
+  test('NOT_OUTSIDER перехвачен (строку уже убрали): экран перечитан, строки нет, отказа нет', async () => {
+    const group = world();
+    const kit = group.kit();
+    const screen = await open(kit);
+    group.withOutsiders(OUTSIDER_TWO);
+
+    const outcome = await screen.act({
+      action: 'keep',
+      input: { participantId: OUTSIDER_ONE.participantId },
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(keepRowsOf(screen).map((row) => row.participantId)).toEqual([
+      OUTSIDER_TWO.participantId,
+    ]);
   });
 });

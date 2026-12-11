@@ -4,6 +4,7 @@ import { DossierModuleDef } from './dossier/contract';
 import { PeerReviewModuleDef } from './peer-review/contract';
 import { QuestionnaireModuleDef } from './questionnaire/contract';
 import { StreamModuleDef } from './stream/contract';
+import { TaskModuleDef } from './task/contract';
 import { UserModuleDef } from './user/contract';
 import { WishModuleDef } from './wish/contract';
 // gen:imports
@@ -23,6 +24,7 @@ export const OpenSchoolAppDef = AppDef.define({
     WishModuleDef,
     PeerReviewModuleDef,
     DossierModuleDef,
+    TaskModuleDef,
     // gen:modules
   ],
 });

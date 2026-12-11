@@ -35,6 +35,7 @@ import {
   StreamTopicsSlot,
   StudentJsonRepo,
 } from '@u7-scl/be-stream';
+import { createTaskModule, TaskJsonRepo, type TaskRepo } from '@u7-scl/be-task';
 import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
 import { createWishModule, WishJsonRepo, type WishRepo } from '@u7-scl/be-wish';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
@@ -42,6 +43,7 @@ import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
 import { LocalZone } from '@u7-scl/kernel';
@@ -152,6 +154,7 @@ export class U7App {
       lessons: new LessonJsonRepo(`${dbDir}/${DATA_FILES.lesson}`),
       steps: new StepJsonRepo(`${dbDir}/${DATA_FILES.step}`),
       wishes: new WishJsonRepo(`${dbDir}/${DATA_FILES.wish}`),
+      tasks: new TaskJsonRepo(`${dbDir}/${DATA_FILES.task}`),
       questionnaires: new QuestionnaireJsonRepo(
         `${dbDir}/${DATA_FILES.questionnaire}`,
       ),
@@ -268,9 +271,9 @@ export class U7App {
 
   /**
    * Приложение DMG: все модули по `dependsOn` — `user`, `course`, `wish`,
-   * `peer-review` (кампании), `questionnaire`, `stream`, `dossier` — на своих
-   * репозиториях, собранные `ApiApp` пакета (D-50). `modules` — их Def для
-   * планировщика заданий (D-71).
+   * `peer-review` (кампании), `questionnaire`, `stream`, `dossier`, `task` —
+   * на своих репозиториях, собранные `ApiApp` пакета (D-50). `modules` — их
+   * Def для планировщика заданий (D-71).
    */
   private static dmgApp(
     context: AppContext,
@@ -281,6 +284,7 @@ export class U7App {
       readonly lessons: LessonRepo;
       readonly steps: StepRepo;
       readonly wishes: WishRepo;
+      readonly tasks: TaskRepo;
       readonly questionnaires: QuestionnaireRepo;
       readonly campaigns: ReviewCampaignRepo;
       readonly reviews: ReviewRepo;
@@ -363,6 +367,10 @@ export class U7App {
       {
         def: DossierModuleDef,
         create: (deps) => createDossierModule(deps),
+      },
+      {
+        def: TaskModuleDef,
+        create: (deps) => createTaskModule({ ...deps, tasks: repos.tasks }),
       },
     ];
     return {

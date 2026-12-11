@@ -1,9 +1,16 @@
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
+import { TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CancelOutsiderTasksErDef } from './group-participant/er/cancel-outsider-tasks.er';
+import { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+import { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
+import { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
+import { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tasks.er';
 import { GroupParticipantArDef } from './group-participant/group-participant.ar';
+import { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 import { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
 import { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
@@ -11,6 +18,8 @@ import { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-req
 import { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
 import { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+import { GetGroupOutsiderUcDef } from './group-participant/uc/get-group-outsider.uc';
+import { KeepOutsiderUcDef } from './group-participant/uc/keep-outsider.uc';
 import { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
 import { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';
@@ -90,7 +99,7 @@ export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
   description: 'Потоки обучения по модулям курсов и участие студентов в них.',
-  dependsOn: [UserModuleDef, CourseModuleDef],
+  dependsOn: [UserModuleDef, CourseModuleDef, TaskModuleDef],
   aggregates: [
     StreamArDef,
     StudentArDef,
@@ -156,9 +165,11 @@ export const StreamModuleDef = ModuleDef.define({
     ApproveJoinRequestUcDef,
     DeclineJoinRequestUcDef,
     ExcludeOutsiderUcDef,
+    KeepOutsiderUcDef,
     AcceptOutsiderLeaveUcDef,
     GetGroupInviteUcDef,
     GetGroupJoinRequestUcDef,
+    GetGroupOutsiderUcDef,
     ListGroupOutsidersUcDef,
     ListJoinApprovalsUcDef,
     ListJoinDeclinesUcDef,
@@ -166,7 +177,15 @@ export const StreamModuleDef = ModuleDef.define({
     ListSchoolOrganizersUcDef,
     GetNextStreamNumberUcDef,
   ],
-  reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
+  reactions: [
+    CreateStreamTopicErDef,
+    MarkStreamTopicFinishedErDef,
+    OpenJoinRequestTasksErDef,
+    CloseJoinRequestTasksErDef,
+    OpenOutsiderTasksErDef,
+    CloseOutsiderTasksErDef,
+    CancelOutsiderTasksErDef,
+  ],
   jobs: [
     AnnounceTopicRemovalsJobDef,
     CheckStudentGroupJobDef,
@@ -174,5 +193,6 @@ export const StreamModuleDef = ModuleDef.define({
     RemoveStreamTopicsJobDef,
     RequestGroupReviewJobDef,
     SessionSweepJobDef,
+    SyncOrganizerTasksJobDef,
   ],
 });

@@ -13,6 +13,7 @@ import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
+  GROUP_REQUEST_CONFIRM,
   GROUP_REQUEST_TEXTS,
   GroupRequestFields,
   LONG_NICK,
@@ -60,11 +61,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         'Отклоняет заявку: человека в группу не пускают, бот ему ничего не пишет.',
       hint: 'Отказать — человеку бот ничего не напишет',
       uc: DeclineJoinRequestUcDef,
-      confirm: {
-        label: 'Отклонить заявку?',
-        description:
-          'Человек не попадёт в группу студентов, и бот ему ничего не напишет.',
-      },
+      confirm: GROUP_REQUEST_CONFIRM.decline,
     },
     profile: {
       label: '👤 Профиль',

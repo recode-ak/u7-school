@@ -163,4 +163,7 @@ export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
 export { StreamCompareScreenDef } from './streams/view-stream-students/stream-compare.screen';
 export { StudentCardScreenDef } from './streams/view-stream-students/student-card.screen';
 export { ViewStreamStudentsStoryDef } from './streams/view-stream-students/view-stream-students.story';
+export { TasksUiModuleDef } from './tasks/tasks.ui-module';
+export { MyTasksScreenDef } from './tasks/view-my-tasks/my-tasks.screen';
+export { ViewMyTasksStoryDef } from './tasks/view-my-tasks/view-my-tasks.story';
 // gen:exports

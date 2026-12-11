@@ -4,12 +4,13 @@ import { MyStudyStoryDef } from '../../learning/my-study/my-study.story';
 import { MyStreamsStoryDef } from '../../mentoring/my-streams/my-streams.story';
 import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { ExploreSchoolStoryDef } from '../../school/explore-school/explore-school.story';
+import { ViewMyTasksStoryDef } from '../../tasks/view-my-tasks/view-my-tasks.story';
 import { HomeMenuScreenDef } from './home-menu.screen';
 // gen:imports
 
 /**
  * Главное меню: один экран. Двери ведут в стартовые сторис разделов —
- * `leads`: школа, каталог курсов, учёба, потоки ментора, профиль. Выходов нет:
+ * `leads`: школа, каталог курсов, учёба, мои задачи, потоки ментора, профиль. Выходов нет:
  * меню — вход приложения, из него уходят только вглубь.
  */
 export const OpenMenuStoryDef = StoryDef.define({
@@ -30,6 +31,7 @@ export const OpenMenuStoryDef = StoryDef.define({
     ExploreSchoolStoryDef,
     BrowseCoursesStoryDef,
     MyStudyStoryDef,
+    ViewMyTasksStoryDef,
     MyStreamsStoryDef,
     ViewProfileStoryDef,
   ],

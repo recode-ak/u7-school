@@ -19,9 +19,9 @@ import type {
 
 const { REQUEST_NOT_PENDING, NOT_OUTSIDER, HAS_BASIS } = GroupParticipantErrors;
 
-/** Отказ заявки и исключения: ошибки-конфликты состояния записи. */
+/** Отказ заявки и решения об участнике без основания: конфликты состояния записи. */
 type RequestReject = ErrorOf<typeof REQUEST_NOT_PENDING>;
-type ExclusionReject = ErrorOf<typeof NOT_OUTSIDER> | ErrorOf<typeof HAS_BASIS>;
+type DecisionReject = ErrorOf<typeof NOT_OUTSIDER> | ErrorOf<typeof HAS_BASIS>;
 
 export const GroupParticipantArDef = AggregateDef.define({
   name: 'group-participant',
@@ -90,10 +90,15 @@ export class GroupParticipantAr extends Aggregate<
         };
   }
 
-  /** Заявку одобрил организатор школы — это самостоятельное основание. */
+  /**
+   * Решение организатора — самостоятельное основание: он одобрил заявку
+   * или оставил вошедшего без основания.
+   */
   isAdmittedByOrganizer(): boolean {
     const request = this.state.request;
-    return request?.status === 'approved' && request.by === 'organizer';
+    const approved =
+      request?.status === 'approved' && request.by === 'organizer';
+    return approved || this.isKept();
   }
 
   /** Заявка ждёт решения организатора. */
@@ -111,10 +116,19 @@ export class GroupParticipantAr extends Aggregate<
     return this.state.request?.status === 'declined';
   }
 
-  /** Вошёл в обход и ещё не исключён — в списке посторонних. */
+  /** Вошёл в обход, о нём ещё не решали — не исключён и не оставлен. */
   isOutsider(): boolean {
     const outsider = this.state.outsider;
-    return outsider !== undefined && outsider.excludedAt === undefined;
+    return (
+      outsider !== undefined &&
+      outsider.excludedAt === undefined &&
+      outsider.keptAt === undefined
+    );
+  }
+
+  /** Вошедшего в обход организатор оставил — пока не выйдет из группы. */
+  isKept(): boolean {
+    return this.state.outsider?.keptAt !== undefined;
   }
 
   /** Постороннего исключили — повод вывести его из группы. */
@@ -141,7 +155,13 @@ export class GroupParticipantAr extends Aggregate<
     at: Timestamp,
   ): Result<JoinAdmissionOutcome, never> {
     if (!hasBasis && this.isJoinPending()) return ok('unchanged');
-    const by = this.isAdmittedByOrganizer() ? 'organizer' : 'basis';
+    // `organizer` держится на одобренной организатором заявке; «оставлен»
+    // (`keptAt`) живёт до выхода из группы и заявке не передаётся.
+    const prev = this.state.request;
+    const by =
+      prev?.status === 'approved' && prev.by === 'organizer'
+        ? 'organizer'
+        : 'basis';
     return this.change(at, (draft, emit) => {
       draft.request = hasBasis
         ? { status: 'approved', by, requestedAt: at, decidedAt: at }
@@ -169,11 +189,14 @@ export class GroupParticipantAr extends Aggregate<
    * Вступление в группу. Основания нет — вход в обход (`outsiderJoined`),
    * повтор при уже записанном входе — тишина. Основание появилось — вход
    * снимается без события: человек остаётся в группе по основанию.
+   * Оставленный — тишина при любом основании: решение организатора не
+   * стирается повтором сигнала входа.
    */
   noteJoined(
     hasBasis: boolean,
     at: Timestamp,
   ): Result<JoinAdmissionOutcome, never> {
+    if (this.isKept()) return ok('unchanged');
     if (hasBasis) {
       if (this.state.outsider === undefined) return ok('unchanged');
       return this.change(at, (draft) => {
@@ -235,13 +258,12 @@ export class GroupParticipantAr extends Aggregate<
   /**
    * Исключение вошедшего в обход: `excludedAt = at`, прежний `since`
    * сохраняется. Основание появилось — исключать нечего (`HAS_BASIS`);
-   * исключать можно только того, кто в списке (`NOT_OUTSIDER` — раньше).
+   * исключать можно только того, о ком ещё не решали (`NOT_OUTSIDER` —
+   * раньше).
    */
-  exclude(hasBasis: boolean, at: Timestamp): Result<void, ExclusionReject> {
+  exclude(hasBasis: boolean, at: Timestamp): Result<void, DecisionReject> {
     const outsider = this.state.outsider;
-    if (outsider === undefined || outsider.excludedAt !== undefined) {
-      return NOT_OUTSIDER.err();
-    }
+    if (outsider === undefined || !this.isOutsider()) return NOT_OUTSIDER.err();
     if (hasBasis) return HAS_BASIS.err();
     return this.change(at, (draft, emit) => {
       draft.outsider = { since: outsider.since, excludedAt: at };
@@ -254,11 +276,43 @@ export class GroupParticipantAr extends Aggregate<
     });
   }
 
-  /** Выход из группы: вход в обход снимается, события нет. */
+  /**
+   * Организатор оставил вошедшего в обход: `keptAt = at`, прежний `since`
+   * сохраняется; решение организатора становится основанием. Отказы и их
+   * порядок — как у `exclude`.
+   */
+  keep(hasBasis: boolean, at: Timestamp): Result<void, DecisionReject> {
+    const outsider = this.state.outsider;
+    if (outsider === undefined || !this.isOutsider()) return NOT_OUTSIDER.err();
+    if (hasBasis) return HAS_BASIS.err();
+    return this.change(at, (draft, emit) => {
+      draft.outsider = { since: outsider.since, keptAt: at };
+      emit(
+        GroupParticipantEvents.outsiderKept.make({ participantId: this.uuid }),
+      );
+      return ok();
+    });
+  }
+
+  /**
+   * Выход из группы: вход в обход снимается вместе с решением по нему.
+   * Событие `outsiderLeft` — только у участника, о котором не решали:
+   * у исключённого и оставленного дело уже закрыто решением. Вошедший снова
+   * будет без основания.
+   */
   noteLeft(at: Timestamp): Result<JoinAdmissionOutcome, never> {
     if (this.state.outsider === undefined) return ok('unchanged');
-    return this.change(at, (draft) => {
+    const undecided = this.isOutsider();
+    return this.change(at, (draft, emit) => {
       delete draft.outsider;
+      if (undecided) {
+        emit(
+          GroupParticipantEvents.outsiderLeft.make({
+            participantId: this.uuid,
+            userId: this.state.userId,
+          }),
+        );
+      }
       return ok('changed');
     });
   }

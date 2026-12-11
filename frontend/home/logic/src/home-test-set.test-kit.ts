@@ -7,6 +7,7 @@ import {
   OpenSchoolUiSetDef,
   ProfileUiModuleDef,
   SchoolUiModuleDef,
+  TasksUiModuleDef,
 } from '@u7-scl/ui';
 import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
 import { homeCodes } from './home-codes';
@@ -14,7 +15,7 @@ import { homeCodes } from './home-codes';
 /**
  * Набор `home` под именем и приложением полного набора: тесты кода экрана не
  * зависят от прочих модулей (UI-06). Двери меню ведут в школу, курсы, учёбу,
- * менторинг и профиль — чужие модули, поэтому в наборе и они, с пустым
+ * мои задачи, менторинг и профиль — чужие модули, поэтому в наборе и они, с пустым
  * реестром: код чужого экрана в тесте не открывается, адрес перехода —
  * открывается.
  */
@@ -31,6 +32,7 @@ export class HomeTestSet {
       LearningUiModuleDef,
       MentoringUiModuleDef,
       ProfileUiModuleDef,
+      TasksUiModuleDef,
     ],
   });
 
@@ -45,6 +47,7 @@ export class HomeTestSet {
       ForeignCodes.of(LearningUiModuleDef),
       ForeignCodes.of(MentoringUiModuleDef),
       ForeignCodes.of(ProfileUiModuleDef),
+      ForeignCodes.of(TasksUiModuleDef),
     ]);
   }
 }

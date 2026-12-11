@@ -5,7 +5,13 @@ import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
 import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CancelOutsiderTasksEr } from './group-participant/er/cancel-outsider-tasks.er';
+import { CloseJoinRequestTasksEr } from './group-participant/er/close-join-request-tasks.er';
+import { CloseOutsiderTasksEr } from './group-participant/er/close-outsider-tasks.er';
+import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
+import { OpenOutsiderTasksEr } from './group-participant/er/open-outsider-tasks.er';
 import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
+import { SyncOrganizerTasksJob } from './group-participant/job/sync-organizer-tasks.job';
 import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
 import { ApproveJoinRequestUc } from './group-participant/uc/approve-join-request.uc';
@@ -13,6 +19,8 @@ import { DeclineJoinRequestUc } from './group-participant/uc/decline-join-reques
 import { ExcludeOutsiderUc } from './group-participant/uc/exclude-outsider.uc';
 import { GetGroupInviteUc } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUc } from './group-participant/uc/get-group-join-request.uc';
+import { GetGroupOutsiderUc } from './group-participant/uc/get-group-outsider.uc';
+import { KeepOutsiderUc } from './group-participant/uc/keep-outsider.uc';
 import { ListGroupOutsidersUc } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUc } from './group-participant/uc/list-join-approvals.uc';
 import { ListJoinDeclinesUc } from './group-participant/uc/list-join-declines.uc';
@@ -132,9 +140,9 @@ export type StreamDeps = ModuleDeps & {
 };
 
 /**
- * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и Jobs —
- * бездействующие студенты, занятия, удаление тем по сроку, проверка группы
- * и пересмотр выпускников.
+ * Карта «Def → класс» модуля stream (API-05): реакции — тема потока и
+ * задачи организаторов по заявке в группу; Jobs — бездействующие студенты,
+ * занятия, удаление тем по сроку, проверка группы и пересмотр выпускников.
  */
 export const streamMap = {
   useCases: {
@@ -193,8 +201,10 @@ export const streamMap = {
     approveJoinRequest: ApproveJoinRequestUc,
     declineJoinRequest: DeclineJoinRequestUc,
     excludeOutsider: ExcludeOutsiderUc,
+    keepOutsider: KeepOutsiderUc,
     acceptOutsiderLeave: AcceptOutsiderLeaveUc,
     getGroupJoinRequest: GetGroupJoinRequestUc,
+    getGroupOutsider: GetGroupOutsiderUc,
     getGroupInvite: GetGroupInviteUc,
     listGroupOutsiders: ListGroupOutsidersUc,
     listJoinApprovals: ListJoinApprovalsUc,
@@ -206,6 +216,11 @@ export const streamMap = {
   reactions: {
     createStreamTopic: CreateStreamTopicEr,
     markStreamTopicFinished: MarkStreamTopicFinishedEr,
+    openJoinRequestTasks: OpenJoinRequestTasksEr,
+    closeJoinRequestTasks: CloseJoinRequestTasksEr,
+    openOutsiderTasks: OpenOutsiderTasksEr,
+    closeOutsiderTasks: CloseOutsiderTasksEr,
+    cancelOutsiderTasks: CancelOutsiderTasksEr,
   },
   jobs: {
     checkStudentGroup: CheckStudentGroupJob,
@@ -214,6 +229,7 @@ export const streamMap = {
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,
     sessionSweep: SessionSweepJob,
+    syncOrganizerTasks: SyncOrganizerTasksJob,
   },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 
