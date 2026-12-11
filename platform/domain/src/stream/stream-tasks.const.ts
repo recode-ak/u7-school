@@ -8,6 +8,8 @@ import * as v from 'valibot';
 export const STREAM_TASK_KINDS = {
   /** Заявка в группу студентов ждёт решения организатора. */
   groupJoinRequest: 'stream.groupJoinRequest',
+  /** Участник группы студентов без основания ждёт решения организатора. */
+  groupOutsider: 'stream.groupOutsider',
 } as const;
 
 /**
@@ -18,5 +20,9 @@ export const StreamTaskRefs = {
   groupJoinRequest: v.object({
     participantId: F.uuid('участника группы'),
     userId: F.uuid('подавшего заявку'),
+  }),
+  groupOutsider: v.object({
+    participantId: F.uuid('участника группы'),
+    userId: F.uuid('участника без основания'),
   }),
 } as const;

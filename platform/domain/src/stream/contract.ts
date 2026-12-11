@@ -12,8 +12,19 @@ export {
   ENROLLMENT_LOCK_MS,
 } from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+/**
+ * Кто: UI «Мои задачи» (строка итога и правило «решение принято» вида
+ * `groupOutsider`), экраны решения об участнике без основания.
+ * Зачем: решение по участнику, которое отдаёт `getGroupOutsider`.
+ */
+export {
+  type GroupOutsiderStatus,
+  GroupOutsiderStatusVo,
+} from './group-outsiders.types';
 export { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+export { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
 export { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
+export { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tasks.er';
 export { GroupParticipantErrors } from './group-participant/group-participant.errors';
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
@@ -25,6 +36,8 @@ export { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-req
 export { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
 export { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 export { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+export { GetGroupOutsiderUcDef } from './group-participant/uc/get-group-outsider.uc';
+export { KeepOutsiderUcDef } from './group-participant/uc/keep-outsider.uc';
 export { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 export { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
 export { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';

@@ -5,7 +5,9 @@ import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 import { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+import { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
 import { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
+import { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tasks.er';
 import { GroupParticipantArDef } from './group-participant/group-participant.ar';
 import { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
@@ -14,6 +16,8 @@ import { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-req
 import { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
 import { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+import { GetGroupOutsiderUcDef } from './group-participant/uc/get-group-outsider.uc';
+import { KeepOutsiderUcDef } from './group-participant/uc/keep-outsider.uc';
 import { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
 import { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';
@@ -159,9 +163,11 @@ export const StreamModuleDef = ModuleDef.define({
     ApproveJoinRequestUcDef,
     DeclineJoinRequestUcDef,
     ExcludeOutsiderUcDef,
+    KeepOutsiderUcDef,
     AcceptOutsiderLeaveUcDef,
     GetGroupInviteUcDef,
     GetGroupJoinRequestUcDef,
+    GetGroupOutsiderUcDef,
     ListGroupOutsidersUcDef,
     ListJoinApprovalsUcDef,
     ListJoinDeclinesUcDef,
@@ -174,6 +180,8 @@ export const StreamModuleDef = ModuleDef.define({
     MarkStreamTopicFinishedErDef,
     OpenJoinRequestTasksErDef,
     CloseJoinRequestTasksErDef,
+    OpenOutsiderTasksErDef,
+    CloseOutsiderTasksErDef,
   ],
   jobs: [
     AnnounceTopicRemovalsJobDef,
