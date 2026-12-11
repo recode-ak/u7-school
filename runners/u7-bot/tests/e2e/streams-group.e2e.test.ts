@@ -528,6 +528,7 @@ describe('группа студентов: исключение посторон
     );
     expect(organizer().last().text).toContain(NO_OUTSIDERS);
     await waitUntil(() => world.person(NEWCOMER_TG).lines().length > 0);
+    await Bun.sleep(QUIET_MS);
     const lines = world.person(NEWCOMER_TG).lines();
     expect(lines).toHaveLength(1);
     expect(lines[0]?.text).toContain(EXCLUDED_TEXT);

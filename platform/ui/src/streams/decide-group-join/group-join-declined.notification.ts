@@ -6,6 +6,7 @@ import {
   LONG_DECLINE_REASON,
   MARKDOWN_DECLINE_REASON,
 } from '../shared/enrollment-request-data';
+import { OrganizerNoteField } from '../shared/student-group-data';
 
 /**
  * Подавший заявку в группу студентов слышит отказ: группа — для студентов
@@ -22,12 +23,7 @@ export const GroupJoinDeclinedNotificationDef = NotificationDef.define({
   recipients: { from: 'payload', fields: ['userId'] },
   reads: [],
   data: v.object({
-    note: v.optional(
-      v.pipe(
-        v.string(),
-        v.description('Слово организатора, как он его ввёл; нет — поля нет'),
-      ),
-    ),
+    note: OrganizerNoteField,
   }),
   links: () => [SchoolHubScreenDef],
   examples: {

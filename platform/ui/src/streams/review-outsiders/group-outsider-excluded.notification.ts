@@ -13,6 +13,7 @@ import {
   GROUP_INVITE_EXAMPLE_URL,
   GroupInviteUrlField,
 } from '../shared/group-invite-data';
+import { OrganizerNoteField } from '../shared/student-group-data';
 
 /**
  * Исключённый из группы студентов слышит об этом лично и сразу: группа — для
@@ -34,12 +35,7 @@ export const GroupOutsiderExcludedNotificationDef = NotificationDef.define({
   recipients: { from: 'payload', fields: ['userId'] },
   reads: [GetGroupRequestLinkUcDef],
   data: v.object({
-    note: v.optional(
-      v.pipe(
-        v.string(),
-        v.description('Слово организатора, как он его ввёл; нет — поля нет'),
-      ),
-    ),
+    note: OrganizerNoteField,
     requestUrl: v.optional(GroupInviteUrlField),
   }),
   links: () => [SchoolHubScreenDef],

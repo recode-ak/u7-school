@@ -8,6 +8,8 @@ const CONTACT_TEXTS = {
   community: '👥 Группа сообщества',
   directClosed:
     '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам',
+  directClosedNick: ' — ник в профиле.',
+  directClosedNoNick: ', как найдёшь в профиле.',
   noNick:
     'Ника в Telegram нет, напрямую не написать. Можно связаться в группе сообщества школы (кнопка ниже) или, если вы учитесь в одном потоке, — в группе потока.',
 } as const;
@@ -90,7 +92,7 @@ export class ContactLinks {
    */
   appendDirectClosed(text: TextBuilder): void {
     text.text(
-      `${CONTACT_TEXTS.directClosed}${this.hasNick ? ' — ник в профиле' : ', как найдёшь в профиле'}.`,
+      `${CONTACT_TEXTS.directClosed}${this.hasNick ? CONTACT_TEXTS.directClosedNick : CONTACT_TEXTS.directClosedNoNick}`,
     );
   }
 

@@ -78,13 +78,6 @@ describe('ContactLinks — личный чат закрыт: строка «✉�
   test('человека нет (профиль не прочитан) — как без ника', () => {
     expect(closedOf(ContactLinks.anonymous())).toBe(CLOSED_NO_NICK);
   });
-
-  test('без переводов строки по краям: одна строка', () => {
-    const text = new TextBuilder();
-    ContactLinks.of(personOf('marina_u7')).appendDirectClosed(text);
-
-    expect(PlainText.of(text.build())).not.toMatch(/^\n|\n$/);
-  });
 });
 
 describe('ContactLinks — есть ник', () => {

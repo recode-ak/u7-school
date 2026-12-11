@@ -114,6 +114,17 @@ export const GROUP_OUTSIDER_CONFIRM = {
   },
 } as const;
 
+/**
+ * Слово организатора в данных уведомления человеку (отказ в заявке,
+ * исключение): из события как есть; режет по лимиту и экранирует транспорт.
+ */
+export const OrganizerNoteField = v.optional(
+  v.pipe(
+    v.string(),
+    v.description('Слово организатора, как он его ввёл; нет — поля нет'),
+  ),
+);
+
 /** Ник в примерах: проверка длины сообщения (CH-01). */
 export const LONG_NICK = 'askar_zhumabaev_uralsk_school_2026';
 

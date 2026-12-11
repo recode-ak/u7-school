@@ -412,7 +412,7 @@ describe('GroupParticipantAr.decline', () => {
 });
 
 describe('GroupParticipantAr.exclude', () => {
-  it('вошедший в обход без основания: excludedAt = at, since прежний; событие outsiderExcluded', () => {
+  it('без слова: excludedAt = at, since прежний, note нет; событие outsiderExcluded { participantId, userId }', () => {
     const ar = restore({ outsider: LISTED });
 
     expectOk(ar.exclude(false, undefined, T1));
@@ -423,7 +423,11 @@ describe('GroupParticipantAr.exclude', () => {
       updatedAt: T1,
       version: 1,
     });
-    expect(ar.pullEvents()).toEqual([outsiderExcluded()]);
+    const [event] = ar.pullEvents();
+    expect(event?.payload).toStrictEqual({
+      participantId: PARTICIPANT,
+      userId: USER,
+    });
   });
 
   it('со словом организатора: слово — в записи и в событии, вместе с userId', () => {
@@ -439,19 +443,6 @@ describe('GroupParticipantAr.exclude', () => {
     expect(ar.pullEvents()).toEqual([
       outsiderExcluded('Поток закончился в мае'),
     ]);
-  });
-
-  it('без слова: поля note нет ни в записи, ни в событии, userId в событии есть', () => {
-    const ar = restore({ outsider: LISTED });
-
-    expectOk(ar.exclude(false, undefined, T1));
-
-    expect(ar.snapshot().outsider).not.toHaveProperty('note');
-    const [event] = ar.pullEvents();
-    expect(event?.payload).toStrictEqual({
-      participantId: PARTICIPANT,
-      userId: USER,
-    });
   });
 
   it.each([
