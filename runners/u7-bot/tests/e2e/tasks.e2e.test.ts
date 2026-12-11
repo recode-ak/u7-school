@@ -189,3 +189,31 @@ describe('«Мои задачи»: участник без основания у
     expect(organizerB().last().text).toContain(NOTHING);
   });
 });
+
+describe('«Мои задачи»: дни ожидания идут по часам приложения (BotWorld)', () => {
+  let world: BotWorld;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('tasks-clock-e2e', {
+      world: TASKS_WORLD,
+      clock: {},
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('после перевода часов приложения на двое суток карточка заявки: «Ждёт с сегодня.», затем «Ждёт 2 дн.» (часы приложения, не системные)', async () => {
+    const organizer = world.person(ORGANIZER_A_TG);
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, ASKAR_TG));
+    await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
+
+    await organizer.say('/tasks');
+    expect(organizer.last().text).toContain('Ждёт с сегодня.');
+
+    world.app.clock?.advance(2 * 24 * 60 * 60 * 1000);
+    await organizer.say('/tasks');
+    expect(organizer.last().text).toContain('Ждёт 2 дн.');
+  });
+});

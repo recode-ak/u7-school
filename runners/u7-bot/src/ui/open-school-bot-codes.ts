@@ -1,3 +1,4 @@
+import { appClock } from '@u7-scl/assembly';
 import { coursesCodes } from '@u7-scl/fe-courses';
 import { homeCodes } from '@u7-scl/fe-home';
 import { learningCodes } from '@u7-scl/fe-learning';
@@ -50,7 +51,8 @@ export class OpenSchoolBotCodes {
         schoolName: facts.name,
         schoolTimeZone: facts.timeZone,
       }),
-      tasksCodes(),
+      // «Сколько ждёт» — по часам приложения, которые двигает dev `/clock`.
+      tasksCodes({ now: appClock }),
     ];
   }
 }

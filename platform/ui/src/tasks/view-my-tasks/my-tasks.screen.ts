@@ -21,7 +21,6 @@ import {
   GROUP_OUTSIDER_CONFIRM,
   GROUP_REQUEST_CONFIRM,
   LONG_NICK,
-  STUDENT_GROUP_EXAMPLE,
 } from '../../streams/shared/student-group-data';
 
 /** Целое от нуля. */
@@ -170,29 +169,29 @@ const BAUYRZHAN_CARD = {
   waitingDays: 3,
 } as const;
 
-/** Участник без основания примеров: Аскар вошёл 02.12.2026 09:35 UTC. */
-const ASKAR = {
+/** Участник без основания примеров: Дамир вошёл 02.12.2026 09:35 UTC. */
+const DAMIR = {
   uuid: '00000000-0000-4000-8000-0000000a0104',
-  name: STUDENT_GROUP_EXAMPLE.name,
-  nick: STUDENT_GROUP_EXAMPLE.nick,
+  name: 'Дамир Серикбаев',
+  nick: 'damir_s',
   nameSource: 'given',
 } as const;
-const ASKAR_PARTICIPANT = '00000000-0000-4000-8000-0000000f0004';
+const DAMIR_PARTICIPANT = '00000000-0000-4000-8000-0000000f0004';
 
-/** Карточка участника Аскара примеров: в группе 9 дней, имя и ник есть. */
-const ASKAR_CARD = {
+/** Карточка участника Дамира примеров: в группе 9 дней, имя и ник есть. */
+const DAMIR_CARD = {
   kind: 'groupOutsider',
-  participantId: ASKAR_PARTICIPANT,
-  userId: ASKAR.uuid,
-  person: ASKAR,
+  participantId: DAMIR_PARTICIPANT,
+  userId: DAMIR.uuid,
+  person: DAMIR,
   since: GROUP_EXAMPLE_AT.first,
   waitingDays: 9,
 } as const;
 
-/** Адрес строки итога примеров: решено дело участника Аскара. */
-const DECIDED_ASKAR = {
+/** Адрес строки итога примеров: решено дело участника Дамира. */
+const DECIDED_DAMIR = {
   decidedKind: 'groupOutsider',
-  decidedKey: ASKAR_PARTICIPANT,
+  decidedKey: DAMIR_PARTICIPANT,
 } as const;
 
 /**
@@ -335,9 +334,9 @@ export const MyTasksScreenDef = ScreenDef.define({
     request: {
       label: 'Заявка в группу',
       description:
-        'Первое из трёх дел — заявка с именем и ником, ждёт 3 дня: кнопки решения, «Профиль» и «След.».',
+        'Второе из трёх дел — заявка с именем и ником, ждёт 3 дня: кнопки решения, «Профиль» и «След.».',
       params: {},
-      data: { total: 3, page: 0, card: ALIYA_CARD },
+      data: { total: 3, page: 1, card: ALIYA_CARD },
     },
     noNick: {
       label: 'Без ника',
@@ -345,7 +344,7 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: {
         total: 3,
-        page: 0,
+        page: 1,
         card: {
           ...ALIYA_CARD,
           person: {
@@ -362,7 +361,7 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: {
         total: 3,
-        page: 0,
+        page: 1,
         card: {
           kind: 'groupJoinRequest',
           participantId: EXAMPLE_PARTICIPANTS.first,
@@ -376,7 +375,7 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Ждёт с сегодня',
       description: 'Заявка подана сегодня: «Ждёт с сегодня.»',
       params: {},
-      data: { total: 3, page: 0, card: { ...ALIYA_CARD, waitingDays: 0 } },
+      data: { total: 3, page: 1, card: { ...ALIYA_CARD, waitingDays: 0 } },
     },
     noMoment: {
       label: 'Подача не прочитана',
@@ -385,7 +384,7 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: {
         total: 3,
-        page: 0,
+        page: 1,
         card: {
           kind: 'groupJoinRequest',
           participantId: EXAMPLE_PARTICIPANTS.first,
@@ -483,9 +482,9 @@ export const MyTasksScreenDef = ScreenDef.define({
     outsider: {
       label: 'Участник без основания',
       description:
-        'Второе из трёх дел — участник с именем и ником, в группе 9 дней: «Исключить», «Оставить», «Профиль» и листание.',
+        'Первое из трёх дел — участник с именем и ником, в группе 9 дней: «Исключить», «Оставить», «Профиль» и листание.',
       params: {},
-      data: { total: 3, page: 1, card: ASKAR_CARD },
+      data: { total: 3, page: 0, card: DAMIR_CARD },
     },
     outsiderToday: {
       label: 'Участник вошёл сегодня',
@@ -493,9 +492,9 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: {
         total: 3,
-        page: 1,
+        page: 0,
         card: {
-          ...ASKAR_CARD,
+          ...DAMIR_CARD,
           since: Date.UTC(2026, 11, 11, 9, 35),
           waitingDays: 0,
         },
@@ -508,12 +507,12 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: {
         total: 3,
-        page: 1,
+        page: 0,
         card: {
           kind: 'groupOutsider',
-          participantId: ASKAR_PARTICIPANT,
-          userId: ASKAR.uuid,
-          person: ASKAR,
+          participantId: DAMIR_PARTICIPANT,
+          userId: DAMIR.uuid,
+          person: DAMIR,
           waitingDays: 2,
         },
       },
@@ -521,16 +520,16 @@ export const MyTasksScreenDef = ScreenDef.define({
     keptNext: {
       label: 'Оставлен, следующее',
       description:
-        'Аскара оставили этим нажатием: строка итога над следующей карточкой — заявкой, последней из двух.',
-      params: { page: 1, ...DECIDED_ASKAR },
+        'Дамира оставили этим нажатием: строка итога над следующей карточкой — заявкой Алии, первой из двух.',
+      params: { page: 0, ...DECIDED_DAMIR },
       data: {
         total: 2,
-        page: 1,
-        card: BAUYRZHAN_CARD,
+        page: 0,
+        card: ALIYA_CARD,
         decided: {
           kind: 'groupOutsider',
           outcome: 'kept',
-          person: ASKAR,
+          person: DAMIR,
           already: false,
         },
       },
@@ -539,14 +538,14 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Исключён, дел больше нет',
       description:
         'Последнего участника исключили этим нажатием: строка итога над пустым списком.',
-      params: DECIDED_ASKAR,
+      params: DECIDED_DAMIR,
       data: {
         total: 0,
         page: 0,
         decided: {
           kind: 'groupOutsider',
           outcome: 'excluded',
-          person: ASKAR,
+          person: DAMIR,
           already: false,
         },
       },
@@ -554,8 +553,8 @@ export const MyTasksScreenDef = ScreenDef.define({
     outsiderAlready: {
       label: 'Участник уже решён',
       description:
-        'Аскара раньше оставил другой организатор: «Это дело уже решено» над следующей карточкой.',
-      params: { ...DECIDED_ASKAR, alreadyDecided: true },
+        'Дамира раньше оставил другой организатор: «Это дело уже решено» над следующей карточкой.',
+      params: { ...DECIDED_DAMIR, alreadyDecided: true },
       data: {
         total: 1,
         page: 0,
@@ -563,7 +562,7 @@ export const MyTasksScreenDef = ScreenDef.define({
         decided: {
           kind: 'groupOutsider',
           outcome: 'kept',
-          person: ASKAR,
+          person: DAMIR,
           already: true,
         },
       },
@@ -571,8 +570,8 @@ export const MyTasksScreenDef = ScreenDef.define({
     outsiderGone: {
       label: 'Участник уже не ждёт',
       description:
-        'Аскар вышел из группы или получил основание до нажатия: «Это дело уже не ждёт решения» над следующей карточкой.',
-      params: { ...DECIDED_ASKAR, alreadyDecided: true },
+        'Дамир вышел из группы или получил основание до нажатия: «Это дело уже не ждёт решения» над следующей карточкой.',
+      params: { ...DECIDED_DAMIR, alreadyDecided: true },
       data: {
         total: 1,
         page: 0,
@@ -580,7 +579,7 @@ export const MyTasksScreenDef = ScreenDef.define({
         decided: {
           kind: 'groupOutsider',
           outcome: 'gone',
-          person: ASKAR,
+          person: DAMIR,
           already: true,
         },
       },
@@ -589,20 +588,20 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Участник: длинные имя и ник',
       description:
         'Длинные имя и ник участника и строка итога с длинным именем — проверка лимитов сообщения мессенджера.',
-      params: { page: 1, ...DECIDED_ASKAR },
+      params: { page: 1, ...DECIDED_DAMIR },
       data: {
         total: 12,
         page: 1,
         card: {
-          ...ASKAR_CARD,
-          person: { ...ASKAR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
+          ...DAMIR_CARD,
+          person: { ...DAMIR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
           since: Date.UTC(2026, 7, 5, 9, 35),
           waitingDays: 128,
         },
         decided: {
           kind: 'groupOutsider',
           outcome: 'excluded',
-          person: { ...ASKAR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
+          person: { ...DAMIR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
           already: false,
         },
       },
