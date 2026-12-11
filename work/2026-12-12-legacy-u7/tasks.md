@@ -39,7 +39,7 @@
 ### Ф4 Удаление, гейт и конфиги (после «да» на расклад `plan.md` § 6)
 - [x] 39 файлов архива — коммитит координатор в `main`; взять его коммит в ветку (cherry-pick) до удаления, иначе при слиянии они останутся в `main`
 - [x] Удаление по `plan.md` § 6 (+ `roadmap/model-effort-ab.md`, `agent-step-journal.md` — в agora по решению Нурболата, строки `roadmap/index.md`; правило `.gitignore` `conductor/archive/`; блок `dmg-core` в `AGENTS.md` — снять `instructions` из конфига и вести руками без «загрузи скил»); `package.json`, `doc-links.ts`(+тест), `agent-gate`(+тест), `.dmg/config.json`, `.claude/settings.json`; гейт
-- [ ] Ревью фазы → reviewer (Opus)
+- [x] Ревью фазы (замечание: проверка путей в удалённые каталоги возвращена тестом; оговорка о `dmg-core sync`) → reviewer (Opus)
 
 ### Ф5 Вне репо
 - [ ] agora: ответ R-1, запрос о битых ссылках polis, обновление `projects/u7-school.md`, Автопилот пп. 8–9 (очередь, «Хвосты приёмки»), перенос `model-effort-ab`/`agent-step-journal` — тексты координатору

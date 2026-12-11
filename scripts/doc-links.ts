@@ -17,7 +17,18 @@ const REF_LINK = /^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?([^\s>]+)>?/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const REPO_ROOTS =
-  /^(?:docs|roadmap|scripts|platform|runners|frontend|backend|\.dmg)\//;
+  /^(?:docs|roadmap|scripts|platform|runners|frontend|backend|\.dmg|conductor|process|\.agents-core|\.claude|\.pi)\//;
+/**
+ * Каталоги старого процесса, удалённые 2026-12-12 (тег `v0.17.2`): имя каталога
+ * в тексте — описание перехода, путь внутрь — битая ссылка.
+ */
+const REMOVED_ROOTS = new Set([
+  'conductor',
+  'process',
+  '.agents-core',
+  '.claude',
+  '.pi',
+]);
 const ROOT_FILES = new Set([
   'AGENTS.md',
   'README.md',
@@ -134,6 +145,7 @@ export class DocLinkChecker {
 
   private missing(path: string): boolean {
     const bare = path.replace(/\/$/, '');
+    if (REMOVED_ROOTS.has(bare)) return false;
     const allowed = Object.keys(DocLinkChecker.ALLOWED).some((prefix) => {
       const base = prefix.replace(/\/$/, '');
       return bare === base || bare.startsWith(`${base}/`);

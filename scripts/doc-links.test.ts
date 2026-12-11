@@ -159,6 +159,15 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
     expect(check(file('docs/index.md', '`other/z.md`'))).toEqual([]);
   });
 
+  it('удалённый каталог старого процесса: голое имя — можно, путь внутрь — битый', () => {
+    const removed = ['conductor', 'process', '.agents-core', '.claude', '.pi'];
+    const deep = removed.map((r) => `\`${r}/x/z.md\``).join(' ');
+    const bare = removed.map((r) => `\`${r}/\``).join(' ');
+
+    expect(check(file('docs/index.md', deep))).toHaveLength(removed.length);
+    expect(check(file('docs/index.md', bare))).toEqual([]);
+  });
+
   it('белый список пропускает записи и всё внутри них', () => {
     const text = '`data/db.json` `data/`';
 

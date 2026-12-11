@@ -70,7 +70,7 @@ bun run check:w <путь>      # все три
 
 1. Правка в репо пакета — по его TDD и документации (вход — `llms.txt` пакета). Зелёные `bun run check` и проверка поставки: `bun run e2e` у `dmg-core`, `bun run smoke` у `dmg-ui`; коммит там.
 2. Версия: `version` в `package.json` пакета → тег `vX.Y.Z` → push `main` и тега (у `dmg-core` — `RELEASING.md`, «Обновление пакета у потребителя»; у `dmg-ui` тот же порядок). Push пакета — с подтверждения Нурболата.
-3. В u7-school — `#vX.Y.Z` во всех `package.json`, где объявлен пакет (`git grep -l '"<пакет>": "git+ssh'`) → `bun install` → `bun run check` зелёный → коммит; в сообщении — тег и SHA пакета. `peerDependencies` `dmg-ui` задают минимальный `dmg-core` — минимум выше подключённого тега: сначала подъём `dmg-core`.
+3. В u7-school — `#vX.Y.Z` во всех `package.json`, где объявлен пакет (`git grep -l '"<пакет>": "git+ssh'`) → `bun install` → `bun run check` зелёный → коммит; в сообщении — тег и SHA пакета. `peerDependencies` `dmg-ui` задают минимальный `dmg-core` — минимум выше подключённого тега: сначала подъём `dmg-core`. `dmg-core sync` в u7 не запускается: доставки ролей и скилов нет, а без секций конфига команда разложит поставку по местам по умолчанию (`.claude/`, блок в `AGENTS.md`); шаг `dmg:sync` в `RELEASING.md` пакета к u7 не относится.
 
 ## Аудит тестов
 
