@@ -11,6 +11,8 @@ export type TaskRepo = Repository<TaskAr> & {
   findById(uuid: string): Promise<TaskAr | undefined>;
   /** Открытые задачи дела — вида и ключа — у всех исполнителей. */
   findOpenByKey(kind: string, key: string): Promise<TaskAr[]>;
+  /** Открытые задачи вида у всех исполнителей. */
+  findOpenByKind(kind: string): Promise<TaskAr[]>;
   /** Открытые задачи исполнителя, любых видов. */
   findOpenByExecutor(executorId: string): Promise<TaskAr[]>;
 };

@@ -20,6 +20,8 @@ export class TaskRepoFake
     this.where((s) => s.kind === kind && s.key === key).filter((t) =>
       t.isOpen(),
     );
+  findOpenByKind = async (kind: string) =>
+    this.where((s) => s.kind === kind).filter((t) => t.isOpen());
   findOpenByExecutor = async (executorId: string) =>
     this.where((s) => s.executorId === executorId).filter((t) => t.isOpen());
 }

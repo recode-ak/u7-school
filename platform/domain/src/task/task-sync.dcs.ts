@@ -1,0 +1,69 @@
+import { ok, type Result, type Timestamp } from 'dmg-core';
+import type { TaskAr } from './task/task.ar';
+import { TaskOpeningDcs } from './task-opening.dcs';
+import type {
+  TaskSync,
+  TaskSyncItem,
+  TaskSyncRequest,
+} from './task-sync.types';
+
+/**
+ * Сверка задач вида (DOM-06): открытые задачи вида у всех исполнителей
+ * приводятся к тому, что сейчас ждёт у владельца. Лишние и дубли закрываются
+ * исходом `cancelled`; недостающие открывает `TaskOpeningDcs` (второго
+ * правила открытия нет), в том числе с `since` дела. Решает Ar (`close`,
+ * `refresh`), DCS собирает. Вход — открытые задачи вида; id новых задач
+ * даёт вызывающий.
+ */
+export class TaskSyncDcs {
+  constructor(private readonly openTasks: readonly TaskAr[]) {}
+
+  /** Новые, обновлённые и закрытые задачи — их регистрирует вызывающий. */
+  apply(
+    request: TaskSyncRequest,
+    newId: () => string,
+    at: Timestamp,
+  ): Result<TaskSync, never> {
+    const executors = new Set(request.executorIds);
+    // Повтор ключа во входе — берётся первое дело.
+    const items = new Map<string, TaskSyncItem>();
+    for (const item of request.items) {
+      if (!items.has(item.key)) items.set(item.key, item);
+    }
+    const ofKind = this.openTasks.filter((t) => t.isOfKind(request.kind));
+    const closed: TaskAr[] = [];
+    const kept: TaskAr[] = [];
+    for (const task of ofKind) {
+      const stale = !executors.has(task.executorId) || !items.has(task.key);
+      const duplicate = !stale && this.eldestOf(ofKind, task) !== task;
+      if (stale || duplicate) {
+        const res = task.close('cancelled', at);
+        if (!res.ok) return res;
+        closed.push(task);
+      } else {
+        kept.push(task);
+      }
+    }
+    const opened: TaskAr[] = [];
+    const refreshed: TaskAr[] = [];
+    const opening = new TaskOpeningDcs(kept);
+    for (const item of items.values()) {
+      const res = opening.apply(
+        { ...item, kind: request.kind, executorIds: request.executorIds },
+        newId,
+        at,
+      );
+      if (!res.ok) return res;
+      opened.push(...res.value.opened);
+      refreshed.push(...res.value.refreshed);
+    }
+    return ok({ opened, refreshed, closed });
+  }
+
+  /** Самая давняя из открытых задач того же исполнителя и ключа. */
+  private eldestOf(tasks: readonly TaskAr[], task: TaskAr): TaskAr {
+    return tasks
+      .filter((t) => t.executorId === task.executorId && t.key === task.key)
+      .reduce((eldest, t) => (t.isOpenedBefore(eldest) ? t : eldest));
+  }
+}

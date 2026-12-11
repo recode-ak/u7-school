@@ -35,6 +35,12 @@ export class TaskJsonRepo
     );
   }
 
+  async findOpenByKind(kind: string): Promise<TaskAr[]> {
+    return (await this.where((r) => r.kind === kind)).filter((task) =>
+      task.isOpen(),
+    );
+  }
+
   async findOpenByExecutor(executorId: string): Promise<TaskAr[]> {
     return (await this.where((r) => r.executorId === executorId)).filter(
       (task) => task.isOpen(),

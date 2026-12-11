@@ -22,7 +22,7 @@ export const GetGroupOutsiderUcDef = UseCaseDef.define({
   policy: GroupParticipantPolicy.rules.canDecide,
   input: v.object({ participantId: F.uuid('участника группы') }),
   output: v.object({
-    userId: F.uuid('участника группы'),
+    userId: F.uuid('участника без основания'),
     since: v.optional(F.timestamp('входа в группу без основания')),
     status: GroupOutsiderStatusVo,
   }),

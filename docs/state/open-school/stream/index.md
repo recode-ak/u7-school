@@ -22,7 +22,7 @@
 | Агрегат | 7 |
 | UC | 66 |
 | Реакция на событие | 6 |
-| Задание | 6 |
+| Задание | 7 |
 | Доменное правило | 12 |
 | [Событие](events.md) | 31 |
 | [Ошибка](errors.md) | 46 |
@@ -131,3 +131,4 @@
 | <a id="removeStreamTopics"></a>Удалить темы потоков по сроку `open-school/stream/removeStreamTopics` | Раз в сутки удаляет темы потоков, у которых наступил срок; основания выпускников потока пересматриваются по событию удаления, повторный прогон пуст. |  | → Публикует: [Тема потока удалена](events.md#stream/topicRemoved)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/job/remove-stream-topics.job.ts`, `backend/stream/src/stream/job/remove-stream-topics.job.ts` |
 | <a id="requestGroupReview"></a>Спросить организаторов о выпускниках `open-school/stream/requestGroupReview` | Раз в сутки проверяет, у кого из выпускников школы вышел срок пересмотра, и публикует один вопрос организаторам; повторный прогон и пустой круг молчат. |  | → Публикует: [Пора пересмотреть выпускников](events.md#group-review/requested)<br>→ Работает с агрегатом: [Круг пересмотра выпускников](group-review.md) | `platform/domain/src/stream/group-review/job/request-group-review.job.ts`, `backend/stream/src/group-review/job/request-group-review.job.ts` |
 | <a id="sessionSweep"></a>Мониторинг занятий `open-school/stream/sessionSweep` | Раз в 2 минуты проверяет открытые занятия: напоминает студенту перед автозакрытием и закрывает занятие по таймеру бездействия. |  | → Публикует: [Занятие скоро закроется](events.md#student/sessionReminder), [Занятие закрыто по таймеру](events.md#student/sessionTimedOut)<br>→ Работает с агрегатом: [Студент](student.md) | `platform/domain/src/stream/student/job/session-sweep.job.ts`, `backend/stream/src/student/job/session-sweep.job.ts` |
+| <a id="syncOrganizerTasks"></a>Сверить задачи организаторов `open-school/stream/syncOrganizerTasks` | При старте и раз в сутки приводит «Мои задачи» организаторов к тому, что ждёт решения в группе студентов: заводит дела по ждущим заявкам и участникам без основания, закрывает решённые без события и дела ушедших организаторов. |  | → Вызывает UC: [Сверить задачи вида](../task/syncTasks.md)<br>→ Работает с агрегатом: [Участник группы студентов школы](group-participant.md) | `platform/domain/src/stream/group-participant/job/sync-organizer-tasks.job.ts`, `backend/stream/src/group-participant/job/sync-organizer-tasks.job.ts` |

@@ -1,11 +1,8 @@
 import {
   GroupBasesDqs,
-  type GroupParticipantAr,
   GroupParticipantErrors,
-  type GroupPersonFacts,
   KeepOutsiderUcDef,
   type StreamModuleDef,
-  type StudentAr,
 } from '@u7-scl/domain/stream';
 import { err, ok } from 'dmg-core';
 import {
@@ -14,16 +11,15 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
-import { GroupFactsCollector } from '../group-facts.collector';
+import {
+  GroupFactsCollector,
+  type OutsiderLoaded,
+} from '../group-facts.collector';
 
 type Input = ParsedInputOf<typeof KeepOutsiderUcDef>;
 
-/** Запись участника (может не быть) и всё, по чему считаются его основания. */
-type Loaded = {
-  readonly participant: GroupParticipantAr | undefined;
-  readonly records: readonly StudentAr[];
-  readonly facts: GroupPersonFacts;
-};
+/** Участник с его записями студента и фактами оснований (может не быть). */
+type Loaded = { readonly outsider: OutsiderLoaded | undefined };
 
 /**
  * Решение оставить участника без основания: записи и роли читаются по
@@ -42,30 +38,22 @@ export class KeepOutsiderUc extends UseCaseFromDef<
   }
 
   protected async load({ participantId }: Input) {
-    const participant = await this.resolve.participants.findById(participantId);
-    const userId = participant?.personId();
-    const records =
-      userId === undefined
-        ? []
-        : await this.resolve.students.findByUser(userId);
-    const facts: GroupPersonFacts = await new GroupFactsCollector(
+    const outsider = await new GroupFactsCollector(
       this.resolve,
-    ).person(userId, records);
-    return ok({ participant, records, facts });
+    ).outsiderCandidate(participantId);
+    return ok({ outsider });
   }
 
   protected async execute(
     { participantId }: Input,
-    { participant, records, facts }: Loaded,
+    { outsider }: Loaded,
     uow: UnitOfWork,
   ) {
-    if (participant === undefined) {
+    if (outsider === undefined) {
       return err(GroupParticipantErrors.NOT_FOUND.make({ participantId }));
     }
-    const hasBasis = new GroupBasesDqs(records, {
-      ...facts,
-      admittedByOrganizer: participant.isAdmittedByOrganizer(),
-    }).hasBasis();
+    const { participant, records, facts } = outsider;
+    const hasBasis = new GroupBasesDqs(records, facts).hasBasis();
     const kept = participant.keep(hasBasis, this.now());
     if (!kept.ok) return kept;
     uow.register(participant, this.resolve.participants);

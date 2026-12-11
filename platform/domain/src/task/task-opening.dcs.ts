@@ -4,8 +4,9 @@ import type { TaskOpening, TaskOpeningRequest } from './task-opening.types';
 
 /**
  * Открытие дела исполнителям (DOM-06): у кого открытой задачи этого вида и
- * ключа нет — `TaskAr.create`, у кого есть — `refresh` (момент открытия
- * прежний, Р-1). Повтор исполнителя во входе даёт одну задачу. Вход —
+ * ключа нет — `TaskAr.create` (момент открытия — `since` дела, но не
+ * позже `at`), у кого есть — `refresh` (момент открытия прежний, Р-1;
+ * в `refreshed` — только изменённые). Повтор исполнителя во входе даёт одну задачу. Вход —
  * открытые задачи этого дела; id новых задач даёт вызывающий.
  */
 export class TaskOpeningDcs {
@@ -18,6 +19,7 @@ export class TaskOpeningDcs {
     at: Timestamp,
   ): Result<TaskOpening, never> {
     const { kind, key, refs } = request;
+    const openedAt = Math.min(request.since ?? at, at);
     const opened: TaskAr[] = [];
     const refreshed: TaskAr[] = [];
     for (const executorId of new Set(request.executorIds)) {
@@ -27,12 +29,12 @@ export class TaskOpeningDcs {
       if (existing) {
         const res = existing.refresh(refs, at);
         if (!res.ok) return res;
-        refreshed.push(existing);
+        if (res.value === 'refreshed') refreshed.push(existing);
         continue;
       }
       const created = TaskAr.create(
         { uuid: newId(), kind, key, refs, executorId },
-        at,
+        openedAt,
       );
       if (!created.ok) return created;
       opened.push(created.value);

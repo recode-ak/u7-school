@@ -60,22 +60,39 @@ describe('TaskAr.close', () => {
 });
 
 describe('TaskAr.refresh', () => {
-  it('открытая — новые refs, момент открытия прежний (Р-1)', () => {
+  it('открытая, другие refs — refreshed, новые refs, момент открытия прежний (Р-1)', () => {
     const task = opened();
     const refs = { participantId: 'participant-1', userId: 'user-2' };
 
-    expectOk(task.refresh(refs, T1));
+    expect(expectOk(task.refresh(refs, T1))).toBe('refreshed');
 
     expect(task.snapshot()).toMatchObject({ refs, createdAt: T0 });
   });
 
-  it('закрытая — без изменений (Р-2)', () => {
+  it('открытая, те же refs — unchanged, снимок не изменился (ни версия, ни updatedAt)', () => {
+    const task = opened();
+    const before = task.snapshot();
+
+    expect(expectOk(task.refresh({ ...openInput.refs }, T1))).toBe('unchanged');
+
+    expect(task.snapshot()).toEqual(before);
+  });
+
+  it('закрытая — unchanged, без изменений (Р-2)', () => {
     const task = opened();
     expectOk(task.close('done', T1));
     const before = task.snapshot();
 
-    expectOk(task.refresh({ participantId: 'other' }, T2));
+    expect(expectOk(task.refresh({ participantId: 'other' }, T2))).toBe(
+      'unchanged',
+    );
 
     expect(task.snapshot()).toEqual(before);
+  });
+});
+
+describe('TaskAr.key', () => {
+  it('ключ дела у владельца', () => {
+    expect(opened().key).toBe('participant-1');
   });
 });

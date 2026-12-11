@@ -1,0 +1,21 @@
+import { SyncTasksUcDef } from '@u7-scl/domain/task/contract';
+import { JobDef } from 'dmg-core';
+import { DAY_MS } from '../../student-group.const';
+import { GroupParticipantArDef } from '../group-participant.ar';
+
+/**
+ * Сверка «Моих задач» организаторов: при старте и раз в сутки приводит их к
+ * тому, что ждёт решения в группе студентов. Ждущее собирает репозиторий и
+ * `GroupOutsidersDqs`, сверяет модуль задач (`syncTasks`); Job только
+ * проводит.
+ */
+export const SyncOrganizerTasksJobDef = JobDef.define({
+  name: 'syncOrganizerTasks',
+  label: 'Сверить задачи организаторов',
+  description:
+    'При старте и раз в сутки приводит «Мои задачи» организаторов к тому, что ждёт решения в группе студентов: заводит дела по ждущим заявкам и участникам без основания, закрывает решённые без события и дела ушедших организаторов.',
+  schedule: { kind: 'interval', intervalMs: DAY_MS, runAtStart: true },
+  scans: [GroupParticipantArDef],
+  calls: [SyncTasksUcDef],
+  emits: [],
+});

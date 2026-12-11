@@ -5,6 +5,7 @@ import type { TaskRepo } from './task/task.repo';
 import { CloseTasksUc } from './task/uc/close-tasks.uc';
 import { ListMyTasksUc } from './task/uc/list-my-tasks.uc';
 import { OpenTasksUc } from './task/uc/open-tasks.uc';
+import { SyncTasksUc } from './task/uc/sync-tasks.uc';
 // gen:defs:imports
 
 /**
@@ -22,6 +23,7 @@ export const taskMap = {
     openTasks: OpenTasksUc,
     closeTasks: CloseTasksUc,
     listMyTasks: ListMyTasksUc,
+    syncTasks: SyncTasksUc,
     // gen:defs:useCases
   },
   reactions: {

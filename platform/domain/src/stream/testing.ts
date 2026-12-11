@@ -6,6 +6,7 @@
  */
 
 /** Миры u7-bot: запись потока на диске (`streams.json`). */
+export type { GroupParticipantState } from './group-participant/group-participant.state';
 export type { StreamState } from './stream/stream.state';
 /** Миры u7-bot: занятие в записи студента — открытое и закрытое. */
 export { closedSession, openSession } from './student/student.fixture';

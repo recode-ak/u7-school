@@ -39,6 +39,12 @@ export class GroupParticipantJsonRepo
     return this.select((r) => r.outsider !== undefined);
   }
 
+  async findPendingRequests(): Promise<GroupParticipantAr[]> {
+    return (await this.select((r) => r.request !== undefined)).filter((p) =>
+      p.isJoinPending(),
+    );
+  }
+
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
     return (await this.rows()).find((r) => r.uuid === uuid);
   }

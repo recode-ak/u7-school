@@ -23,4 +23,9 @@ export class GroupParticipantRepoFake
 
   findOutsiders = async (): Promise<GroupParticipantAr[]> =>
     this.where((state) => state.outsider !== undefined);
+
+  findPendingRequests = async (): Promise<GroupParticipantAr[]> =>
+    this.where((state) => state.request !== undefined).filter((p) =>
+      p.isJoinPending(),
+    );
 }

@@ -29,6 +29,8 @@ export { GroupParticipantErrors } from './group-participant/group-participant.er
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
 export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
+/** Кто: тесты сборки (`runners/assembly`) и Job-реализация. Зачем: прогнать сверку задач организаторов (ARC-04: снаружи только через контракт). */
+export { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
 export { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';

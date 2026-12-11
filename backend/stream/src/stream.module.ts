@@ -10,6 +10,7 @@ import { CloseOutsiderTasksEr } from './group-participant/er/close-outsider-task
 import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
 import { OpenOutsiderTasksEr } from './group-participant/er/open-outsider-tasks.er';
 import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
+import { SyncOrganizerTasksJob } from './group-participant/job/sync-organizer-tasks.job';
 import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
 import { ApproveJoinRequestUc } from './group-participant/uc/approve-join-request.uc';
@@ -226,6 +227,7 @@ export const streamMap = {
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,
     sessionSweep: SessionSweepJob,
+    syncOrganizerTasks: SyncOrganizerTasksJob,
   },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 

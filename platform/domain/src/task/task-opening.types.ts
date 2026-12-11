@@ -1,3 +1,4 @@
+import type { Timestamp } from 'dmg-core';
 import type { TaskAr } from './task/task.ar';
 import type { TaskRefs } from './task/task.state';
 
@@ -7,6 +8,8 @@ export type TaskOpeningRequest = {
   readonly key: string;
   readonly refs: TaskRefs;
   readonly executorIds: readonly string[];
+  /** С какого момента дело ждёт у владельца; новая задача открывается им, но не позже `at`. */
+  readonly since?: Timestamp;
 };
 
 /** Итог открытия: новые задачи и открытые, у которых обновлены `refs`. */

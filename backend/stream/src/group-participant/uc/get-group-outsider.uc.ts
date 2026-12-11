@@ -1,25 +1,21 @@
 import {
   GetGroupOutsiderUcDef,
   GroupOutsiderStatusDqs,
-  type GroupParticipantAr,
   GroupParticipantErrors,
-  type GroupPersonFacts,
   type StreamModuleDef,
-  type StudentAr,
 } from '@u7-scl/domain/stream';
 import { err, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
-import { GroupFactsCollector } from '../group-facts.collector';
+import {
+  GroupFactsCollector,
+  type OutsiderLoaded,
+} from '../group-facts.collector';
 
 type Input = ParsedInputOf<typeof GetGroupOutsiderUcDef>;
 
-/** Запись участника (может не быть) и всё, по чему считаются его основания. */
-type Loaded = {
-  readonly participant: GroupParticipantAr | undefined;
-  readonly records: readonly StudentAr[];
-  readonly facts: GroupPersonFacts;
-};
+/** Участник с его записями студента и фактами оснований (может не быть). */
+type Loaded = { readonly outsider: OutsiderLoaded | undefined };
 
 /**
  * Участник без основания для карточки дела: человек, момент входа и решение
@@ -38,25 +34,17 @@ export class GetGroupOutsiderUc extends UseCaseFromDef<
   }
 
   protected async load({ participantId }: Input) {
-    const participant = await this.resolve.participants.findById(participantId);
-    const userId = participant?.personId();
-    const records =
-      userId === undefined
-        ? []
-        : await this.resolve.students.findByUser(userId);
-    const facts: GroupPersonFacts = await new GroupFactsCollector(
+    const outsider = await new GroupFactsCollector(
       this.resolve,
-    ).person(userId, records);
-    return ok({ participant, records, facts });
+    ).outsiderCandidate(participantId);
+    return ok({ outsider });
   }
 
-  protected async execute(
-    { participantId }: Input,
-    { participant, records, facts }: Loaded,
-  ) {
-    if (participant === undefined) {
+  protected async execute({ participantId }: Input, { outsider }: Loaded) {
+    if (outsider === undefined) {
       return err(GroupParticipantErrors.NOT_FOUND.make({ participantId }));
     }
+    const { participant, records, facts } = outsider;
     const status = new GroupOutsiderStatusDqs({
       participant,
       records,

@@ -63,6 +63,18 @@ new RepoContract<TaskAr, TaskState, TaskRepo>({
       order: 'any',
     },
     {
+      name: 'findOpenByKind',
+      rows: [
+        row(U1),
+        row(U2, { executorId: STRANGER, key: OTHER_KEY }),
+        row(U3, closed),
+        row(U4, { kind: OTHER_KIND }),
+      ],
+      ask: (repo) => repo.findOpenByKind(KIND),
+      expect: [U1, U2],
+      order: 'any',
+    },
+    {
       name: 'findOpenByExecutor',
       rows: [
         row(U1),

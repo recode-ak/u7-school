@@ -3,6 +3,7 @@ import { TaskArDef } from './task/task.ar';
 import { CloseTasksUcDef } from './task/uc/close-tasks.uc';
 import { ListMyTasksUcDef } from './task/uc/list-my-tasks.uc';
 import { OpenTasksUcDef } from './task/uc/open-tasks.uc';
+import { SyncTasksUcDef } from './task/uc/sync-tasks.uc';
 // gen:defs:imports
 
 /**
@@ -24,6 +25,7 @@ export const TaskModuleDef = ModuleDef.define({
     OpenTasksUcDef,
     CloseTasksUcDef,
     ListMyTasksUcDef,
+    SyncTasksUcDef,
     // gen:defs:useCases
   ],
   reactions: [

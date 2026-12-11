@@ -84,6 +84,41 @@ describe('TaskOpeningDcs', () => {
     expect(res.opened.map((t) => t.executorId)).toEqual([B]);
   });
 
+  it('у исполнителя открытая с теми же refs — refreshed пуст, новой нет', () => {
+    const existing = expectOk(
+      TaskAr.create(
+        {
+          uuid: crypto.randomUUID(),
+          kind: KIND,
+          key: KEY,
+          refs: REFS,
+          executorId: A,
+        },
+        T0,
+      ),
+    );
+    const before = existing.snapshot();
+
+    const res = expectOk(
+      new TaskOpeningDcs([existing]).apply(request([A]), ids(), T1),
+    );
+
+    expect(res).toEqual({ opened: [], refreshed: [] });
+    expect(existing.snapshot()).toEqual(before);
+  });
+
+  it.each([
+    ['в прошлом — момент дела', T0, T0],
+    ['в будущем — момент вызова', T1 + 1000, T1],
+    ['не задан — момент вызова', undefined, T1],
+  ])('since %s', (_, since, createdAt) => {
+    const res = expectOk(
+      new TaskOpeningDcs([]).apply({ ...request([A]), since }, ids(), T1),
+    );
+
+    expect(res.opened.map((t) => t.snapshot().createdAt)).toEqual([createdAt]);
+  });
+
   it('исполнитель повторён во входе — одна задача', () => {
     const res = expectOk(
       new TaskOpeningDcs([]).apply(request([A, A]), ids(), T1),

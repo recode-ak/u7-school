@@ -12,12 +12,16 @@ import {
 import { GroupFactsCollector } from './group-facts.collector';
 import {
   approvedBy,
+  EXCLUDED,
+  LISTED,
   makeEnv,
   OTHER_PARTICIPANT,
   OTHER_USER,
+  PARTICIPANT,
   participantState,
   STREAM,
   T0,
+  THIRD_PARTICIPANT,
   THIRD_USER,
   USER,
   withSchool,
@@ -281,5 +285,61 @@ describe('GroupFactsCollector.alumniCandidates', () => {
       removedTopicStreamIds: new Set([REMOVED]),
       admittedByOrganizer: true,
     });
+  });
+});
+
+describe('GroupFactsCollector.outsiderCandidates', () => {
+  beforeEach(() => {
+    env.participants.seed(
+      participantState({ uuid: PARTICIPANT, userId: USER, outsider: LISTED }),
+      participantState({
+        uuid: OTHER_PARTICIPANT,
+        userId: OTHER_USER,
+        outsider: EXCLUDED,
+      }),
+      // Без входа в обход — не кандидат
+      participantState({
+        uuid: THIRD_PARTICIPANT,
+        userId: THIRD_USER,
+        request: approvedBy('basis'),
+      }),
+    );
+    env.seedStudents(
+      studentState('active', {
+        uuid: recordId(1),
+        streamId: LIVE,
+        userId: USER,
+      }),
+      studentState('active', {
+        uuid: recordId(2),
+        streamId: NO_TOPIC,
+        userId: USER,
+      }),
+    );
+  });
+
+  it('по кандидату на каждую запись с входом в обход, в том числе исключённую', async () => {
+    const candidates = await collector().outsiderCandidates();
+
+    expect(candidates.map((one) => one.participant.uuid).sort()).toEqual(
+      [PARTICIPANT, OTHER_PARTICIPANT].sort(),
+    );
+  });
+
+  it('у каждого свои записи студента и свои факты: роли школы', async () => {
+    const candidates = await collector({
+      rolesOf: (userId) => (userId === OTHER_USER ? ['MENTOR'] : []),
+    }).outsiderCandidates();
+
+    const mine = candidates.find((one) => one.participant.uuid === PARTICIPANT);
+    const other = candidates.find(
+      (one) => one.participant.uuid === OTHER_PARTICIPANT,
+    );
+    expect(mine?.records.map((record) => record.uuid).sort()).toEqual(
+      [recordId(1), recordId(2)].sort(),
+    );
+    expect(mine?.facts.schoolRoles).toEqual([]);
+    expect(other?.records).toEqual([]);
+    expect(other?.facts.schoolRoles).toEqual(['MENTOR']);
   });
 });

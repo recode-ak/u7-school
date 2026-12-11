@@ -155,7 +155,13 @@ export class GroupParticipantAr extends Aggregate<
     at: Timestamp,
   ): Result<JoinAdmissionOutcome, never> {
     if (!hasBasis && this.isJoinPending()) return ok('unchanged');
-    const by = this.isAdmittedByOrganizer() ? 'organizer' : 'basis';
+    // `organizer` держится на одобренной организатором заявке; «оставлен»
+    // (`keptAt`) живёт до выхода из группы и заявке не передаётся.
+    const prev = this.state.request;
+    const by =
+      prev?.status === 'approved' && prev.by === 'organizer'
+        ? 'organizer'
+        : 'basis';
     return this.change(at, (draft, emit) => {
       draft.request = hasBasis
         ? { status: 'approved', by, requestedAt: at, decidedAt: at }

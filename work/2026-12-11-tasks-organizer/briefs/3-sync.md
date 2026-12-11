@@ -486,3 +486,64 @@ run(job):
 - **security-auditor:** замечание — пустой список организаторов закрывает все задачи. Это не злоупотребление, а сбой настройки, последствие обратимо. Охрана не взята, переиграть дёшево (раздел 13) → tech-lead домена. В остальном: `syncTasks` только `system`, у задания нет входа, нагрузка — раз в сутки, нового раскрытия нет, след есть.
 
 Возражений нет. Бриф достаточен, чтобы обе комнаты работали без spec.
+
+## Сдача — комната 2
+
+**Случаи** (`runners/u7-bot/tests/worlds/organizer-tasks.test.ts`, красные до кода, зелёные после):
+
+- W-1 — мир `organizer-tasks` зарегистрирован и проходит `world:check`; отказы конструктора: вошедший без основания со студентом, с ролью школы, запись участника о человеке вне мира.
+- W-2 — посев: в `streams/group-participants.json` две записи, id — `GroupParticipantId.of(U7_SCHOOL_ID, userId)`; `GroupParticipantJsonRepo` читает: у Алии `isJoinPending`, Аскар — единственный в `findOutsiders`. Отдельно: даты (`requestedAt` = T−3д, `since` = T−9д).
+- W-3 — `core-education` после посева без `streams/group-participants.json`; прочие тесты миров без правок.
+
+**Сделано:** world-kit: `GroupParticipantDef`, конструктор `groupParticipant`, сборка, инварианты (`GROUP_PARTICIPANT_USER_NOT_FOUND`, `OUTSIDER_HAS_STUDENT_RECORD`, `OUTSIDER_HAS_SCHOOL_ROLE`), запись файла только при наличии участников; мир `organizer-tasks` (Алия Студентова @aliya_s — заявка T−3д; Аскар Жумабаев @askar_zh — вход без основания T−9д; организатор — Ольга); `process/test-worlds.md`.
+
+**Отступления.**
+
+- Раннер не вправе импортировать backend (ARC-08, ARC-14), поэтому мир берёт `GroupParticipantId` и `GroupParticipantJsonRepo` через `@u7-scl/assembly`, а `GroupParticipantState` — из `@u7-scl/domain/stream/testing`. Это две однострочные правки вне зоны комнаты 2 (`runners/assembly/src/index.ts`, `platform/domain/src/stream/testing.ts`); по решению менеджера их вносит комната 1 в свой коммит. Строка `GroupParticipantId` в `backend/stream/src/index.ts` — моя, как в брифе.
+- Инвариант «роль школы» знает `MENTOR`, `AUTHOR`, `ADMIN` и менторов потоков; организатора без такой роли `WorldState` не видит.
+- Правка по ревью Ф2 (находка 4): `outsiderToday` в `platform/ui/src/tasks/view-my-tasks/my-tasks.screen.ts` — `since` = 11.12.2026 09:35 UTC («сегодня» примеров). Снимок `open-school-bot.preview.test.ts` не изменился (502 pass).
+
+**Сомнения:** нет.
+
+**Ручная проверка:**
+
+- `WORLD=organizer-tasks bun run world:check`
+- `WORLD=organizer-tasks DEV_TELEGRAM_ID=<свой tg> bun run dev:fixtures` (DB_DIR=./data/fixtures)
+- в Telegram: `/persona school-organizer`, `/start`, `/tasks` — далее по разделу 15.
+
+## Сдача — комната 1
+
+**Случаи** (все зелёные; красными были до кода — каждый по делу, не от опечаток):
+
+- S-1 — `task.ar.test.ts`: `refresh` (другие `refs` → `'refreshed'`, те же → `'unchanged'` без изменения снимка, закрытая → `'unchanged'`); добавлен `key`.
+- S-2, S-3 — `task-opening.dcs.test.ts`: те же `refs` → `refreshed` пуст; `since` в прошлом / в будущем / нет (таблица).
+- S-4…S-9 — `task-sync.dcs.test.ts`: четыре новые по `since`; лишний ключ; состав исполнителей; всё сходится; дубль; края (пустые дела, пустые исполнители, повтор ключа, чужой вид). Сверх брифа — случай «другие `refs` → `refreshed`, момент открытия прежний».
+- S-10, S-12 — `findOpenByKind` и `findPendingRequests` в сценариях `queries` `RepoContract` (JSON и фейк).
+- S-11 — `sync-tasks.uc.test.ts`; S-13 — `outsiderCandidates` в `group-facts.collector.test.ts` (два случая); S-14, S-15 — `sync-organizer-tasks.job.test.ts` (4 случая: два вызова, пустые `items`, отказ первого вида, строка `info`).
+- S-16, S-17 — `runners/assembly/tests/u7-app.test.ts`, describe «сверка заводит и закрывает задачи организаторов»; S-18 — `JOBS` += `syncOrganizerTasks`. S-19 — снимок `docs/state` (`docs:gen`).
+- Правки по ревью Ф2 (ниже): красный случай Ar на `requestJoin` оставленного; тесты трёх UC и `listGroupOutsiders` — без правок ожиданий.
+
+**Правки по ревью Ф2 (отдельными строками):**
+
+- Находка 1 — `get-group-outsider.uc.ts`: описание выхода `userId` — «участника без основания» (было «участника группы», как у входа).
+- Находка 2 — `GroupFactsCollector.outsiderCandidate(participantId)` — одна загрузка «запись + записи студента + факты оснований» для `getGroupOutsider`, `keepOutsider`, `excludeOutsider`; `outsiderCandidates()` зовёт ту же приватную сборку в цикле. Четвёртой копии нет. Факты кандидата — `GroupBasisFacts` (с `admittedByOrganizer` из `basis()`), поэтому `exclude` и `keep` больше не пересобирают их в `execute`. Тесты трёх UC без правок ожиданий.
+- Находка 3 — `GroupParticipantAr.requestJoin`: `by: 'organizer'` только по одобренной организатором заявке; «оставлен» (`keptAt`) `organizer` не даёт. Красный случай Ar: оставленный подал заявку → `by: 'basis'`. `isAdmittedByOrganizer()` для оснований не менялся.
+- Две строки экспорта для комнаты 2 внесены: `runners/assembly/src/index.ts` (`GroupParticipantId`, `GroupParticipantJsonRepo`, «Кто / Зачем») и `platform/domain/src/stream/testing.ts` (`GroupParticipantState`).
+
+**Отступления от брифа.**
+
+- `SyncOrganizerTasksJobDef` экспортирован из `contract.ts` потоков (бриф: «контракт не экспортирует»): ARC-04 требует контракт для теста сборки, `runners/assembly` не вправе импортировать домен мимо него. «Кто / Зачем» — на строке экспорта.
+- `TaskAr.isOfKind(kind)` — новый вопрос Ar (брифом не назван): DCS сверки отбирает задачи вида, в API Ar вида не было.
+- `DAY_MS` — в `student-group.const.ts` (экспорт `@u7-scl/domain/stream`), оба задания берут её оттуда.
+- S-16 засевает `streams/group-participants.json` прямо в каталог и берёт id из `GroupParticipantId` (`@u7-scl/be-stream`) — зависит от экспорта комнаты 2 в `backend/stream/src/index.ts`; пока он не закоммичен, тест сборки на чистой копии не соберётся.
+- `TaskSyncDcs` повтор ключа берёт первое дело, порядок `opened` — по `items`, затем по `executorIds`.
+
+**Крайние случаи / лишние тесты.** Все края брифа закреплены; лишнего не нашёл: S-4 и S-16 п. 1 пересекаются по `since`, но на разных уровнях (порядок в DCS и сквозной на экране списка).
+
+**Сомнения для ревью.**
+
+- `GroupBasisFacts` в `facts` кандидата списка — лишнее поле `admittedByOrganizer` для `GroupOutsidersDqs`; он его не читает.
+- Гейт просит `dmg-data-keeper` (затронут формат хранения): формат записей не менялся, только новые выборки; `tasks.json` дописывается и закрывается по брифу (раздел 9).
+- В `docs/state` попал только мой вывод `docs:gen`; файлы комнаты 2 (`my-tasks.screen.ts`, миры, `process/test-worlds.md`, строка в `backend/stream/src/index.ts`) в коммит не входят.
+
+**Гейт.** `bun run scripts/agent-gate.ts` зелёный, 2 мин 6 с (первый прогон красный по ARC-04 — исправлено выше).

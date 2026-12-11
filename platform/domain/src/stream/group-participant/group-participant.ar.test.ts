@@ -174,6 +174,20 @@ describe('GroupParticipantAr.requestJoin', () => {
     });
     expect(ar.pullEvents()).toEqual([approved('organizer')]);
   });
+
+  it('оставленный без основания подал заявку (сигнал выхода пропущен): `by` basis — решение «оставить» не переживает выход, К-7', () => {
+    const ar = restore({ outsider: KEPT });
+
+    expect(expectOk(ar.requestJoin(true, T1))).toBe('changed');
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'approved',
+      by: 'basis',
+      requestedAt: T1,
+      decidedAt: T1,
+    });
+    expect(ar.pullEvents()).toEqual([approved('basis')]);
+  });
 });
 
 describe('GroupParticipantAr.noteJoined', () => {

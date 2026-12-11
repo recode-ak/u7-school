@@ -66,9 +66,19 @@ export class TaskAr extends Aggregate<typeof TaskArDef, TaskView> {
     return this.state.executorId;
   }
 
+  /** Ключ дела у владельца. */
+  get key(): string {
+    return this.state.key;
+  }
+
   /** Открыта ли задача — единственное определение «открытой» для выборок (D-87). */
   isOpen(): boolean {
     return this.state.status === 'open';
+  }
+
+  /** Задача этого вида. */
+  isOfKind(kind: string): boolean {
+    return this.state.kind === kind;
   }
 
   /** Это дело вида `kind` с ключом `key` у владельца. */
@@ -90,15 +100,31 @@ export class TaskAr extends Aggregate<typeof TaskArDef, TaskView> {
 
   /**
    * Новые идентификаторы владельца у открытой задачи; момент открытия не
-   * двигается — возраст дела от первого появления (Р-1). Закрытая — без
-   * изменений (Р-2).
+   * двигается — возраст дела от первого появления (Р-1). Те же `refs` —
+   * `'unchanged'` без записи: суточная сверка не переписывает задачи.
+   * Закрытая — без изменений (Р-2).
    */
-  refresh(refs: TaskRefs, at: Timestamp): Result<void, never> {
-    if (!this.isOpen()) return ok();
+  refresh(
+    refs: TaskRefs,
+    at: Timestamp,
+  ): Result<'refreshed' | 'unchanged', never> {
+    if (!this.isOpen() || this.hasRefs(refs)) {
+      return ok('unchanged');
+    }
     return this.change(at, (draft) => {
       draft.refs = { ...refs };
-      return ok();
+      return ok('refreshed');
     });
+  }
+
+  /** Те же ключи и значения `refs`. */
+  private hasRefs(refs: TaskRefs): boolean {
+    const mine = this.state.refs;
+    const keys = Object.keys(mine);
+    return (
+      keys.length === Object.keys(refs).length &&
+      keys.every((k) => mine[k] === refs[k])
+    );
   }
 
   /**

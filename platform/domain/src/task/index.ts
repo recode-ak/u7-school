@@ -17,4 +17,10 @@ export type {
   TaskOpening,
   TaskOpeningRequest,
 } from './task-opening.types';
+export { TaskSyncDcs } from './task-sync.dcs';
+export type {
+  TaskSync,
+  TaskSyncItem,
+  TaskSyncRequest,
+} from './task-sync.types';
 // gen:exports
