@@ -22,9 +22,10 @@ beforeEach(() => {
 
 describe('GetMyAccountUc', () => {
   it('своя запись из хранилища, а не копия субъекта: зона видна', async () => {
-    const self = env.seedSelf({ timeZone: 'Asia/Oral' });
+    env.seed(userState({ timeZone: 'Asia/Oral' }));
+    const stale = selfCaller({ timeZone: 'Europe/Moscow' });
 
-    const res = await uc().handle({}, self, REQ);
+    const res = await uc().handle({}, stale, REQ);
 
     expect(expectOk(res)).toEqual(userState({ timeZone: 'Asia/Oral' }));
   });

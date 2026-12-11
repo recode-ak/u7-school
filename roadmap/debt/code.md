@@ -4,7 +4,7 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-91
+**Последний выданный ID:** C-DEBT-100
 
 ---
 
@@ -117,14 +117,6 @@
 - **Критерий снятия:** вход графа проверок архитектуры — из `graph.app`; признака в Месте нет
 - **Платформа:** работа пакета — заявкой через трек `dmg-core` (2026-12-12); в u7 до приёма заявки пакетом
 
-### C-DEBT-79: `getUser` и `getUsersByIds` отдают полный профиль любому вызывающему
-- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserView = UserState` (`user.ar.ts`): `telegramId`, роли, сообщества, зона; экраны берут через `ProfilePerson.of` (`fe-app`, с тестом) только uuid, имя, ник, `nameSource`, `directChannel`
-- **Признак:** `policy: allowAll`
-- **Корень:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts`
-- **Причина:** найдено аудитом безопасности правок ручной проверки трека `stream-late-enrollment_20261208` (2026-12-08): список заявителей сужен до ментора потока, но по известному uuid профиль заявителя (и любого пользователя) читает кто угодно. Сейчас UC зовут только экраны с uuid из других ответов — открытой дыры в боте нет, есть лишний выход. Трек `my-profile_20261209` открыл `getUser` экрану профиля (`visible`) — тот же выход по uuid из адреса; публичный вид — правка контракта `user` у ~30 читателей (spec трека, «За рамками»; сводный аудит Ф12).
-- **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC; кнопка связи по `telegramId` (`tg://user?id=`); экран или уведомление, кладущее `UserView` в данные мимо `ProfilePerson`. Тогда же `syncNick` и `setDirectChannel` перестают принимать значение от человека (сейчас их зовёт только раннер со значением из апдейта Telegram)
-- **Критерий снятия:** чтение чужой записи отдаёт только публичный вид (uuid, имя, ник, `nameSource`, `directChannel`, `createdAt`); `telegramId`, роли и зона — себе и `system`; признака в Месте нет
-
 ### C-DEBT-80: JSON-репозиторий записей студентов разбирает весь файл на каждое чтение
 - **Место:** `backend/stream/src/infra/student.json-repo.ts` — `rows()`: каждое чтение (`findByUser`, `findByStream`, `findById`, …) и каждая запись читают `students.json` и разбирают valibot все записи; тот же приём в остальных JSON-репозиториях (`backend/*/src/infra`, 16 файлов), но заметен только здесь
 - **Признак:** `v\.parse\(Rows, raw\)`
@@ -172,3 +164,12 @@
 - **Причина:** ревью Ф1 работы `work/2026-12-11-tasks-organizer` (находка 6): файл растёт на «организаторы × решённые дела», а чтение главного экрана растёт вместе с ним. Закрытые задачи пока держим: исход дела нужен будущему «кто и когда решил» ([DISC-OS-39](../discussion.md)); срок хранения не решён. Тот же приём, что в C-DEBT-80.
 - **Триггер:** `task/tasks.json` больше ~2 000 записей или 1 МБ; жалоба на задержку главного меню; или старт Т2 карты [tasks](../../work/maps/tasks.md) — виды на каждого желающего (решить хранение закрытых до выпуска видов анкеты)
 - **Критерий снятия:** открытые задачи человека читаются без разбора всего файла (индекс открытых, отдельное хранение закрытых или срок хранения закрытых с чисткой сверкой `sync-organizer-tasks`); признака в Месте нет
+
+### C-DEBT-100: `listUsers` и `getUserByTelegramId` отдают гостю всю запись
+- **Место:** `platform/domain/src/user/user/uc/list-users.uc.ts`, `platform/domain/src/user/user/uc/get-user-by-telegram-id.uc.ts` — `callers` с `guest`, `allowAll`, выход — вся запись (`UserView`: `telegramId`, роли, зона); у `listUsers` нет потолка `limit` и есть фильтр по `telegramId`
+- **Признак:** `output: (v\.array\()?UserView`
+- **Корень:** `platform/domain/src/user/user/uc/{list-users,get-user-by-telegram-id}.uc.ts`
+- **Причина:** та же, что у снятого C-DEBT-79 (один вид на все чтения): работа `work/archive/2026-12-12-user-public-view.md` закрыла `getUser` и `getUsersByIds`, эти два — за её рамкой (ревью: security-auditor, находка 1). Сейчас вызывающих с канала нет: `listUsers` зовут скрипты (`call-uc`), `getUserByTelegramId` — резолвер бота от системы; гостевой вход — наследие «вход бота для незарегистрированного гостя». Открыто у product: нужен ли заместителю (`DelegateCaller`, только чтение) доступ к своей записи принципала через `getMyAccount` (`personal`), и помечать ли `telegramId` `F.sensitive`.
+- **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC по имени — тот же, что был у C-DEBT-79
+- **Критерий снятия:** `listUsers` и `getUserByTelegramId` гостю и пользователю недоступны (`callers: ['system']`) или отдают публичный вид; у `listUsers` есть потолок `limit`; признака в Месте нет
+
