@@ -1,4 +1,3 @@
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import type { CourseUsage } from './course-usage.types';
 import type { StreamAr } from './stream/stream.ar';
@@ -12,19 +11,6 @@ import type { StreamAr } from './stream/stream.ar';
  */
 export class CourseUsageDqs {
   constructor(private readonly streams: readonly ReadonlyAr<StreamAr>[]) {}
-
-  /** Шагов в снимке — то, что видит ученик: сумма шагов всех уроков. */
-  static stepsOf(snapshot: ContentSnapshot): number {
-    return snapshot.reduce(
-      (sum, project) =>
-        sum +
-        project.lessons.reduce(
-          (inner, lesson) => inner + lesson.stepIds.length,
-          0,
-        ),
-      0,
-    );
-  }
 
   /**
    * `stepsByModule` — шаги модулей курса; модуль без записи — 0 шагов, его

@@ -1,4 +1,5 @@
 import {
+  ContentSnapshotTree,
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   ModuleErrors,
@@ -67,7 +68,9 @@ export class GetCourseUsageUc extends UseCaseFromDef<
         trace,
       );
       if (snapshot.ok) {
-        stepsByModule[moduleId] = CourseUsageDqs.stepsOf(snapshot.value);
+        stepsByModule[moduleId] = new ContentSnapshotTree(
+          snapshot.value,
+        ).stepCount();
       } else if (snapshot.error.code !== ModuleErrors.NOT_FOUND.code) {
         return snapshot;
       }

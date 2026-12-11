@@ -14,6 +14,6 @@
   },
   "dependencies": {
     "@u7-scl/ui": "workspace:*",
-    "dmg-ui": "git+file:///home/nur/dev/tools/dmg/dmg-ui#v0.27.0"
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.27.1"
   }
 }

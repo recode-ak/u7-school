@@ -75,6 +75,20 @@ describe('TimeZoneChoices — строки выбора', () => {
     ).toBe(line);
   });
 
+  test('зона школы — город по списку и смещение на момент, школа не первая в списке', () => {
+    expect(TimeZoneChoices.school('Asia/Tashkent', WINTER)).toEqual({
+      city: 'Ташкент',
+      offset: 'UTC+5',
+    });
+  });
+
+  test('зона школы вне списка — город её именем', () => {
+    expect(TimeZoneChoices.school('Asia/Dubai', WINTER)).toEqual({
+      city: 'Asia/Dubai',
+      offset: 'UTC+4',
+    });
+  });
+
   test('смещение зоны на момент — подпись ядра', () => {
     expect(TimeZoneChoices.offsetOf('Asia/Dubai', SUMMER)).toBe('UTC+4');
   });

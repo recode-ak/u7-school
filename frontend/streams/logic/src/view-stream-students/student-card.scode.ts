@@ -99,10 +99,13 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
         StudentOutcomeScreenDef.at({
           streamId: this.shown(data).streamId,
           studentId: this.shown(data).studentId,
-          // Листание входа Б — потоки человека, а не студенты: следующего для итога нет.
-          ...(this.isPerson(params) || data.place?.nextId === undefined
-            ? {}
-            : { nextStudentId: data.place.nextId }),
+          // Вход Б: возврат — в карточку человека; листание — потоки человека,
+          // а не студенты: следующего для итога нет.
+          ...(params.userId !== undefined
+            ? { userId: params.userId }
+            : data.place?.nextId === undefined
+              ? {}
+              : { nextStudentId: data.place.nextId }),
         }),
     },
     profile: {
@@ -412,10 +415,6 @@ export class StudentCardScreenCode extends ScreenCode<Screen> {
     if (!users.ok) return undefined;
     const user = users.value.find((one) => one.uuid === userId);
     return user === undefined ? undefined : ProfilePerson.of(user);
-  }
-
-  private isPerson(params: Params): boolean {
-    return params.userId !== undefined;
   }
 
   /** Поток адреса входа А: действия «по потоку» скрыты на входе Б, вызов без потока — дефект кода. */

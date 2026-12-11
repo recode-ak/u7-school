@@ -14,8 +14,9 @@ type Screen = typeof TimeZoneScreenDef;
 
 /**
  * Код «Часового пояса»: зона из записи субъекта, её город и смещение от UTC
- * сейчас; зоны нет — в данных список и зона школы (`school`, по ней идёт время). Список — `TimeZoneChoices.rows`
- * с отметкой текущей зоны. Выбор строки и текст с зоной остаются на этом
+ * сейчас; в данных всегда зона школы (`school`, по ней идёт время, пока своя
+ * не задана) — из сведений сборки. Список — `TimeZoneChoices.rows` с отметкой
+ * текущей зоны. Выбор строки и текст с зоной остаются на этом
  * экране: он перечитывается и показывает новую зону. Часы — `now`, у сборки —
  * системные.
  *
@@ -27,7 +28,10 @@ export class TimeZoneScreenCode extends ScreenCode<Screen, ProfileSubject> {
     write: { done: () => TimeZoneScreenDef.at({}) },
   };
 
-  constructor(private readonly now: () => number = Date.now) {
+  constructor(
+    private readonly schoolZone: string,
+    private readonly now: () => number = Date.now,
+  ) {
     super();
   }
 
@@ -45,7 +49,7 @@ export class TimeZoneScreenCode extends ScreenCode<Screen, ProfileSubject> {
     const at = this.now();
     const zone = user.value.timeZone;
     const zones = TimeZoneChoices.rows(at, zone);
-    const school = TimeZoneChoices.school(at);
+    const school = TimeZoneChoices.school(this.schoolZone, at);
     return ok(
       zone === undefined
         ? { zones, school }

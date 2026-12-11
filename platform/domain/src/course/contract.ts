@@ -5,6 +5,7 @@
  */
 export type { ContentSnapshot } from './content-snapshot';
 export { ContentSnapshotVo } from './content-snapshot';
+export { ContentSnapshotTree } from './content-snapshot-tree';
 export type { CourseStage } from './course/course.ar';
 export { CourseView } from './course/course.ar';
 export { CourseErrors } from './course/course.errors';

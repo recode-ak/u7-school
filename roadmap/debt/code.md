@@ -4,7 +4,7 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-88
+**Последний выданный ID:** C-DEBT-90
 
 ---
 
@@ -154,14 +154,6 @@
 - **Причина:** трек `my-profile_20261209`, Ф11 (Р-8 брифа `profile-entries`): операции разные (даты недели по зоне человека и номер недели по зоне школы), `SchoolDay` не в `contract`; свести можно, только если домен отдаст начало недели по зоне.
 - **Триггер:** третье место счёта недели или `weekStartOf(day)` в контракте `stream`
 - **Критерий снятия:** неделя считается в одном месте; признака в Месте нет
-
-### C-DEBT-86: одноразовая миграция имён
-- **Место:** `scripts/user-names-migration.ts`, `platform/domain/src/user/user/user.ar.ts`, `platform/domain/src/user/user/user.ar.test.ts` — `resetName` (с ним без признака: `scripts/migrate-user-names.ts`, `scripts/user-names-migration.types.ts`, тесты скриптов, пункт «`migrate-user-names.ts`» в `docs/ops/data.md`)
-- **Признак:** `resetName`
-- **Корень:** `{platform,backend}/*/src/**/*.ts`
-- **Причина:** трек `my-profile_20261209`, Ф7 (Р-9 брифа `migrate-names`): скрипт нужен один раз — при выкатке трека, по порядку `docs/ops/data.md`.
-- **Триггер:** миграция имён применена на проде (выкатка трека `my-profile_20261209`)
-- **Критерий снятия:** скрипты, `UserAr.resetName` с тестами и пункт в `docs/ops/data.md` удалены
 
 ### C-DEBT-88: тестовый оракул MarkdownV2 в `src/` раннера
 - **Место:** `runners/u7-bot/src/shared/markdown-validator.ts` — валидатор MarkdownV2, потребитель только `markdown.test.ts`

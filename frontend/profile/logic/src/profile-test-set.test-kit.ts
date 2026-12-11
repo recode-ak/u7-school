@@ -14,6 +14,12 @@ export const COMMUNITY_URL = 'https://t.me/+communityInvite';
 export const SCHOOL_NAME = 'U7 School';
 
 /**
+ * Зона школы, которую сборка передаёт коду профиля. Нарочно не первая в списке
+ * городов: зона школы берётся из сведений сборки, а не из порядка списка.
+ */
+export const SCHOOL_TIME_ZONE = 'Asia/Almaty';
+
+/**
  * Набор `profile` под именем и приложением полного набора: тесты кода экрана
  * не зависят от прочих модулей (UI-06). Экраны профиля ведут друг к другу и
  * в `streams` (поток, студенты потока): код `streams` в тесте не открывается,
@@ -36,6 +42,7 @@ export class ProfileTestSet {
       ProfileCodes.of({
         communityUrl: COMMUNITY_URL,
         schoolName: SCHOOL_NAME,
+        schoolTimeZone: SCHOOL_TIME_ZONE,
       }),
       ForeignCodes.of(StreamsUiModuleDef),
     ]);

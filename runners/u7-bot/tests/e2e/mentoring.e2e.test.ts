@@ -15,6 +15,9 @@ import { waitUntil } from '../helpers/wait-until';
 //   следующего студента, студенту ровно одно сообщение;
 // - П + Д (снятие): «⛔ Снять с учёбы» — запись закрыта, студенту «Ментор снял
 //   тебя с учёбы», ментору — приглашение окна отзывов «ушёл».
+// - П (вход возврата): «⬅️ К студенту» из «🎯 Итог» ведёт в ту карточку, откуда
+//   пришли: «по потоку» (из «Студенты») или «по человеку» (из «Студенчество»
+//   профиля).
 // «Ничего лишнего не придёт» — по тишине `QUIET_MS`. Граница: тексты —
 // снимки; права ролей (админ, организатор, чужой ментор), четыре действия
 // итога, смена итога, публичная история шагов — Policy потока и студента и
@@ -41,6 +44,13 @@ const YES = 'Да';
 /** Приглашение ментору к отзывам об ушедшем Андрее. */
 const LEFT_INVITATION = 'Твой подопечный Андрей покинул обучение';
 const NO = 'Нет';
+const TO_STUDENT = '⬅️ К студенту';
+const PROFILE = '👤 Профиль';
+const STUDY = '🎓 Студенчество';
+/** Кнопка только карточки «по потоку». */
+const COMPARE = '📋 Сравнить всех';
+/** Кнопка только карточки «по человеку». */
+const STREAM_OF_CARD = '🔎 Поток';
 
 const labelsOfLast = (person: BotPerson) =>
   person
@@ -127,6 +137,25 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
       expect.arrayContaining([PROGRESS, OUTCOME]),
     );
     expect(andrey.lines()).toHaveLength(1);
+  });
+
+  test('«⬅️ К студенту» из итога — в карточку входа: «по потоку» из «Студенты», «по человеку» из «Студенчество» профиля', async () => {
+    await toMyStreams(mentor);
+    await toStudentCard(mentor, 'Андрей');
+    await mentor.press(OUTCOME);
+    await mentor.press(TO_STUDENT);
+
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).toContain(COMPARE);
+
+    await mentor.press(PROFILE);
+    await mentor.press(STUDY);
+    expect(labelsOfLast(mentor)).toContain(STREAM_OF_CARD);
+    await mentor.press(OUTCOME);
+    await mentor.press(TO_STUDENT);
+
+    expect(labelsOfLast(mentor)).toContain(STREAM_OF_CARD);
+    expect(labelsOfLast(mentor)).not.toContain(COMPARE);
   });
 
   test('снятие: подтверждение «исключён из группы студентов и получит сообщение»; «Да» — запись закрыта, студенту «Ментор снял тебя с учёбы»', async () => {

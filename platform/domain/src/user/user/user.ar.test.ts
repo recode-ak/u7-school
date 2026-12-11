@@ -109,35 +109,6 @@ describe('UserAr.rename', () => {
   });
 });
 
-describe('UserAr.resetName', () => {
-  it('пригодное имя без nameSource — «Без имени» и default, version и updatedAt обновлены', () => {
-    const ar = UserAr.restore(stored());
-    expectOk(ar.resetName(T1));
-    expect(ar.snapshot()).toEqual({
-      ...stored({ name: USER_NAME_DEFAULT, nameSource: 'default' }),
-      updatedAt: T1,
-      version: 1,
-    });
-  });
-
-  it('nameSource given не защищён: имя сбрасывается в default', () => {
-    const ar = UserAr.restore(stored({ nameSource: 'given' }));
-    expectOk(ar.resetName(T1));
-    expect(ar.snapshot()).toMatchObject({
-      name: USER_NAME_DEFAULT,
-      nameSource: 'default',
-      version: 1,
-    });
-  });
-
-  it('уже «Без имени» и default — без изменений (version и updatedAt те же)', () => {
-    const initial = stored({ name: USER_NAME_DEFAULT, nameSource: 'default' });
-    const ar = UserAr.restore(initial);
-    expectOk(ar.resetName(T1));
-    expect(ar.snapshot()).toEqual(initial);
-  });
-});
-
 describe('UserAr.setTimeZone', () => {
   it('задаёт зону, version и updatedAt обновлены', () => {
     const ar = UserAr.restore(stored());
