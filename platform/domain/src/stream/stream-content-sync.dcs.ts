@@ -32,7 +32,7 @@ export type ContentSyncOutcome = {
 /**
  * Обновление контента идущего потока (F-80): план по студентам и применение —
  * зачёт шагов, оказавшихся позади, и замена снимка потока.
- * @see итог трека stream-content-sync (2026-11-15), таблица исходов — git, тег v0.17.2
+ * @see stream-content-sync.dcs.test.ts — таблица исходов: кейсы 1–20
  */
 export class StreamContentSyncDcs {
   constructor(

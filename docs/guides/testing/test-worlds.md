@@ -60,6 +60,6 @@
 - `runners/u7-bot/tests/worlds/` — world-kit и миры (`core-education`, `organizer-tasks`, `minimal`), `world-check.ts` — проверка мира
 - `runners/u7-bot/scripts/seed-fixtures.ts` — посев мира в `data/fixtures/`
 - `runners/u7-bot/scripts/dev-persona.ts` — персоны dev-режима из реестра мира (`tests/worlds/dev-persona-loader.ts`)
-- [roadmap/test-modes.md](../../../roadmap/test-modes.md) — перенос мира в пакеты, два мира тестов бота (п. 25 очереди)
+- [roadmap/test-modes.md](../../../roadmap/test-modes.md) — перенос мира в пакеты, два мира тестов бота
 - [ui-module.md](../../architecture/ui-module.md) § 3 — тестирование UI-модуля
 - [lesson-design](../content/lesson-design/index.md) — правила наполнения уроков
