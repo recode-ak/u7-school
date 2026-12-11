@@ -2,22 +2,27 @@ import { describe, expect, it } from 'bun:test';
 import { TextCopyScanner } from './text-copy-scanner';
 
 // Копия текста между фронт-модулями канала (D-OS-20): одинаковый литерал с
-// кириллицей от 12 знаков в `frontend/<m>/chat/src` двух модулей — нарушение;
-// известная копия (запись долга) — нет, пока она копия. Файлы в памяти; тест
-// фиксирует `path:line`, ID и модули, формулировку «почему» — нет.
+// кириллицей от 12 знаков в `frontend/<m>/chat/src` и `frontend/app/src` двух
+// мест — нарушение; известная копия (запись долга) — нет, пока она стоит ровно
+// в своих модулях. Файлы в памяти; тест фиксирует `path:line`, ID и модули,
+// формулировку «почему» — нет.
 
 const file = (path: string, text: string) => ({ path, text });
 
 const COURSES = 'frontend/courses/chat/src/shared/a.view.ts';
 const LEARNING = 'frontend/learning/chat/src/shared/b.view.ts';
 const LEARNING_2 = 'frontend/learning/chat/src/shared/c.view.ts';
+const MENTORING = 'frontend/mentoring/chat/src/shared/d.view.ts';
+const FE_APP = 'frontend/app/src/words.ts';
 
 const TEXT = '⚠️ Урок не найден или недоступен';
 
 const scan = (
   files: { path: string; text: string }[],
-  known: readonly string[] = [],
+  known: readonly { text: string; modules: readonly string[] }[] = [],
 ) => new TextCopyScanner(known).check(files);
+
+const KNOWN = [{ text: TEXT, modules: ['courses', 'learning'] }];
 
 describe('TextCopyScanner: копии', () => {
   it('тот же текст в двух модулях — одно нарушение D-OS-20 у первого места, с обоими модулями', () => {
@@ -45,6 +50,17 @@ describe('TextCopyScanner: копии', () => {
 
     expect(copied).toHaveLength(1);
     expect(templated).toEqual([]);
+  });
+
+  it('копия общего пакета фронта (`frontend/app`) в модуле — нарушение', () => {
+    const lines = scan([
+      file(FE_APP, `const a = '${TEXT}';`),
+      file(LEARNING, `b('${TEXT}');`),
+    ]);
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('app');
+    expect(lines[0]).toContain('learning');
   });
 
   it('края пробелов не различают копию', () => {
@@ -76,34 +92,58 @@ describe('TextCopyScanner: не копии', () => {
     ).toEqual([]);
   });
 
-  it('комментарии, импорты, тесты и файлы вне канала модуля — не смотрятся', () => {
-    const other = (path: string) => file(path, `a('${TEXT}');`);
-
-    expect(
-      scan([
-        file(COURSES, `// '${TEXT}'\n * '${TEXT}'`),
-        other('frontend/learning/chat/src/shared/b.view.test.ts'),
-        other('frontend/learning/chat/src/learning.test-kit.ts'),
-        other('frontend/learning/logic/src/shared/b.scode.ts'),
-        other('runners/u7-bot/src/ui/x.ts'),
-        file(COURSES, `import { x } from '${TEXT}';`),
-      ]),
-    ).toEqual([]);
-  });
+  it.each([
+    ['строка-комментарий //', file(COURSES, `// '${TEXT}'`)],
+    ['строка-комментарий *', file(COURSES, ` * '${TEXT}'`)],
+    ['импорт', file(COURSES, `import { x } from '${TEXT}';`)],
+    [
+      'тест',
+      file('frontend/courses/chat/src/shared/a.view.test.ts', `a('${TEXT}');`),
+    ],
+    [
+      'тест-кит',
+      file('frontend/courses/chat/src/courses.test-kit.ts', `a('${TEXT}');`),
+    ],
+    [
+      'код логики',
+      file('frontend/courses/logic/src/shared/a.scode.ts', `a('${TEXT}');`),
+    ],
+    ['оболочка раннера', file('runners/u7-bot/src/ui/x.ts', `a('${TEXT}');`)],
+  ])(
+    '%s — не смотрится: с настоящим текстом второго модуля копии нет',
+    (_, skipped) => {
+      expect(scan([skipped, file(LEARNING, `b('${TEXT}');`)])).toEqual([]);
+    },
+  );
 });
 
 describe('TextCopyScanner: известные копии', () => {
-  it('известная копия — не нарушение', () => {
+  it('известная копия в своих модулях — не нарушение', () => {
     expect(
       scan(
         [file(COURSES, `a('${TEXT}');`), file(LEARNING, `b('${TEXT}');`)],
-        [TEXT],
+        KNOWN,
       ),
     ).toEqual([]);
   });
 
+  it('известная копия ушла в третий модуль — нарушение с новым модулем', () => {
+    const lines = scan(
+      [
+        file(COURSES, `a('${TEXT}');`),
+        file(LEARNING, `b('${TEXT}');`),
+        file(MENTORING, `c('${TEXT}');`),
+      ],
+      KNOWN,
+    );
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('D-OS-20');
+    expect(lines[0]).toContain('mentoring');
+  });
+
   it('известная копия больше не копия — нарушение: убрать из списка', () => {
-    const lines = scan([file(COURSES, `a('${TEXT}');`)], [TEXT]);
+    const lines = scan([file(COURSES, `a('${TEXT}');`)], KNOWN);
 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain('D-OS-20');
