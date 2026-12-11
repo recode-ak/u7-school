@@ -59,7 +59,7 @@ describe('ApproveJoinRequestUc', () => {
     expect(eventsOf(env)).toEqual([
       [
         'stream.group-participant.joinApproved',
-        { participantId: PARTICIPANT, by: 'organizer' },
+        { participantId: PARTICIPANT, by: 'organizer', userId: USER },
       ],
     ]);
   });

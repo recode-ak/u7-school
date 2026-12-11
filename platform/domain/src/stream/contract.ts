@@ -29,7 +29,10 @@ export { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tas
 export { GroupParticipantErrors } from './group-participant/group-participant.errors';
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
-export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
+export {
+  GroupJoinRequestStatus,
+  OrganizerNoteVo,
+} from './group-participant/group-participant.state';
 /** Кто: тесты сборки (`runners/assembly`) и Job-реализация. Зачем: прогнать сверку задач организаторов (ARC-04: снаружи только через контракт). */
 export { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';

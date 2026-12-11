@@ -38,10 +38,22 @@ const requested = () =>
     participantId: PARTICIPANT,
     userId: USER,
   });
+// Одобрение через `requestJoin` — без `userId`: «приняли» ему не уходит.
 const approved = (by: 'basis' | 'organizer') =>
   GroupParticipantEvents.joinApproved.make({ participantId: PARTICIPANT, by });
-const declined = () =>
-  GroupParticipantEvents.joinDeclined.make({ participantId: PARTICIPANT });
+// Решение организатора (`approve`) — с `userId`: ему уйдёт «приняли».
+const approvedByDecision = () =>
+  GroupParticipantEvents.joinApproved.make({
+    participantId: PARTICIPANT,
+    by: 'organizer',
+    userId: USER,
+  });
+const declined = (note?: string) =>
+  GroupParticipantEvents.joinDeclined.make({
+    participantId: PARTICIPANT,
+    userId: USER,
+    ...(note === undefined ? {} : { note }),
+  });
 const outsiderJoined = () =>
   GroupParticipantEvents.outsiderJoined.make({
     participantId: PARTICIPANT,
@@ -92,6 +104,19 @@ describe('GroupParticipantAr.requestJoin', () => {
     expect(ar.pullEvents()).toEqual([requested()]);
   });
 
+  it('основание есть: в событии joinApproved нет userId — «приняли» одобренному по основанию не уходит', () => {
+    const ar = restore();
+
+    expectOk(ar.requestJoin(true, T1));
+
+    const [event] = ar.pullEvents();
+    expect(event?.payload).toStrictEqual({
+      participantId: PARTICIPANT,
+      by: 'basis',
+    });
+    expect(Object.keys(event?.payload ?? {})).not.toContain('userId');
+  });
+
   it('основание есть: заявка сразу approved/basis, решена в at; событие joinApproved(basis)', () => {
     const ar = restore();
 
@@ -127,6 +152,18 @@ describe('GroupParticipantAr.requestJoin', () => {
       decidedAt: T1,
     });
     expect(ar.pullEvents()).toEqual([approved('basis')]);
+  });
+
+  it('отклонённая со словом заявка и новая подача: pending, слова организатора нет', () => {
+    const ar = restore({ request: { ...DECLINED, note: 'Набор в январе' } });
+
+    expect(expectOk(ar.requestJoin(false, T1))).toBe('changed');
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'pending',
+      requestedAt: T1,
+    });
+    expect(ar.snapshot().request).not.toHaveProperty('note');
   });
 
   it('после отклонения новая заявка перезаписывает прежнюю: pending, requestedAt = at, решения и by нет', () => {
@@ -283,7 +320,7 @@ describe('GroupParticipantAr.approve', () => {
       updatedAt: T1,
       version: 1,
     });
-    expect(ar.pullEvents()).toEqual([approved('organizer')]);
+    expect(ar.pullEvents()).toEqual([approvedByDecision()]);
   });
 
   it.each([
@@ -308,7 +345,7 @@ describe('GroupParticipantAr.decline', () => {
   it('ждущая заявка → declined, decidedAt = at, requestedAt прежний, by нет; событие joinDeclined', () => {
     const ar = restore({ request: PENDING });
 
-    expectOk(ar.decline(T1));
+    expectOk(ar.decline(undefined, T1));
 
     expect(ar.snapshot()).toStrictEqual({
       ...stored(),
@@ -317,6 +354,33 @@ describe('GroupParticipantAr.decline', () => {
       version: 1,
     });
     expect(ar.pullEvents()).toEqual([declined()]);
+  });
+
+  it('со словом организатора: слово — в заявке и в событии, вместе с userId', () => {
+    const ar = restore({ request: PENDING });
+
+    expectOk(ar.decline('Набор в январе', T1));
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'declined',
+      requestedAt: T0,
+      decidedAt: T1,
+      note: 'Набор в январе',
+    });
+    expect(ar.pullEvents()).toEqual([declined('Набор в январе')]);
+  });
+
+  it('без слова: поля note нет ни в заявке, ни в событии, userId в событии есть', () => {
+    const ar = restore({ request: PENDING });
+
+    expectOk(ar.decline(undefined, T1));
+
+    expect(ar.snapshot().request).not.toHaveProperty('note');
+    const [event] = ar.pullEvents();
+    expect(event?.payload).toStrictEqual({
+      participantId: PARTICIPANT,
+      userId: USER,
+    });
   });
 
   it.each([
@@ -329,7 +393,10 @@ describe('GroupParticipantAr.decline', () => {
       const before = stored(request === undefined ? {} : { request });
       const ar = GroupParticipantAr.restore(before);
 
-      expectErr(ar.decline(T1), 'GROUP_PARTICIPANT_REQUEST_NOT_PENDING');
+      expectErr(
+        ar.decline(undefined, T1),
+        'GROUP_PARTICIPANT_REQUEST_NOT_PENDING',
+      );
 
       expect(ar.snapshot()).toStrictEqual(before);
       expect(ar.pullEvents()).toEqual([]);

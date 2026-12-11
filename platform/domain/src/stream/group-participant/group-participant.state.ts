@@ -7,10 +7,33 @@ export const GroupJoinRequestStatus = F.picklist(
   'статуса заявки на вход в группу',
 );
 
+/** Предел длины слова организатора — после обрезки краёв. */
+const ORGANIZER_NOTE_MAX_LENGTH = 500;
+
+/**
+ * Слово организатора человеку: края обрезаются, пустое после обрезки — «слова
+ * нет» (`undefined`), не ошибка. Смысл и описание стоят до преобразования:
+ * JSON Schema обрывается на первом `transform`. Общее для отказа в заявке и
+ * исключения из группы.
+ */
+export const OrganizerNoteVo = v.pipe(
+  F.meaning(v.string(), {
+    label: 'Слово организатора',
+    hint: 'Его увидит человек',
+  }),
+  v.description('Необязательное слово организатора — для человека'),
+  v.transform((value) => value.trim() || undefined),
+  v.check(
+    (value) => value === undefined || value.length <= ORGANIZER_NOTE_MAX_LENGTH,
+    `Слово организатора — не длиннее ${ORGANIZER_NOTE_MAX_LENGTH} символов`,
+  ),
+);
+
 /**
  * Заявка на вход в группу студентов школы: ждёт решения, одобрена (сама по
  * основанию или организатором) либо отклонена. `by` — чьё решение одобрило
- * заявку; у ждущей и отклонённой его нет.
+ * заявку; у ждущей и отклонённой его нет. `note` — слово организатора при
+ * отказе, если он его написал.
  */
 export const GroupJoinRequestVo = v.pipe(
   v.object({
@@ -20,6 +43,9 @@ export const GroupJoinRequestVo = v.pipe(
     ),
     requestedAt: F.timestamp('подачи заявки'),
     decidedAt: v.optional(F.timestamp('решения по заявке')),
+    note: v.optional(
+      F.string('Слово организатора при отказе — его увидит подавший'),
+    ),
   }),
   v.description('Заявка на вход в группу студентов школы'),
 );

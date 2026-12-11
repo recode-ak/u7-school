@@ -217,3 +217,26 @@
 ## 14. Сдача
 
 *Пишут исполнители (`implementation.md`, «Сдача»).*
+
+### Домен
+
+**Сделано.**
+
+- Тесты (случаи 1–8): `platform/domain/src/stream/group-participant/group-participant.ar.test.ts` (1–5), `backend/stream/src/group-participant/uc/decline-join-request.uc.test.ts` (6, 7), `approve-join-request.uc.test.ts` (8); правка ожидания payload в `er/close-join-request-tasks.er.test.ts` (событие `joinDeclined` теперь требует `userId`).
+- Код: `group-participant.state.ts` (`OrganizerNoteVo`, `request.note`), `group-participant.events.ts` (`userId`/`note`), `group-participant.ar.ts` (`decline(note, at)`, `approve` + `userId`), `uc/decline-join-request.uc.ts` (Def), `contract.ts` (экспорт `OrganizerNoteVo`), `backend/stream/.../decline-join-request.uc.ts`.
+- Ритм: красных до кода — 9 (случаи 1, 2, 3, 6 ×3, 7 ×1 и правка ожидания approve-UC); после кода — 942 зелёных в `platform/domain/src/stream` и `backend/stream/src/group-participant`, `tsc` обоих пакетов и `biome` чисты.
+
+**Отступления.**
+
+- `OrganizerNoteVo`: пустое после обрезки — через `transform(trim || undefined)`, предел 500 — `v.check` по результату (а не `maxLength` до `transform`): `maxLength` на `undefined` не применим. Поведение — по брифу.
+- Случай 6 проверяет вход UC через `v.safeParse(DeclineJoinRequestUcDef.input, …)` (как у `declineEnrollmentRequest`): `handle` берёт уже разобранный вход. Для «   » и обрезки результат разбора передаётся в `handle`.
+- Случай 4 закреплён отдельным тестом на ключи payload (`userId` отсутствует), плюс прежний тест на `approved('basis')`.
+- Аксессор `joinRequest()` (плоская форма для экрана) `note` не отдаёт — в брифе не заказано. UI-комнате: слово для экрана читать из события, а не из этого аксессора; если понадобится на экране — возврат tech-lead'у.
+
+**Крайние случаи.** Покрыты: со словом / без / из пробелов, 500/501, `userId` у `basis` и у `organizer`, перезапись заявки после отказа со словом. Не покрыто сознательно: чтение старых записей без `note` (по брифу).
+
+**Лишние тесты.** Нет; тест «ровно 500 / 501» дублирует по смыслу `declineEnrollmentRequest`, но проверяет собственную схему `OrganizerNoteVo`.
+
+**Сомнения ревьюеру.** Порядок в `OrganizerNoteVo` (описание до `transform`) сверить с JSON Schema для UI — `F.meaning` и `description` стоят до `transform`, как в образце.
+
+**Хвосты.** Нет; бриф и скилы достаточны. За пределами комнаты уже сломано/потребует правок: UI-код, читающий события `joinDeclined`/`joinApproved` (ER закрытия задач — зелёный).

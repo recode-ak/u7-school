@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import {
+  DeclineJoinRequestUcDef,
+  StreamModuleDef,
+} from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
+import * as v from 'valibot';
 import type { StreamUser } from '../../stream.module';
 import {
   approvedBy,
@@ -18,10 +22,11 @@ import {
 } from '../group-participant-uc.fixture';
 import { DeclineJoinRequestUc } from './decline-join-request.uc';
 
-// Организатор отклоняет заявку: человеку бот не пишет — события
-// `joinDeclined` ждёт только реакция `decline`. Права и переход — тесты
+// Организатор отклоняет заявку, возможно со словом: событие `joinDeclined`
+// ждут реакция `decline` и уведомление подавшему. Права и переход — тесты
 // Policy и `GroupParticipantAr.decline`; здесь — вызов Policy, загрузка по
-// `participantId`, отказы, запись в UoW.
+// `participantId`, разбор слова на входе (обрезка, предел), отказы, запись
+// в UoW.
 
 let env: ReturnType<typeof makeEnv>;
 
@@ -57,8 +62,60 @@ describe('DeclineJoinRequestUc', () => {
       version: 1,
     });
     expect(eventsOf(env)).toEqual([
-      ['stream.group-participant.joinDeclined', { participantId: PARTICIPANT }],
+      [
+        'stream.group-participant.joinDeclined',
+        { participantId: PARTICIPANT, userId: USER },
+      ],
     ]);
+  });
+
+  // Вход UC разбирает схема `DeclineJoinRequestUcDef.input` (транспорт
+  // отдаёт в `handle` уже разобранное): слово проходит через неё.
+  const parsed = (note: string) =>
+    v.safeParse(DeclineJoinRequestUcDef.input, {
+      participantId: PARTICIPANT,
+      note,
+    });
+  const askWith = async (note: string) => {
+    const input = parsed(note);
+    expect(input.success).toBe(true);
+    return new DeclineJoinRequestUc(env.deps, StreamModuleDef).handle(
+      input.output as Parameters<DeclineJoinRequestUc['handle']>[0],
+      organizer,
+      REQ,
+    );
+  };
+
+  it('слово с пробелами по краям записано обрезанным — в заявке и в событии', async () => {
+    expectOk(await askWith('  Набор в январе  '));
+
+    expect(env.participants.saved[0]).toMatchObject({
+      request: { status: 'declined', note: 'Набор в январе' },
+    });
+    expect(eventsOf(env)).toEqual([
+      [
+        'stream.group-participant.joinDeclined',
+        { participantId: PARTICIPANT, userId: USER, note: 'Набор в январе' },
+      ],
+    ]);
+  });
+
+  it('слово из одних пробелов — как без слова: поля note нет', async () => {
+    expectOk(await askWith('   '));
+
+    expect(env.participants.saved[0]?.request).not.toHaveProperty('note');
+    expect(eventsOf(env)).toEqual([
+      [
+        'stream.group-participant.joinDeclined',
+        { participantId: PARTICIPANT, userId: USER },
+      ],
+    ]);
+  });
+
+  it('слово ровно в 500 знаков принимается, 501 — отказ входа', () => {
+    expect(parsed('я'.repeat(500)).success).toBe(true);
+    expect(parsed('я'.repeat(501)).success).toBe(false);
+    expect(env.participants.saved).toEqual([]);
   });
 
   it('участника с таким id нет — GROUP_PARTICIPANT_NOT_FOUND { participantId }, ничего не записано', async () => {

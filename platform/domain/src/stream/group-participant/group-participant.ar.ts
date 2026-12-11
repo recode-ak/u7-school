@@ -232,14 +232,21 @@ export class GroupParticipantAr extends Aggregate<
         GroupParticipantEvents.joinApproved.make({
           participantId: this.uuid,
           by: 'organizer',
+          userId: this.state.userId,
         }),
       );
       return ok();
     });
   }
 
-  /** Организатор отклонил ждущую заявку; иначе заявка уже решена. */
-  decline(at: Timestamp): Result<void, RequestReject> {
+  /**
+   * Организатор отклонил ждущую заявку, возможно со словом для человека;
+   * иначе заявка уже решена. Слово пишется, только если оно есть.
+   */
+  decline(
+    note: string | undefined,
+    at: Timestamp,
+  ): Result<void, RequestReject> {
     const request = this.state.request;
     if (request?.status !== 'pending') return REQUEST_NOT_PENDING.err();
     return this.change(at, (draft, emit) => {
@@ -247,9 +254,14 @@ export class GroupParticipantAr extends Aggregate<
         status: 'declined',
         requestedAt: request.requestedAt,
         decidedAt: at,
+        ...(note ? { note } : {}),
       };
       emit(
-        GroupParticipantEvents.joinDeclined.make({ participantId: this.uuid }),
+        GroupParticipantEvents.joinDeclined.make({
+          participantId: this.uuid,
+          userId: this.state.userId,
+          ...(note ? { note } : {}),
+        }),
       );
       return ok();
     });

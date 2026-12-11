@@ -24,17 +24,25 @@ export const GroupParticipantEvents = EventDef.define(
     joinApproved: {
       label: 'Заявка на вход одобрена',
       description:
-        'Заявка одобрена: сама по основанию (`basis`) или решением организатора (`organizer`).',
+        'Заявка одобрена: сама по основанию (`basis`) или решением организатора (`organizer`); подавшему бот пишет только о решении организатора.',
       payload: v.object({
         participantId: F.uuid('участника группы'),
         by: F.picklist(['basis', 'organizer'], 'основания одобрения заявки'),
+        userId: v.optional(
+          F.uuid(
+            'кому сообщить о решении организатора; при одобрении по основанию (`basis`) поля нет',
+          ),
+        ),
       }),
     },
     joinDeclined: {
       label: 'Заявка на вход отклонена',
-      description: 'Организатор школы отклонил заявку на вход в группу.',
+      description:
+        'Организатор школы отклонил заявку на вход в группу; подавшему бот пишет об отказе.',
       payload: v.object({
         participantId: F.uuid('участника группы'),
+        userId: F.uuid('подавшего заявку'),
+        note: v.optional(F.string('Слово организатора, как он его ввёл')),
       }),
     },
     outsiderJoined: {
