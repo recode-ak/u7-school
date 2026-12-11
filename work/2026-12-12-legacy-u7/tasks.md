@@ -1,6 +1,6 @@
 # Задачи: «Уборка старого процесса в u7»
 
-Состояние работы — отметки. Процесс — `docs/product/processes/refactoring.md` (поведение продукта сохраняется); карта — [work/maps/legacy-process.md](../maps/legacy-process.md). Входы: опись [legacy-inventory.md](../maps/legacy-inventory.md), фасилитация Т1 § 4 (`work/2026-12-11-tasks-organizer/facilitation.md`), задания [2026-12-11-legacy-process-removal.md](../2026-12-11-legacy-process-removal.md) пп. 2–3.
+Состояние работы — отметки. Процесс — `docs/product/processes/refactoring.md` (поведение продукта сохраняется); карта — [work/maps/legacy-process.md](../maps/legacy-process.md). Входы: опись [legacy-inventory.md](../maps/legacy-inventory.md), фасилитация Т1 — [inputs-t1.md](./inputs-t1.md), задания [2026-12-11-legacy-process-removal.md](../2026-12-11-legacy-process-removal.md) пп. 2–3.
 
 ## Моделирование — `spec.md`
 
