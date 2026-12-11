@@ -12,7 +12,7 @@
 
 ## Связи
 
-- → Зависит от: [Курсы](../course/index.md), [Пользователи](../user/index.md)
+- → Зависит от: [Курсы](../course/index.md), [Задачи](../task/index.md), [Пользователи](../user/index.md)
 - ← Зависит от: [Взаимные проверки](../peer-review/index.md), [Желания](../wish/index.md)
 
 ## Состав
@@ -21,7 +21,7 @@
 |---|---|
 | Агрегат | 7 |
 | UC | 64 |
-| Реакция на событие | 2 |
+| Реакция на событие | 4 |
 | Задание | 6 |
 | Доменное правило | 12 |
 | [Событие](events.md) | 30 |
@@ -112,8 +112,10 @@
 
 | Узел | Описание | Свойства | Связи | Код |
 |---|---|---|---|---|
+| <a id="closeJoinRequestTasks"></a>Закрыть задачи по заявке в группу `open-school/stream/closeJoinRequestTasks` | Когда заявка в группу студентов одобрена или отклонена, задачи по ней закрываются у всех организаторов с исходом «решено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Заявка на вход одобрена](events.md#group-participant/joinApproved), [Заявка на вход отклонена](events.md#group-participant/joinDeclined) | `platform/domain/src/stream/group-participant/er/close-join-request-tasks.er.ts`, `backend/stream/src/group-participant/er/close-join-request-tasks.er.ts` |
 | <a id="createStreamTopic"></a>Создать тему потока `open-school/stream/createStreamTopic` | Когда поток создан, в группе студентов появляется тема с названием потока и приветствием; сбой порта оставляет поток без темы, повтор события тему не создаёт. |  | → Публикует: [Тема потока создана](events.md#stream/topicAttached)<br>→ Подписана на: [Поток создан](events.md#stream/created)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/er/create-stream-topic.er.ts`, `backend/stream/src/stream/er/create-stream-topic.er.ts` |
 | <a id="markStreamTopicFinished"></a>Отметить тему потока завершённой `open-school/stream/markStreamTopicFinished` | Когда поток завершён, его тема получает метку «🏁 » в начале названия; тему из чужой группы бот не переименовывает, а привязка к ней снимается. |  | → Подписана на: [Поток завершён](events.md#stream/completed)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/er/mark-stream-topic-finished.er.ts`, `backend/stream/src/stream/er/mark-stream-topic-finished.er.ts` |
+| <a id="openJoinRequestTasks"></a>Открыть задачи по заявке в группу `open-school/stream/openJoinRequestTasks` | Когда человек подал заявку в группу студентов без основания, каждому организатору школы открывается задача «заявка ждёт решения». |  | → Вызывает UC: [Открыть задачи](../task/openTasks.md)<br>→ Подписана на: [Заявка на вход в группу студентов](events.md#group-participant/joinRequested) | `platform/domain/src/stream/group-participant/er/open-join-request-tasks.er.ts`, `backend/stream/src/group-participant/er/open-join-request-tasks.er.ts` |
 
 ## Задание
 

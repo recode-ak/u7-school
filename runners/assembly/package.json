@@ -21,6 +21,7 @@
     "@u7-scl/be-peer-review": "workspace:*",
     "@u7-scl/be-questionnaire": "workspace:*",
     "@u7-scl/be-stream": "workspace:*",
+    "@u7-scl/be-task": "workspace:*",
     "@u7-scl/be-user": "workspace:*",
     "@u7-scl/be-wish": "workspace:*",
     "@u7-scl/domain": "workspace:*",

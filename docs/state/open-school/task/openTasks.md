@@ -1,0 +1,33 @@
+<!-- dmg-core docs gen — не править -->
+
+# Открыть задачи
+
+Вид: UC (`useCase`) · id: `open-school/task/openTasks`
+
+Открывает дело вида и ключа каждому исполнителю: новая задача тому, у кого её нет, обновлённые идентификаторы — тому, у кого она уже открыта.
+
+Код: `platform/domain/src/task/task/uc/open-tasks.uc.ts`, `backend/task/src/task/uc/open-tasks.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Задача](task.md)
+- ← Вызывает UC: [Открыть задачи по заявке в группу](../stream/index.md#openJoinRequestTasks)
+
+## Свойства
+
+- `type`: command
+- `callers`: system
+- `policy`: без ограничений
+
+### `input`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `kind` | string | да | Вид задачи: модуль-владелец и имя дела |
+| `key` | string | да | Ключ дела у владельца |
+| `refs` | object | да | Идентификаторы владельца дела |
+| `executorIds` | string (uuid)[] | да | Исполнители дела |
+
+### `output`
+
+_Полей нет._

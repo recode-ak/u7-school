@@ -1,8 +1,11 @@
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
+import { TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+import { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
 import { GroupParticipantArDef } from './group-participant/group-participant.ar';
 import { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
@@ -90,7 +93,7 @@ export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
   description: 'Потоки обучения по модулям курсов и участие студентов в них.',
-  dependsOn: [UserModuleDef, CourseModuleDef],
+  dependsOn: [UserModuleDef, CourseModuleDef, TaskModuleDef],
   aggregates: [
     StreamArDef,
     StudentArDef,
@@ -166,7 +169,12 @@ export const StreamModuleDef = ModuleDef.define({
     ListSchoolOrganizersUcDef,
     GetNextStreamNumberUcDef,
   ],
-  reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
+  reactions: [
+    CreateStreamTopicErDef,
+    MarkStreamTopicFinishedErDef,
+    OpenJoinRequestTasksErDef,
+    CloseJoinRequestTasksErDef,
+  ],
   jobs: [
     AnnounceTopicRemovalsJobDef,
     CheckStudentGroupJobDef,

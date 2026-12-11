@@ -562,3 +562,51 @@ bun run gen story tasks view-my-tasks my-tasks --write
 - **security-auditor:** согласен — новые входы (`listMyTasks`, `params.page`, `decided`, `alreadyDecided`, действия карточки) разобраны в разделе 10. Команды задач — только `system`. Строка итога сверяется чтением с правами смотрящего. Находок нет.
 
 Возражений нет. Бриф достаточен, чтобы обе комнаты работали без spec.
+
+## Сдача — комната 1
+
+*Комната 1 (домен, прикладной слой, сборка): эстафета test-designer → developer, ритм «по одному» группами родственных случаев (Ar, DCS, DQS, репозиторий, UC, ER, сборка, раскладка). Режим — новое поведение.*
+
+**Что сделано.**
+
+- Модуль `task`: `TaskArDef`/`TaskAr` (`open`, `refresh`, `close`, `isOpen`, `isFor`, `isOpenedBefore`, `executorId`, `view`), `TaskOpeningDcs`, `MyTasksDqs`, UC `openTasks`, `closeTasks`, `listMyTasks`; контракт `@u7-scl/domain/task/contract` (`TaskModuleDef`, три Def UC, `MyTasksPage` — тип выхода `listMyTasks`, `TaskOutcome`). `TaskModuleDef` — в `OpenSchoolAppDef`.
+- Пакет `@u7-scl/be-task`: порт `TaskRepo`, фейк, `TaskJsonRepo`, три UC, `createTaskModule`, smoke модуля.
+- Потоки: `stream-tasks.const.ts` (`STREAM_TASK_KINDS`, `StreamTaskRefs`) в контракте; ER `openJoinRequestTasks`, `closeJoinRequestTasks` (Def и реализация), `StreamModuleDef.dependsOn` += `TaskModuleDef`.
+- Сборка: фабрика и репозиторий в `U7App`, `DATA_FILES.task = 'task/tasks.json'`, `DATA_MODULES` += `TaskModuleDef`; снимок `docs/state` обновлён (`docs:gen`).
+- Точка передачи А — в коммите комнаты 1.
+
+**Случаи.** D-1…D-18 закреплены: Ar — `task.ar.test.ts` (5), DCS — `task-opening.dcs.test.ts` (4), DQS — `my-tasks.dqs.test.ts` (3), репозиторий — `infra/task.json-repo.test.ts` (`RepoContract`, выборки на JSON и фейке), UC — по файлу на UC (1 + 2 + 1), smoke — `task.module.test.ts`, ER — `open-join-request-tasks.er.test.ts` (3), `close-join-request-tasks.er.test.ts` (3), сборка — `u7-app.test.ts`, describe «заявка в группу открывает и закрывает задачи организаторов», раскладка — `data-layout.test.ts` без правки (покраснел от `DATA_MODULES`, позеленел от `DATA_FILES.task`). Красные до кода — все, кроме smoke модуля (см. отступления).
+
+**Отступления от брифа — с причиной.**
+
+1. **`visible: true` у `listMyTasks` не поставлен.** С ним `arch:check` красный по UI-11 (UC для человека без экрана), а экран — комната 2. Правило проекта `process/agents.md`: «`visible: true` у UC ставится в фазе экрана-потребителя (UI-11)». **Комната 2 ставит `visible: true` вместе с экраном `myTasks`** — в Def оставлен комментарий.
+2. **Жизненный цикл в `TaskArDef`.** Бриф: ошибок нет. Платформа: поле `status` требует `statuses` и `transitions`, статус меняет только `transition`, а переход из `open` требует отказа для `closed` ошибкой своей группы (MAN-12). Сделано без ошибок: `close: { from: ['open', 'closed'], to: 'closed', rejects: {} }`, метод `close` у закрытой возвращает `ok` до перехода (Р-3). В снимке переход читается «из open и closed».
+3. **`refresh(refs, at)`** — с моментом: `change` двигает `updatedAt`, часов в домене нет (DOM-14).
+4. **`static open` → `Result<TaskAr, never>`** (DOM-02, как `create` в образце). Имя `open`, а не `create*` (DOM-19) — как в брифе; прецедент в проекте — `StudentAr.enroll`, `request`.
+5. **`findById` в порте `TaskRepo`** сверх брифа — его требует `RepoContract`.
+6. **Smoke модуля написан после кода UC** — фабрику модуля создал генератор, проводка уже работала; красного не было.
+7. Имена методов, которых нет в брифе: `TaskOpeningDcs.apply(request, newId, at)`, `MyTasksDqs.page(requested)`; типы — `task-opening.types.ts` (`TaskOpeningRequest`, `TaskOpening`), `my-tasks.types.ts` (`MyTasksSlice`), вид выхода — `TaskView` в `task.state.ts`.
+
+**Все ли крайние случаи.** Да по брифу: обычный путь, повтор (`close` закрытой, `refresh` закрытой, повтор исполнителя, повтор события), пусто (исполнителей нет, открытых нет, задач нет), край страницы, чужой исполнитель, отказ фасада задач. Не закреплена регулярка формы `kind` в схеме state — в «Случаях» её нет; сломанная регулярка пропустит вид неверной формы, кандидат в тест схемы.
+
+**Нет ли лишних тестов.** Нет: ветки — в DCS и DQS, UC и ER проверяют проводку одним сценарием и отказ; сборка — одна цепочка «заявка → две задачи → решение → задачи нет». В `closeTasks` строка «чужое дело не тронуто» пересекается с выборкой `findOpenByKey` (D-10), но ловит другое — что UC передаёт в выборку вид и ключ из входа.
+
+**Сомнения для ревьюера.**
+
+- Идемпотентность ER открытия проверена на стабе фасада: «состояние» — множество входов `openTasks`. Тест ловит недетерминированный вход (время, id события), но не повторную запись — её держит DCS (`refresh` вместо новой задачи).
+- Переход `close` из `closed` в Def (п. 2): допустимо ли так обходить требование отказа, или платформе нужен переход без отказа — вопрос `dmg-core`, не наш.
+- Подсказка гейта «затронут формат хранения — вызови `dmg-data-keeper`»: файл новый, существующих записей нет; вердикт data-keeper — раздел 9 брифа, отдельно не звали.
+
+**Гейт.** `bun run scripts/agent-gate.ts` → полный `check` (затронут `bun.lock`). Красный только `docs:check`: DOC-06 в `roadmap/discussion.md:7` — «Последний выданный ID» DISC-OS-37 меньше записи DISC-OS-41. Файл комната не трогала, правка из коммита `ec1f472d1`; не правлено. Остальные шаги полного `check` прогнаны по одному — зелёные: `docs:links`, `docs:gen --check`, `lint`, `tslint`, `arch:check`, `gen:e2e`, `bun test` (5384 pass).
+
+**Хвосты.**
+
+- `gen module` пишет в `backend/task/package.json` `dmg-core: ^0.19.1` из npm — `bun install` падает с 404 (ловушка K-20261028-cint); исправлено по образцу `backend/wish`.
+- Свежая рабочая копия: без `bun run graph` красный `docs:links`, без `bun run seed:fixtures` — `DataDirAudit` (ловушка K-20261208-ccrd). Подготовка worktree к гейту не описана в `implementation.md`.
+- Бриф обещал `TaskArDef` без ошибок и без жизненного цикла при поле `status`: правило платформы «статус — только через `transition`, отказ на каждый статус вне `from`» брифу не попалось — стоит строкой в гайде агрегата «агрегат со статусом без отказов».
+- Бриф ставил `visible: true` в комнату домена, а правило проекта — в фазу экрана: tech-lead'у брифа стоит сверяться с `process/agents.md`.
+
+**Вердикты.**
+
+- **test-designer (домен и прикладной слой):** согласен — D-1…D-18 закреплены на уровнях брифа, красные до кода (кроме smoke, отступление 6), повторов между уровнями нет; замечание — регулярка `kind` без теста → tech-lead.
+- **developer (домен, прикладной слой, сборка):** согласен — контракт и точка передачи А по брифу, образцы `todo`, `stream-numerator`, `wish`; отступления 1–7 с причинами; `visible: true` у `listMyTasks` — за комнатой 2.

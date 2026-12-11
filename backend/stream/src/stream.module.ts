@@ -5,6 +5,8 @@ import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
 import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CloseJoinRequestTasksEr } from './group-participant/er/close-join-request-tasks.er';
+import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
 import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
 import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
@@ -132,9 +134,9 @@ export type StreamDeps = ModuleDeps & {
 };
 
 /**
- * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и Jobs —
- * бездействующие студенты, занятия, удаление тем по сроку, проверка группы
- * и пересмотр выпускников.
+ * Карта «Def → класс» модуля stream (API-05): реакции — тема потока и
+ * задачи организаторов по заявке в группу; Jobs — бездействующие студенты,
+ * занятия, удаление тем по сроку, проверка группы и пересмотр выпускников.
  */
 export const streamMap = {
   useCases: {
@@ -206,6 +208,8 @@ export const streamMap = {
   reactions: {
     createStreamTopic: CreateStreamTopicEr,
     markStreamTopicFinished: MarkStreamTopicFinishedEr,
+    openJoinRequestTasks: OpenJoinRequestTasksEr,
+    closeJoinRequestTasks: CloseJoinRequestTasksEr,
   },
   jobs: {
     checkStudentGroup: CheckStudentGroupJob,

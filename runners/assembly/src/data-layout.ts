@@ -3,6 +3,7 @@ import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
 
@@ -15,6 +16,7 @@ export const DATA_MODULES = [
   QuestionnaireModuleDef,
   StreamModuleDef,
   DossierModuleDef,
+  TaskModuleDef,
 ] as const;
 
 /**
@@ -39,6 +41,7 @@ export const DATA_FILES = {
   'group-review': 'streams/group-reviews.json',
   'group-setup': 'streams/group-setups.json',
   'stream-numerator': 'streams/stream-numerators.json',
+  task: 'task/tasks.json',
 } as const satisfies Readonly<Record<string, string>>;
 
 /** История прогонов заданий (`JobRunJsonRepo`) — не агрегат. */

@@ -20,9 +20,12 @@ import {
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import {
+  ApproveJoinRequestUcDef,
   CreateStreamUcDef,
+  RequestGroupJoinUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
 import {
   ListUsersUcDef,
   UserModuleDef,
@@ -469,6 +472,72 @@ async function waitStreamReaction(
   }
   return undefined;
 }
+
+describe('U7App: заявка в группу открывает и закрывает задачи организаторов', () => {
+  // Связь stream → task: события участника группы доходят до ER потоков, те
+  // зовут фасад задач. Двое организаторов из порта школы.
+  const ORGANIZER_A = '81818181-8181-4818-8818-818181818181';
+  const ORGANIZER_B = '82828282-8282-4828-8828-828282828282';
+  const APPLICANT = '83838383-8383-4838-8838-838383838383';
+  let tmp: TempDir;
+  let dir: string;
+  let bundle: U7App;
+
+  const organizer = (uuid: string) =>
+    new UserCaller(userSubject({ uuid, roles: ['GUEST'] }, ['ORGANIZER']));
+
+  const myTasks = async (uuid: string) => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      organizer(uuid),
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  beforeAll(() => {
+    tmp = TempDir.create('u7-app-tasks-');
+    dir = tmp.path;
+    bundle = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { organizers: [ORGANIZER_A, ORGANIZER_B] },
+    });
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('заявка → задача у обоих; А принял → у Б задач нет', async () => {
+    const requested = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      RequestGroupJoinUcDef.command({ userId: APPLICANT }),
+      new SystemCaller({ kind: 'useCase', module: 'bot', name: 'chatJoin' }),
+      testTrace(),
+    );
+    expect(requested.ok).toBe(true);
+    expect(await waitStreamReaction(dir, 'openJoinRequestTasks')).toBeDefined();
+
+    const a = await myTasks(ORGANIZER_A);
+    expect([a.total, (await myTasks(ORGANIZER_B)).total]).toEqual([1, 1]);
+
+    const participantId = a.task?.refs.participantId ?? '';
+    const approved = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      ApproveJoinRequestUcDef.command({ participantId }),
+      organizer(ORGANIZER_A),
+      testTrace(),
+    );
+    expect(approved.ok).toBe(true);
+    expect(
+      await waitStreamReaction(dir, 'closeJoinRequestTasks'),
+    ).toBeDefined();
+
+    expect((await myTasks(ORGANIZER_B)).total).toBe(0);
+  });
+});
 
 describe('U7App: тема потока — слот порта тем', () => {
   let tmp: TempDir;

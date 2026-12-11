@@ -79,6 +79,15 @@
         "valibot": "^1.0.0",
       },
     },
+    "backend/task": {
+      "name": "@u7-scl/be-task",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
+        "valibot": "^1.0.0",
+      },
+    },
     "backend/user": {
       "name": "@u7-scl/be-user",
       "version": "0.1.0",
@@ -334,6 +343,7 @@
         "@u7-scl/be-peer-review": "workspace:*",
         "@u7-scl/be-questionnaire": "workspace:*",
         "@u7-scl/be-stream": "workspace:*",
+        "@u7-scl/be-task": "workspace:*",
         "@u7-scl/be-user": "workspace:*",
         "@u7-scl/be-wish": "workspace:*",
         "@u7-scl/domain": "workspace:*",
@@ -468,6 +478,8 @@
     "@u7-scl/be-questionnaire": ["@u7-scl/be-questionnaire@workspace:backend/questionnaire"],
 
     "@u7-scl/be-stream": ["@u7-scl/be-stream@workspace:backend/stream"],
+
+    "@u7-scl/be-task": ["@u7-scl/be-task@workspace:backend/task"],
 
     "@u7-scl/be-user": ["@u7-scl/be-user@workspace:backend/user"],
 

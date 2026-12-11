@@ -12,6 +12,8 @@ export {
   ENROLLMENT_LOCK_MS,
 } from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+export { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+export { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
 export { GroupParticipantErrors } from './group-participant/group-participant.errors';
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
@@ -93,6 +95,11 @@ export type {
   StreamProgressRow,
   StreamProgressSummary,
 } from './stream-progress.types';
+/**
+ * Кто: UI «Мои задачи» (карточка вида), реакции задач потоков.
+ * Зачем: вид задачи потоков и форма её `refs` — UI разбирает по ним задачу.
+ */
+export { STREAM_TASK_KINDS, StreamTaskRefs } from './stream-tasks.const';
 export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 export { SessionSweepJobDef } from './student/job/session-sweep.job';
 export type { StudentView } from './student/student.ar';
