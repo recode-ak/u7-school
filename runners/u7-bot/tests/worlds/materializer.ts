@@ -164,6 +164,15 @@ async function writeWorldFiles(
     'utf-8',
   );
 
+  // Участников группы нет в большинстве миров — файл пишется, только если они есть
+  if (state.groupParticipants.length > 0) {
+    await writeFile(
+      path.join(targetDir, 'streams', 'group-participants.json'),
+      JSON.stringify(state.groupParticipants, null, 2),
+      'utf-8',
+    );
+  }
+
   await writeFile(
     paths.courses.courses,
     JSON.stringify(state.courses, null, 2),

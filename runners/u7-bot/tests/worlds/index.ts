@@ -2,6 +2,7 @@ export { buildWorldState } from './builder';
 export {
   campaign,
   course,
+  groupParticipant,
   person,
   review,
   stream,
@@ -38,6 +39,7 @@ export {
   type WorldMaterializationResult,
 } from './materializer';
 export { MINIMAL_WORLD } from './minimal';
+export { ORGANIZER_TASKS_WORLD } from './organizer-tasks';
 export {
   getWorld,
   listWorldNames,

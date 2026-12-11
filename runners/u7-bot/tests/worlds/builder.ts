@@ -1,13 +1,18 @@
-import { U7_SCHOOL_ID } from '@u7-scl/assembly';
+import { GroupParticipantId, U7_SCHOOL_ID } from '@u7-scl/assembly';
 import type { ProjectEntity } from '@u7-scl/domain/course/testing';
 import { Status } from '@u7-scl/domain/course/testing';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
-import type { StreamState, StudentState } from '@u7-scl/domain/stream/testing';
+import type {
+  GroupParticipantState,
+  StreamState,
+  StudentState,
+} from '@u7-scl/domain/stream/testing';
 import type { UserRole } from '@u7-scl/domain/user/testing';
 import { assertWorldInvariants } from './invariants';
 import { resolveRelativeTime } from './relative-time';
 import type {
   CampaignDef,
+  GroupParticipantDef,
   PersonDef,
   ReviewDef,
   StreamDef,
@@ -369,6 +374,53 @@ export function buildWorldState(
     },
   );
 
+  // 4.1. Участники группы студентов
+  const groupParticipants: GroupParticipantState[] = (
+    def.groupParticipants ?? []
+  ).map((g: GroupParticipantDef) => {
+    const userId =
+      userUuidByKey.get(g.personKey) ??
+      deterministicUuid(`person:${g.personKey}`);
+    const at = (relative: string) => resolveRelativeTime(relative, anchorDate);
+    const { request, outsider } = g;
+    const requestedAt = request ? at(request.requestedAt) : undefined;
+    const since = outsider ? at(outsider.since) : undefined;
+    const createdAt = Math.min(
+      requestedAt ?? anchorDate.getTime(),
+      since ?? anchorDate.getTime(),
+    );
+    return {
+      uuid: g.uuid ?? GroupParticipantId.of(U7_SCHOOL_ID, userId),
+      userId,
+      ...(request
+        ? {
+            request: {
+              status: request.status,
+              ...(request.by ? { by: request.by } : {}),
+              requestedAt: at(request.requestedAt),
+              ...(request.decidedAt
+                ? { decidedAt: at(request.decidedAt) }
+                : {}),
+            },
+          }
+        : {}),
+      ...(outsider
+        ? {
+            outsider: {
+              since: at(outsider.since),
+              ...(outsider.excludedAt
+                ? { excludedAt: at(outsider.excludedAt) }
+                : {}),
+              ...(outsider.keptAt ? { keptAt: at(outsider.keptAt) } : {}),
+            },
+          }
+        : {}),
+      createdAt,
+      updatedAt: createdAt,
+      version: 0,
+    };
+  });
+
   // 5. Сборка кампаний peer-review (CampaignDef -> WorldCampaign)
   const campaigns: WorldCampaign[] = (def.campaigns ?? []).map(
     (c: CampaignDef) => {
@@ -461,6 +513,7 @@ export function buildWorldState(
     users,
     streams,
     students,
+    groupParticipants,
     courses,
     modules,
     lessons,

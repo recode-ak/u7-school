@@ -491,7 +491,15 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Участник вошёл сегодня',
       description: 'Участник вошёл сегодня: «В группе с сегодня.»',
       params: {},
-      data: { total: 3, page: 1, card: { ...ASKAR_CARD, waitingDays: 0 } },
+      data: {
+        total: 3,
+        page: 1,
+        card: {
+          ...ASKAR_CARD,
+          since: Date.UTC(2026, 11, 11, 9, 35),
+          waitingDays: 0,
+        },
+      },
     },
     outsiderNoMoment: {
       label: 'Участник не прочитан',

@@ -18,6 +18,15 @@ function ensureDefaults(): void {
   }
 
   try {
+    const { ORGANIZER_TASKS_WORLD } = require('./organizer-tasks');
+    if (!WORLDS.has('organizer-tasks')) {
+      WORLDS.set('organizer-tasks', ORGANIZER_TASKS_WORLD);
+    }
+  } catch {
+    // В процессе инициализации
+  }
+
+  try {
     const { MINIMAL_WORLD } = require('./minimal');
     if (!WORLDS.has('minimal')) {
       WORLDS.set('minimal', MINIMAL_WORLD);

@@ -10,7 +10,11 @@ import type {
 } from '@u7-scl/domain/peer-review/contract';
 import type { QuestionnaireView } from '@u7-scl/domain/questionnaire/contract';
 import type { StreamStatus } from '@u7-scl/domain/stream/contract';
-import type { StreamState, StudentState } from '@u7-scl/domain/stream/testing';
+import type {
+  GroupParticipantState,
+  StreamState,
+  StudentState,
+} from '@u7-scl/domain/stream/testing';
 import type { UserRole, UserState } from '@u7-scl/domain/user/testing';
 import type { WishState } from '@u7-scl/domain/wish/testing';
 
@@ -60,6 +64,7 @@ export interface WorldState {
   users: WorldUser[];
   streams: StreamState[];
   students: StudentState[];
+  groupParticipants: GroupParticipantState[];
   courses: WorldCourse[];
   modules: WorldModule[];
   lessons: WorldLesson[];
@@ -197,6 +202,23 @@ export interface StudentDef {
   completedAt?: string;
 }
 
+/**
+ * Декларативное описание участника группы студентов: запись на человека, в
+ * ней заявка на вход и вход без основания (даты — относительное время).
+ */
+export interface GroupParticipantDef {
+  key: string;
+  uuid?: string;
+  personKey: string;
+  request?: {
+    status: 'pending' | 'approved' | 'declined';
+    by?: 'basis' | 'organizer';
+    requestedAt: string;
+    decidedAt?: string;
+  };
+  outsider?: { since: string; excludedAt?: string; keptAt?: string };
+}
+
 /** Декларативное описание кампании отзывов */
 export interface CampaignDef {
   key: string;
@@ -245,6 +267,7 @@ export interface WorldDefinition {
   courses?: CourseDef[];
   streams?: StreamDef[];
   students?: StudentDef[];
+  groupParticipants?: GroupParticipantDef[];
   campaigns?: CampaignDef[];
   reviews?: ReviewDef[];
   wishes?: WishState[];
