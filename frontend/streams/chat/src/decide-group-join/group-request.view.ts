@@ -4,13 +4,14 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { GroupMoment } from '../student-group/group-moment';
 
 const HEAD = '🙋 Заявка в группу студентов';
-const REASON = 'Основания войти нет.';
+const REASON =
+  'Основания войти нет: человек не учится в потоке и не работает в школе. Примешь — войдёт в группу студентов школы; отклонишь — не войдёт, бот ему ничего не напишет.';
 
 /**
- * Заявка в группу студентов в беседе: заголовок, «Кто:» — подавший (если
+ * Заявка в группу студентов в беседе: заголовок, «👤 Кто:» — подавший (если
  * есть) с ником ссылкой (без ника — только имя; связаться — через
- * «Профиль»), момент подачи по зоне школы и либо причина «Основания войти нет.», либо строка
- * итога решённой заявки. Кнопки «Принять», «Отклонить» и «Профиль» — действия
+ * «Профиль»), «📅 Подана:» по зоне школы и либо пояснение — почему заявка ждёт
+ * и что значит решение, — либо строка итога решённой заявки. Кнопки «Принять», «Отклонить» и «Профиль» — действия
  * экрана, вид их не рисует.
  */
 export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
@@ -25,14 +26,14 @@ export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
         ? undefined
         : ContactLinks.of(data.applicant);
     if (data.applicant !== undefined && contact !== undefined) {
-      text.bold('Кто:').text(` ${data.applicant.name}`).line();
+      text.bold('👤 Кто:').text(` ${data.applicant.name}`).line();
       if (contact.hasNick) {
         contact.appendNick(text);
         text.line();
       }
     }
     text
-      .bold('Подана:')
+      .bold('📅 Подана:')
       .text(` ${GroupMoment.format(data.requestedAt, context.timeZone)}`);
     text.paragraph().text(data.decisionLabel ?? REASON);
     return kit.message(text.build(), kit.options);

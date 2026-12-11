@@ -20,6 +20,7 @@ export * from './enrollment-attempt/enrollment-attempt.types';
 export * from './group-admission.dcs';
 export * from './group-bases.dqs';
 export * from './group-exclusions.dqs';
+export * from './group-outsider-status.dqs';
 export * from './group-outsiders.dqs';
 export type {
   GroupOutsider,

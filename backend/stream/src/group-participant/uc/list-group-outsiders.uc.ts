@@ -33,18 +33,9 @@ export class ListGroupOutsidersUc extends UseCaseFromDef<
   }
 
   protected async load() {
-    const outsiders = await this.resolve.participants.findOutsiders();
-    const collector = new GroupFactsCollector(this.resolve);
-    const candidates: GroupOutsiderCandidate[] = [];
-    for (const participant of outsiders) {
-      const userId = participant.personId();
-      const records = await this.resolve.students.findByUser(userId);
-      candidates.push({
-        participant,
-        records,
-        facts: await collector.person(userId, records),
-      });
-    }
+    const candidates = await new GroupFactsCollector(
+      this.resolve,
+    ).outsiderCandidates();
     return ok({ candidates });
   }
 

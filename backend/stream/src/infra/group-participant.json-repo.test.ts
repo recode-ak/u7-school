@@ -19,6 +19,8 @@ const MINUTE = 60_000;
 const U1 = testUuid(1);
 const U2 = testUuid(2);
 const U3 = testUuid(3);
+const U4 = testUuid(4);
+const FOURTH_USER = '44444444-4444-4444-8444-444444444444';
 
 const row = (
   uuid: string,
@@ -58,6 +60,33 @@ new RepoContract<
       ],
       ask: (repo) => repo.findOutsiders(),
       expect: [U1, U2],
+      order: 'any',
+    },
+    {
+      name: 'findPendingRequests',
+      rows: [
+        row(U1, USER, {
+          request: { status: 'pending', requestedAt: T0 + MINUTE },
+        }),
+        row(U2, OTHER_USER, {
+          request: {
+            status: 'approved',
+            by: 'organizer',
+            requestedAt: T0,
+            decidedAt: T0 + MINUTE,
+          },
+        }),
+        row(U3, THIRD_USER, {
+          request: {
+            status: 'declined',
+            requestedAt: T0,
+            decidedAt: T0 + MINUTE,
+          },
+        }),
+        row(U4, FOURTH_USER, { outsider: { since: T0 } }),
+      ],
+      ask: (repo) => repo.findPendingRequests(),
+      expect: [U1],
       order: 'any',
     },
   ],

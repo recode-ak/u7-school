@@ -1,6 +1,7 @@
 import type {
   AlumniCandidate,
   GroupBasisFacts,
+  GroupOutsiderCandidate,
   GroupParticipantAr,
   GroupPersonFacts,
   StudentAr,
@@ -15,6 +16,13 @@ export type GroupFactsDeps = Pick<
   StreamDeps,
   'schoolId' | 'school' | 'streams' | 'students' | 'participants'
 >;
+
+/** Участник группы без основания с его записями студента и фактами оснований. */
+export type OutsiderLoaded = GroupOutsiderCandidate & {
+  readonly participant: GroupParticipantAr;
+  readonly records: readonly StudentAr[];
+  readonly facts: GroupBasisFacts;
+};
 
 /**
  * Сборщик фактов человека группы студентов: единственное место
@@ -103,6 +111,45 @@ export class GroupFactsCollector {
       });
     }
     return candidates;
+  }
+
+  /**
+   * Участник без основания по id — с его записями студента и всеми фактами
+   * оснований (роли, удалённые темы, решение организатора). `undefined` —
+   * записи нет. Одна загрузка для карточки, «Оставить» и «Исключить».
+   */
+  async outsiderCandidate(
+    participantId: string,
+  ): Promise<OutsiderLoaded | undefined> {
+    const participant = await this.deps.participants.findById(participantId);
+    return participant && this.outsiderOf(participant);
+  }
+
+  /**
+   * Кандидаты в участники без основания: каждый с записью о входе в обход — с
+   * его записями студента и фактами. Запрос на каждого — N+1: десятки, как у
+   * экрана «Участники без основания». Кто виден в списке, решает
+   * `GroupOutsidersDqs`.
+   */
+  async outsiderCandidates(): Promise<OutsiderLoaded[]> {
+    const outsiders = await this.deps.participants.findOutsiders();
+    const candidates: OutsiderLoaded[] = [];
+    for (const participant of outsiders) {
+      candidates.push(await this.outsiderOf(participant));
+    }
+    return candidates;
+  }
+
+  private async outsiderOf(
+    participant: GroupParticipantAr,
+  ): Promise<OutsiderLoaded> {
+    const userId = participant.personId();
+    const records = await this.deps.students.findByUser(userId);
+    return {
+      participant,
+      records,
+      facts: await this.basis(userId, records, participant),
+    };
   }
 
   /** Потоки, тему которых удалил бот, — среди потоков выпускника. */

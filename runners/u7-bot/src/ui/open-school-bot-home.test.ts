@@ -85,6 +85,12 @@ describe('снимки примеров «Главного меню» по со�
     ).toMatchSnapshot();
   });
 
+  test('организатор с делами — «📋 Мои задачи (3)»', async () => {
+    expect(
+      await preview(subjectOf(true)).screen(HomeMenuScreenDef, 'organizer'),
+    ).toMatchSnapshot();
+  });
+
   test('имя не указано', async () => {
     expect(
       await preview(subjectOf(false)).screen(HomeMenuScreenDef, 'nameMissing'),

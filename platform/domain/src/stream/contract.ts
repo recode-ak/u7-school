@@ -12,10 +12,26 @@ export {
   ENROLLMENT_LOCK_MS,
 } from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+/**
+ * Кто: UI «Мои задачи» (строка итога и правило «решение принято» вида
+ * `groupOutsider`), экраны решения об участнике без основания.
+ * Зачем: решение по участнику, которое отдаёт `getGroupOutsider`.
+ */
+export {
+  type GroupOutsiderStatus,
+  GroupOutsiderStatusVo,
+} from './group-outsiders.types';
+export { CancelOutsiderTasksErDef } from './group-participant/er/cancel-outsider-tasks.er';
+export { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
+export { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
+export { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
+export { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tasks.er';
 export { GroupParticipantErrors } from './group-participant/group-participant.errors';
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
 export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
+/** Кто: тесты сборки (`runners/assembly`) и Job-реализация. Зачем: прогнать сверку задач организаторов (ARC-04: снаружи только через контракт). */
+export { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
 export { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
@@ -23,6 +39,8 @@ export { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-req
 export { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
 export { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 export { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+export { GetGroupOutsiderUcDef } from './group-participant/uc/get-group-outsider.uc';
+export { KeepOutsiderUcDef } from './group-participant/uc/keep-outsider.uc';
 export { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 export { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
 export { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';
@@ -93,6 +111,11 @@ export type {
   StreamProgressRow,
   StreamProgressSummary,
 } from './stream-progress.types';
+/**
+ * Кто: UI «Мои задачи» (карточка вида), реакции задач потоков.
+ * Зачем: вид задачи потоков и форма её `refs` — UI разбирает по ним задачу.
+ */
+export { STREAM_TASK_KINDS, StreamTaskRefs } from './stream-tasks.const';
 export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 export { SessionSweepJobDef } from './student/job/session-sweep.job';
 export type { StudentView } from './student/student.ar';

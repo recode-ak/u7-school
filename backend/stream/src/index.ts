@@ -1,3 +1,5 @@
+// Кто: сборщики миров тестов (`runners/u7-bot/tests/worlds`). Зачем: id записи участника в мире — по правилу прикладного слоя, формулу не копируют.
+export { GroupParticipantId } from './group-participant/group-participant-id';
 export { GroupSetupSlot } from './group-setup/group-setup.slot';
 export type {
   GroupSetupFailure,

@@ -1,9 +1,7 @@
 import { JobDef } from 'dmg-core';
+import { DAY_MS } from '../../student-group.const';
 import { GroupSetupArDef } from '../group-setup.ar';
 import { GroupSetupEvents } from '../group-setup.events';
-
-/** Сутки, мс: между проверками группы, пока бот работает. */
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Проверка группы студентов: при старте бота и раз в сутки читает настройки

@@ -9,6 +9,7 @@ import { ProfileUiModuleDef } from './profile/profile.ui-module';
 import { QuestionnaireUiModuleDef } from './questionnaire/questionnaire.ui-module';
 import { SchoolUiModuleDef } from './school/school.ui-module';
 import { StreamsUiModuleDef } from './streams/streams.ui-module';
+import { TasksUiModuleDef } from './tasks/tasks.ui-module';
 
 /** Набор UI платформы поверх доменного приложения `open-school` (D-OS-7). */
 export const OpenSchoolUiSetDef = UiSetDef.define({
@@ -26,5 +27,6 @@ export const OpenSchoolUiSetDef = UiSetDef.define({
     MentoringUiModuleDef,
     QuestionnaireUiModuleDef,
     ProfileUiModuleDef,
+    TasksUiModuleDef,
   ],
 });

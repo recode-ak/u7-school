@@ -364,7 +364,7 @@ describe('группа студентов: заявки на вход (BotWorld)
     expect(screen.text).toContain('Аскар');
     expect(screen.text).toContain('@askar_zh');
     expect(screen.text).toContain('Подана: ');
-    expect(screen.text).toContain('Основания войти нет.');
+    expect(screen.text).toContain('Основания войти нет:');
     expect(labelsOf(screen)).toEqual(
       expect.arrayContaining([APPROVE, DECLINE]),
     );
@@ -448,7 +448,7 @@ describe('группа студентов: исключение посторон
     await organizer().press(EXCLUDE_ASKAR);
 
     expect(organizer().last().text).toContain(
-      'Исключить участника из группы студентов?',
+      'Исключить участника из группы студентов школы?',
     );
     expect(
       exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG),

@@ -68,6 +68,15 @@ export class ContactLinks {
       .link(`@${this.nick}`, `${NICK_HOST}${this.nick}`);
   }
 
+  /**
+   * Ник в скобках после имени — « (@ник)», ссылкой только ник; ника
+   * допустимого вида нет — ничего. Для строки «Имя (@ник) …» в тексте карточки.
+   */
+  appendNickInline(text: TextBuilder): void {
+    if (this.nick === undefined) return;
+    text.text(' (').link(`@${this.nick}`, `${NICK_HOST}${this.nick}`).text(')');
+  }
+
   /** Подсказка, как связаться без ника; ник есть — ничего. */
   appendHint(text: TextBuilder): void {
     if (this.nick !== undefined) return;

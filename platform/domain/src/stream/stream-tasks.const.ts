@@ -1,0 +1,28 @@
+import { F } from 'dmg-core';
+import * as v from 'valibot';
+
+/**
+ * Виды задач модуля потоков в «Моих задачах» — `<модуль>.<имя>` (вход
+ * `openTasks`/`closeTasks`). UI сверяет вид задачи с этим словарём.
+ */
+export const STREAM_TASK_KINDS = {
+  /** Заявка в группу студентов ждёт решения организатора. */
+  groupJoinRequest: 'stream.groupJoinRequest',
+  /** Участник группы студентов без основания ждёт решения организатора. */
+  groupOutsider: 'stream.groupOutsider',
+} as const;
+
+/**
+ * Форма `refs` задачи по виду: какие идентификаторы потоки кладут в задачу.
+ * UI разбирает ими `refs` прежде, чем дочитать карточку у потоков.
+ */
+export const StreamTaskRefs = {
+  groupJoinRequest: v.object({
+    participantId: F.uuid('участника группы'),
+    userId: F.uuid('подавшего заявку'),
+  }),
+  groupOutsider: v.object({
+    participantId: F.uuid('участника группы'),
+    userId: F.uuid('участника без основания'),
+  }),
+} as const;

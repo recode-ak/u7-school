@@ -79,6 +79,15 @@
         "valibot": "^1.0.0",
       },
     },
+    "backend/task": {
+      "name": "@u7-scl/be-task",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
+        "valibot": "^1.0.0",
+      },
+    },
     "backend/user": {
       "name": "@u7-scl/be-user",
       "version": "0.1.0",
@@ -298,6 +307,29 @@
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.27.1",
       },
     },
+    "frontend/tasks/chat": {
+      "name": "@u7-scl/fe-tasks-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/fe-profile-chat": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.27.1",
+      },
+    },
+    "frontend/tasks/logic": {
+      "name": "@u7-scl/fe-tasks",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.27.1",
+        "valibot": "^1.5.0",
+      },
+    },
     "platform/domain": {
       "name": "@u7-scl/domain",
       "version": "0.1.0",
@@ -334,6 +366,7 @@
         "@u7-scl/be-peer-review": "workspace:*",
         "@u7-scl/be-questionnaire": "workspace:*",
         "@u7-scl/be-stream": "workspace:*",
+        "@u7-scl/be-task": "workspace:*",
         "@u7-scl/be-user": "workspace:*",
         "@u7-scl/be-wish": "workspace:*",
         "@u7-scl/domain": "workspace:*",
@@ -366,6 +399,8 @@
         "@u7-scl/fe-school-chat": "workspace:*",
         "@u7-scl/fe-streams": "workspace:*",
         "@u7-scl/fe-streams-chat": "workspace:*",
+        "@u7-scl/fe-tasks": "workspace:*",
+        "@u7-scl/fe-tasks-chat": "workspace:*",
         "@u7-scl/kernel": "workspace:*",
         "@u7-scl/ui": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
@@ -469,6 +504,8 @@
 
     "@u7-scl/be-stream": ["@u7-scl/be-stream@workspace:backend/stream"],
 
+    "@u7-scl/be-task": ["@u7-scl/be-task@workspace:backend/task"],
+
     "@u7-scl/be-user": ["@u7-scl/be-user@workspace:backend/user"],
 
     "@u7-scl/be-wish": ["@u7-scl/be-wish@workspace:backend/wish"],
@@ -514,6 +551,10 @@
     "@u7-scl/fe-streams": ["@u7-scl/fe-streams@workspace:frontend/streams/logic"],
 
     "@u7-scl/fe-streams-chat": ["@u7-scl/fe-streams-chat@workspace:frontend/streams/chat"],
+
+    "@u7-scl/fe-tasks": ["@u7-scl/fe-tasks@workspace:frontend/tasks/logic"],
+
+    "@u7-scl/fe-tasks-chat": ["@u7-scl/fe-tasks-chat@workspace:frontend/tasks/chat"],
 
     "@u7-scl/kernel": ["@u7-scl/kernel@workspace:platform/kernel"],
 

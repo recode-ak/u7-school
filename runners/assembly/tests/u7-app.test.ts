@@ -8,8 +8,9 @@ import {
   spyOn,
   test,
 } from 'bun:test';
-import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { GroupParticipantId } from '@u7-scl/be-stream';
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
   AbandonUcDef,
@@ -20,9 +21,17 @@ import {
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import {
+  AcceptGroupJoinUcDef,
+  AcceptOutsiderLeaveUcDef,
+  ApproveJoinRequestUcDef,
   CreateStreamUcDef,
+  KeepOutsiderUcDef,
+  RequestGroupJoinUcDef,
+  STREAM_TASK_KINDS,
   StreamModuleDef,
+  SyncOrganizerTasksJobDef,
 } from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
 import {
   ListUsersUcDef,
   UserModuleDef,
@@ -470,6 +479,267 @@ async function waitStreamReaction(
   return undefined;
 }
 
+describe('U7App: заявка в группу открывает и закрывает задачи организаторов', () => {
+  // Связь stream → task: события участника группы доходят до ER потоков, те
+  // зовут фасад задач. Двое организаторов из порта школы.
+  const ORGANIZER_A = '81818181-8181-4818-8818-818181818181';
+  const ORGANIZER_B = '82828282-8282-4828-8828-828282828282';
+  const APPLICANT = '83838383-8383-4838-8838-838383838383';
+  let tmp: TempDir;
+  let dir: string;
+  let bundle: U7App;
+
+  const organizer = (uuid: string) =>
+    new UserCaller(userSubject({ uuid, roles: ['GUEST'] }, ['ORGANIZER']));
+
+  const myTasks = async (uuid: string) => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      organizer(uuid),
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  beforeAll(() => {
+    tmp = TempDir.create('u7-app-tasks-');
+    dir = tmp.path;
+    bundle = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { organizers: [ORGANIZER_A, ORGANIZER_B] },
+    });
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('заявка → задача у обоих; А принял → у Б задач нет', async () => {
+    const requested = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      RequestGroupJoinUcDef.command({ userId: APPLICANT }),
+      new SystemCaller({ kind: 'useCase', module: 'bot', name: 'chatJoin' }),
+      testTrace(),
+    );
+    expect(requested.ok).toBe(true);
+    expect(await waitStreamReaction(dir, 'openJoinRequestTasks')).toBeDefined();
+
+    const a = await myTasks(ORGANIZER_A);
+    expect([a.total, (await myTasks(ORGANIZER_B)).total]).toEqual([1, 1]);
+
+    const participantId = a.task?.refs.participantId ?? '';
+    const approved = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      ApproveJoinRequestUcDef.command({ participantId }),
+      organizer(ORGANIZER_A),
+      testTrace(),
+    );
+    expect(approved.ok).toBe(true);
+    expect(
+      await waitStreamReaction(dir, 'closeJoinRequestTasks'),
+    ).toBeDefined();
+
+    expect((await myTasks(ORGANIZER_B)).total).toBe(0);
+  });
+});
+
+describe('U7App: участник без основания открывает и закрывает задачи организаторов', () => {
+  // Связь stream → task по второму виду: вступление без основания открывает
+  // дело у каждого организатора, «Оставить» закрывает его у всех.
+  const ORGANIZER_A = '84848484-8484-4848-8848-848484848484';
+  const ORGANIZER_B = '85858585-8585-4858-8858-858585858585';
+  const OUTSIDER = '86868686-8686-4868-8868-868686868686';
+  let tmp: TempDir;
+  let dir: string;
+  let bundle: U7App;
+
+  const organizer = (uuid: string) =>
+    new UserCaller(userSubject({ uuid, roles: ['GUEST'] }, ['ORGANIZER']));
+
+  const myTasks = async (uuid: string) => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      organizer(uuid),
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  beforeAll(() => {
+    tmp = TempDir.create('u7-app-outsider-tasks-');
+    dir = tmp.path;
+    bundle = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { organizers: [ORGANIZER_A, ORGANIZER_B] },
+    });
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('вступление без основания → задача у обоих; А оставил → у Б задач нет', async () => {
+    const joined = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      AcceptGroupJoinUcDef.command({ userId: OUTSIDER }),
+      new SystemCaller({ kind: 'useCase', module: 'bot', name: 'chatJoin' }),
+      testTrace(),
+    );
+    expect(joined.ok).toBe(true);
+    expect(await waitStreamReaction(dir, 'openOutsiderTasks')).toBeDefined();
+
+    const a = await myTasks(ORGANIZER_A);
+    expect([a.total, (await myTasks(ORGANIZER_B)).total]).toEqual([1, 1]);
+    expect(a.task?.kind).toBe(STREAM_TASK_KINDS.groupOutsider);
+
+    const participantId = a.task?.refs.participantId ?? '';
+    const kept = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      KeepOutsiderUcDef.command({ participantId }),
+      organizer(ORGANIZER_A),
+      testTrace(),
+    );
+    expect(kept.ok).toBe(true);
+    expect(await waitStreamReaction(dir, 'closeOutsiderTasks')).toBeDefined();
+
+    expect((await myTasks(ORGANIZER_B)).total).toBe(0);
+  });
+});
+
+describe('U7App: сверка заводит и закрывает задачи организаторов', () => {
+  // Дела, которых реакции не завели (ждали до выпуска), и дела, которые ушли
+  // без события: сверка приводит «Мои задачи» к тому, что ждёт в группе.
+  const DAY = 86_400_000;
+  const ORGANIZER_A = '87878787-8787-4878-8878-878787878787';
+  const ORGANIZER_B = '88888888-8888-4888-8888-888888888888';
+  const ORGANIZER_C = '89898989-8989-4989-8989-898989898989';
+  const APPLICANT = '8a8a8a8a-8a8a-48a8-88a8-8a8a8a8a8a8a';
+  const OUTSIDER = '8b8b8b8b-8b8b-48b8-88b8-8b8b8b8b8b8b';
+  let tmp: TempDir;
+  let dir: string;
+
+  const organizer = (uuid: string) =>
+    new UserCaller(userSubject({ uuid, roles: ['GUEST'] }, ['ORGANIZER']));
+
+  const assemble = (organizers: string[]) =>
+    new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { organizers },
+    });
+
+  const myTasks = async (bundle: U7App, uuid: string, page = 0) => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({ page }),
+      organizer(uuid),
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  const sync = async (bundle: U7App) => {
+    const res = await bundle.apiApp.runJob(
+      StreamModuleDef,
+      SyncOrganizerTasksJobDef,
+      Trace.forJob(SyncOrganizerTasksJobDef),
+    );
+    if (!res.ok) throw new Error(`syncOrganizerTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  const tasksFile = () => readFile(join(dir, 'task', 'tasks.json'), 'utf8');
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-sync-tasks-');
+    dir = tmp.path;
+    // Каталог засеян до сборки: заявка (подана за 3 дня) и вход без основания
+    // (за 9 дней) — реакции их не видели, задач нет.
+    const bundle = assemble([ORGANIZER_A]);
+    const at = Date.now();
+    const row = (userId: string, extra: object) => ({
+      uuid: GroupParticipantId.of(bundle.school.id, userId),
+      userId,
+      createdAt: at - 9 * DAY,
+      updatedAt: at - 9 * DAY,
+      version: 0,
+      ...extra,
+    });
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await writeFile(
+      join(dir, 'streams', 'group-participants.json'),
+      JSON.stringify([
+        row(APPLICANT, {
+          request: { status: 'pending', requestedAt: at - 3 * DAY },
+        }),
+        row(OUTSIDER, { outsider: { since: at - 9 * DAY } }),
+      ]),
+    );
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('К-8 и состав организаторов: ждавшее до выпуска видно по давности, повтор ничего не пишет, смена состава переносит дела', async () => {
+    const first = assemble([ORGANIZER_A, ORGANIZER_B]);
+
+    await sync(first);
+
+    const a = await myTasks(first, ORGANIZER_A);
+    expect([a.total, (await myTasks(first, ORGANIZER_B)).total]).toEqual([
+      2, 2,
+    ]);
+    // Давнее дело первым: вход без основания (9 дней), затем заявка (3 дня)
+    expect(a.task?.kind).toBe(STREAM_TASK_KINDS.groupOutsider);
+    expect((await myTasks(first, ORGANIZER_A, 1)).task?.kind).toBe(
+      STREAM_TASK_KINDS.groupJoinRequest,
+    );
+    const before = await tasksFile();
+    const taskIdB = (await myTasks(first, ORGANIZER_B)).task?.taskId;
+
+    await sync(first);
+
+    expect(await tasksFile()).toBe(before);
+
+    const second = assemble([ORGANIZER_B, ORGANIZER_C]);
+    await sync(second);
+
+    expect((await myTasks(second, ORGANIZER_A)).total).toBe(0);
+    expect((await myTasks(second, ORGANIZER_C)).total).toBe(2);
+    const b = await myTasks(second, ORGANIZER_B);
+    expect([b.total, b.task?.taskId]).toEqual([2, taskIdB]);
+  });
+
+  test('К-3 без события: вошедший без основания вышел сам — сверка закрывает его дело', async () => {
+    const bundle = assemble([ORGANIZER_B]);
+    await sync(bundle);
+    expect((await myTasks(bundle, ORGANIZER_B)).total).toBe(2);
+
+    const left = await bundle.apiApp.dispatch(
+      StreamModuleDef,
+      AcceptOutsiderLeaveUcDef.command({ userId: OUTSIDER }),
+      new SystemCaller({ kind: 'useCase', module: 'bot', name: 'chatLeave' }),
+      testTrace(),
+    );
+    expect(left.ok).toBe(true);
+    // Событий нет — дело ещё открыто
+    expect((await myTasks(bundle, ORGANIZER_B)).total).toBe(2);
+
+    await sync(bundle);
+
+    const b = await myTasks(bundle, ORGANIZER_B);
+    expect([b.total, b.task?.kind]).toEqual([
+      1,
+      STREAM_TASK_KINDS.groupJoinRequest,
+    ]);
+  });
+});
+
 describe('U7App: тема потока — слот порта тем', () => {
   let tmp: TempDir;
   let dir: string;
@@ -529,6 +799,7 @@ const JOBS = [
   'requestGroupReview',
   'sessionSweep',
   'sweepAbandonedQuestionnaires',
+  'syncOrganizerTasks',
 ] as const;
 
 /** Файл истории прогонов приложения (`<dbDir>/jobs/last-runs.json`). */

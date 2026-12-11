@@ -12,7 +12,7 @@
 
 ## Связи
 
-- → Зависит от: [Курсы](../course/index.md), [Пользователи](../user/index.md)
+- → Зависит от: [Курсы](../course/index.md), [Задачи](../task/index.md), [Пользователи](../user/index.md)
 - ← Зависит от: [Взаимные проверки](../peer-review/index.md), [Желания](../wish/index.md)
 
 ## Состав
@@ -20,11 +20,11 @@
 | Вид | Узлов |
 |---|---|
 | Агрегат | 7 |
-| UC | 64 |
-| Реакция на событие | 2 |
-| Задание | 6 |
+| UC | 66 |
+| Реакция на событие | 7 |
+| Задание | 7 |
 | Доменное правило | 12 |
-| [Событие](events.md) | 30 |
+| [Событие](events.md) | 32 |
 | [Ошибка](errors.md) | 46 |
 
 ## Агрегат
@@ -45,7 +45,7 @@
 |---|---|---|
 | [Принять вступление в группу студентов](acceptGroupJoin.md) `acceptGroupJoin` | Принимает вступление в группу студентов школы: у кого нет основания состоять в ней, тот попадает в посторонние, и организаторы получают событие. | type: command; callers: system |
 | [Принять уход из группы студентов](acceptGroupLeave.md) `acceptGroupLeave` | Принимает уход из группы студентов школы: у каждой живой записи в потоках школы публикует событие leftGroup, выбывшему и не студенту — ничего. | type: command; callers: system |
-| [Принять выход из группы студентов](acceptOutsiderLeave.md) `acceptOutsiderLeave` | Принимает выход из группы студентов школы: запись о входе без основания снимается, событий нет. | type: command; callers: system |
+| [Принять выход из группы студентов](acceptOutsiderLeave.md) `acceptOutsiderLeave` | Принимает выход из группы студентов школы: запись о входе без основания снимается; о ком не решали — событие `outsiderLeft`. | type: command; callers: system |
 | [Запустить поток](activateStream.md) `activateStream` | Переводит поток из набора в активный; зачисленные студенты получают первый шаг. | type: command; callers: user |
 | [Принять заявку в поток](approveEnrollmentRequest.md) `approveEnrollmentRequest` | Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён. | type: command; callers: user |
 | [Одобрить заявку на вход в группу](approveJoinRequest.md) `approveJoinRequest` | Организатор школы одобряет ждущую заявку: человек остаётся в группе студентов по решению организатора. | type: command; callers: user |
@@ -67,6 +67,7 @@
 | [Попытки записаться на поток](getEnrollmentAttempts.md) `getEnrollmentAttempts` | Сколько попыток ввести кодовое слово осталось вызывающему и до какого времени запись закрыта. | type: query; callers: user |
 | [Ссылка в группу студентов](getGroupInvite.md) `getGroupInvite` | Ссылка школы на группу студентов — для кнопки «Войти в группу» у того, у кого есть основание остаться в группе. | type: query; callers: user |
 | [Заявка на вход в группу](getGroupJoinRequest.md) `getGroupJoinRequest` | Текущая заявка участника группы: статус и подавший — для экрана решения организатора. | type: query; callers: user |
+| [Участник без основания](getGroupOutsider.md) `getGroupOutsider` | Вход участника в группу без основания и решение по нему — для карточки дела организатора. | type: query; callers: user |
 | [Номер следующего потока](getNextStreamNumber.md) `getNextStreamNumber` | Какой номер школа выдаст следующему потоку: последний выданный + 1, а пока выдачи не было — основание нумерации + 1. | type: query; callers: user |
 | [Поток](getStream.md) `getStream` | Поток по идентификатору с признаками права правки, управления и допустимых переходов. | type: query; callers: user, guest, system |
 | [Кодовое слово потока](getStreamEnrollmentKey.md) `getStreamEnrollmentKey` | Кодовое слово для зачисления в поток; читается тем, кто вправе править поток. | type: query; callers: user |
@@ -82,6 +83,7 @@
 | [Менторство человека](getUserMentoring.md) `getUserMentoring` | Потоки, где человек — ментор: статус, даты и разбивка студентов (как у getStreamProgress; total — число студентов потока); итоги — различных людей и сумма разбивок по всем потокам. Заявки и отклонённые не считаются. | type: query; callers: user |
 | [Учёба человека](getUserStudy.md) `getUserStudy` | Участия человека в потоках — запись студента и поток; подробности читают getStudentProgress и getStream — и итоги: с какого времени учится, последнее занятие, дни занятий, ритм по неделям. Заявки и отклонённые не входят. | type: query; callers: user |
 | [Оставить выпускников в группе](keepAlumni.md) `keepAlumni` | Организатор школы оставляет выбранных выпускников в группе студентов; срок следующего пересмотра считается от этого решения. | type: command; callers: user |
+| [Оставить участника без основания](keepOutsider.md) `keepOutsider` | Организатор школы оставляет в группе студентов того, кто вошёл без основания: решение организатора становится его основанием, и о нём больше не спрашивают, пока он не выйдет из группы. | type: command; callers: user |
 | [Кого известить об уходе студента](listAbandonmentRecipients.md) `listAbandonmentRecipients` | Адресаты уведомления об уходе студента: ментор потока, если студент ушёл сам, и сам студент, если его снял ментор (за бездействие или по решению); в остальных случаях — пусто. | type: query; callers: system |
 | [Пересмотр выпускников](listAlumniReview.md) `listAlumniReview` | Выпускники, которым пора решить судьбу в группе студентов школы: последний выпуск и выбор «что дальше», давние первыми. | type: query; callers: user |
 | [Менторы курса](listCourseMentors.md) `listCourseMentors` | Менторы, когда-либо ведшие потоки по модулям курса, без повторов, — для получателей уведомлений. | type: query; callers: system |
@@ -112,8 +114,13 @@
 
 | Узел | Описание | Свойства | Связи | Код |
 |---|---|---|---|---|
+| <a id="cancelOutsiderTasks"></a>Снять задачи по участнику без основания `open-school/stream/cancelOutsiderTasks` | Когда участник без основания сам вышел из группы студентов или его зачислили на поток (в том числе приняли заявку в идущий поток), дело о нём больше не ждёт: задачи закрываются у всех организаторов с исходом «снято». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Участник без основания вышел из группы студентов](events.md#group-participant/outsiderLeft), [Студент зачислен](events.md#student/enrolled), [Заявка в идущий поток принята](events.md#student/requestApproved) | `platform/domain/src/stream/group-participant/er/cancel-outsider-tasks.er.ts`, `backend/stream/src/group-participant/er/cancel-outsider-tasks.er.ts` |
+| <a id="closeJoinRequestTasks"></a>Закрыть задачи по заявке в группу `open-school/stream/closeJoinRequestTasks` | Когда заявка в группу студентов одобрена или отклонена, задачи по ней закрываются у всех организаторов с исходом «решено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Заявка на вход одобрена](events.md#group-participant/joinApproved), [Заявка на вход отклонена](events.md#group-participant/joinDeclined) | `platform/domain/src/stream/group-participant/er/close-join-request-tasks.er.ts`, `backend/stream/src/group-participant/er/close-join-request-tasks.er.ts` |
+| <a id="closeOutsiderTasks"></a>Закрыть задачи по участнику без основания `open-school/stream/closeOutsiderTasks` | Когда участника без основания исключили из группы студентов или оставили в ней, задачи по нему закрываются у всех организаторов с исходом «решено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Посторонний исключён из группы студентов](events.md#group-participant/outsiderExcluded), [Участник без основания оставлен в группе студентов](events.md#group-participant/outsiderKept) | `platform/domain/src/stream/group-participant/er/close-outsider-tasks.er.ts`, `backend/stream/src/group-participant/er/close-outsider-tasks.er.ts` |
 | <a id="createStreamTopic"></a>Создать тему потока `open-school/stream/createStreamTopic` | Когда поток создан, в группе студентов появляется тема с названием потока и приветствием; сбой порта оставляет поток без темы, повтор события тему не создаёт. |  | → Публикует: [Тема потока создана](events.md#stream/topicAttached)<br>→ Подписана на: [Поток создан](events.md#stream/created)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/er/create-stream-topic.er.ts`, `backend/stream/src/stream/er/create-stream-topic.er.ts` |
 | <a id="markStreamTopicFinished"></a>Отметить тему потока завершённой `open-school/stream/markStreamTopicFinished` | Когда поток завершён, его тема получает метку «🏁 » в начале названия; тему из чужой группы бот не переименовывает, а привязка к ней снимается. |  | → Подписана на: [Поток завершён](events.md#stream/completed)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/er/mark-stream-topic-finished.er.ts`, `backend/stream/src/stream/er/mark-stream-topic-finished.er.ts` |
+| <a id="openJoinRequestTasks"></a>Открыть задачи по заявке в группу `open-school/stream/openJoinRequestTasks` | Когда человек подал заявку в группу студентов без основания, каждому организатору школы открывается задача «заявка ждёт решения». |  | → Вызывает UC: [Открыть задачи](../task/openTasks.md)<br>→ Подписана на: [Заявка на вход в группу студентов](events.md#group-participant/joinRequested) | `platform/domain/src/stream/group-participant/er/open-join-request-tasks.er.ts`, `backend/stream/src/group-participant/er/open-join-request-tasks.er.ts` |
+| <a id="openOutsiderTasks"></a>Открыть задачи по участнику без основания `open-school/stream/openOutsiderTasks` | Когда в группу студентов вошёл человек без основания, каждому организатору школы открывается задача «участник ждёт решения». |  | → Вызывает UC: [Открыть задачи](../task/openTasks.md)<br>→ Подписана на: [Посторонний в группе студентов](events.md#group-participant/outsiderJoined) | `platform/domain/src/stream/group-participant/er/open-outsider-tasks.er.ts`, `backend/stream/src/group-participant/er/open-outsider-tasks.er.ts` |
 
 ## Задание
 
@@ -125,3 +132,4 @@
 | <a id="removeStreamTopics"></a>Удалить темы потоков по сроку `open-school/stream/removeStreamTopics` | Раз в сутки удаляет темы потоков, у которых наступил срок; основания выпускников потока пересматриваются по событию удаления, повторный прогон пуст. |  | → Публикует: [Тема потока удалена](events.md#stream/topicRemoved)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/job/remove-stream-topics.job.ts`, `backend/stream/src/stream/job/remove-stream-topics.job.ts` |
 | <a id="requestGroupReview"></a>Спросить организаторов о выпускниках `open-school/stream/requestGroupReview` | Раз в сутки проверяет, у кого из выпускников школы вышел срок пересмотра, и публикует один вопрос организаторам; повторный прогон и пустой круг молчат. |  | → Публикует: [Пора пересмотреть выпускников](events.md#group-review/requested)<br>→ Работает с агрегатом: [Круг пересмотра выпускников](group-review.md) | `platform/domain/src/stream/group-review/job/request-group-review.job.ts`, `backend/stream/src/group-review/job/request-group-review.job.ts` |
 | <a id="sessionSweep"></a>Мониторинг занятий `open-school/stream/sessionSweep` | Раз в 2 минуты проверяет открытые занятия: напоминает студенту перед автозакрытием и закрывает занятие по таймеру бездействия. |  | → Публикует: [Занятие скоро закроется](events.md#student/sessionReminder), [Занятие закрыто по таймеру](events.md#student/sessionTimedOut)<br>→ Работает с агрегатом: [Студент](student.md) | `platform/domain/src/stream/student/job/session-sweep.job.ts`, `backend/stream/src/student/job/session-sweep.job.ts` |
+| <a id="syncOrganizerTasks"></a>Сверить задачи организаторов `open-school/stream/syncOrganizerTasks` | При старте и раз в сутки приводит «Мои задачи» организаторов к тому, что ждёт решения в группе студентов: заводит дела по ждущим заявкам и участникам без основания, закрывает решённые без события и дела ушедших организаторов. |  | → Вызывает UC: [Сверить задачи вида](../task/syncTasks.md)<br>→ Работает с агрегатом: [Участник группы студентов школы](group-participant.md) | `platform/domain/src/stream/group-participant/job/sync-organizer-tasks.job.ts`, `backend/stream/src/group-participant/job/sync-organizer-tasks.job.ts` |

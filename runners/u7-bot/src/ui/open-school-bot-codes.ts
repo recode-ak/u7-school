@@ -1,3 +1,4 @@
+import { appClock } from '@u7-scl/assembly';
 import { coursesCodes } from '@u7-scl/fe-courses';
 import { homeCodes } from '@u7-scl/fe-home';
 import { learningCodes } from '@u7-scl/fe-learning';
@@ -7,6 +8,7 @@ import { ProfileCodes } from '@u7-scl/fe-profile';
 import { questionnaireCodes } from '@u7-scl/fe-questionnaire';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
 import { streamsCodes } from '@u7-scl/fe-streams';
+import { tasksCodes } from '@u7-scl/fe-tasks';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
@@ -49,6 +51,8 @@ export class OpenSchoolBotCodes {
         schoolName: facts.name,
         schoolTimeZone: facts.timeZone,
       }),
+      // «Сколько ждёт» — по часам приложения, которые двигает dev `/clock`.
+      tasksCodes({ now: appClock }),
     ];
   }
 }

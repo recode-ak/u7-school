@@ -33,6 +33,12 @@ const nickLineOf = (person: PersonVo) => {
   return text.build();
 };
 
+const inlineNickOf = (person: PersonVo) => {
+  const text = new TextBuilder();
+  ContactLinks.of(person, COMMUNITY).appendNickInline(text);
+  return text.build();
+};
+
 const hintOf = (person: PersonVo) => {
   const text = new TextBuilder();
   ContactLinks.of(person, COMMUNITY).appendHint(text);
@@ -50,6 +56,15 @@ describe('ContactLinks — есть ник', () => {
       { text: '@marina_u7', styles: [], link: 'https://t.me/marina_u7' },
     ]);
     expect(hintOf(person)).toEqual([]);
+  });
+
+  test('ник в скобках после имени — « (@ник)», ссылкой на t.me только сам ник', () => {
+    const fragments = inlineNickOf(personOf('marina_u7'));
+
+    expect(PlainText.of(fragments)).toBe(' (@marina_u7)');
+    expect(fragments.filter((fragment) => fragment.link !== undefined)).toEqual(
+      [{ text: '@marina_u7', styles: [], link: 'https://t.me/marina_u7' }],
+    );
   });
 
   test('кнопок-ссылок нет: в Telegram ведёт ник в тексте; группы сообщества нет', () => {
@@ -82,6 +97,7 @@ describe('ContactLinks — ник недопустимого вида: как б
     const person = personOf(nick);
 
     expect(nickLineOf(person)).toEqual([]);
+    expect(inlineNickOf(person)).toEqual([]);
     expect(PlainText.of(hintOf(person))).toBe(NOTE);
     expect(linksOf(person)).toEqual([
       { label: '👥 Группа сообщества', url: COMMUNITY },

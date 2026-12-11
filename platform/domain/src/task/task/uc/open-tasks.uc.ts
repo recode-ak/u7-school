@@ -1,0 +1,32 @@
+import { allowAll, F, UseCaseDef } from 'dmg-core';
+import * as v from 'valibot';
+import { TaskArDef } from '../task.ar';
+import { TaskKind, TaskRefs, TaskState } from '../task.state';
+
+/**
+ * Открыть дело исполнителям: у кого открытой задачи этого вида и ключа нет —
+ * новая, у кого есть — обновлены `refs`, возраст дела прежний
+ * (`TaskOpeningDcs`). Зовёт модуль-владелец из своей реакции, людям и UI
+ * команда закрыта (`callers: ['system']`).
+ */
+export const OpenTasksUcDef = UseCaseDef.define({
+  name: 'openTasks',
+  label: 'Открыть задачи',
+  description:
+    'Открывает дело вида и ключа каждому исполнителю: новая задача тому, у кого её нет, обновлённые идентификаторы — тому, у кого она уже открыта.',
+  type: 'command',
+  aggregate: TaskArDef,
+  callers: ['system'],
+  policy: allowAll,
+  input: v.object({
+    kind: TaskKind,
+    key: TaskState.entries.key,
+    refs: TaskRefs,
+    executorIds: v.pipe(
+      v.array(F.uuid('исполнителя')),
+      v.description('Исполнители дела'),
+    ),
+  }),
+  output: v.object({}),
+  errors: [],
+});

@@ -20,6 +20,7 @@
 - Действие [🧭 Менторство](../streams/studentCard.md#mentoring) на экране [🎓 Карточка студента](../streams/studentCard.md) → [🧭 Менторство](profileMentoring.md)
 - Действие [👤 Профиль](../streams/studentCard.md#profile) на экране [🎓 Карточка студента](../streams/studentCard.md) → [👤 Профиль](profile.md)
 - Действие [📥 Отзывы](../streams/studentCard.md#reviews) на экране [🎓 Карточка студента](../streams/studentCard.md) → [📥 Отзывы](profileReviews.md)
+- Действие [👤 Профиль](../tasks/myTasks.md#profile) на экране [📋 Мои задачи](../tasks/myTasks.md) → [👤 Профиль](profile.md)
 
 ## Переходы
 
@@ -34,7 +35,7 @@
 - → Ведёт в сторис: [Часовой пояс](editProfile.md), [Поток](../streams/viewStream.md), [Студенты потока](../streams/viewStreamStudents.md)
 - → Направляет исход: [👤 Профиль](profile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
-- ← Ведёт в сторис: [Главное меню](../home/openMenu.md), [История шагов](../mentoring/viewStudentHistory.md), [Заявка в поток](../streams/decideEnrollmentRequest.md), [Заявка в группу студентов](../streams/decideGroupJoin.md), [Поток](../streams/viewStream.md), [Студенты потока](../streams/viewStreamStudents.md)
+- ← Ведёт в сторис: [Главное меню](../home/openMenu.md), [История шагов](../mentoring/viewStudentHistory.md), [Заявка в поток](../streams/decideEnrollmentRequest.md), [Заявка в группу студентов](../streams/decideGroupJoin.md), [Поток](../streams/viewStream.md), [Студенты потока](../streams/viewStreamStudents.md), [Мои задачи](../tasks/viewMyTasks.md)
 
 ## Свойства
 

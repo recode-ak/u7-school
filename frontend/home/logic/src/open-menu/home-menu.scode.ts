@@ -1,8 +1,11 @@
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
+import { Visible } from '@u7-scl/fe-app';
 import {
   CourseCardScreenDef,
   type HomeMenuScreenDef,
   MentorStreamsScreenDef,
+  MyTasksScreenDef,
   ProfileScreenDef,
   SchoolHubScreenDef,
   StudyHubScreenDef,
@@ -23,9 +26,10 @@ import type { HomeSubject } from '../home-subject.types';
 type Screen = typeof HomeMenuScreenDef;
 
 /**
- * Код «Главного меню»: данные — имя субъекта и признак записей студента
- * (`listOwnStudents`, одно чтение). Отказ чтения скрывает только «Моя
- * учёба». «Менторинг» — по субъекту: ментор школы или админ; это показ, а
+ * Код «Главного меню»: данные — имя субъекта, признак записей студента
+ * (`listOwnStudents`) и число дел, которые ждут решения человека
+ * (`listMyTasks`). Отказ чтения скрывает только свою кнопку: «Моя учёба» или
+ * «Мои задачи». «Менторинг» — по субъекту: ментор школы или админ; это показ, а
  * не защита — права на потоки проверяет UC. Имя временное — в приветствие
  * не идёт, вместо него признак `nameMissing`. Субъекта нет — состав гостя.
  *
@@ -40,6 +44,7 @@ export class HomeMenuScreenCode extends ScreenCode<Screen, HomeSubject> {
     school: { done: () => SchoolHubScreenDef.at({}) },
     courses: { done: () => CourseCardScreenDef.at({}) },
     study: { done: () => StudyHubScreenDef.at({}) },
+    tasks: { done: () => MyTasksScreenDef.at({}) },
     mentoring: { done: () => MentorStreamsScreenDef.at({}) },
     profile: { done: () => ProfileScreenDef.at({}) },
   };
@@ -49,6 +54,7 @@ export class HomeMenuScreenCode extends ScreenCode<Screen, HomeSubject> {
   > = {
     study: ({ data }) =>
       data.hasStudy ? Availability.yes() : Availability.hidden(),
+    tasks: ({ data }) => Visible.when(data.tasksCount !== undefined),
     mentoring: ({ subject }) =>
       subject !== undefined && (subject.isSchoolMentor() || subject.isAdmin())
         ? Availability.yes()
@@ -62,12 +68,16 @@ export class HomeMenuScreenCode extends ScreenCode<Screen, HomeSubject> {
     Result<DataOf<Screen>, DomainError>
   > {
     const own = await read(ListOwnStudentsUcDef, {});
+    const tasks = await read(ListMyTasksUcDef, {});
     const subject = context.subject;
     const nameMissing = subject?.isNameDefault() ?? false;
     return ok({
       name: nameMissing ? '' : (subject?.view().name ?? ''),
       hasStudy: own.ok && own.value.length > 0,
       nameMissing,
+      ...(tasks.ok && tasks.value.total > 0
+        ? { tasksCount: tasks.value.total }
+        : {}),
     });
   }
 

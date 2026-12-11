@@ -1,6 +1,7 @@
 import type {
   CampaignDef,
   CourseDef,
+  GroupParticipantDef,
   PersonDef,
   ReviewDef,
   StreamDef,
@@ -46,5 +47,14 @@ export function campaign(def: CampaignDef): CampaignDef {
  * Конструктор отзыва.
  */
 export function review(def: ReviewDef): ReviewDef {
+  return def;
+}
+
+/**
+ * Конструктор участника группы студентов: заявка на вход и вход без основания.
+ */
+export function groupParticipant(
+  def: GroupParticipantDef,
+): GroupParticipantDef {
   return def;
 }

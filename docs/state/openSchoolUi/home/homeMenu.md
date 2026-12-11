@@ -4,13 +4,13 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/home/homeMenu`
 
-Приветствие и разделы школы: «Школа», «Курсы» и «Профиль» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; имя временное — просьба вписать его в профиле; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.
+Приветствие и разделы школы: «Школа», «Курсы» и «Профиль» видны всем, «Моя учёба» — студенту, «Мои задачи» с числом дел — тому, чьего решения ждут дела, «Менторинг» — ментору школы и админу; имя временное — просьба вписать его в профиле; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.
 
 Код: `platform/ui/src/home/open-menu/home-menu.screen.ts`, `frontend/home/logic/src/open-menu/home-menu.scode.ts`, `frontend/home/chat/src/open-menu/home-menu.view.ts`
 
 ## Связи
 
-- → Читает UC: [Мои записи](../../open-school/stream/listOwnStudents.md)
+- → Читает UC: [Мои записи](../../open-school/stream/listOwnStudents.md), [Мои задачи](../../open-school/task/listMyTasks.md)
 - ← Открывает экран: [Главное меню](../../index.md#openSchoolBot/enter-start)
 - ← Вход: [Бот платформы](../../index.md#openSchoolBot)
 - ← Включает: [Главное меню](openMenu.md)
@@ -19,7 +19,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 5 |
+| Действие экрана | 6 |
 
 ## Действие экрана
 
@@ -30,11 +30,12 @@
 | <a id="profile"></a>👤 Профиль `openSchoolUi/home/homeMenu/profile` | Свой профиль: имя, достижения, потоки, настройки. | hint: Твоё имя, достижения и настройки — так тебя видят другие | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 | <a id="school"></a>🏫 Школа `openSchoolUi/home/homeMenu/school` | Визитная карточка школы: кто мы, где учим, отзывы. |  | → Ведёт на экран: [Школа](../school/schoolHub.md) |
 | <a id="study"></a>🎓 Моя учёба `openSchoolUi/home/homeMenu/study` | Учёба студента; кнопка видна, когда есть записи студента. |  | → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md) |
+| <a id="tasks"></a>📋 Мои задачи `openSchoolUi/home/homeMenu/tasks` | Дела, которые ждут моего решения; кнопка с числом дел видна, когда они есть. | hint: Дела, которые ждут твоего решения | → Ведёт на экран: [📋 Мои задачи](../tasks/myTasks.md) |
 
 ## Свойства
 
 - `hint`: Выбери раздел
-- `examples`: guest, student, helpOpen, anonymous, nameMissing
+- `examples`: guest, student, helpOpen, organizer, anonymous, nameMissing
 
 ### `params`
 

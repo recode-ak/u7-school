@@ -34,6 +34,21 @@ describe('LocalZone Asia/Oral — Уральск, UTC+5', () => {
     expect(zone.dayOf(utc('2026-09-05T19:00:00.000Z'))).toBe('2026-09-06');
   });
 
+  test('formatShortDate — «день месяц.» без года и без нулей: 8 дек.', () => {
+    expect(zone.formatShortDate(utc('2026-12-08T09:35:00.000Z'))).toBe(
+      '8 дек.',
+    );
+  });
+
+  test('formatShortDate по зоне: 18:59Z — ещё 5 сент., 19:00Z — уже 6 сент.', () => {
+    expect(zone.formatShortDate(utc('2026-09-05T18:59:00.000Z'))).toBe(
+      '5 сент.',
+    );
+    expect(zone.formatShortDate(utc('2026-09-05T19:00:00.000Z'))).toBe(
+      '6 сент.',
+    );
+  });
+
   test('formatDate/formatTime дополняют нулями', () => {
     const at = utc('2026-01-02T00:05:00.000Z');
     expect(zone.formatDate(at)).toBe('02.01.2026');

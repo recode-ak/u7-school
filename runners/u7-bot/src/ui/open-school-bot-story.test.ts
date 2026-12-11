@@ -209,7 +209,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
 
   // Меню команд: точки `menu` приложения, затем зарезервированные
   // команды беседы с описаниями проекта; область — личные чаты.
-  test('publishMenu: один setMyCommands — start, study, cancel, help, link для личных чатов', async () => {
+  test('publishMenu: один setMyCommands — start, study, tasks, cancel, help, link для личных чатов', async () => {
     const api = new MemoryBotApi();
     const { bot } = assemble(api);
 
@@ -221,6 +221,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
       commands: [
         { command: 'start', description: 'Главное меню' },
         { command: 'study', description: 'Моя учёба' },
+        { command: 'tasks', description: 'Мои задачи' },
         { command: 'cancel', description: 'Отменить ввод' },
         { command: 'help', description: 'Справка' },
         { command: 'link', description: 'Ссылка на этот экран' },

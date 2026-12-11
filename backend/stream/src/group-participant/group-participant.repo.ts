@@ -11,4 +11,7 @@ export type GroupParticipantRepo = Repository<GroupParticipantAr> & {
    * списке, решает `GroupOutsidersDqs`.
    */
   findOutsiders(): Promise<GroupParticipantAr[]>;
+
+  /** Участники, чья заявка ждёт решения. */
+  findPendingRequests(): Promise<GroupParticipantAr[]>;
 };
