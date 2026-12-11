@@ -12,7 +12,10 @@
       }
     ],
     "refs": {
-      "dmg-ui-author": ["docs/architecture/frontend.md", "process/naming.md"],
+      "dmg-ui-author": [
+        "docs/architecture/frontend.md",
+        "docs/architecture/naming.md"
+      ],
       "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"],
       "dmg-reviewer": ["docs/architecture/frontend.md"]
     }
@@ -71,6 +74,10 @@
       {
         "path": "work/",
         "reason": "документы работ: spec, план и брифы растут с работой и уходят в архив при закрытии — постоянное исключение процесса"
+      },
+      {
+        "path": "docs/product/people/index.md",
+        "reason": "общий блок специалистов: по имени оглавление, по сути лист — читается целиком один раз на комнату, нарезка рвёт его; место — основа из пакета (трек перевода u7 после dmg-core 0.20.0)"
       },
       {
         "path": "roadmap/dev-system.md",

@@ -9,7 +9,7 @@
 | Вопрос | Документ |
 |---|---|
 | что есть сейчас | [layout.md](./architecture/layout.md), «Состояние»; модули, UC и экраны — [docs/state/](state/index.md) |
-| что делаем и в каком порядке | [roadmap/stages.md](../roadmap/stages.md), «Порядок работ»; идущий трек — [tracks.md](../conductor/tracks.md) |
+| что делаем и в каком порядке | [roadmap/stages.md](../roadmap/stages.md), «Порядок работ»; идущие работы — [work/index.md](../work/index.md) |
 | куда растёт граф | [roadmap/vision.md](../roadmap/vision.md) |
 | UI на манифестах | [architecture/ui.md](./architecture/ui.md); модель и правила — документы пакета `dmg-ui` |
 | почему так решено | [decisions.md](./decisions.md): D-78…D-81 |

@@ -66,7 +66,7 @@ model: sonnet
 Пути — от корня проекта; прочитай до начала работы:
 
 - `docs/architecture/frontend.md`
-- `process/naming.md`
+- `docs/architecture/naming.md`
 
 ## Общие правила роли (dmg-core)
 

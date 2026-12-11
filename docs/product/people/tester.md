@@ -2,7 +2,7 @@
 person: tester
 question: что человек увидит на самом деле — и как показать ему это быстро
 owns:
-  - process/release-check.md
+  - docs/guides/testing/release-check.md
   - roadmap/test-modes.md
 ---
 # tester — показ и ручная проверка
@@ -42,7 +42,7 @@ owns:
 
 ## Что читаешь
 
-**Всегда:** spec работы — сценарии; `process/release-check.md` — как запускается прогон; `process/test-worlds.md` — данные.
+**Всегда:** spec работы — сценарии; `docs/guides/testing/release-check.md` — как запускается прогон; `docs/guides/testing/test-worlds.md` — данные.
 
 **По ситуации:** как устроена панель и кейс — `roadmap/test-modes.md`.
 

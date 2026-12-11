@@ -6,7 +6,7 @@
 > при планировании.
 >
 > Сейчас школа одна и задаётся конфигурацией (`School` — сущность с `id`, трек
-> [school-config](../conductor/archive/school-config_20260928/)); ближайший шаг —
+> school-config — git, тег `v0.17.2`); ближайший шаг —
 > хаб «Школа» (трек `school-hub`): поток начинает ссылаться на школу (`Stream.schoolId`),
 > поэтому отзывы о менторах собираются по потокам школы. Множественность — предмет
 > будущего модуля.
@@ -120,7 +120,7 @@
 ## Связанные документы
 
 - [school.md](../platform/domain/docs/school.md) — концепция школы как места: две группы, тема потока, основания членства, свойства.
-- [school-config](../conductor/archive/school-config_20260928/) — тип `School`, резолвер школы.
+- трек `school-config` (git, тег `v0.17.2`) — тип `School`, резолвер школы.
 - хаб «Школа» (трек `school-hub_20260928`, архив).
 - [content-management](./content-management.md) — CRUD курсов авторами, видимость.
 - D-OS-15 ([decisions.md](../docs/decisions.md)) — несколько живых записей у человека, вопросы о записях с областью (`isStudentOf`, `liveIn`); правила — [stream.md](../platform/domain/docs/stream.md) § 2.

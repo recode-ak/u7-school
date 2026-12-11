@@ -2,7 +2,7 @@
  * Приёмка генераторов на раскладке проекта: срез module → … → dqs во временной
  * копии проходит biome, tsc, bun test и arch:check без ручных правок.
  * Имя без `.test` — запуск отдельным шагом `bun run gen:e2e` (долгий).
- * @see process/naming.md
+ * @see docs/architecture/naming.md
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import {
