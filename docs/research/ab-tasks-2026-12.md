@@ -1,6 +1,6 @@
 # A/B старого и нового формата работы на фиче «Задачи»
 
-**Дата:** 2026-12-11. **Ветка:** `process-v2`. **Сырьё:** карта и журнал супервизора — [work/maps/2026-12-11-ab-tasks.md](../../work/maps/2026-12-11-ab-tasks.md). **Прошлые опыты:** [dev-system-2026-12.md](./dev-system-2026-12.md).
+**Дата:** 2026-12-11. **Ветка:** `process-v2`. **Сырьё:** карта и журнал супервизора — [work/maps/2026-12-11-ab-tasks.md](../../work/maps/2026-12-11-ab-tasks.md). **Прошлые опыты:** [dev-system-2026-12.md](./dev-system-2026-12.md). **Инструменты** (замер цены по транскриптам, кейсы слепой проверки) — [work/maps/ab-tasks/](../../work/maps/ab-tasks/README.md). **Код вариантов:** ветки `tasks-t1` (A, `82ca8edf0`) и `tasks-t2` (B, `e04b3bb49`); до удаления ветки A её spec и план — `conductor/tracks/tasks-organizer_20261211/`, B — `work/2026-12-11-tasks-organizer/`.
 
 ## Цель
 
