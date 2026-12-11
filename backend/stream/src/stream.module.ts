@@ -5,6 +5,7 @@ import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
 import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CancelOutsiderTasksEr } from './group-participant/er/cancel-outsider-tasks.er';
 import { CloseJoinRequestTasksEr } from './group-participant/er/close-join-request-tasks.er';
 import { CloseOutsiderTasksEr } from './group-participant/er/close-outsider-tasks.er';
 import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
@@ -219,6 +220,7 @@ export const streamMap = {
     closeJoinRequestTasks: CloseJoinRequestTasksEr,
     openOutsiderTasks: OpenOutsiderTasksEr,
     closeOutsiderTasks: CloseOutsiderTasksEr,
+    cancelOutsiderTasks: CancelOutsiderTasksEr,
   },
   jobs: {
     checkStudentGroup: CheckStudentGroupJob,

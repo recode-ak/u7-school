@@ -4,6 +4,7 @@ import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { CancelOutsiderTasksErDef } from './group-participant/er/cancel-outsider-tasks.er';
 import { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
 import { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
 import { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
@@ -183,6 +184,7 @@ export const StreamModuleDef = ModuleDef.define({
     CloseJoinRequestTasksErDef,
     OpenOutsiderTasksErDef,
     CloseOutsiderTasksErDef,
+    CancelOutsiderTasksErDef,
   ],
   jobs: [
     AnnounceTopicRemovalsJobDef,

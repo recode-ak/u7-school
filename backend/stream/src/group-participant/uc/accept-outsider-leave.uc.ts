@@ -17,8 +17,8 @@ type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
  * Выход из группы студентов: запись ищется по id пары «человек + школа»
- * — id записи в событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`, событий
- * нет; участника нет или снимать нечего — пустой успех.
+ * — id записи в событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`;
+ * о ком не решали — событие `outsiderLeft` (публикует UoW); участника нет или снимать нечего — пустой успех.
  */
 export class AcceptOutsiderLeaveUc extends UseCaseFromDef<
   typeof AcceptOutsiderLeaveUcDef,

@@ -18,10 +18,10 @@
 | Модуль | 8 |
 | Агрегат | 17 |
 | UC | 125 |
-| Реакция на событие | 13 |
+| Реакция на событие | 14 |
 | Задание | 8 |
 | Доменное правило | 19 |
-| Событие | 41 |
+| Событие | 42 |
 | Ошибка | 76 |
 
 ### Модуль
@@ -48,7 +48,7 @@
 | [Курсы](open-school/course/index.md) | [errors.md](open-school/course/errors.md) 4 |
 | [Взаимные проверки](open-school/peer-review/index.md) | [events.md](open-school/peer-review/events.md) 2 · [errors.md](open-school/peer-review/errors.md) 5 |
 | [Анкеты](open-school/questionnaire/index.md) | [events.md](open-school/questionnaire/events.md) 6 · [errors.md](open-school/questionnaire/errors.md) 9 |
-| [Потоки](open-school/stream/index.md) | [events.md](open-school/stream/events.md) 31 · [errors.md](open-school/stream/errors.md) 46 |
+| [Потоки](open-school/stream/index.md) | [events.md](open-school/stream/events.md) 32 · [errors.md](open-school/stream/errors.md) 46 |
 | [Пользователи](open-school/user/index.md) | [errors.md](open-school/user/errors.md) 2 |
 | [Желания](open-school/wish/index.md) | [events.md](open-school/wish/events.md) 2 · [errors.md](open-school/wish/errors.md) 10 |
 
@@ -109,7 +109,7 @@
 | <a id="openSchoolBot/signal-studentJoinRequested"></a>Заявка на вступление в группу студентов `openSchoolBot/signal-studentJoinRequested` | Заявка в группу студентов: с основанием бот одобряет её сам, без основания — организаторам уходит заявка на решение. | signal: requested | → Вызывает UC: [Заявка на вход в группу студентов](open-school/stream/requestGroupJoin.md) |
 | <a id="openSchoolBot/signal-studentJoined"></a>Участник вступил в группу студентов `openSchoolBot/signal-studentJoined` | Вступление в группу студентов: с основанием — тишина, без основания и без решения организатора — уведомление организаторам об участнике без основания. | signal: joined | → Вызывает UC: [Принять вступление в группу студентов](open-school/stream/acceptGroupJoin.md) |
 | <a id="openSchoolBot/signal-studentLeft"></a>Участник вышел из группы студентов `openSchoolBot/signal-studentLeft` | Уход из группы студентов: у живой записи студента публикуется событие для ментора его потока. | signal: left | → Вызывает UC: [Принять уход из группы студентов](open-school/stream/acceptGroupLeave.md) |
-| <a id="openSchoolBot/signal-studentOutsiderLeft"></a>Участник без основания вышел из группы студентов `openSchoolBot/signal-studentOutsiderLeft` | Уход из группы студентов: вышедшего убирают из списка «Участников без основания». | signal: left | → Вызывает UC: [Принять выход из группы студентов](open-school/stream/acceptOutsiderLeave.md) |
+| <a id="openSchoolBot/signal-studentOutsiderLeft"></a>Участник без основания вышел из группы студентов `openSchoolBot/signal-studentOutsiderLeft` | Уход из группы студентов: вышедшего убирают из списка «Участников без основания», дело о нём уходит из «Моих задач» организаторов. | signal: left | → Вызывает UC: [Принять выход из группы студентов](open-school/stream/acceptOutsiderLeave.md) |
 
 ### Реакция сообщества
 

@@ -21,6 +21,7 @@ export {
   type GroupOutsiderStatus,
   GroupOutsiderStatusVo,
 } from './group-outsiders.types';
+export { CancelOutsiderTasksErDef } from './group-participant/er/cancel-outsider-tasks.er';
 export { CloseJoinRequestTasksErDef } from './group-participant/er/close-join-request-tasks.er';
 export { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-tasks.er';
 export { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';

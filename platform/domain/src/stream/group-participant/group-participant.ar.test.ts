@@ -49,6 +49,11 @@ const outsiderJoined = () =>
   });
 const outsiderExcluded = () =>
   GroupParticipantEvents.outsiderExcluded.make({ participantId: PARTICIPANT });
+const outsiderLeft = () =>
+  GroupParticipantEvents.outsiderLeft.make({
+    participantId: PARTICIPANT,
+    userId: USER,
+  });
 const outsiderKept = () =>
   GroupParticipantEvents.outsiderKept.make({ participantId: PARTICIPANT });
 
@@ -487,6 +492,15 @@ describe('GroupParticipantAr.noteLeft', () => {
       version: 1,
     });
     expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('вышел тот, о ком не решали: вход убран, событие outsiderLeft', () => {
+    const ar = restore({ outsider: LISTED });
+
+    expect(expectOk(ar.noteLeft(T1))).toBe('changed');
+
+    expect(ar.snapshot().outsider).toBeUndefined();
+    expect(ar.pullEvents()).toEqual([outsiderLeft()]);
   });
 
   it('входа не было: ничего не меняется (повтор сигнала)', () => {

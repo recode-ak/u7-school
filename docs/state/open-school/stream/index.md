@@ -21,10 +21,10 @@
 |---|---|
 | Агрегат | 7 |
 | UC | 66 |
-| Реакция на событие | 6 |
+| Реакция на событие | 7 |
 | Задание | 7 |
 | Доменное правило | 12 |
-| [Событие](events.md) | 31 |
+| [Событие](events.md) | 32 |
 | [Ошибка](errors.md) | 46 |
 
 ## Агрегат
@@ -45,7 +45,7 @@
 |---|---|---|
 | [Принять вступление в группу студентов](acceptGroupJoin.md) `acceptGroupJoin` | Принимает вступление в группу студентов школы: у кого нет основания состоять в ней, тот попадает в посторонние, и организаторы получают событие. | type: command; callers: system |
 | [Принять уход из группы студентов](acceptGroupLeave.md) `acceptGroupLeave` | Принимает уход из группы студентов школы: у каждой живой записи в потоках школы публикует событие leftGroup, выбывшему и не студенту — ничего. | type: command; callers: system |
-| [Принять выход из группы студентов](acceptOutsiderLeave.md) `acceptOutsiderLeave` | Принимает выход из группы студентов школы: запись о входе без основания снимается, событий нет. | type: command; callers: system |
+| [Принять выход из группы студентов](acceptOutsiderLeave.md) `acceptOutsiderLeave` | Принимает выход из группы студентов школы: запись о входе без основания снимается; о ком не решали — событие `outsiderLeft`. | type: command; callers: system |
 | [Запустить поток](activateStream.md) `activateStream` | Переводит поток из набора в активный; зачисленные студенты получают первый шаг. | type: command; callers: user |
 | [Принять заявку в поток](approveEnrollmentRequest.md) `approveEnrollmentRequest` | Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён. | type: command; callers: user |
 | [Одобрить заявку на вход в группу](approveJoinRequest.md) `approveJoinRequest` | Организатор школы одобряет ждущую заявку: человек остаётся в группе студентов по решению организатора. | type: command; callers: user |
@@ -114,6 +114,7 @@
 
 | Узел | Описание | Свойства | Связи | Код |
 |---|---|---|---|---|
+| <a id="cancelOutsiderTasks"></a>Снять задачи по участнику без основания `open-school/stream/cancelOutsiderTasks` | Когда участник без основания сам вышел из группы студентов или его зачислили на поток (в том числе приняли заявку в идущий поток), дело о нём больше не ждёт: задачи закрываются у всех организаторов с исходом «снято». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Участник без основания вышел из группы студентов](events.md#group-participant/outsiderLeft), [Студент зачислен](events.md#student/enrolled), [Заявка в идущий поток принята](events.md#student/requestApproved) | `platform/domain/src/stream/group-participant/er/cancel-outsider-tasks.er.ts`, `backend/stream/src/group-participant/er/cancel-outsider-tasks.er.ts` |
 | <a id="closeJoinRequestTasks"></a>Закрыть задачи по заявке в группу `open-school/stream/closeJoinRequestTasks` | Когда заявка в группу студентов одобрена или отклонена, задачи по ней закрываются у всех организаторов с исходом «решено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Заявка на вход одобрена](events.md#group-participant/joinApproved), [Заявка на вход отклонена](events.md#group-participant/joinDeclined) | `platform/domain/src/stream/group-participant/er/close-join-request-tasks.er.ts`, `backend/stream/src/group-participant/er/close-join-request-tasks.er.ts` |
 | <a id="closeOutsiderTasks"></a>Закрыть задачи по участнику без основания `open-school/stream/closeOutsiderTasks` | Когда участника без основания исключили из группы студентов или оставили в ней, задачи по нему закрываются у всех организаторов с исходом «решено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Посторонний исключён из группы студентов](events.md#group-participant/outsiderExcluded), [Участник без основания оставлен в группе студентов](events.md#group-participant/outsiderKept) | `platform/domain/src/stream/group-participant/er/close-outsider-tasks.er.ts`, `backend/stream/src/group-participant/er/close-outsider-tasks.er.ts` |
 | <a id="createStreamTopic"></a>Создать тему потока `open-school/stream/createStreamTopic` | Когда поток создан, в группе студентов появляется тема с названием потока и приветствием; сбой порта оставляет поток без темы, повтор события тему не создаёт. |  | → Публикует: [Тема потока создана](events.md#stream/topicAttached)<br>→ Подписана на: [Поток создан](events.md#stream/created)<br>→ Работает с агрегатом: [Поток](stream.md) | `platform/domain/src/stream/stream/er/create-stream-topic.er.ts`, `backend/stream/src/stream/er/create-stream-topic.er.ts` |

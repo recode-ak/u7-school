@@ -295,13 +295,24 @@ export class GroupParticipantAr extends Aggregate<
   }
 
   /**
-   * Выход из группы: вход в обход снимается вместе с решением по нему,
-   * события нет. Вошедший снова будет без основания.
+   * Выход из группы: вход в обход снимается вместе с решением по нему.
+   * Событие `outsiderLeft` — только у участника, о котором не решали:
+   * у исключённого и оставленного дело уже закрыто решением. Вошедший снова
+   * будет без основания.
    */
   noteLeft(at: Timestamp): Result<JoinAdmissionOutcome, never> {
     if (this.state.outsider === undefined) return ok('unchanged');
-    return this.change(at, (draft) => {
+    const undecided = this.isOutsider();
+    return this.change(at, (draft, emit) => {
       delete draft.outsider;
+      if (undecided) {
+        emit(
+          GroupParticipantEvents.outsiderLeft.make({
+            participantId: this.uuid,
+            userId: this.state.userId,
+          }),
+        );
+      }
       return ok('changed');
     });
   }
