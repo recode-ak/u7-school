@@ -40,6 +40,7 @@ import { StudentReinstatedNotificationDef } from './reinstate-student/student-re
 import { AlumniReviewScreenDef } from './review-alumni/alumni-review.screen';
 import { AlumniReviewDueNotificationDef } from './review-alumni/alumni-review-due.notification';
 import { ReviewAlumniStoryDef } from './review-alumni/review-alumni.story';
+import { GroupOutsiderExcludedNotificationDef } from './review-outsiders/group-outsider-excluded.notification';
 import { GroupOutsidersScreenDef } from './review-outsiders/group-outsiders.screen';
 import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.story';
 import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
@@ -109,6 +110,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     GroupJoinRequestReceivedNotificationDef,
     GroupJoinDeclinedNotificationDef,
     GroupJoinApprovedNotificationDef,
+    GroupOutsiderExcludedNotificationDef,
     StreamTopicFinishedNotificationDef,
     StreamTopicWelcomeNotificationDef,
     StreamCompletedNotificationDef,

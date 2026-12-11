@@ -268,20 +268,31 @@ export class GroupParticipantAr extends Aggregate<
   }
 
   /**
-   * Исключение вошедшего в обход: `excludedAt = at`, прежний `since`
-   * сохраняется. Основание появилось — исключать нечего (`HAS_BASIS`);
-   * исключать можно только того, о ком ещё не решали (`NOT_OUTSIDER` —
-   * раньше).
+   * Исключение вошедшего в обход, возможно со словом организатора для
+   * человека: `excludedAt = at`, прежний `since` сохраняется. Слово пишется,
+   * только если оно есть. Основание появилось — исключать нечего
+   * (`HAS_BASIS`); исключать можно только того, о ком ещё не решали
+   * (`NOT_OUTSIDER` — раньше).
    */
-  exclude(hasBasis: boolean, at: Timestamp): Result<void, DecisionReject> {
+  exclude(
+    hasBasis: boolean,
+    note: string | undefined,
+    at: Timestamp,
+  ): Result<void, DecisionReject> {
     const outsider = this.state.outsider;
     if (outsider === undefined || !this.isOutsider()) return NOT_OUTSIDER.err();
     if (hasBasis) return HAS_BASIS.err();
     return this.change(at, (draft, emit) => {
-      draft.outsider = { since: outsider.since, excludedAt: at };
+      draft.outsider = {
+        since: outsider.since,
+        excludedAt: at,
+        ...(note ? { note } : {}),
+      };
       emit(
         GroupParticipantEvents.outsiderExcluded.make({
           participantId: this.uuid,
+          userId: this.state.userId,
+          ...(note ? { note } : {}),
         }),
       );
       return ok();

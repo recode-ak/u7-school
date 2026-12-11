@@ -6,12 +6,14 @@ import { APPLICANT, PARTICIPANT } from '../streams-group-world.test-kit';
 import { GroupJoinApprovedNotificationCode } from './group-join-approved.ncode';
 
 // Код уведомления подавшему «Тебя приняли в группу студентов» (событие
-// `joinApproved` с `by: 'organizer'`): ссылка школы на группу — из
+// `joinApproved`, в котором есть `userId`): ссылка школы на группу — из
 // `getGroupInvite` от имени получателя (ссылку отдаёт только тому, у кого есть
 // основание; одобренная организатором заявка — основание). Пусто или отказ
 // чтения — данные без `inviteUrl`, уведомление уходит. Ссылок-кнопок нет:
 // ссылка — текстом. Тексты — снимки примеров. Кому уведомление не уходит
-// (одобренному по основанию) — доставка, не код: `streams-group.e2e.test.ts`.
+// (одобренному по основанию, в том числе повторной заявкой после решения
+// организатора) — доставка по `userId` события, а не по `by`; не код:
+// `streams-group.e2e.test.ts`.
 
 const payload = {
   participantId: PARTICIPANT,

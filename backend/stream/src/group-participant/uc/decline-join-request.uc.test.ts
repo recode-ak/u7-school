@@ -115,7 +115,6 @@ describe('DeclineJoinRequestUc', () => {
   it('слово ровно в 500 знаков принимается, 501 — отказ входа', () => {
     expect(parsed('я'.repeat(500)).success).toBe(true);
     expect(parsed('я'.repeat(501)).success).toBe(false);
-    expect(env.participants.saved).toEqual([]);
   });
 
   it('участника с таким id нет — GROUP_PARTICIPANT_NOT_FOUND { participantId }, ничего не записано', async () => {

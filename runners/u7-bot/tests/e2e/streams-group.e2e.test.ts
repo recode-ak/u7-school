@@ -31,7 +31,8 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 // - заявка того, у кого основание есть (студент потока): бот одобряет сам,
 //   «приняли» не приходит — уведомление уходит только по решению организатора (С);
 // - вошедший в обход → организатору ссылка на «Участники без основания» →
-//   «🚪 Исключить» → «Да» → бан и сразу разбан, список пуст (П, С);
+//   «🚪 Исключить» → «Да» → бан и сразу разбан, список пуст; исключённому —
+//   «ты больше не в группе» без слова (П, С);
 // - человек без аккаунта группой не регистрируется: вошедшего напрямую бот
 //   убирает и сообщает организатору, заявку отклоняет и просит сначала открыть
 //   бота, заблокировавшему бота отклоняет молча (С; ветки — `student-group-guard`);
@@ -78,6 +79,7 @@ const NO_OUTSIDERS = '✅ Участников без основания нет.
 const RECEIVED_TEXT = 'Заявка в группу студентов дошла';
 const APPROVED_TEXT = 'Тебя приняли в группу студентов';
 const DECLINED_TEXT = 'Заявку в группу студентов не приняли';
+const EXCLUDED_TEXT = 'Ты больше не в группе студентов школы';
 const APPROVE = '✅ Принять';
 const DECLINE = '❌ Отклонить';
 const EXCLUDE_ASKAR = '🚪 Исключить: Аскар';
@@ -487,7 +489,7 @@ describe('группа студентов: исключение посторон
     await world.cleanup();
   });
 
-  test('экран со строкой «— Аскар (@askar_zh), вошёл …» и кнопкой «🚪 Исключить: Аскар»; подтверждение «Да» — бан и сразу разбан человека в группе студентов; список пуст; человеку бот не пишет', async () => {
+  test('экран со строкой «— Аскар (@askar_zh), вошёл …» и кнопкой «🚪 Исключить: Аскар»; подтверждение «Да» — бан и сразу разбан человека в группе студентов; список пуст; исключённому — «ты больше не в группе» без слова организатора', async () => {
     await openOutsiders();
     const screen = organizer().last();
 
@@ -525,7 +527,12 @@ describe('группа студентов: исключение посторон
       methods.indexOf('unbanChatMember'),
     );
     expect(organizer().last().text).toContain(NO_OUTSIDERS);
-    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+    await waitUntil(() => world.person(NEWCOMER_TG).lines().length > 0);
+    const lines = world.person(NEWCOMER_TG).lines();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
+    expect(lines[0]?.text).not.toContain('Слово организатора');
+    expect(labelsOf(lines[0] as BotChatLine)).toEqual(['Школа']);
   });
 });
 

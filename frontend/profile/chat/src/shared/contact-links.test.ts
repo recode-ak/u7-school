@@ -45,6 +45,48 @@ const hintOf = (person: PersonVo) => {
   return text.build();
 };
 
+const CLOSED_WITH_NICK =
+  '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам — ник в профиле.';
+const CLOSED_NO_NICK =
+  '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам, как найдёшь в профиле.';
+
+const closedOf = (contact: ContactLinks) => {
+  const text = new TextBuilder();
+  contact.appendDirectClosed(text);
+  return PlainText.of(text.build());
+};
+
+describe('ContactLinks — личный чат закрыт: строка «✉️»', () => {
+  test('есть ник — «…Напиши ему сам — ник в профиле.»', () => {
+    expect(closedOf(ContactLinks.of(personOf('marina_u7'), COMMUNITY))).toBe(
+      CLOSED_WITH_NICK,
+    );
+  });
+
+  test('ника нет — «…Напиши ему сам, как найдёшь в профиле.»', () => {
+    expect(closedOf(ContactLinks.of(personOf(), COMMUNITY))).toBe(
+      CLOSED_NO_NICK,
+    );
+  });
+
+  test('ник недопустимого вида — как без ника', () => {
+    expect(closedOf(ContactLinks.of(personOf('marina u7'), COMMUNITY))).toBe(
+      CLOSED_NO_NICK,
+    );
+  });
+
+  test('человека нет (профиль не прочитан) — как без ника', () => {
+    expect(closedOf(ContactLinks.anonymous())).toBe(CLOSED_NO_NICK);
+  });
+
+  test('без переводов строки по краям: одна строка', () => {
+    const text = new TextBuilder();
+    ContactLinks.of(personOf('marina_u7')).appendDirectClosed(text);
+
+    expect(PlainText.of(text.build())).not.toMatch(/^\n|\n$/);
+  });
+});
+
 describe('ContactLinks — есть ник', () => {
   test('строка «💬 Ник: @ник» со ссылкой на t.me, подсказки нет', () => {
     const person = personOf('marina_u7');

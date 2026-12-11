@@ -238,13 +238,13 @@ describe('экран заявки — «Принять»', () => {
 });
 
 describe('экран заявки — «Отклонить»', () => {
-  test('отдельного подтверждения нет: без ввода UC не вызван, но и «Да» не спрашивают', async () => {
+  test('отдельного подтверждения нет: без ввода UC не вызван, исход шага — запрос поля', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
     const asked = await screen.act({ action: 'decline', revision: 1, trace });
 
-    expect(asked).not.toMatchObject({ kind: 'confirm' });
+    expect(asked).toMatchObject({ kind: 'rejected' });
     expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
   });
 

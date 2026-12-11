@@ -31,13 +31,14 @@ export class OutsiderCard implements MyTaskKind {
     return {
       userId,
       ...(since === undefined ? {} : { since }),
-      complete: (person, waitingDays) => ({
+      complete: (person, waitingDays, directClosed) => ({
         kind: 'groupOutsider',
         participantId,
         userId,
         ...person,
         ...(since === undefined ? {} : { since }),
         waitingDays,
+        directClosed,
       }),
     };
   }

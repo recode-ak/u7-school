@@ -25,6 +25,7 @@ const FIRST_ROW = {
   name: STUDENT_GROUP_EXAMPLE.name,
   nick: STUDENT_GROUP_EXAMPLE.nick,
   since: GROUP_EXAMPLE_AT.first,
+  directClosed: false,
 } as const;
 
 const SECOND_ROW = {
@@ -32,6 +33,7 @@ const SECOND_ROW = {
   label: '🚪 Исключить: Иван Петров',
   name: 'Иван Петров',
   since: GROUP_EXAMPLE_AT.second,
+  directClosed: false,
 } as const;
 
 /** Строки «Оставить» примеров — те же люди, что в строках списка. */
@@ -60,7 +62,7 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
   name: 'groupOutsiders',
   label: 'Участники без основания',
   description:
-    'Вошедшие в группу студентов без основания: имя, ник и момент входа; у каждого человека «Исключить» и «Оставить» с подтверждением. Оставленного больше не спрашивают, пока он не выйдет из группы.',
+    'Вошедшие в группу студентов без основания: имя, ник и момент входа, у кого личный чат с ботом закрыт — пометка ✉️; у каждого человека «Исключить» и «Оставить» с подтверждением. Оставленного больше не спрашивают, пока он не выйдет из группы.',
   hint: 'Реши, кого исключить из группы, а кого оставить',
   params: v.strictObject({}),
   reads: [ListGroupOutsidersUcDef, GetUsersByIdsUcDef],
@@ -78,8 +80,8 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
     exclude: {
       label: '🚪 Исключить',
       description:
-        'Исключает выбранного участника из группы студентов; вернуться он сможет по ссылке с заявкой.',
-      hint: 'Вывести участника из группы студентов',
+        'Исключает выбранного участника из группы студентов; бот пишет ему причину и как вернуться.',
+      hint: 'Вывести из группы — бот напишет ему почему',
       uc: ExcludeOutsiderUcDef,
       input: v.object({ participantId: F.uuid('участника группы') }),
       row: { list: 'outsiders', key: 'participantId', label: 'label' },
@@ -115,6 +117,16 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
       params: {},
       data: { outsiders: [], keepRows: [] },
     },
+    closedChat: {
+      label: 'Личный чат закрыт',
+      description:
+        'У первого участника личный чат с ботом закрыт: у его строки пометка ✉️ — бот ему не напишет, второй — без пометки.',
+      params: {},
+      data: {
+        outsiders: [{ ...FIRST_ROW, directClosed: true }, SECOND_ROW],
+        keepRows: KEEP_ROWS,
+      },
+    },
     long: {
       label: 'Длинное имя и ник',
       description:
@@ -128,6 +140,7 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
             name: LONG_STUDENT_NAME,
             nick: LONG_NICK,
             since: GROUP_EXAMPLE_AT.first,
+            directClosed: false,
           },
         ],
         keepRows: [

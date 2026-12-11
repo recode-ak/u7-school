@@ -21,8 +21,6 @@ const TEXTS = {
   joinHead: '🙋 Заявка в группу студентов',
   joinContext:
     'Просится в группу студентов школы, но не учится в потоке и не работает в школе. Примешь — войдёт в группу; отклонишь — не войдёт, бот напишет ему почему.',
-  chatClosed:
-    '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам',
   other: 'Дело без карточки: реши его по сообщению-уведомлению.',
   empty:
     'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
@@ -37,7 +35,7 @@ const TEXTS = {
   },
   outsiderHead: '🚪 Участник без основания',
   outsiderContext:
-    'Вошёл в группу студентов школы, но не учится в потоке и не работает в школе. Реши: исключить из группы или оставить.',
+    'Вошёл в группу студентов школы, но не учится в потоке и не работает в школе. Исключишь — бот напишет ему почему и как вернуться; оставишь — больше не спрошу.',
   outsiderAlready: {
     excluded: 'ℹ️ Это дело уже решено: участник исключён.',
     kept: 'ℹ️ Это дело уже решено: участник оставлен.',
@@ -112,6 +110,13 @@ const decidedLine = (decided: Decided): string => {
   }
 };
 
+/** Строка «✉️» отдельным абзацем: бот человеку не напишет, ник — если есть; профиля нет — «как найдёшь». */
+const directClosed = (text: TextBuilder, person: PersonVo | undefined) =>
+  (person === undefined
+    ? ContactLinks.anonymous()
+    : ContactLinks.of(person)
+  ).appendDirectClosed(text.paragraph());
+
 /** Карточка заявки: вид, пояснение, «👤 Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи; личный чат закрыт — строка «✉️». */
 const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
   head(text, TEXTS.joinHead, TEXTS.joinContext);
@@ -127,21 +132,14 @@ const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
       TEXTS.requestedToday,
     ),
   );
-  if (card.directClosed) {
-    const hasNick =
-      card.person !== undefined && ContactLinks.of(card.person).hasNick;
-    text
-      .paragraph()
-      .text(
-        `${TEXTS.chatClosed}${hasNick ? ' — ник в профиле' : ', как найдёшь в профиле'}.`,
-      );
-  }
+  if (card.directClosed) directClosed(text, card.person);
 };
 
 /**
  * Карточка участника без основания: вид, пояснение, «👤 Кто:», «💬 Ник:» и
  * «⏳ Ждёт: 9 дн., с 2 дек.» — с момента входа, как у заявки (вошёл сегодня —
- * «вошёл сегодня»; момент входа не прочитан — «N дн.» от открытия задачи).
+ * «вошёл сегодня»; момент входа не прочитан — «N дн.» от открытия задачи);
+ * личный чат закрыт — строка «✉️».
  */
 const outsiderCard = (
   text: TextBuilder,
@@ -159,6 +157,7 @@ const outsiderCard = (
       TEXTS.joinedToday,
     ),
   );
+  if (card.directClosed) directClosed(text, card.person);
 };
 
 /**

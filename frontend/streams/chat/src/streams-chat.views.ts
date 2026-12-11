@@ -33,6 +33,7 @@ import { StreamModulePickView } from './new-stream/stream-module-pick.view';
 import { StudentReinstatedView } from './reinstate-student/student-reinstated.view';
 import { AlumniReviewView } from './review-alumni/alumni-review.view';
 import { AlumniReviewDueView } from './review-alumni/alumni-review-due.view';
+import { GroupOutsiderExcludedView } from './review-outsiders/group-outsider-excluded.view';
 import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
 import { GroupJoinRequestView } from './student-group/group-join-request.view';
 import { StudentGroupOutsiderView } from './student-group/student-group-outsider.view';
@@ -90,5 +91,6 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   GroupJoinRequestReceivedView,
   GroupJoinDeclinedView,
   GroupJoinApprovedView,
+  GroupOutsiderExcludedView,
   // gen:views
 ]);

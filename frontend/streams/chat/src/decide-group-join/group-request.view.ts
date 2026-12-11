@@ -6,8 +6,6 @@ import { GroupMoment } from '../student-group/group-moment';
 const HEAD = '🙋 Заявка в группу студентов';
 const REASON =
   'Основания войти нет: человек не учится в потоке и не работает в школе. Примешь — войдёт в группу студентов школы; отклонишь — не войдёт, бот напишет ему почему.';
-const CHAT_CLOSED =
-  '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам';
 
 /**
  * Заявка в группу студентов в беседе: заголовок, «👤 Кто:» — подавший (если
@@ -40,11 +38,9 @@ export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
       .text(` ${GroupMoment.format(data.requestedAt, context.timeZone)}`);
     text.paragraph().text(data.decisionLabel ?? REASON);
     if (data.directClosed && data.status === 'pending') {
-      text
-        .paragraph()
-        .text(
-          `${CHAT_CLOSED}${contact?.hasNick === true ? ' — ник в профиле' : ', как найдёшь в профиле'}.`,
-        );
+      (contact ?? ContactLinks.anonymous()).appendDirectClosed(
+        text.paragraph(),
+      );
     }
     return kit.message(text.build(), kit.options);
   },

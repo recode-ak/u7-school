@@ -11,6 +11,7 @@ import {
   GroupJoinDeclinedNotificationDef,
   GroupJoinRequestNotificationDef,
   GroupJoinRequestReceivedNotificationDef,
+  GroupOutsiderExcludedNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
   ProgramFinishedNotificationDef,
@@ -354,6 +355,13 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
         new (
           await import('./decide-group-join/group-join-approved.ncode')
         ).GroupJoinApprovedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupOutsiderExcludedNotificationDef,
+      async () =>
+        new (
+          await import('./review-outsiders/group-outsider-excluded.ncode')
+        ).GroupOutsiderExcludedNotificationCode(),
     ),
     // gen:codes
   ]);

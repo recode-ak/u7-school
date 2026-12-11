@@ -12,6 +12,7 @@
 
 - Старт: [Школа](schoolHub.md)
 - Уведомление [Заявку в группу не приняли](../streams/groupJoinDeclined.md), событие [Заявка на вход отклонена](../../open-school/stream/events.md#group-participant/joinDeclined) → [Школа](schoolHub.md)
+- Уведомление [Тебя исключили из группы](../streams/groupOutsiderExcluded.md), событие [Посторонний исключён из группы студентов](../../open-school/stream/events.md#group-participant/outsiderExcluded) → [Школа](schoolHub.md)
 - Действие [🏫 Школа](../home/homeMenu.md#school) на экране [Главное меню](../home/homeMenu.md) → [Школа](schoolHub.md)
 
 ## Переходы

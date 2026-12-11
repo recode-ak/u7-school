@@ -210,3 +210,50 @@
 ## 14. Сдача
 
 *Пишут исполнители (`implementation.md`, «Сдача»).*
+
+### Домен
+
+**Сделано.**
+
+- Тесты (случаи 1–8, хвосты Ф1 п. 3, 4, 6): `group-participant.ar.test.ts` (1–4; слияние двух тестов `basis` в один — п. 4), `exclude-outsider.uc.test.ts` (5, 6), новый `get-group-request-link.uc.test.ts` (7), `er/close-outsider-tasks.er.test.ts` (8), `decline-join-request.uc.test.ts` (убрана пустая проверка `saved` в тесте 500/501 — п. 4).
+- Код: `group-participant.state.ts` (`GroupOutsiderVo.note`), `group-participant.ar.ts` (`exclude(hasBasis, note, at)`), `group-participant.events.ts` (`outsiderExcluded` + `userId`, `note`; описание `joinApproved.userId` — п. 3), `uc/exclude-outsider.uc.ts` (Def и `backend/stream`), новый запрос `getGroupRequestLink` (Def, реализация, регистрация в обоих `stream.module.ts` и `contract.ts`), снят экспорт `OrganizerNoteVo` из `contract.ts` (п. 6; UI его не брал).
+- Ритм: красных до кода — 14 (Ar: 4 — три теста `exclude` и «со словом вошёл снова» (схема записи ещё не знала `note`); UC `excludeOutsider`: 4; `getGroupRequestLink`: файл не загружался, 6 тестов). ER-тест `closeOutsiderTasks` зелёный и до кода (лишнее поле payload игнорируется). После кода: 953 зелёных в `platform/domain/src/stream` и `backend/stream/src/group-participant`; `bun run check` пакетов — `platform/domain` 1378 зелёных, `backend/stream` 591, biome и tsc чисты.
+
+**Отступления.** Нет. Запись участника для `getGroupRequestLink` — `participants.findById(...)`, как в `getGroupInvite`; фикстур новых не вводил.
+
+**Крайние случаи.** Слово есть / нет / пробелы / 500 / 501; исключённый со словом вошёл снова (слова нет); запись есть при исключён, вышел (вход снят), отклонена; записи нет; ссылки нет; чужая запись не в счёт. Не покрыто сознательно (по брифу): `OrganizerNoteVo` сам по себе, чтение старых записей без `note`, Policy.
+
+**Лишние тесты.** Нет. Тест «со словом вошёл снова» держит, что слово уходит вместе с прежним `outsider` (иначе его мог бы заменить тест без слова).
+
+**Сомнения ревьюеру.** Нет.
+
+**Хвосты.** Нет.
+
+### UI
+
+**Сделано.**
+
+- Тесты (случаи 9–15, хвосты Ф1 п. 1, 2, 7): новый `group-outsider-excluded.ncode.test.ts` (9); `my-tasks.scode.test.ts` (10, 13: `directClosed` участника, «Исключить» со словом / без слова / без ввода → `rejected`, «Оставить» с подтверждением; хвост п. 1), `group-outsiders.scode.test.ts` (11), `group-request.scode.test.ts` (13: «Отклонить» — `rejected` вместо `not confirm`), `contact-links.test.ts` (12: `appendDirectClosed`, `anonymous`), `my-tasks.view.test.ts` и `group-outsiders.view.test.ts` (12: строка «✉️» у карточки участника, хвост строки списка); `open-school-bot.preview.test.ts` (14: пять примеров уведомления, `myTasks outsiderClosedChat`, `groupOutsiders closedChat`); e2e (15): `streams-group.e2e.test.ts` (исключение со списка — исключённому «ты больше не в группе» без слова, прежний тест «человеку бот не пишет» переписан), `tasks.e2e.test.ts` (новый: исключение с карточки со словом, шаг поля вместо «Да»).
+- Код и манифесты: `GroupOutsiderExcludedNotificationDef` (+ `index.ts`, `streams.ui-module.ts`, `open-school-bot.ui-app.ts`), код `group-outsider-excluded.ncode.ts`, вид `group-outsider-excluded.view.ts`, регистрация в `streams-codes.ts` и `streams-chat.views.ts`; `GROUP_EXCLUDE_NOTE`, новый текст `GROUP_OUTSIDER_CONFIRM.exclude`, `GroupOutsiderRow.directClosed`; экраны `myTasks` (`exclude` — поле вместо `confirm`, `GroupOutsiderCard.directClosed`, новый пример `outsiderClosedChat`) и `groupOutsiders` (`directClosed` строки, пример `closedChat`, тексты); коды `OutsiderCard`, `my-tasks.scode.ts` (общий `decideWithNote` для `decline` и `exclude` — п. 7), `group-outsiders.scode.ts`; виды `my-tasks.view.ts` (`outsiderContext`, «✉️» у участника), `group-outsiders.view.ts`; `ContactLinks.appendDirectClosed` + `anonymous()` (п. 2), `group-request.view.ts` и `my-tasks.view.ts` берут строку оттуда, `CHAT_CLOSED`/`TEXTS.chatClosed` удалены; описание реакции `outsiderExclusion`; комментарии `group-join-approved.ncode.test.ts` (п. 3). Снимки обновлены (7 новых, 6 изменённых текстом `outsiderContext` и `NOTE`), `bun run docs:gen` и `bun run graph` выполнены.
+- Ритм: красных до кода — 33 теста (`tasks/logic` 12, `streams/logic` 7 + ncode-файл 5, `streams/chat` 1, `tasks/chat` 1, `profile/chat` 5, e2e 2) и весь `preview` (файл не загружался: нового Def не было). После кода: `frontend/tasks/logic` 72, `frontend/streams/logic` 534, `streams/chat` 33, `tasks/chat` 12, `profile/chat` 32, `runners/u7-bot` 1099 — 0 красных; `bun run check` (biome, tsc, тесты) чист по `platform/ui`, пяти пакетам фронта и `runners/u7-bot`; `dmg:check`, `docs:check`, `docs:gen --check`, `agents:check`, `arch:check` — без нарушений.
+
+**Способ показа шага поля «Слово организатора» у «Исключить».** Тот же платформенный мастер из одного поля, что у «Отклонить» Ф1 (подпись «необязательно», подсказка `GROUP_EXCLUDE_NOTE.hint`, «След.» исключает). Проверен сквозным e2e на карточке.
+
+**Отступления.**
+
+- Для человека без профиля в `ContactLinks` — статический `ContactLinks.anonymous()` (вариант «без ника»; брифом решение отдано developer UI); текст один.
+- Тест 15 «След.» отдельным e2e не писал: ветка «без слова» — в e2e со списка (UC без слова, уведомление без «Слова организатора») и в `my-tasks.scode.test.ts` («След.» = `input: {}` — вход UC без `note`). В тестах кода «След.» — как в Ф1, ввод `{}` платформенного мастера.
+- Правка вне перечисленных в § 2 файлов: нет. Существующий тест `open-school-bot.preview.test.ts` («list» экрана `groupOutsiders`) сверял старый текст `NOTE` — ожидание заменено на новое.
+- Описание `GroupOutsiderRow.directClosed` и поля карточки — как у заявки (брифом).
+
+**Крайние случаи.** Закрыт / открыт / нет признака / нет профиля / отказ чтения профилей — оба экрана; строка «✉️» с ником, без ника, без профиля, у открытого чата нет; пометка в списке только у закрытого чата; слово есть / нет / ссылка есть / пусто / отказ чтения (код уведомления); 500 знаков и Markdown — снимки; «Исключить» без ввода — запрос поля, UC не вызван; перехваты `NOT_OUTSIDER`/`NOT_FOUND` у «Исключить» теперь через шаг слова. Не покрыто: подпись кнопок мастера (платформа), доставка по `RecipientList` (как Ф1: e2e).
+
+**Лишние тесты.** Нет. Возможно, дублирует: `directClosed` строки списка «признака нет» и «профиля нет» — разные ветки кода (`user?.directChannel`), оставил оба.
+
+**Сомнения ревьюеру.**
+
+- Эмодзи ✉️ в пометке `NOTE` списка и в хвосте строки — по брифу; хвост строки в Telegram не ссылка, ник виден в той же строке.
+- Сквозная проверка «служебная строка Telegram „удалил X"» (К-7) в этой фазе не делалась — по брифу это ручная приёмка.
+- `GroupInviteUrlField` для `requestUrl` взят как есть (его описание говорит про кнопку «Войти в группу») — поле общее, текст описания можно уточнить позже.
+
+**Хвосты.** Заявка платформе «URL-кнопка в уведомлении» — теперь четвёртый случай (бриф § 10) — в журнал при закрытии работы. Нигде в скилах и гайдах не мешало ничего существенного.

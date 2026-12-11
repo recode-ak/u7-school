@@ -60,6 +60,7 @@ type Row = {
   name?: string;
   nick?: string;
   since: number;
+  directClosed: boolean;
 };
 
 const rowsOf = (screen: Opened) =>
@@ -84,12 +85,14 @@ describe('«Участники без основания» — данные', ()
           name: OUTSIDER_ONE_NAME,
           nick: OUTSIDER_ONE_NICK,
           since: OUTSIDER_ONE.since,
+          directClosed: false,
         },
         {
           participantId: OUTSIDER_TWO.participantId,
           label: `${PREFIX}${OUTSIDER_TWO_NAME}`,
           name: OUTSIDER_TWO_NAME,
           since: OUTSIDER_TWO.since,
+          directClosed: false,
         },
       ],
       keepRows: [
@@ -130,6 +133,7 @@ describe('«Участники без основания» — данные', ()
       participantId: OUTSIDER_ONE.participantId,
       label: NO_NAME_LABEL,
       since: OUTSIDER_ONE.since,
+      directClosed: false,
     });
     expect(rowsOf(screen)[1]?.name).toBe(OUTSIDER_TWO_NAME);
     expect(keepRowsOf(screen)[0]).toStrictEqual({
@@ -154,6 +158,61 @@ describe('«Участники без основания» — данные', ()
       NO_NAME_LABEL,
     ]);
     expect(rowsOf(screen).every((row) => row.name === undefined)).toBe(true);
+  });
+
+  test.each([
+    ['закрыт (blocked)', 'blocked', true],
+    ['открыт (open)', 'open', false],
+    ['признака нет', undefined, false],
+  ] as const)(
+    'личный чат %s — directClosed у строки',
+    async (_, directChannel, directClosed) => {
+      const kit = new GroupWorld()
+        .withOutsiders(OUTSIDER_ONE)
+        .withPerson(
+          OUTSIDER_ONE.userId,
+          OUTSIDER_ONE_NAME,
+          OUTSIDER_ONE_NICK,
+          directChannel,
+        )
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(rowsOf(screen)[0]?.directClosed).toBe(directClosed);
+    },
+  );
+
+  test('закрыт чат только у одного из двух — directClosed только у его строки', async () => {
+    const kit = new GroupWorld()
+      .withOutsiders(OUTSIDER_ONE, OUTSIDER_TWO)
+      .withPerson(OUTSIDER_ONE.userId, OUTSIDER_ONE_NAME, undefined, 'blocked')
+      .withPerson(OUTSIDER_TWO.userId, OUTSIDER_TWO_NAME, undefined, 'open')
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(rowsOf(screen).map((row) => row.directClosed)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  test('отказ getUsersByIds — directClosed false у всех строк', async () => {
+    const kit = world().kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(rowsOf(screen).map((row) => row.directClosed)).toEqual([
+      false,
+      false,
+    ]);
   });
 
   test('список пуст — данные без строк, действия «Исключить» и «Оставить» скрыты; профили не читаются', async () => {

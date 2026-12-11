@@ -74,23 +74,27 @@ const decide = (kind: DecidedKind) => ({
 });
 
 /**
- * Отказ по заявке карточки с необязательным словом организатора: `note` шага
- * поля; «След.» без слова — вход UC без `note`.
+ * Решение дела карточки вида `kind` с необязательным словом организатора
+ * (отказ по заявке, исключение участника): `note` шага поля; «След.» без
+ * слова — вход UC без `note`.
  */
-const declineJoin = () => ({
-  command: ({
-    data,
-    input,
-  }: {
-    readonly data: Data;
-    readonly input: { readonly note?: string };
-  }) => ({
-    participantId: personCard(data).participantId,
-    ...(input.note === undefined ? {} : { note: input.note }),
-  }),
-  done: decide('groupJoinRequest').done,
-  caught: decide('groupJoinRequest').caught,
-});
+const decideWithNote = (kind: DecidedKind) => {
+  const { done, caught } = decide(kind);
+  return {
+    command: ({
+      data,
+      input,
+    }: {
+      readonly data: Data;
+      readonly input: { readonly note?: string };
+    }) => ({
+      participantId: personCard(data).participantId,
+      ...(input.note === undefined ? {} : { note: input.note }),
+    }),
+    done,
+    caught,
+  };
+};
 
 /**
  * Код «Моих задач»: задачи и фактическая страница — `listMyTasks`; карточку
@@ -111,8 +115,8 @@ const declineJoin = () => ({
 export class MyTasksScreenCode extends ScreenCode<Screen> {
   override readonly actions: ActionSteps<Screen> = {
     approve: decide('groupJoinRequest'),
-    decline: declineJoin(),
-    exclude: decide('groupOutsider'),
+    decline: decideWithNote('groupJoinRequest'),
+    exclude: decideWithNote('groupOutsider'),
     keep: decide('groupOutsider'),
     profile: {
       done: ({ data }) =>

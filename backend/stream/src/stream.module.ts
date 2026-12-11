@@ -20,6 +20,7 @@ import { ExcludeOutsiderUc } from './group-participant/uc/exclude-outsider.uc';
 import { GetGroupInviteUc } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUc } from './group-participant/uc/get-group-join-request.uc';
 import { GetGroupOutsiderUc } from './group-participant/uc/get-group-outsider.uc';
+import { GetGroupRequestLinkUc } from './group-participant/uc/get-group-request-link.uc';
 import { KeepOutsiderUc } from './group-participant/uc/keep-outsider.uc';
 import { ListGroupOutsidersUc } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUc } from './group-participant/uc/list-join-approvals.uc';
@@ -206,6 +207,7 @@ export const streamMap = {
     getGroupJoinRequest: GetGroupJoinRequestUc,
     getGroupOutsider: GetGroupOutsiderUc,
     getGroupInvite: GetGroupInviteUc,
+    getGroupRequestLink: GetGroupRequestLinkUc,
     listGroupOutsiders: ListGroupOutsidersUc,
     listJoinApprovals: ListJoinApprovalsUc,
     listJoinDeclines: ListJoinDeclinesUc,

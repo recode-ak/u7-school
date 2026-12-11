@@ -17,6 +17,7 @@ import {
   GroupJoinDeclinedNotificationDef,
   GroupJoinRequestNotificationDef,
   GroupJoinRequestReceivedNotificationDef,
+  GroupOutsiderExcludedNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
   LessonCardScreenDef,
@@ -398,6 +399,7 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [MyTasksScreenDef, 'long'],
   [MyTasksScreenDef, 'closedChat'],
   [MyTasksScreenDef, 'outsider'],
+  [MyTasksScreenDef, 'outsiderClosedChat'],
   [MyTasksScreenDef, 'outsiderToday'],
   [MyTasksScreenDef, 'outsiderNoMoment'],
   [MyTasksScreenDef, 'keptNext'],
@@ -418,6 +420,7 @@ const SCREEN_CASES: readonly [AnyScreenDef, string][] = [
   [EnrollmentRequestScreenDef, 'noNick'],
   [EnrollmentRequestScreenDef, 'temporary'],
   [GroupOutsidersScreenDef, 'list'],
+  [GroupOutsidersScreenDef, 'closedChat'],
   [GroupOutsidersScreenDef, 'empty'],
   [GroupOutsidersScreenDef, 'long'],
   [AlumniReviewScreenDef, 'list'],
@@ -511,6 +514,11 @@ const NOTIFICATION_CASES: readonly [AnyNotificationDef, string][] = [
   [GroupJoinDeclinedNotificationDef, 'markdown'],
   [GroupJoinApprovedNotificationDef, 'withLink'],
   [GroupJoinApprovedNotificationDef, 'noLink'],
+  [GroupOutsiderExcludedNotificationDef, 'withNote'],
+  [GroupOutsiderExcludedNotificationDef, 'noNote'],
+  [GroupOutsiderExcludedNotificationDef, 'noLink'],
+  [GroupOutsiderExcludedNotificationDef, 'long'],
+  [GroupOutsiderExcludedNotificationDef, 'markdown'],
   [StudentEnrolledNotificationDef, 'enrolled'],
   [StudentEnrolledNotificationDef, 'noName'],
   [StudentEnrolledNotificationDef, 'long'],
@@ -779,7 +787,7 @@ describe('группа студентов — примеры и точечные
 
     expect(text.match(/\[🚪 Исключить: [^\]]+\]/g)?.length).toBeGreaterThan(1);
     expect(text).toContain(
-      'Исключение выводит из группы студентов школы: вернуться человек сможет по ссылке с заявкой.',
+      'Исключённому бот напишет, почему и как вернуться; с пометкой ✉️ — не сможет, напиши сам.',
     );
   });
 
