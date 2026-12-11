@@ -10,6 +10,7 @@ import { CloseOutsiderTasksErDef } from './group-participant/er/close-outsider-t
 import { OpenJoinRequestTasksErDef } from './group-participant/er/open-join-request-tasks.er';
 import { OpenOutsiderTasksErDef } from './group-participant/er/open-outsider-tasks.er';
 import { GroupParticipantArDef } from './group-participant/group-participant.ar';
+import { NoticeLingeringRequestsJobDef } from './group-participant/job/notice-lingering-requests.job';
 import { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 import { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
@@ -192,6 +193,7 @@ export const StreamModuleDef = ModuleDef.define({
     AnnounceTopicRemovalsJobDef,
     CheckStudentGroupJobDef,
     InactivitySweepJobDef,
+    NoticeLingeringRequestsJobDef,
     RemoveStreamTopicsJobDef,
     RequestGroupReviewJobDef,
     SessionSweepJobDef,

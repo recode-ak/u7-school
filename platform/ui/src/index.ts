@@ -125,6 +125,7 @@ export { StudentEnrolledNotificationDef } from './streams/decide-enrollment-requ
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupJoinApprovedNotificationDef } from './streams/decide-group-join/group-join-approved.notification';
 export { GroupJoinDeclinedNotificationDef } from './streams/decide-group-join/group-join-declined.notification';
+export { GroupJoinRequestLingeredNotificationDef } from './streams/decide-group-join/group-join-request-lingered.notification';
 export { GroupJoinRequestReceivedNotificationDef } from './streams/decide-group-join/group-join-request-received.notification';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
@@ -157,6 +158,7 @@ export { GROUP_INVITE_TEXTS } from './streams/shared/group-invite-data';
 export { GROUP_REQUEST_TEXTS } from './streams/shared/student-group-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';
 export { GroupJoinRequestNotificationDef } from './streams/student-group/group-join-request.notification';
+export { GroupJoinRequestLingeringReminderNotificationDef } from './streams/student-group/group-join-request-lingering-reminder.notification';
 export { StudentGroupOutsiderNotificationDef } from './streams/student-group/student-group-outsider.notification';
 export { StudentGroupSetupNotificationDef } from './streams/student-group/student-group-setup.notification';
 export { StreamCardScreenDef } from './streams/view-stream/stream-card.screen';

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
   GetStudentProgressUcDef,
+  NoticeLingeringRequestsJobDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -28,6 +29,9 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 //   «Принять» / «Отклонить» → `approveChatJoinRequest` / `declineChatJoinRequest`
 //   ровно один; подавшему — «дошла», при «Принять» — «приняли», при отказе —
 //   «не приняли» со словом организатора, если оно есть (П, С);
+// - заявка ждёт 3 дня → Job `noticeLingeringRequests` по часам мира: подавшему
+//   «ещё ждёт решения», организатору напоминание с именем и ссылкой на заявку;
+//   на следующий день повторный прогон молчит (П, С);
 // - заявка того, у кого основание есть (студент потока): бот одобряет сам,
 //   «приняли» не приходит — уведомление уходит только по решению организатора (С);
 // - вошедший в обход → организатору ссылка на «Участники без основания» →
@@ -80,6 +84,8 @@ const RECEIVED_TEXT = 'Заявка в группу студентов дошл�
 const APPROVED_TEXT = 'Тебя приняли в группу студентов';
 const DECLINED_TEXT = 'Заявку в группу студентов не приняли';
 const EXCLUDED_TEXT = 'Ты больше не в группе студентов школы';
+const LINGERED_TEXT = 'Заявка в группу студентов ещё ждёт решения';
+const REMINDER_TEXT = 'Заявка в группу студентов ждёт 3 дня';
 const APPROVE = '✅ Принять';
 const DECLINE = '❌ Отклонить';
 const EXCLUDE_ASKAR = '🚪 Исключить: Аскар';
@@ -462,6 +468,61 @@ describe('группа студентов: заявки на вход (BotWorld)
 
     expect(world.person(ANDREY_TG).lines()).toEqual([]);
     expect(organizer().lines()).toEqual([]);
+  });
+});
+
+describe('группа студентов: заявка ждёт дольше срока (BotWorld)', () => {
+  let world: BotWorld;
+  const DAY = 24 * 60 * 60 * 1000;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+  const applicant = () => world.person(NEWCOMER_TG);
+
+  const runLinger = async () =>
+    expectOk(
+      await world.app.runJob(StreamModuleDef, NoticeLingeringRequestsJobDef),
+    );
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-group-linger-e2e', {
+      world: GROUP_WORLD,
+      clock: {},
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('заявка без основания ждёт 3 дня → подавшему «ещё ждёт решения», организатору «ждёт 3 дня» с именем и ссылкой на заявку; повторный прогон на следующий день — тишина', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
+    await waitUntil(() => organizer().lines().length > 0);
+    await waitUntil(() => applicant().lines().length > 0);
+
+    await runLinger();
+    await Bun.sleep(QUIET_MS);
+    expect(applicant().lines()).toHaveLength(1);
+    expect(organizer().lines()).toHaveLength(1);
+
+    world.app.clock?.advance(3 * DAY);
+    await runLinger();
+    await waitUntil(() => applicant().lines().length >= 2);
+    await waitUntil(() => organizer().lines().length >= 2);
+    await Bun.sleep(QUIET_MS);
+
+    expect(applicant().lines()).toHaveLength(2);
+    expect(applicant().last().text).toContain(LINGERED_TEXT);
+    expect(organizer().lines()).toHaveLength(2);
+    expect(organizer().last().text).toContain(REMINDER_TEXT);
+    expect(organizer().last().text).toContain('Аскар');
+    expect(labelsOf(organizer().last())).toContain(REQUEST_LINK);
+
+    world.app.clock?.advance(DAY);
+    await runLinger();
+    await Bun.sleep(QUIET_MS);
+
+    expect(applicant().lines()).toHaveLength(2);
+    expect(organizer().lines()).toHaveLength(2);
   });
 });
 

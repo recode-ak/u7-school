@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';
+import { DAY_MS } from '../student-group.const';
 import {
   GroupParticipantAr,
   GroupParticipantArDef,
@@ -67,6 +68,11 @@ const outsiderExcluded = (note?: string) =>
   });
 const outsiderLeft = () =>
   GroupParticipantEvents.outsiderLeft.make({
+    participantId: PARTICIPANT,
+    userId: USER,
+  });
+const lingered = () =>
+  GroupParticipantEvents.joinRequestLingered.make({
     participantId: PARTICIPANT,
     userId: USER,
   });
@@ -608,5 +614,83 @@ describe('GroupParticipantAr.noteLeft', () => {
     expect(expectOk(ar.noteLeft(T1))).toBe('unchanged');
 
     expect(ar.snapshot()).toStrictEqual(stored({ request: PENDING }));
+  });
+});
+
+// Порог «ещё ждёт» — 3 дня от подачи (`JOIN_REQUEST_LINGER_MS`): тесты берут
+// его литералом, а не константой — граница заявлена контрактом.
+const THREE_DAYS = 3 * DAY_MS;
+
+describe('GroupParticipantAr.noticeLinger', () => {
+  it('ждущая заявка ровно 3 дня: пометка lingerNoticedAt = at, событие joinRequestLingered { participantId, userId }', () => {
+    const ar = restore({ request: PENDING });
+
+    expect(expectOk(ar.noticeLinger(T0 + THREE_DAYS))).toBe('changed');
+
+    expect(ar.snapshot()).toStrictEqual({
+      ...stored(),
+      request: { ...PENDING, lingerNoticedAt: T0 + THREE_DAYS },
+      updatedAt: T0 + THREE_DAYS,
+      version: 1,
+    });
+    const [event] = ar.pullEvents();
+    expect(event).toEqual(lingered());
+    expect(event?.payload).toStrictEqual({
+      participantId: PARTICIPANT,
+      userId: USER,
+    });
+  });
+
+  it('ждёт на 1 мс меньше порога: ничего не меняется, версия та же', () => {
+    const before = stored({ request: PENDING });
+    const ar = GroupParticipantAr.restore(before);
+
+    expect(expectOk(ar.noticeLinger(T0 + THREE_DAYS - 1))).toBe('unchanged');
+
+    expect(ar.snapshot()).toStrictEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('пометка уже есть: второй вызов — unchanged, событий нет', () => {
+    const ar = restore({ request: PENDING });
+    expectOk(ar.noticeLinger(T0 + THREE_DAYS));
+    ar.pullEvents();
+
+    expect(expectOk(ar.noticeLinger(T0 + 2 * THREE_DAYS))).toBe('unchanged');
+
+    expect(ar.snapshot().version).toBe(1);
+    expect(ar.snapshot().request?.lingerNoticedAt).toBe(T0 + THREE_DAYS);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['заявки не было', undefined],
+    ['заявка одобрена', approvedBy('organizer')],
+    ['заявка отклонена', DECLINED],
+  ] as const)('%s — unchanged, события нет', (_, request) => {
+    const before = stored(request === undefined ? {} : { request });
+    const ar = GroupParticipantAr.restore(before);
+
+    expect(expectOk(ar.noticeLinger(T0 + 10 * THREE_DAYS))).toBe('unchanged');
+
+    expect(ar.snapshot()).toStrictEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('сказали о задержке → отклонили → подал снова: новая заявка без пометки и снова получает одно «ещё ждёт»', () => {
+    const ar = restore({ request: PENDING });
+    expectOk(ar.noticeLinger(T0 + THREE_DAYS));
+    expectOk(ar.decline(undefined, T0 + THREE_DAYS + 1));
+    const again = T0 + THREE_DAYS + 2;
+    expectOk(ar.requestJoin(false, again));
+    ar.pullEvents();
+
+    expect(ar.snapshot().request).toStrictEqual({
+      status: 'pending',
+      requestedAt: again,
+    });
+    expect(expectOk(ar.noticeLinger(again + THREE_DAYS - 1))).toBe('unchanged');
+    expect(expectOk(ar.noticeLinger(again + THREE_DAYS))).toBe('changed');
+    expect(ar.pullEvents()).toEqual([lingered()]);
   });
 });

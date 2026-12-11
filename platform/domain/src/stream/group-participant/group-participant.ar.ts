@@ -6,6 +6,7 @@ import {
   type Result,
   type Timestamp,
 } from 'dmg-core';
+import { JOIN_REQUEST_LINGER_MS } from '../student-group.const';
 import { GroupParticipantErrors } from './group-participant.errors';
 import { GroupParticipantEvents } from './group-participant.events';
 import {
@@ -209,6 +210,31 @@ export class GroupParticipantAr extends Aggregate<
       draft.outsider = { since: at };
       emit(
         GroupParticipantEvents.outsiderJoined.make({
+          participantId: this.uuid,
+          userId: this.state.userId,
+        }),
+      );
+      return ok('changed');
+    });
+  }
+
+  /**
+   * Сказать о задержке: ждущая заявка не моложе порога
+   * (`JOIN_REQUEST_LINGER_MS`) и без пометки получает `lingerNoticedAt = at` и
+   * событие `joinRequestLingered`. Иначе (заявки нет, решена, уже сказано,
+   * рано) — `unchanged`. Один раз на заявку; повторная заявка начинает отсчёт
+   * заново.
+   */
+  noticeLinger(at: Timestamp): Result<JoinAdmissionOutcome, never> {
+    const request = this.state.request;
+    if (request?.status !== 'pending') return ok('unchanged');
+    if (request.lingerNoticedAt !== undefined) return ok('unchanged');
+    if (at - request.requestedAt < JOIN_REQUEST_LINGER_MS)
+      return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      if (draft.request !== undefined) draft.request.lingerNoticedAt = at;
+      emit(
+        GroupParticipantEvents.joinRequestLingered.make({
           participantId: this.uuid,
           userId: this.state.userId,
         }),

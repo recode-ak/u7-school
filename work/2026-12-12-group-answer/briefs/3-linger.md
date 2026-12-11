@@ -171,3 +171,42 @@
 ## 14. Сдача
 
 *Пишут исполнители (`implementation.md`, «Сдача»).*
+
+### Домен
+
+**Сделано.**
+
+- Тесты (случаи 1–7): `group-participant.ar.test.ts` (новый `describe` `noticeLinger`: ровно 3 дня, 3 дня − 1 мс, пометка уже есть, табличный «нет заявки / одобрена / отклонена», отклонили и подал снова), новый `backend/stream/src/group-participant/job/notice-lingering-requests.job.test.ts` (три ждущих + повторный прогон тем же «сейчас»; ждущих нет).
+- Код: `JOIN_REQUEST_LINGER_MS` в `student-group.const.ts` (с комментарием о литерале «3 дня» в UI); `GroupJoinRequestVo.lingerNoticedAt?`; `GroupParticipantAr.noticeLinger(at)`; событие `joinRequestLingered` (+ шапка файла событий); `NoticeLingeringRequestsJobDef` (Def, регистрация в `stream.module.ts` и `contract.ts`); реализация `NoticeLingeringRequestsJob` (регистрация в `backend/stream/src/stream.module.ts`, описание карты дополнено). `joinRequest()` пометку не отдаёт.
+- Ритм: красных до кода — 8 в Ar (`noticeLinger is not a function`) + файл теста Job не загружался (2 теста). После кода: `platform/domain` 1384 зелёных, `backend/stream` 593; `bun run check` обоих (biome, tsc, тесты) чист.
+
+**Отступления.** Нет. В тесте Job ожидание `processed` — 3 (отчёт `forEach` считает все ждущие шаги, включая `unchanged`), не 1; поправлено по факту при первом прогоне, поведение — по брифу.
+
+**Крайние случаи.** Порог по краю (=3 дня — да, −1 мс — нет); пометка есть; нет заявки / одобрена / отклонена; новая заявка после отказа получает своё «ещё ждёт»; Job: моложе порога, старше с пометкой, повтор тем же «сейчас», ждущих нет. Не покрыто (по брифу): `findPendingRequests`, чтение старых записей без пометки, Policy, сбой записи Job (проводка `uow.register` общая с соседями).
+
+**Лишние тесты.** Нет.
+
+**Сомнения ревьюеру.** Нет.
+
+**Хвосты.** Нет.
+
+### UI
+
+**Сделано.**
+
+- Тесты (случаи 8–11): новый `group-join-request-lingering-reminder.ncode.test.ts` (профиль с ником / без ника / нет профиля / чужой профиль, ссылка — экран заявки), пять примеров напоминания и `lingered` в `open-school-bot.preview.test.ts` (снимки: +6, остальные не менялись), `JOBS` в `runners/assembly/tests/u7-app.test.ts` (+`noticeLingeringRequests`), e2e в `streams-group.e2e.test.ts` (новый `describe` с часами мира: подача → +3 дня → `runJob` → подавшему «ещё ждёт решения», организатору «ждёт 3 дня» с именем и ссылкой «Заявка в группу студентов»; повтор через сутки — новых сообщений нет; шапка файла дополнена).
+- Код и манифесты: `GroupJoinRequestLingeredNotificationDef` и `GroupJoinRequestLingeringReminderNotificationDef` (+ `platform/ui/src/index.ts`, `streams.ui-module.ts`, `open-school-bot.ui-app.ts`), коды `group-join-request-lingered.ncode.ts` и `group-join-request-lingering-reminder.ncode.ts`, виды (тексты § 5 дословно), регистрация в `streams-codes.ts` и `streams-chat.views.ts`. Общая загрузка имени и ника подавшего вынесена в `student-group/group-applicant.ts` (`loadGroupApplicant`), ею пользуются и `GroupJoinRequestNotificationCode`, и новый код — копипасты нет. `bun run docs:gen`, `bun run graph` выполнены; `dmg:check`, `docs:check`, `arch:check`, `agents:check` — чисто.
+- Ритм: красных до кода — ncode-файл (не загружался, 5 тестов), весь `preview` (Def не было), e2e (1, таймаут), `JOBS`-тест красным отдельно не гонял (ожидание ждёт прогона нового Job при сборке — зеленеет вместе с кодом домена, до UI уже было зелёным). После кода: `frontend/streams/logic` 539, `streams/chat` 33, `runners/u7-bot` 1106 (460 снимков), `platform/ui` 1, assembly `u7-app.test.ts` 15 зелёных; `bun run check` пакетов чист.
+
+**Отступления.**
+
+- Общая загрузка вынесена функцией `loadGroupApplicant`, а не классом: biome ругается на класс только со статикой. Затронут существующий `group-join-request.ncode.ts` (переведён на общую функцию, поведение прежнее, его тест зелёный) — файл в границах `frontend/streams/**`.
+- `JOBS`-тест `u7-app.test.ts` до кода домена не гонял красным отдельно: список читается планировщиком по реальным Job, поэтому ожидание зеленеет только с кодом домена (шаг домена был раньше по эстафете).
+
+**Крайние случаи.** Профиль есть с ником / без ника / нет профиля / чужой профиль в ответе; примеры длинное и Markdown — снимки; повторный прогон Job на следующий день — тишина (e2e). Не покрыто: доставка по `RecipientList` отдельно в unit (e2e), код подавшему (данных и ссылок нет, держат снимки).
+
+**Лишние тесты.** Нет.
+
+**Сомнения ревьюеру.** Текст «3 дня» в виде — литерал; порог в домене — `JOIN_REQUEST_LINGER_MS` (комментарий-напоминание есть у константы и вида). Точность — до суток (Job раз в сутки).
+
+**Хвосты.** Нет.

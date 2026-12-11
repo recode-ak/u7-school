@@ -11,6 +11,7 @@ import { CloseOutsiderTasksEr } from './group-participant/er/close-outsider-task
 import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
 import { OpenOutsiderTasksEr } from './group-participant/er/open-outsider-tasks.er';
 import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
+import { NoticeLingeringRequestsJob } from './group-participant/job/notice-lingering-requests.job';
 import { SyncOrganizerTasksJob } from './group-participant/job/sync-organizer-tasks.job';
 import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
@@ -143,7 +144,8 @@ export type StreamDeps = ModuleDeps & {
 /**
  * Карта «Def → класс» модуля stream (API-05): реакции — тема потока и
  * задачи организаторов по заявке в группу; Jobs — бездействующие студенты,
- * занятия, удаление тем по сроку, проверка группы и пересмотр выпускников.
+ * занятия, удаление тем по сроку, проверка группы, пересмотр выпускников и «ещё ждёт»
+ * по долгим заявкам в группу.
  */
 export const streamMap = {
   useCases: {
@@ -228,6 +230,7 @@ export const streamMap = {
     checkStudentGroup: CheckStudentGroupJob,
     inactivitySweep: InactivitySweepJob,
     announceTopicRemovals: AnnounceTopicRemovalsJob,
+    noticeLingeringRequests: NoticeLingeringRequestsJob,
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,
     sessionSweep: SessionSweepJob,

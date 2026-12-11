@@ -7,3 +7,10 @@ export const STUDENT_GROUP_KEY = 'students';
 
 /** Сутки, мс: интервал суточных заданий потоков (API-06). */
 export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Через сколько ждущей заявки подавшему и организаторам говорят о задержке —
+ * один раз. Порог «3 дня» стоит и литералом в тексте напоминания организаторам
+ * (`groupJoinRequestLingeringReminder`): меняя порог, менять текст.
+ */
+export const JOIN_REQUEST_LINGER_MS = 3 * DAY_MS;

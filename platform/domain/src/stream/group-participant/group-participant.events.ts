@@ -3,7 +3,8 @@ import * as v from 'valibot';
 
 /**
  * События участника группы студентов школы. `joinRequested` —
- * заявка ждёт решения; `joinApproved`/`joinDeclined` — решение принято;
+ * заявка ждёт решения; `joinRequestLingered` — ждёт дольше срока, один раз;
+ * `joinApproved`/`joinDeclined` — решение принято;
  * `outsiderJoined` — человек вошёл в группу без основания;
  * `outsiderExcluded` — его вывели из группы; `outsiderKept` — его оставили
  * решением организатора; `outsiderLeft` — он сам вышел из группы, о нём ещё
@@ -19,6 +20,15 @@ export const GroupParticipantEvents = EventDef.define(
       payload: v.object({
         participantId: F.uuid('участника группы'),
         userId: F.uuid('пользователя'),
+      }),
+    },
+    joinRequestLingered: {
+      label: 'Заявка в группу ждёт дольше срока',
+      description:
+        'Заявка без основания ждёт решения организатора дольше срока; подавшему бот пишет, что она не потерялась, организаторам — напоминание. Один раз на заявку.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+        userId: F.uuid('подавшего заявку'),
       }),
     },
     joinApproved: {

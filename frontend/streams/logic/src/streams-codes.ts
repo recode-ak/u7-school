@@ -9,6 +9,8 @@ import {
   EnrollmentRequestsScreenDef,
   GroupJoinApprovedNotificationDef,
   GroupJoinDeclinedNotificationDef,
+  GroupJoinRequestLingeredNotificationDef,
+  GroupJoinRequestLingeringReminderNotificationDef,
   GroupJoinRequestNotificationDef,
   GroupJoinRequestReceivedNotificationDef,
   GroupOutsiderExcludedNotificationDef,
@@ -341,6 +343,22 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
         new (
           await import('./decide-group-join/group-join-request-received.ncode')
         ).GroupJoinRequestReceivedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestLingeredNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-request-lingered.ncode')
+        ).GroupJoinRequestLingeredNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestLingeringReminderNotificationDef,
+      async () =>
+        new (
+          await import(
+            './student-group/group-join-request-lingering-reminder.ncode'
+          )
+        ).GroupJoinRequestLingeringReminderNotificationCode(),
     ),
     CodeLoader.notification(
       GroupJoinDeclinedNotificationDef,

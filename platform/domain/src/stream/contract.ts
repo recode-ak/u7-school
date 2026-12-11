@@ -30,6 +30,8 @@ export { GroupParticipantErrors } from './group-participant/group-participant.er
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type { GroupJoinRequest } from './group-participant/group-participant.state';
 export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
+/** Кто: тесты сборки (`runners/assembly`), e2e и Job-реализация. Зачем: прогнать «ещё ждёт» по заявкам (ARC-04: снаружи только через контракт). */
+export { NoticeLingeringRequestsJobDef } from './group-participant/job/notice-lingering-requests.job';
 /** Кто: тесты сборки (`runners/assembly`) и Job-реализация. Зачем: прогнать сверку задач организаторов (ARC-04: снаружи только через контракт). */
 export { SyncOrganizerTasksJobDef } from './group-participant/job/sync-organizer-tasks.job';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
