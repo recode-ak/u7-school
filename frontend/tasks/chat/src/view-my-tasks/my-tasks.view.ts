@@ -1,6 +1,6 @@
 import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
-import { MyTasksScreenDef } from '@u7-scl/ui';
+import { MyTasksScreenDef, type PersonVo } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
@@ -19,30 +19,54 @@ const NO_NAME = 'Без имени';
 const TEXTS = {
   head: '📋 Мои задачи',
   joinHead: '🙋 Заявка в группу студентов',
-  joinAsks: 'просится в группу студентов школы.',
   other: 'Дело без карточки: реши его по сообщению-уведомлению.',
   empty:
     'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
-  today: 'Ждёт с сегодня.',
+  who: 'Кто:',
+  waits: '⏳ Ждёт:',
+  requestedToday: 'подана сегодня',
+  lessThanDay: 'меньше суток',
+  inGroup: 'В группе с:',
+  inGroupToday: 'сегодня',
+  study: 'Учёба:',
+  notStudying: 'сейчас не учится',
   joinAlready: {
     approved: 'ℹ️ Это дело уже решено: заявка принята.',
     declined: 'ℹ️ Это дело уже решено: заявка отклонена.',
   },
   outsiderHead: '🚪 Участник без основания',
-  outsiderIs: 'в группе студентов, но сейчас не учится.',
-  inGroupToday: 'В группе с сегодня.',
   outsiderAlready: {
     excluded: 'ℹ️ Это дело уже решено: участник исключён.',
     kept: 'ℹ️ Это дело уже решено: участник оставлен.',
-    gone: 'ℹ️ Это дело уже не ждёт решения: участник вышел из группы или у него появилось основание.',
+    gone: 'ℹ️ Решать уже не нужно: человек вышел из группы или теперь учится.',
   },
 } as const;
 
-/** «Ждёт N дн.», с датой подачи — «Ждёт N дн. — с 8 дек.»; меньше суток — «Ждёт с сегодня.» */
+/**
+ * Значение строки «⏳ Ждёт:»: «3 дн., с 8 дек.»; дата не прочитана — «3 дн.»;
+ * подана сегодня — «подана сегодня»; сегодня и даты нет — «меньше суток».
+ */
 const waiting = (days: number, since: string | undefined): string => {
-  if (days === 0) return TEXTS.today;
-  const head = `Ждёт ${days} дн.`;
-  return since === undefined ? head : `${head} — с ${since}`;
+  if (days === 0) {
+    return since === undefined ? TEXTS.lessThanDay : TEXTS.requestedToday;
+  }
+  return since === undefined ? `${days} дн.` : `${days} дн., с ${since}`;
+};
+
+/** Строка «подпись: значение»: подпись жирным, перед ней — перенос. */
+const row = (text: TextBuilder, label: string, value: string) =>
+  text.line().bold(label).text(` ${value}`);
+
+/** Строки «Кто:» и «💬 Ник:»: нет ника — нет строки; нет профиля — «Кто: Без имени». */
+const who = (text: TextBuilder, person: PersonVo | undefined) => {
+  row(text, TEXTS.who, person?.name ?? NO_NAME);
+  if (person !== undefined) {
+    const contact = ContactLinks.of(person);
+    if (contact.hasNick) {
+      text.line();
+      contact.appendNick(text);
+    }
+  }
 };
 
 /** Итог решения заявки в группу: исход и имя; уже решил другой — только исход. */
@@ -78,68 +102,56 @@ const decidedLine = (decided: Decided): string => {
   }
 };
 
-/** Карточка заявки: заголовок, «Имя (@ник) просится…», сколько ждёт. */
+/** Карточка заявки: заголовок, «Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи. */
 const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
-  text
-    .bold(TEXTS.joinHead)
-    .line()
-    .text(card.person?.name ?? NO_NAME);
-  if (card.person !== undefined) {
-    ContactLinks.of(card.person).appendNickInline(text);
-  }
-  text
-    .text(` ${TEXTS.joinAsks}`)
-    .line()
-    .text(
-      waiting(
-        card.waitingDays,
-        card.requestedAt === undefined
-          ? undefined
-          : zone.formatShortDate(card.requestedAt),
-      ),
-    );
+  text.bold(TEXTS.joinHead);
+  who(text, card.person);
+  row(
+    text,
+    TEXTS.waits,
+    waiting(
+      card.waitingDays,
+      card.requestedAt === undefined
+        ? undefined
+        : zone.formatShortDate(card.requestedAt),
+    ),
+  );
 };
 
 /**
- * С какого дня участник в группе: «В группе с 2 дек. — 9 дн.», вошёл сегодня —
- * «В группе с сегодня.»; момент входа не прочитан — «Ждёт N дн.» от открытия
- * задачи, как у незнакомого дела.
+ * Карточка участника без основания: заголовок, «Кто:», «💬 Ник:», «В группе
+ * с: 2 дек., 9 дн.» (вошёл сегодня — «сегодня»; момент входа не прочитан —
+ * «⏳ Ждёт: N дн.» от открытия задачи) и «Учёба: сейчас не учится».
  */
-const inGroup = (days: number, since: string | undefined): string => {
-  if (since === undefined) return waiting(days, undefined);
-  return days === 0 ? TEXTS.inGroupToday : `В группе с ${since} — ${days} дн.`;
-};
-
-/** Карточка участника без основания: заголовок, «Имя (@ник) в группе студентов…», с какого дня. */
 const outsiderCard = (
   text: TextBuilder,
   card: OutsiderCard,
   zone: LocalZone,
 ) => {
-  text
-    .bold(TEXTS.outsiderHead)
-    .line()
-    .text(card.person?.name ?? NO_NAME);
-  if (card.person !== undefined) {
-    ContactLinks.of(card.person).appendNickInline(text);
-  }
-  text
-    .text(` ${TEXTS.outsiderIs}`)
-    .line()
-    .text(
-      inGroup(
-        card.waitingDays,
-        card.since === undefined ? undefined : zone.formatShortDate(card.since),
-      ),
+  text.bold(TEXTS.outsiderHead);
+  who(text, card.person);
+  if (card.since === undefined) {
+    row(text, TEXTS.waits, waiting(card.waitingDays, undefined));
+  } else {
+    row(
+      text,
+      TEXTS.inGroup,
+      card.waitingDays === 0
+        ? TEXTS.inGroupToday
+        : `${zone.formatShortDate(card.since)}, ${card.waitingDays} дн.`,
     );
+  }
+  row(text, TEXTS.study, TEXTS.notStudying);
 };
 
 /**
  * «Мои задачи» в беседе: первым абзацем — строка итога прошлого нажатия
- * (если есть), затем «📋 Мои задачи · k из N» и карточка дела. Заявка в
- * группу — кто подал (имя, ник в скобках ссылкой) и сколько ждёт с датой
- * подачи по зоне места; участник без основания — кто вошёл и с какого дня в
- * группе; незнакомое дело — подсказка решить по уведомлению.
+ * (если есть), затем «📋 Мои задачи · k из N» и карточка дела строками
+ * «подпись: значение», как на экране заявки. Заявка в группу — «Кто:», «💬 Ник:»
+ * (ссылкой), «⏳ Ждёт:» с датой подачи по зоне места; участник без основания —
+ * «Кто:», «💬 Ник:», «В группе с:» и «Учёба: сейчас не учится»; незнакомое
+ * дело — подсказка решить по уведомлению. Автокнопка «Назад» канала скрыта:
+ * рядом «Главное меню» ведёт туда же, путь «Профиль → Назад» её не требует.
  * Дел нет — «Ничего не ждёт…». Ряды: решения, листание; «Профиль» и «Главное
  * меню» — каждая своим рядом.
  */
@@ -162,14 +174,13 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
       } else if (data.card.kind === 'groupOutsider') {
         outsiderCard(text, data.card, zone);
       } else {
-        text.text(
-          `${TEXTS.other} ${waiting(data.card.waitingDays, undefined)}`,
-        );
+        text.text(TEXTS.other);
+        row(text, TEXTS.waits, waiting(data.card.waitingDays, undefined));
       }
     }
     return kit.message(
       text.build(),
-      ViewRows.of(kit.options)
+      ViewRows.of(kit.options.filter((option) => option.kind !== 'back'))
         .join('decide', ['approve', 'decline', 'exclude', 'keep'])
         .join('pages', ['prev', 'next']).options,
     );

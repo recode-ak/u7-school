@@ -147,6 +147,38 @@ describe('«Мои задачи»: заявка в группу у двух ор
   });
 });
 
+describe('«Мои задачи»: «Назад» канала скрыт, «Главное меню» остаётся (BotWorld)', () => {
+  let world: BotWorld;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('tasks-back-e2e', { world: TASKS_WORLD });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('меню → «Мои задачи»: «Назад» нет, «↩️ Главное меню» есть; «👤 Профиль» → «Назад» — та же карточка', async () => {
+    const organizer = world.person(ORGANIZER_A_TG);
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, ASKAR_TG));
+    await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
+
+    await organizer.say('/start');
+    await organizer.press(TASKS_BUTTON);
+
+    expect(organizer.last().text).toContain('Кто: Аскар');
+    expect(labelsOf(organizer.last())).not.toContain('Назад');
+    expect(labelsOf(organizer.last())).toContain('↩️ Главное меню');
+
+    await organizer.press('👤 Профиль');
+    expect(labelsOf(organizer.last())).toContain('Назад');
+    await organizer.press('Назад');
+
+    expect(organizer.last().text).toContain('Кто: Аскар');
+    expect(labelsOf(organizer.last())).not.toContain('Назад');
+  });
+});
+
 describe('«Мои задачи»: участник без основания у двух организаторов (BotWorld)', () => {
   let world: BotWorld;
 
@@ -204,16 +236,16 @@ describe('«Мои задачи»: дни ожидания идут по час�
     await world.cleanup();
   });
 
-  test('после перевода часов приложения на двое суток карточка заявки: «Ждёт с сегодня.», затем «Ждёт 2 дн.» (часы приложения, не системные)', async () => {
+  test('после перевода часов приложения на двое суток карточка заявки: «⏳ Ждёт: подана сегодня», затем «Ждёт: 2 дн.» (часы приложения, не системные)', async () => {
     const organizer = world.person(ORGANIZER_A_TG);
     await world.receive(world.updates.joinRequest(STUDENT_GROUP, ASKAR_TG));
     await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
 
     await organizer.say('/tasks');
-    expect(organizer.last().text).toContain('Ждёт с сегодня.');
+    expect(organizer.last().text).toContain('⏳ Ждёт: подана сегодня');
 
     world.app.clock?.advance(2 * 24 * 60 * 60 * 1000);
     await organizer.say('/tasks');
-    expect(organizer.last().text).toContain('Ждёт 2 дн.');
+    expect(organizer.last().text).toContain('⏳ Ждёт: 2 дн.');
   });
 });
