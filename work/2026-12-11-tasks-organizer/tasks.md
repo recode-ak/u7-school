@@ -41,7 +41,7 @@
 - [x] `keep`, `keptAt`, `outsiderKept`, `keepOutsider` → test-designer, developer (домен) — US «вниз» 3, «вверх» 3
 - [x] Реакция: участники без основания → открыть / закрыть при пустом списке → test-designer, developer — US «вниз» 3
 - [x] UI: строка вида «без основания», «✅ Оставить» на экране → test-designer, developer (UI) — US «вверх» 3
-- [ ] Гейт фазы, ревью Ф2
+- [x] Гейт фазы, ревью Ф2 — `reviews/2-outsiders.md`; правки в коммитах Ф3 `1c22dfc82`, `5b4fba587`
 
 ## Ф3. Сверка
 
@@ -49,7 +49,7 @@
 - [x] `syncTasks`, DCS сверки → test-designer, developer (домен) — US «вниз» 1
 - [x] `findPendingRequests()`, задание `sync-organizer-tasks`, ребро сборки → test-designer, developer — К-8
 - [x] Мир `organizer-tasks` для ручной проверки → test-designer, developer (комната 2) — К-8, служебная
-- [ ] Гейт фазы, ревью Ф3
+- [x] Гейт фазы, ревью Ф3 — `reviews/3-sync.md`; исправления `e82e94ccc`
 
 ## Приёмка
 
