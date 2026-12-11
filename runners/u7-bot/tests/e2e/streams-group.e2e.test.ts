@@ -443,7 +443,7 @@ describe('группа студентов: заявки на вход (BotWorld)
     expect(labelsOf(lines[1] as BotChatLine)).toEqual(['Школа']);
   });
 
-  test('«Отклонить» без слова («След.»): отказ уходит, подавшему «не приняли» без строки «Слово организатора»', async () => {
+  test('«Отклонить» без слова («След.»): отказ уходит, подавшему «не приняли» без строки «От организатора»', async () => {
     await openRequest();
 
     await organizer().press(DECLINE);
@@ -456,7 +456,7 @@ describe('группа студентов: заявки на вход (BotWorld)
 
     const notice = world.person(NEWCOMER_TG).last();
     expect(notice.text).toContain(DECLINED_TEXT);
-    expect(notice.text).not.toContain('Слово организатора');
+    expect(notice.text).not.toContain('От организатора');
   });
 
   test('заявка с основанием (студент потока): бот одобряет сам, «приняли» не приходит — уведомление только по решению организатора', async () => {
@@ -593,7 +593,7 @@ describe('группа студентов: исключение посторон
     const lines = world.person(NEWCOMER_TG).lines();
     expect(lines).toHaveLength(1);
     expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
-    expect(lines[0]?.text).not.toContain('Слово организатора');
+    expect(lines[0]?.text).not.toContain('От организатора');
     expect(labelsOf(lines[0] as BotChatLine)).toEqual(['Школа']);
   });
 });
