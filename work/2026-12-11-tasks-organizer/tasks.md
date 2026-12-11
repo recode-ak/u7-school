@@ -48,7 +48,7 @@
 - [x] Бриф Ф3 → tech-lead'ы, test-designer, data-keeper, security-auditor — `briefs/3-sync.md` (две комнаты: домен и сборка; мир)
 - [x] `syncTasks`, DCS сверки → test-designer, developer (домен) — US «вниз» 1
 - [x] `findPendingRequests()`, задание `sync-organizer-tasks`, ребро сборки → test-designer, developer — К-8
-- [ ] Мир `organizer-tasks` для ручной проверки → test-designer, developer (комната 2) — К-8, служебная
+- [x] Мир `organizer-tasks` для ручной проверки → test-designer, developer (комната 2) — К-8, служебная
 - [ ] Гейт фазы, ревью Ф3
 
 ## Приёмка
