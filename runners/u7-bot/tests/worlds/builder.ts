@@ -1,4 +1,5 @@
-import { GroupParticipantId, U7_SCHOOL_ID } from '@u7-scl/assembly';
+import { U7_SCHOOL_ID } from '@u7-scl/assembly';
+import { GroupParticipantId } from '@u7-scl/assembly/testing';
 import type { ProjectEntity } from '@u7-scl/domain/course/testing';
 import { Status } from '@u7-scl/domain/course/testing';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
@@ -390,7 +391,7 @@ export function buildWorldState(
       since ?? anchorDate.getTime(),
     );
     return {
-      uuid: g.uuid ?? GroupParticipantId.of(U7_SCHOOL_ID, userId),
+      uuid: GroupParticipantId.of(U7_SCHOOL_ID, userId),
       userId,
       ...(request
         ? {

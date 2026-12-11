@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { DATA_FILES } from '@u7-scl/assembly';
 import { buildWorldState } from './builder';
 import { getWorld } from './registry';
 import type { WorldDefinition, WorldManifest, WorldState } from './types';
@@ -167,7 +168,7 @@ async function writeWorldFiles(
   // Участников группы нет в большинстве миров — файл пишется, только если они есть
   if (state.groupParticipants.length > 0) {
     await writeFile(
-      path.join(targetDir, 'streams', 'group-participants.json'),
+      path.join(targetDir, DATA_FILES['group-participant']),
       JSON.stringify(state.groupParticipants, null, 2),
       'utf-8',
     );

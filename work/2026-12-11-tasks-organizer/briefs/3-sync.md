@@ -547,3 +547,13 @@ run(job):
 - В `docs/state` попал только мой вывод `docs:gen`; файлы комнаты 2 (`my-tasks.screen.ts`, миры, `process/test-worlds.md`, строка в `backend/stream/src/index.ts`) в коммит не входят.
 
 **Гейт.** `bun run scripts/agent-gate.ts` зелёный, 2 мин 6 с (первый прогон красный по ARC-04 — исправлено выше).
+
+## Сдача — исправления по ревью
+
+Находки 1–3 ревью `reviews/3-sync.md` (4 и 5 не трогались).
+
+- **1.** `GroupParticipantId` и `GroupParticipantJsonRepo` убраны из `runners/assembly/src/index.ts`, выставлены через `runners/assembly/src/testing/index.ts` (ARC-15, ARC-08; «Кто / Зачем» перенесены). `builder.ts` и `organizer-tasks.test.ts` берут их из `@u7-scl/assembly/testing`. `process/test-worlds.md` называет этот вход. S-16 и экспорт в `backend/stream/src/index.ts` не менялись, согласованы (экспорт нужен сборке).
+- **2.** `uuid?` убрано из `GroupParticipantDef`; id участника — только `GroupParticipantId.of` (в `builder.ts`).
+- **3.** Путь файла участников — `DATA_FILES['group-participant']` в `materializer.ts` и в тесте мира.
+
+Отступлений нет. Проверено: `bun test` по `tests/worlds` (57) и S-16 (15) зелёные; `bun run scripts/agent-gate.ts` зелёный (43 с); `WORLD=organizer-tasks bun run world:check` валиден.

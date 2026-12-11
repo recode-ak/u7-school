@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { DATA_FILES, U7_SCHOOL_ID } from '@u7-scl/assembly';
 import {
   GroupParticipantId,
   GroupParticipantJsonRepo,
-  U7_SCHOOL_ID,
-} from '@u7-scl/assembly';
+} from '@u7-scl/assembly/testing';
 import { buildWorldState } from './builder';
 import { CORE_EDUCATION_WORLD } from './core-education';
 import { materializeWorld } from './materializer';
@@ -22,7 +22,7 @@ import { checkWorld } from './world-check';
 
 const TEST_CACHE_DIR = path.join('/tmp', 'u7-test-organizer-tasks-cache');
 const TEST_TARGET_DIR = path.join('/tmp', 'u7-test-organizer-tasks-target');
-const GROUP_PARTICIPANTS = 'streams/group-participants.json';
+const GROUP_PARTICIPANTS = DATA_FILES['group-participant'];
 
 const personUuid = (def: WorldDefinition, key: string): string => {
   const state = buildWorldState(def);

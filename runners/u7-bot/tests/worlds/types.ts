@@ -208,7 +208,6 @@ export interface StudentDef {
  */
 export interface GroupParticipantDef {
   key: string;
-  uuid?: string;
   personKey: string;
   request?: {
     status: 'pending' | 'approved' | 'declined';
