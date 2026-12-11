@@ -9,15 +9,40 @@
 
 ## Проектирование — `plan.md`
 
-- [ ] 1. Целевая раскладка по `roadmap/dev-system.md` § 9: куда ложится каждый лист `process/` → tech-lead, documentalist
-- [ ] 2. Фазы: переносы → гейт и конфиги → удаление (после расклада) → документы под новый формат → приёмка документации → tech-lead, architect
+- [x] 1. Целевая раскладка по `roadmap/dev-system.md` § 9: куда ложится каждый лист `process/` → tech-lead, documentalist
+- [x] 2. Фазы: переносы → гейт и конфиги → удаление (после расклада) → документы под новый формат → приёмка документации → tech-lead, architect
 - [ ] 2а. Очередь u7 и `dmg-*`: записи, упирающиеся в платформу, — по правилу карты («Платформа — такой же продукт», «Очереди»); заявки — через треки К и UI
-- [ ] 3. Расклад Нурболату до удаления: что, сколько, где останется ссылка
+- [x] 3. Расклад Нурболату до удаления: что, сколько, где останется ссылка
 - [ ] 4. Утверждение по саммари → человек
 
 ## Реализация
 
-Фазы — по `plan.md`.
+Фазы — по `plan.md` § 4; бриф — `briefs/<n>-<фаза>.md` в начале фазы.
+
+### Ф1 Справочное
+- [ ] Бриф → tech-lead, documentalist
+- [ ] Перенос листов по `plan.md` § 3 (numbering, naming, rules, commands с platform-edit и гейтом, release, release-check, test-worlds, content); правки Т1 пп. 2–5, 12 → developer (Sonnet medium)
+- [ ] Ссылки нового формата (`AGENTS.md`, `docs/product/`, `docs/architecture/`, скрипты `@see`) — на новые адреса; гейт фазы → developer
+- [ ] Ревью фазы → reviewer (Opus)
+
+### Ф2 Роли и conductor
+- [ ] Бриф → tech-lead, documentalist
+- [ ] Знание ролей проекта, `common.md`, `process/agents.md` и др., `workflow.md`, `queue.md`, `tracks.md`, `conductor/index.md`, скилов `architecture`, `questions`, `conductor-docs` → листы специалистов, процессы, `roadmap/` (Т1 п. 1)
+- [ ] `AGENTS.md` без скилов и привязки к среде: маршрут по путям
+- [ ] Ревью фазы → reviewer (Opus)
+
+### Ф3 Живые документы
+- [ ] `README.md`, `llms.txt`, `docs/index.md`, `docs/` (кроме истории), активные `roadmap/` — без ссылок на старое (опись § 7); запись «где переход» в `AGENTS.md`, `roadmap/dev-system.md`
+- [ ] Ревью фазы → reviewer (Opus)
+
+### Ф4 Удаление, гейт и конфиги (после «да» на расклад `plan.md` § 6)
+- [ ] 39 файлов архива — коммитом из основной копии
+- [ ] Удаление по `plan.md` § 6; `package.json`, `doc-links.ts`(+тест), `agent-gate`(+тест), `.dmg/config.json`, `.claude/settings.json`; гейт
+- [ ] Ревью фазы → reviewer (Opus)
+
+### Ф5 Вне репо
+- [ ] agora: ответ R-1, запрос о битых ссылках polis, обновление `projects/u7-school.md` — тексты координатору
+- [ ] Память агента о старом процессе — сверить и поправить
 
 ## Приёмка
 
