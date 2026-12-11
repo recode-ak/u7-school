@@ -34,7 +34,8 @@ owns: []
 
 **По ситуации:**
 
-- что зависит от изменённого — `bunx dmg-core impact <id>`, `who-calls <id>`.
+- что зависит от изменённого — `bunx dmg-core impact <id>`, `who-calls <id>`;
+- слой UI — фронт проекта и его ревью — `docs/architecture/frontend.md`, § 6 «Ревью среза UI».
 
 ## Находка
 
