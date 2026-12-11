@@ -49,6 +49,15 @@ export const GroupOutsiderRow = v.object({
   since: F.timestamp('входа в группу'),
 });
 
+/** Строка «Оставить» списка «Участников без основания»: те же люди, что в `GroupOutsiderRow`. */
+export const GroupOutsiderKeepRow = v.object({
+  participantId: F.uuid('участника группы'),
+  label: v.pipe(
+    v.string(),
+    v.description('Готовая подпись кнопки строки «✅ Оставить: <имя>»'),
+  ),
+});
+
 /** Строки итога решённой заявки: их ставит код экрана по статусу. */
 export const GROUP_REQUEST_TEXTS = {
   approved: '✅ Заявка принята: человек в группе студентов.',
@@ -64,6 +73,22 @@ export const GROUP_REQUEST_CONFIRM = {
     label: 'Отклонить заявку?',
     description:
       'Человек не попадёт в группу студентов, и бот ему ничего не напишет.',
+  },
+} as const;
+
+/**
+ * Подтверждения решения об участнике без основания — одни на экраны, где
+ * организатор решает: «Участники без основания» и карточка «Моих задач».
+ */
+export const GROUP_OUTSIDER_CONFIRM = {
+  exclude: {
+    label: 'Исключить участника из группы студентов?',
+    description:
+      'Человек выйдет из группы. Вернуться он сможет по ссылке с заявкой.',
+  },
+  keep: {
+    label: 'Оставить в группе студентов?',
+    description: 'Больше спрашивать о нём не буду.',
   },
 } as const;
 

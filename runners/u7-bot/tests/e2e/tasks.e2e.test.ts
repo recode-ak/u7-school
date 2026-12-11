@@ -19,7 +19,10 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 // открывают и закрывают дела, идут после события без порядка с беседой: тест
 // дожидается их явно, а экран решившего от них не зависит — задачу решённого
 // дела код экрана не показывает, даже если реакция её ещё не закрыла (это
-// держит `my-tasks.scode.test.ts`). Группа студентов —
+// держит `my-tasks.scode.test.ts`). Участник без основания: вход в группу
+// открывает дело у каждого организатора, «Оставить» на карточке закрывает его у
+// всех и в Telegram ничего не делает (исключение с карточки — то же ребро плюс
+// бан, который держит `streams-group.e2e.test.ts`). Группа студентов —
 // `TEST_SCHOOL.studentGroup.id`.
 
 const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
@@ -33,6 +36,10 @@ const APPROVE = '✅ Принять заявку';
 const APPROVED = '✅ Заявка принята: Аскар';
 const NOTHING = 'Ничего не ждёт твоего решения';
 const MENU_TASKS = '📋 Мои задачи';
+const OUTSIDER_HEAD = '🚪 Участник без основания';
+const KEEP = '✅ Оставить';
+const KEEP_CONFIRM = 'Оставить в группе студентов?';
+const KEPT = '✅ Участник оставлен в группе студентов: Аскар';
 /** Ожидание «больше ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
 
@@ -76,6 +83,15 @@ const openTasksOf = async (world: BotWorld, tg: number): Promise<number> =>
 
 const labelsOf = (line: BotChatLine): string[] =>
   line.keyboard.flat().map((button) => button.text);
+
+/** Баны Аскара в группе студентов. */
+const bansOf = (world: BotWorld) =>
+  world.api.journal.filter(
+    (call) =>
+      call.method === 'banChatMember' &&
+      String(call.params.chat_id) === String(STUDENT_GROUP) &&
+      call.params.user_id === ASKAR_TG,
+  );
 
 /** Ответы Telegram на заявку Аскара в группу студентов. */
 const approvalsOf = (world: BotWorld) =>
@@ -128,5 +144,48 @@ describe('«Мои задачи»: заявка в группу у двух ор
         label.startsWith(MENU_TASKS),
       ),
     ).toBe(false);
+  });
+});
+
+describe('«Мои задачи»: участник без основания у двух организаторов (BotWorld)', () => {
+  let world: BotWorld;
+
+  const organizerA = () => world.person(ORGANIZER_A_TG);
+  const organizerB = () => world.person(ORGANIZER_B_TG);
+
+  beforeEach(async () => {
+    world = await BotWorld.create('tasks-outsider-e2e', { world: TASKS_WORLD });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('вход без основания → дело в меню и в /tasks; «Оставить» → подтверждение «Да» → итог и «Ничего не ждёт», бана нет; у второго организатора дело ушло', async () => {
+    await world.receive(
+      world.updates.joined(STUDENT_GROUP, ASKAR_TG, ASKAR_TG),
+    );
+    await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
+
+    await organizerA().say('/start');
+    expect(labelsOf(organizerA().last())).toContain(TASKS_BUTTON);
+
+    await organizerA().say('/tasks');
+    expect(organizerA().last().text).toContain(OUTSIDER_HEAD);
+    expect(organizerA().last().text).toContain('Аскар');
+    await organizerA().press(KEEP);
+    expect(organizerA().last().text).toContain(KEEP_CONFIRM);
+    await organizerA().press('Да');
+    await Bun.sleep(QUIET_MS);
+
+    expect(organizerA().last().text).toContain(KEPT);
+    expect(organizerA().last().text).toContain(NOTHING);
+    expect(bansOf(world)).toEqual([]);
+
+    await waitUntil(
+      async () => (await openTasksOf(world, ORGANIZER_B_TG)) === 0,
+    );
+    await organizerB().say('/tasks');
+    expect(organizerB().last().text).toContain(NOTHING);
   });
 });

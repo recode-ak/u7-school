@@ -1,6 +1,7 @@
 import {
   ExcludeOutsiderUcDef,
   GroupParticipantErrors,
+  KeepOutsiderUcDef,
   ListGroupOutsidersUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -11,6 +12,8 @@ import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
+  GROUP_OUTSIDER_CONFIRM,
+  GroupOutsiderKeepRow,
   GroupOutsiderRow,
   LONG_NICK,
   STUDENT_GROUP_EXAMPLE,
@@ -31,25 +34,44 @@ const SECOND_ROW = {
   since: GROUP_EXAMPLE_AT.second,
 } as const;
 
+/** Строки «Оставить» примеров — те же люди, что в строках списка. */
+const KEEP_ROWS = [
+  {
+    participantId: GROUP_EXAMPLE_IDS.participant,
+    label: `✅ Оставить: ${STUDENT_GROUP_EXAMPLE.name}`,
+  },
+  {
+    participantId: GROUP_EXAMPLE_IDS.second,
+    label: '✅ Оставить: Иван Петров',
+  },
+] as const;
+
 /**
  * «Участники без основания»: организатор видит вошедших в группу студентов без
- * основания и исключает их. Строки — из `ListGroupOutsidersUcDef` в порядке
- * домена (давние первыми), имя и ник — из `GetUsersByIdsUcDef`; основание
- * пересчитывает домен, экран его не выводит. Исключение — одно действие
- * строки с подтверждением (UI-38); после него список перечитывается.
+ * основания и решает по каждому — исключить или оставить. Строки — из
+ * `ListGroupOutsidersUcDef` в порядке домена (давние первыми), имя и ник — из
+ * `GetUsersByIdsUcDef`; основание пересчитывает домен, экран его не выводит.
+ * «Исключить» и «Оставить» — действия строки с подтверждением, у каждого свой
+ * список: UI-38 разрешает одно действие строки на список, поэтому «Оставить»
+ * идёт по `keepRows` — тем же людям в том же порядке (обход, DISC-OS-42).
+ * После решения список перечитывается.
  */
 export const GroupOutsidersScreenDef = ScreenDef.define({
   name: 'groupOutsiders',
   label: 'Участники без основания',
   description:
-    'Вошедшие в группу студентов без основания: имя, ник и момент входа, действие «Исключить» у каждой строки с подтверждением.',
-  hint: 'Выведи из группы тех, у кого нет основания',
+    'Вошедшие в группу студентов без основания: имя, ник и момент входа; у каждого человека «Исключить» и «Оставить» с подтверждением. Оставленного больше не спрашивают, пока он не выйдет из группы.',
+  hint: 'Реши, кого исключить из группы, а кого оставить',
   params: v.strictObject({}),
   reads: [ListGroupOutsidersUcDef, GetUsersByIdsUcDef],
   data: v.object({
     outsiders: v.pipe(
       v.array(GroupOutsiderRow),
       v.description('Участники без основания в порядке показа'),
+    ),
+    keepRows: v.pipe(
+      v.array(GroupOutsiderKeepRow),
+      v.description('Подписи «Оставить» по строкам списка, в его порядке'),
     ),
   }),
   actions: {
@@ -61,11 +83,17 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
       uc: ExcludeOutsiderUcDef,
       input: v.object({ participantId: F.uuid('участника группы') }),
       row: { list: 'outsiders', key: 'participantId', label: 'label' },
-      confirm: {
-        label: 'Исключить участника из группы студентов?',
-        description:
-          'Человек выйдет из группы. Вернуться он сможет по ссылке с заявкой.',
-      },
+      confirm: GROUP_OUTSIDER_CONFIRM.exclude,
+    },
+    keep: {
+      label: '✅ Оставить',
+      description:
+        'Оставляет выбранного участника в группе студентов: решение организатора — его основание, больше о нём не спрашивают.',
+      hint: 'Оставить человека в группе студентов',
+      uc: KeepOutsiderUcDef,
+      input: v.object({ participantId: F.uuid('участника группы') }),
+      row: { list: 'keepRows', key: 'participantId', label: 'label' },
+      confirm: GROUP_OUTSIDER_CONFIRM.keep,
     },
   },
   catches: [
@@ -77,20 +105,20 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
     list: {
       label: 'Два участника',
       description:
-        'Вошедшие без основания, давний первым: у каждого «Исключить».',
+        'Вошедшие без основания, давний первым: у каждого «Исключить» и «Оставить».',
       params: {},
-      data: { outsiders: [FIRST_ROW, SECOND_ROW] },
+      data: { outsiders: [FIRST_ROW, SECOND_ROW], keepRows: KEEP_ROWS },
     },
     empty: {
       label: 'Список пуст',
       description: 'Участников без основания нет: действий нет.',
       params: {},
-      data: { outsiders: [] },
+      data: { outsiders: [], keepRows: [] },
     },
     long: {
       label: 'Длинное имя и ник',
       description:
-        'Длинные имя и ник участника — подпись строки обрезана до предела кнопки.',
+        'Длинные имя и ник участника — подписи строки обрезаны до предела кнопки.',
       params: {},
       data: {
         outsiders: [
@@ -100,6 +128,12 @@ export const GroupOutsidersScreenDef = ScreenDef.define({
             name: LONG_STUDENT_NAME,
             nick: LONG_NICK,
             since: GROUP_EXAMPLE_AT.first,
+          },
+        ],
+        keepRows: [
+          {
+            participantId: GROUP_EXAMPLE_IDS.participant,
+            label: '✅ Оставить: Абдуллаева-Кенжебаева Айгерим С…',
           },
         ],
       },

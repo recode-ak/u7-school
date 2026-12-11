@@ -9,7 +9,6 @@ import { GroupParticipantPolicy } from '../group-participant.policy';
  * Решение оставить участника без основания в группе студентов. Основания
  * считает домен по записям самого участника и ролям школы: появилось
  * основание — решать нечего (`HAS_BASIS`). Право — `canDecide`.
- * `visible: true` ставит фаза экрана-потребителя (UI-11).
  */
 export const KeepOutsiderUcDef = UseCaseDef.define({
   name: 'keepOutsider',
@@ -19,6 +18,7 @@ export const KeepOutsiderUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: GroupParticipantArDef,
   callers: ['user'],
+  visible: true,
   policy: GroupParticipantPolicy.rules.canDecide,
   input: v.object({ participantId: F.uuid('участника группы') }),
   output: v.pipe(v.optional(v.object({})), v.description('Без данных')),

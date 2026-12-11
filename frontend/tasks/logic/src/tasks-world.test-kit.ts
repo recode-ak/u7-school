@@ -1,8 +1,12 @@
 import {
   ApproveJoinRequestUcDef,
   DeclineJoinRequestUcDef,
+  ExcludeOutsiderUcDef,
   GetGroupJoinRequestUcDef,
+  GetGroupOutsiderUcDef,
+  type GroupOutsiderStatus,
   GroupParticipantErrors,
+  KeepOutsiderUcDef,
   STREAM_TASK_KINDS,
 } from '@u7-scl/domain/stream/contract';
 import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
@@ -14,14 +18,17 @@ import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { TasksTestSet } from './tasks-test-set.test-kit';
 
-// Мир тестов кода «Моих задач»: что отвечают чтения задач, заявок и
-// профилей и две команды решения. Задачи мир отдаёт в том порядке, в каком
+// Мир тестов кода «Моих задач»: что отвечают чтения задач, заявок,
+// участников без основания и профилей и четыре команды решения. Задачи мир отдаёт в том порядке, в каком
 // их отдаёт домен (давние первыми), страницу сужает так же, как домен
 // (`MyTasksDqs`: за краем — последняя, пусто — 0); правила порядка и сужения
 // держат тесты домена. Заявки — по минимуму домена: решённую второй раз не
 // решить (`REQUEST_NOT_PENDING`), чужого участника нет (`NOT_FOUND`);
 // решение закрывает задачу заявки — так делает реакция потоков; реакцию,
-// которая ещё не успела, задаёт `settleLate`. Профили —
+// которая ещё не успела, задаёт `settleLate`. Участники без основания — так
+// же: решить можно только того, кто в списке (иначе `NOT_OUTSIDER`), решение
+// закрывает задачу; `settleOutsider` и `settleOutsiderLate` — решение,
+// принятое другим, с закрытой задачей и без. Профили —
 // `withPerson`; кого нет — тот без профиля. Часы кода экрана — `NOW`. Имена
 // вымышленные.
 
@@ -33,6 +40,9 @@ export const REQUESTED_AT = Date.UTC(2026, 11, 8, 9, 35);
 
 /** Открытие задач мира: 09.12.2026 05:00 UTC — за 2 дня до `NOW`. */
 export const OPENED_AT = Date.UTC(2026, 11, 9, 5, 0);
+
+/** Вход участников без основания: 02.12.2026 09:35 UTC — 14:35 по Уральску, за 9 дней до `NOW`. */
+export const JOINED_AT = Date.UTC(2026, 11, 2, 9, 35);
 
 /** Заявки мира: участник группы, подавший и задача. */
 export const ALIYA = {
@@ -57,8 +67,21 @@ export const CHINGIZ = {
   nick: 'chingiz_o',
 } as const;
 
-/** Подавший заявку мира. */
-export type Applicant = typeof ALIYA | typeof BAUYRZHAN | typeof CHINGIZ;
+/** Участник без основания мира. */
+export const ASKAR = {
+  participantId: '00000000-0000-4000-8000-0000000f0004',
+  userId: '00000000-0000-4000-8000-0000000a0104',
+  taskId: '00000000-0000-4000-8000-0000000c0004',
+  name: 'Аскар Жумабаев',
+  nick: 'askar_zh',
+} as const;
+
+/** Человек дела мира: подавший заявку или участник без основания. */
+export type Applicant =
+  | typeof ALIYA
+  | typeof BAUYRZHAN
+  | typeof CHINGIZ
+  | typeof ASKAR;
 
 /** Статус заявки в ответе `getGroupJoinRequest`. */
 export type RequestStatus = 'pending' | 'approved' | 'declined';
@@ -70,6 +93,13 @@ export type TaskSeed = {
   readonly key: string;
   readonly refs: Record<string, string>;
   readonly openedAt: number;
+};
+
+/** Участник без основания мира: человек, решение и момент входа (вышел — нет). */
+type OutsiderSeed = {
+  userId: string;
+  status: GroupOutsiderStatus;
+  since?: number;
 };
 
 /** Заявка мира: человек, статус и момент подачи. */
@@ -102,6 +132,15 @@ export const joinTask = (who: Applicant): TaskSeed => ({
   openedAt: OPENED_AT,
 });
 
+/** Задача участника без основания `who`. */
+export const outsiderTask = (who: Applicant): TaskSeed => ({
+  taskId: who.taskId,
+  kind: STREAM_TASK_KINDS.groupOutsider,
+  key: who.participantId,
+  refs: { participantId: who.participantId, userId: who.userId },
+  openedAt: OPENED_AT,
+});
+
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 
@@ -112,6 +151,8 @@ export class TasksWorld {
   private tasks: TaskSeed[] = [];
   /** Заявки по участнику группы. */
   private readonly requests = new Map<string, RequestSeed>();
+  /** Участники без основания по участнику группы. */
+  private readonly outsiders = new Map<string, OutsiderSeed>();
   /** Люди с профилем; прочие — без профиля. */
   private readonly people = new Set<Applicant>();
 
@@ -122,6 +163,17 @@ export class TasksWorld {
       userId: who.userId,
       status: 'pending',
       requestedAt,
+    });
+    return this;
+  }
+
+  /** Участник без основания `who` в списке с задачей у зрителя: задачи — в порядке вызовов. */
+  withOutsider(who: Applicant, since = JOINED_AT): this {
+    this.tasks.push(outsiderTask(who));
+    this.outsiders.set(who.participantId, {
+      userId: who.userId,
+      status: 'listed',
+      since,
     });
     return this;
   }
@@ -152,6 +204,28 @@ export class TasksWorld {
   settleLate(who: Applicant, status: 'approved' | 'declined'): this {
     const request = this.requests.get(who.participantId);
     if (request !== undefined) request.status = status;
+    return this;
+  }
+
+  /** Участника решили (или он вышел): статус сменился, задача закрыта. */
+  settleOutsider(who: Applicant, status: 'excluded' | 'kept' | 'gone'): this {
+    this.settleOutsiderLate(who, status);
+    this.closeOutsiderTask(who.participantId);
+    return this;
+  }
+
+  /**
+   * Участника решили (или он вышел), а задача ещё открыта: реакция потоков не
+   * успела или сверки ещё не было. Вышедший — без момента входа.
+   */
+  settleOutsiderLate(
+    who: Applicant,
+    status: 'excluded' | 'kept' | 'gone',
+  ): this {
+    const outsider = this.outsiders.get(who.participantId);
+    if (outsider === undefined) return this;
+    outsider.status = status;
+    if (status === 'gone') delete outsider.since;
     return this;
   }
 
@@ -186,7 +260,52 @@ export class TasksWorld {
     };
     kit.ucs.answer(ApproveJoinRequestUcDef, decide('approved'));
     kit.ucs.answer(DeclineJoinRequestUcDef, decide('declined'));
+    this.answerOutsiders(kit);
     return kit;
+  }
+
+  /** Чтение участника без основания и два решения: решить можно только того, кто в списке. */
+  private answerOutsiders(kit: RuntimeKit): void {
+    kit.ucs.answer(GetGroupOutsiderUcDef, (call) => {
+      const found = this.outsider(call);
+      if (!found.ok) return found;
+      const { userId, status, since } = found.value;
+      return ok(
+        since === undefined ? { userId, status } : { userId, status, since },
+      );
+    });
+    const decide = (status: 'excluded' | 'kept') => (call: Call) => {
+      const found = this.outsider(call);
+      if (!found.ok) return found;
+      if (found.value.status !== 'listed') {
+        return refuse(GroupParticipantErrors.NOT_OUTSIDER.make());
+      }
+      found.value.status = status;
+      this.closeOutsiderTask(
+        (call.input as { participantId: string }).participantId,
+      );
+      return ok({});
+    };
+    kit.ucs.answer(ExcludeOutsiderUcDef, decide('excluded'));
+    kit.ucs.answer(KeepOutsiderUcDef, decide('kept'));
+  }
+
+  /** Задачу участника закрыла реакция потоков; задача заявки того же участника цела. */
+  private closeOutsiderTask(participantId: string): void {
+    this.tasks = this.tasks.filter(
+      (task) =>
+        task.kind !== STREAM_TASK_KINDS.groupOutsider ||
+        task.key !== participantId,
+    );
+  }
+
+  /** Участник без основания по участнику из входа; нет — отказ `NOT_FOUND`. */
+  private outsider(call: Call) {
+    const id = (call.input as { participantId: string }).participantId;
+    const outsider = this.outsiders.get(id);
+    return outsider === undefined
+      ? refuse(GroupParticipantErrors.NOT_FOUND.make({ participantId: id }))
+      : ok(outsider);
   }
 
   /** Страница как у домена: за краем — последняя, пусто — 0 без задачи. */

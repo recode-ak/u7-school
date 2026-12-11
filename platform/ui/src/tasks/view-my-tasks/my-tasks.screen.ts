@@ -1,8 +1,11 @@
 import {
   ApproveJoinRequestUcDef,
   DeclineJoinRequestUcDef,
+  ExcludeOutsiderUcDef,
   GetGroupJoinRequestUcDef,
+  GetGroupOutsiderUcDef,
   GroupParticipantErrors,
+  KeepOutsiderUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -13,18 +16,21 @@ import { PersonVo } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { LONG_STUDENT_NAME } from '../../streams/shared/inactivity-data';
 import {
+  GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
+  GROUP_OUTSIDER_CONFIRM,
   GROUP_REQUEST_CONFIRM,
   LONG_NICK,
+  STUDENT_GROUP_EXAMPLE,
 } from '../../streams/shared/student-group-data';
 
 /** Целое от нуля. */
 const count = (about: string) =>
   v.pipe(v.number(), v.integer(), v.minValue(0), v.description(about));
 
-/** Сколько календарных дней дело ждёт: по зоне места, от подачи (нет — от открытия задачи). */
+/** Сколько календарных дней дело ждёт: по зоне места, с начала дела (не прочитано — от открытия задачи). */
 const WaitingDays = count(
-  'Календарных дней ожидания по зоне места: от подачи заявки, не прочитана — от открытия задачи',
+  'Календарных дней ожидания по зоне места: от подачи заявки или входа участника, не прочитано — от открытия задачи',
 );
 
 /** Карточка заявки в группу студентов. */
@@ -45,15 +51,33 @@ const GroupJoinRequestCard = v.object({
   waitingDays: WaitingDays,
 });
 
+/** Карточка участника группы студентов без основания. */
+const GroupOutsiderCard = v.object({
+  kind: v.literal('groupOutsider'),
+  participantId: F.uuid('участника группы — адрес решения'),
+  userId: F.uuid('участника без основания'),
+  person: v.pipe(
+    v.optional(PersonVo),
+    v.description(
+      'Участник без основания; профиля нет или чтение отказало — поля нет',
+    ),
+  ),
+  since: v.pipe(
+    v.optional(F.timestamp('входа в группу без основания')),
+    v.description('Момент входа; участник не прочитан — поля нет'),
+  ),
+  waitingDays: WaitingDays,
+});
+
 /**
  * Виды дел, решённых с карточки: вид адреса строки итога. Имена — как у
  * карточек (`kind` в `data.card`); новый вид — своё имя здесь и своя ветка
  * `decided`.
  */
 const DecidedKind = v.pipe(
-  v.picklist(['groupJoinRequest']),
+  v.picklist(['groupJoinRequest', 'groupOutsider']),
   v.description(
-    'Вид дела, решённого последним нажатием: заявка в группу студентов',
+    'Вид дела, решённого последним нажатием: заявка в группу студентов или участник без основания',
   ),
 );
 
@@ -67,6 +91,25 @@ const GroupJoinRequestDecided = v.object({
   person: v.pipe(
     v.optional(PersonVo),
     v.description('Подавший решённую заявку; профиля нет — поля нет'),
+  ),
+  already: v.pipe(
+    v.boolean(),
+    v.description('Дело уже решил кто-то другой, а не это нажатие'),
+  ),
+});
+
+/** Строка итога решения об участнике без основания. */
+const GroupOutsiderDecided = v.object({
+  kind: v.literal('groupOutsider'),
+  outcome: v.pipe(
+    v.picklist(['excluded', 'kept', 'gone']),
+    v.description(
+      'Чем решено: исключён, оставлен или уже не ждёт решения — вышел из группы или получил основание (только «уже решено»)',
+    ),
+  ),
+  person: v.pipe(
+    v.optional(PersonVo),
+    v.description('Участник решённого дела; профиля нет — поля нет'),
   ),
   already: v.pipe(
     v.boolean(),
@@ -127,11 +170,37 @@ const BAUYRZHAN_CARD = {
   waitingDays: 3,
 } as const;
 
+/** Участник без основания примеров: Аскар вошёл 02.12.2026 09:35 UTC. */
+const ASKAR = {
+  uuid: '00000000-0000-4000-8000-0000000a0104',
+  name: STUDENT_GROUP_EXAMPLE.name,
+  nick: STUDENT_GROUP_EXAMPLE.nick,
+  nameSource: 'given',
+} as const;
+const ASKAR_PARTICIPANT = '00000000-0000-4000-8000-0000000f0004';
+
+/** Карточка участника Аскара примеров: в группе 9 дней, имя и ник есть. */
+const ASKAR_CARD = {
+  kind: 'groupOutsider',
+  participantId: ASKAR_PARTICIPANT,
+  userId: ASKAR.uuid,
+  person: ASKAR,
+  since: GROUP_EXAMPLE_AT.first,
+  waitingDays: 9,
+} as const;
+
+/** Адрес строки итога примеров: решено дело участника Аскара. */
+const DECIDED_ASKAR = {
+  decidedKind: 'groupOutsider',
+  decidedKey: ASKAR_PARTICIPANT,
+} as const;
+
 /**
  * «Мои задачи»: дела, которые ждут решения вызывающего, — по одной карточке,
  * давние первыми. Задачи и страницу отдаёт `ListMyTasksUcDef`; карточку вида
  * дочитывает код экрана у владельца дела: заявка в группу —
- * `GetGroupJoinRequestUcDef`, имя и ник — `GetUsersByIdsUcDef`. Решение —
+ * `GetGroupJoinRequestUcDef`, участник без основания — `GetGroupOutsiderUcDef`,
+ * имя и ник — `GetUsersByIdsUcDef`. Решение —
  * UC потоков; право и статус проверяет домен потоков, гонку организаторов
  * ловят `catches` — экран перечитывается с признаком «уже решено». Строка
  * итога прошлого нажатия приходит параметрами адреса — вид и ключ дела — и
@@ -143,7 +212,7 @@ export const MyTasksScreenDef = ScreenDef.define({
   name: 'myTasks',
   label: '📋 Мои задачи',
   description:
-    'Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» с подтверждением и «Профиль» подавшего; после решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
+    'Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» с подтверждением и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка), с какого дня в группе и сколько дней, «Исключить» и «Оставить» с подтверждением и «Профиль» участника. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
   hint: 'Дела, которые ждут твоего решения',
   params: v.strictObject({
     page: v.optional(
@@ -157,7 +226,7 @@ export const MyTasksScreenDef = ScreenDef.define({
     decidedKind: v.optional(DecidedKind),
     decidedKey: v.optional(
       F.uuid(
-        'дела, решённого последним нажатием, у владельца: у заявки в группу — участник группы; без вида строки итога нет',
+        'дела, решённого последним нажатием, у владельца: у заявки в группу и участника без основания — участник группы; без вида строки итога нет',
       ),
     ),
     alreadyDecided: v.optional(
@@ -169,16 +238,25 @@ export const MyTasksScreenDef = ScreenDef.define({
       ),
     ),
   }),
-  reads: [ListMyTasksUcDef, GetGroupJoinRequestUcDef, GetUsersByIdsUcDef],
+  reads: [
+    ListMyTasksUcDef,
+    GetGroupJoinRequestUcDef,
+    GetGroupOutsiderUcDef,
+    GetUsersByIdsUcDef,
+  ],
   data: v.object({
     total: count('Сколько дел ждёт моего решения'),
     page: count('Фактический номер карточки с нуля; дел нет — 0'),
     card: v.pipe(
-      v.optional(v.variant('kind', [GroupJoinRequestCard, OtherCard])),
+      v.optional(
+        v.variant('kind', [GroupJoinRequestCard, GroupOutsiderCard, OtherCard]),
+      ),
       v.description('Карточка дела страницы; дел нет — поля нет'),
     ),
     decided: v.pipe(
-      v.optional(v.variant('kind', [GroupJoinRequestDecided])),
+      v.optional(
+        v.variant('kind', [GroupJoinRequestDecided, GroupOutsiderDecided]),
+      ),
       v.description(
         'Строка итога прошлого нажатия по виду дела: по статусу у владельца; дело ждёт или не прочитано — поля нет',
       ),
@@ -200,10 +278,26 @@ export const MyTasksScreenDef = ScreenDef.define({
       uc: DeclineJoinRequestUcDef,
       confirm: GROUP_REQUEST_CONFIRM.decline,
     },
+    exclude: {
+      label: '🚪 Исключить',
+      description:
+        'Исключает участника карточки из группы студентов; на месте карточки — следующая со строкой итога.',
+      hint: 'Вывести участника из группы студентов',
+      uc: ExcludeOutsiderUcDef,
+      confirm: GROUP_OUTSIDER_CONFIRM.exclude,
+    },
+    keep: {
+      label: '✅ Оставить',
+      description:
+        'Оставляет участника карточки в группе студентов; на месте карточки — следующая со строкой итога.',
+      hint: 'Оставить человека в группе студентов',
+      uc: KeepOutsiderUcDef,
+      confirm: GROUP_OUTSIDER_CONFIRM.keep,
+    },
     profile: {
       label: '👤 Профиль',
       description:
-        'Профиль подавшего заявку: имя, достижения, связь с ним; виден, когда профиль прочитан.',
+        'Профиль человека карточки — подавшего заявку или участника без основания: имя, достижения, связь с ним; виден, когда профиль прочитан.',
       hint: 'Посмотреть профиль',
       to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
     },
@@ -228,6 +322,8 @@ export const MyTasksScreenDef = ScreenDef.define({
   catches: [
     GroupParticipantErrors.REQUEST_NOT_PENDING,
     GroupParticipantErrors.NOT_FOUND,
+    GroupParticipantErrors.NOT_OUTSIDER,
+    GroupParticipantErrors.HAS_BASIS,
   ],
   exits: {
     mainMenu: {
@@ -380,6 +476,125 @@ export const MyTasksScreenDef = ScreenDef.define({
           kind: 'groupJoinRequest',
           outcome: 'approved',
           person: { ...ALIYA, name: LONG_STUDENT_NAME, nick: LONG_NICK },
+          already: false,
+        },
+      },
+    },
+    outsider: {
+      label: 'Участник без основания',
+      description:
+        'Второе из трёх дел — участник с именем и ником, в группе 9 дней: «Исключить», «Оставить», «Профиль» и листание.',
+      params: {},
+      data: { total: 3, page: 1, card: ASKAR_CARD },
+    },
+    outsiderToday: {
+      label: 'Участник вошёл сегодня',
+      description: 'Участник вошёл сегодня: «В группе с сегодня.»',
+      params: {},
+      data: { total: 3, page: 1, card: { ...ASKAR_CARD, waitingDays: 0 } },
+    },
+    outsiderNoMoment: {
+      label: 'Участник не прочитан',
+      description:
+        'Участник не прочитан: без момента входа, «Ждёт N дн.» от открытия задачи.',
+      params: {},
+      data: {
+        total: 3,
+        page: 1,
+        card: {
+          kind: 'groupOutsider',
+          participantId: ASKAR_PARTICIPANT,
+          userId: ASKAR.uuid,
+          person: ASKAR,
+          waitingDays: 2,
+        },
+      },
+    },
+    keptNext: {
+      label: 'Оставлен, следующее',
+      description:
+        'Аскара оставили этим нажатием: строка итога над следующей карточкой — заявкой, последней из двух.',
+      params: { page: 1, ...DECIDED_ASKAR },
+      data: {
+        total: 2,
+        page: 1,
+        card: BAUYRZHAN_CARD,
+        decided: {
+          kind: 'groupOutsider',
+          outcome: 'kept',
+          person: ASKAR,
+          already: false,
+        },
+      },
+    },
+    excludedLast: {
+      label: 'Исключён, дел больше нет',
+      description:
+        'Последнего участника исключили этим нажатием: строка итога над пустым списком.',
+      params: DECIDED_ASKAR,
+      data: {
+        total: 0,
+        page: 0,
+        decided: {
+          kind: 'groupOutsider',
+          outcome: 'excluded',
+          person: ASKAR,
+          already: false,
+        },
+      },
+    },
+    outsiderAlready: {
+      label: 'Участник уже решён',
+      description:
+        'Аскара раньше оставил другой организатор: «Это дело уже решено» над следующей карточкой.',
+      params: { ...DECIDED_ASKAR, alreadyDecided: true },
+      data: {
+        total: 1,
+        page: 0,
+        card: BAUYRZHAN_CARD,
+        decided: {
+          kind: 'groupOutsider',
+          outcome: 'kept',
+          person: ASKAR,
+          already: true,
+        },
+      },
+    },
+    outsiderGone: {
+      label: 'Участник уже не ждёт',
+      description:
+        'Аскар вышел из группы или получил основание до нажатия: «Это дело уже не ждёт решения» над следующей карточкой.',
+      params: { ...DECIDED_ASKAR, alreadyDecided: true },
+      data: {
+        total: 1,
+        page: 0,
+        card: BAUYRZHAN_CARD,
+        decided: {
+          kind: 'groupOutsider',
+          outcome: 'gone',
+          person: ASKAR,
+          already: true,
+        },
+      },
+    },
+    outsiderLong: {
+      label: 'Участник: длинные имя и ник',
+      description:
+        'Длинные имя и ник участника и строка итога с длинным именем — проверка лимитов сообщения мессенджера.',
+      params: { page: 1, ...DECIDED_ASKAR },
+      data: {
+        total: 12,
+        page: 1,
+        card: {
+          ...ASKAR_CARD,
+          person: { ...ASKAR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
+          since: Date.UTC(2026, 7, 5, 9, 35),
+          waitingDays: 128,
+        },
+        decided: {
+          kind: 'groupOutsider',
+          outcome: 'excluded',
+          person: { ...ASKAR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
           already: false,
         },
       },

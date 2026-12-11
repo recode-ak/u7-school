@@ -4,6 +4,7 @@ import {
   ExcludeOutsiderUcDef,
   GetGroupJoinRequestUcDef,
   GroupParticipantErrors,
+  KeepOutsiderUcDef,
   ListGroupOutsidersUcDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -17,7 +18,8 @@ import { refuse, StreamsWorld } from './streams-world.test-kit';
 // Мир потоков для экранов организатора группы студентов: к миру
 // добавлены ответы заявки и «Участников без основания». Мир ведёт состояние
 // по минимуму домена — решённая заявка не решается второй раз
-// (`REQUEST_NOT_PENDING`), строка списка исчезает после исключения, исчезнувшая
+// (`REQUEST_NOT_PENDING`), строка списка исчезает после исключения и после
+// «Оставить», исчезнувшая
 // строка отвечает `NOT_OUTSIDER`, а участник, у которого появилось основание,
 // — `HAS_BASIS` (и строка тоже исчезает: список пересчитан). Правила самого
 // домена тест не пересчитывает. Профили людей — `withPerson`; кого нет —
@@ -91,7 +93,7 @@ export class GroupWorld extends StreamsWorld {
   request: RequestSeed | undefined;
   /** Строки списка «Участники без основания» в порядке ответа. */
   outsiders: readonly OutsiderSeed[] = [];
-  /** Участники, у которых появилось основание: исключение отказывает `HAS_BASIS`. */
+  /** Участники, у которых появилось основание: решение по ним отказывает `HAS_BASIS`. */
   readonly basisHolders = new Set<string>();
   /** Люди с профилем; прочие — без профиля. */
   private readonly people = new Map<string, PersonSeed>();
@@ -132,7 +134,7 @@ export class GroupWorld extends StreamsWorld {
     return this;
   }
 
-  /** Участник получил основание: его исключение отказывает `HAS_BASIS`. */
+  /** Участник получил основание: решение по нему отказывает `HAS_BASIS`. */
   withBasis(participantId: string): this {
     this.basisHolders.add(participantId);
     return this;
@@ -191,7 +193,7 @@ export class GroupWorld extends StreamsWorld {
     return undefined;
   }
 
-  /** Список и исключение: исключённый и получивший основание уходят из списка. */
+  /** Список и два решения: исключённый, оставленный и получивший основание уходят из списка. */
   private answerOutsiders(kit: RuntimeKit): void {
     kit.ucs.answer(ListGroupOutsidersUcDef, () =>
       ok(
@@ -202,7 +204,7 @@ export class GroupWorld extends StreamsWorld {
         })),
       ),
     );
-    kit.ucs.answer(ExcludeOutsiderUcDef, (call) => {
+    const decide = (call: Call) => {
       const id = (call.input as { participantId: string }).participantId;
       if (!this.outsiders.some((row) => row.participantId === id)) {
         return refuse(GroupParticipantErrors.NOT_OUTSIDER.make());
@@ -212,7 +214,9 @@ export class GroupWorld extends StreamsWorld {
         return refuse(GroupParticipantErrors.HAS_BASIS.make());
       }
       return ok({});
-    });
+    };
+    kit.ucs.answer(ExcludeOutsiderUcDef, decide);
+    kit.ucs.answer(KeepOutsiderUcDef, decide);
   }
 }
 

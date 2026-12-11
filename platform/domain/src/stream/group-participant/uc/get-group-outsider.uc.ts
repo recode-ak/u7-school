@@ -8,8 +8,7 @@ import { GroupParticipantPolicy } from '../group-participant.policy';
 /**
  * Участник без основания для карточки дела организатора: человек, момент
  * входа и решение по нему. Видят те, кто вправе решать (`canDecide`). Записи
- * участника нет — `NOT_FOUND`. `visible: true` ставит фаза
- * экрана-потребителя (UI-11).
+ * участника нет — `NOT_FOUND`.
  */
 export const GetGroupOutsiderUcDef = UseCaseDef.define({
   name: 'getGroupOutsider',
@@ -19,6 +18,7 @@ export const GetGroupOutsiderUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: GroupParticipantArDef,
   callers: ['user'],
+  visible: true,
   policy: GroupParticipantPolicy.rules.canDecide,
   input: v.object({ participantId: F.uuid('участника группы') }),
   output: v.object({

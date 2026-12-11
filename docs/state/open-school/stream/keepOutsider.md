@@ -2,7 +2,7 @@
 
 # Оставить участника без основания
 
-Вид: UC (`useCase`) · id: `open-school/stream/keepOutsider`
+Вид: UC (`useCase`) · id: `open-school/stream/keepOutsider` · открыт человеку
 
 Организатор школы оставляет в группе студентов того, кто вошёл без основания: решение организатора становится его основанием, и о нём больше не спрашивают, пока он не выйдет из группы.
 
@@ -13,6 +13,7 @@
 - → Публикует: [Участник без основания оставлен в группе студентов](events.md#group-participant/outsiderKept)
 - → Отказывает ошибкой: [У участника появилось основание — решать нечего](errors.md#group-participant/GROUP_PARTICIPANT_HAS_BASIS), [Участник группы не найден](errors.md#group-participant/GROUP_PARTICIPANT_NOT_FOUND), [Участник уже не в списке](errors.md#group-participant/GROUP_PARTICIPANT_NOT_OUTSIDER)
 - → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
+- ← Вызывает UC: [✅ Оставить](../../openSchoolUi/streams/groupOutsiders.md#keep), [✅ Оставить](../../openSchoolUi/tasks/myTasks.md#keep)
 
 ## Свойства
 

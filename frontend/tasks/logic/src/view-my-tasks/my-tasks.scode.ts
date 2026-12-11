@@ -1,9 +1,4 @@
 import {
-  GetGroupJoinRequestUcDef,
-  STREAM_TASK_KINDS,
-  StreamTaskRefs,
-} from '@u7-scl/domain/stream/contract';
-import {
   ListMyTasksUcDef,
   type MyTasksPage,
 } from '@u7-scl/domain/task/contract';
@@ -21,77 +16,70 @@ import {
   ScreenCode,
   type Transition,
 } from 'dmg-ui';
-import * as v from 'valibot';
+import { JoinRequestCard } from './join-request-card';
+import type {
+  DecidedKind,
+  MyTask,
+  MyTaskCard,
+  MyTaskKind,
+  MyTasksRead,
+  Settled,
+} from './my-tasks.types';
+import { OutsiderCard } from './outsider-card';
 
 type Screen = typeof MyTasksScreenDef;
 type Data = DataOf<Screen>;
 type Params = ParamsOf<Screen>;
-type Read = LoadContext<Screen>['read'];
-type Task = NonNullable<MyTasksPage['task']>;
-type Card = NonNullable<Data['card']>;
-type JoinCard = Extract<Card, { kind: 'groupJoinRequest' }>;
-
-/** Заявка карточки: адрес решения, подавший и момент подачи — не прочитана, нет. */
-type JoinRequest = {
-  readonly participantId: string;
-  readonly userId: string;
-  readonly requestedAt?: number;
-};
-
-/**
- * Дело из адреса, решённое прошлым нажатием и больше не ждущее: его задача
- * (вид и ключ у владельца), подавший и строка итога без человека.
- */
-type Settled = {
-  readonly taskKind: string;
-  readonly key: string;
-  readonly userId: string;
-  readonly line: NonNullable<Data['decided']>;
-};
 
 const DAY_MS = 86_400_000;
 
-/** Карточка заявки из данных шага; другой карточки у решения нет — его прячет доступность. */
-const joinCard = (data: Data): JoinCard =>
+/** Виды дел, которые экран умеет показать: вид адреса строки итога → его код. */
+const KINDS: Readonly<Record<DecidedKind, MyTaskKind>> = {
+  groupJoinRequest: new JoinRequestCard(),
+  groupOutsider: new OutsiderCard(),
+};
+
+/** Карточка с человеком из данных шага; у незнакомого дела решения и профиля нет — их прячет доступность. */
+const personCard = (data: Data): Exclude<MyTaskCard, { kind: 'other' }> =>
   CardGuard.required(
-    data.card?.kind === 'groupJoinRequest' ? data.card : undefined,
+    data.card?.kind === 'other' ? undefined : data.card,
     'myTasks',
-    'карточки заявки',
+    'карточки дела',
   );
 
 /**
- * Решение заявки карточки: вход — участник из задачи; после решения — та же
- * страница со строкой итога, отказ «уже решено» — с признаком.
+ * Решение дела карточки вида `kind`: вход — участник из задачи; после
+ * решения — та же страница со строкой итога, отказ «уже решено» — с признаком.
  */
-const decide = () => ({
+const decide = (kind: DecidedKind) => ({
   command: ({ data }: { readonly data: Data }) => ({
-    participantId: joinCard(data).participantId,
+    participantId: personCard(data).participantId,
   }),
   done: ({ data }: { readonly data: Data }): Transition =>
     MyTasksScreenDef.at({
       page: data.page,
-      decidedKind: 'groupJoinRequest',
-      decidedKey: joinCard(data).participantId,
+      decidedKind: kind,
+      decidedKey: personCard(data).participantId,
     }),
   caught: ({ data }: { readonly data: Data }): Transition =>
     MyTasksScreenDef.at({
       page: data.page,
-      decidedKind: 'groupJoinRequest',
-      decidedKey: joinCard(data).participantId,
+      decidedKind: kind,
+      decidedKey: personCard(data).participantId,
       alreadyDecided: true,
     }),
 });
 
 /**
  * Код «Моих задач»: задачи и фактическая страница — `listMyTasks`; карточку
- * заявки в группу дочитывает у потоков (`getGroupJoinRequest` — момент
- * подачи; отказ — без него) и одним `getUsersByIds` — подавших карточки и
- * решённой заявки (нет профиля или отказ — без человека). Задача вида, которого
- * код не знает, или `refs` не по схеме — карточка `other`. «Ждёт» —
- * календарные дни по зоне места от подачи, не прочитана — от открытия задачи.
- * Строка итога — по делу из адреса (вид и ключ), у каждого вида своя ветка
- * чтения у владельца: дело решено — исход, ждёт или не прочитано — строки
- * нет. Задачу решённого дела экран не показывает и не считает, даже если
+ * дочитывает класс вида дела у владельца (`JoinRequestCard` — заявка в
+ * группу, `OutsiderCard` — участник без основания; отказ — без момента), людей
+ * карточки и решённого дела — одним `getUsersByIds` (нет профиля или отказ —
+ * без человека). Задача вида, которого код не знает, или `refs` не по схеме —
+ * карточка `other`. «Ждёт» — календарные дни по зоне места от начала дела, не
+ * прочитано — от открытия задачи. Строка итога — по делу из адреса (вид и
+ * ключ) у класса его вида: решение принято — исход, ждёт или не прочитано —
+ * строки нет. Задачу решённого дела экран не показывает и не считает, даже если
  * реакция владельца её ещё не закрыла. Решения — UC потоков, их отказы «уже решено»
  * перехвачены: переход — та же страница с признаком. Часы — `now`, у сборки —
  * системные.
@@ -100,11 +88,13 @@ const decide = () => ({
  */
 export class MyTasksScreenCode extends ScreenCode<Screen> {
   override readonly actions: ActionSteps<Screen> = {
-    approve: decide(),
-    decline: decide(),
+    approve: decide('groupJoinRequest'),
+    decline: decide('groupJoinRequest'),
+    exclude: decide('groupOutsider'),
+    keep: decide('groupOutsider'),
     profile: {
       done: ({ data }) =>
-        ProfileScreenDef.at({ userId: joinCard(data).userId }),
+        ProfileScreenDef.at({ userId: personCard(data).userId }),
     },
     prev: { done: ({ data }) => MyTasksScreenDef.at({ page: data.page - 1 }) },
     next: { done: ({ data }) => MyTasksScreenDef.at({ page: data.page + 1 }) },
@@ -114,9 +104,12 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     approve: ({ data }) => Visible.when(data.card?.kind === 'groupJoinRequest'),
     decline: ({ data }) => Visible.when(data.card?.kind === 'groupJoinRequest'),
+    exclude: ({ data }) => Visible.when(data.card?.kind === 'groupOutsider'),
+    keep: ({ data }) => Visible.when(data.card?.kind === 'groupOutsider'),
     profile: ({ data }) =>
       Visible.when(
-        data.card?.kind === 'groupJoinRequest' &&
+        data.card !== undefined &&
+          data.card.kind !== 'other' &&
           data.card.person !== undefined,
       ),
     prev: ({ data }) => Visible.when(data.page > 0),
@@ -136,12 +129,12 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
     const mine = await MyTasksScreenCode.page(params.page ?? 0, settled, read);
     if (!mine.ok) return mine;
     const { total, page, task } = mine.value;
-    const request =
+    const draft =
       task === undefined
         ? undefined
-        : await MyTasksScreenCode.joinRequest(task, read);
+        : await MyTasksScreenCode.draft(task, read);
     const people = await MyTasksScreenCode.people(
-      [request?.userId, settled?.userId],
+      [draft?.userId, settled?.userId],
       read,
     );
     const zone = LocalZone.of(context.timeZone);
@@ -155,22 +148,14 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
         ? {}
         : {
             card:
-              request === undefined
+              draft === undefined
                 ? { kind: 'other', waitingDays: waitingDays(task.openedAt) }
-                : {
-                    kind: 'groupJoinRequest',
-                    participantId: request.participantId,
-                    userId: request.userId,
-                    ...MyTasksScreenCode.personOf(people, request.userId),
-                    ...(request.requestedAt === undefined
-                      ? {}
-                      : { requestedAt: request.requestedAt }),
-                    waitingDays: waitingDays(
-                      request.requestedAt ?? task.openedAt,
-                    ),
-                  },
+                : draft.complete(
+                    MyTasksScreenCode.personOf(people, draft.userId),
+                    waitingDays(draft.since ?? task.openedAt),
+                  ),
           }),
-      ...(settled === undefined
+      ...(settled?.line === undefined
         ? {}
         : {
             decided: {
@@ -190,7 +175,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
   private static async page(
     asked: number,
     settled: Settled | undefined,
-    read: Read,
+    read: MyTasksRead,
   ): Promise<Result<MyTasksPage, DomainError>> {
     const mine = await read(ListMyTasksUcDef, { page: asked });
     if (!mine.ok || settled === undefined) return mine;
@@ -213,63 +198,33 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
     });
   }
 
-  /** Заявка в группу по задаче; вид не тот или `refs` не по схеме — `undefined`. */
-  private static async joinRequest(
-    task: Task,
-    read: Read,
-  ): Promise<JoinRequest | undefined> {
-    const refs = v.safeParse(StreamTaskRefs.groupJoinRequest, task.refs);
-    if (task.kind !== STREAM_TASK_KINDS.groupJoinRequest || !refs.success) {
-      return undefined;
-    }
-    const { participantId, userId } = refs.output;
-    const request = await read(GetGroupJoinRequestUcDef, { participantId });
-    return request.ok
-      ? { participantId, userId, requestedAt: request.value.requestedAt }
-      : { participantId, userId };
+  /** Карточка задачи у класса её вида; вид не знаком или `refs` не по схеме — `undefined`. */
+  private static draft(task: MyTask, read: MyTasksRead) {
+    const kind = Object.values(KINDS).find((one) => one.taskKind === task.kind);
+    return kind?.card(task, read);
   }
 
   /**
-   * Дело из адреса, решённое прошлым нажатием, — по виду: у каждого вида своя
-   * ветка чтения у владельца. Вида или ключа нет — `undefined`.
+   * Дело из адреса, решение по которому принято, — у класса его вида. Вида
+   * или ключа нет — `undefined`.
    */
   private static async settled(
     params: Params,
-    read: Read,
+    read: MyTasksRead,
   ): Promise<Settled | undefined> {
     const { decidedKind, decidedKey } = params;
     if (decidedKind === undefined || decidedKey === undefined) return undefined;
-    const already = params.alreadyDecided === true;
-    switch (decidedKind) {
-      case 'groupJoinRequest':
-        return MyTasksScreenCode.settledJoinRequest(decidedKey, already, read);
-    }
+    return KINDS[decidedKind].settled(
+      decidedKey,
+      params.alreadyDecided === true,
+      read,
+    );
   }
 
-  /** Решённая заявка в группу; ждёт или не прочитана — `undefined`. */
-  private static async settledJoinRequest(
-    participantId: string,
-    already: boolean,
-    read: Read,
-  ): Promise<Settled | undefined> {
-    const request = await read(GetGroupJoinRequestUcDef, { participantId });
-    if (!request.ok || request.value.status === 'pending') return undefined;
-    return {
-      taskKind: STREAM_TASK_KINDS.groupJoinRequest,
-      key: participantId,
-      userId: request.value.userId,
-      line: {
-        kind: 'groupJoinRequest',
-        outcome: request.value.status,
-        already,
-      },
-    };
-  }
-
-  /** Профили подавших одним чтением; отказ — никого. */
+  /** Профили людей экрана одним чтением; отказ — никого. */
   private static async people(
     ids: readonly (string | undefined)[],
-    read: Read,
+    read: MyTasksRead,
   ): Promise<readonly PersonVo[]> {
     const userIds = [
       ...new Set(ids.filter((id): id is string => id !== undefined)),
@@ -279,7 +234,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
     return users.ok ? users.value.map((user) => ProfilePerson.of(user)) : [];
   }
 
-  /** Поле `person` подавшего; профиля нет — пусто. */
+  /** Поле `person` человека; профиля нет — пусто. */
   private static personOf(
     people: readonly PersonVo[],
     userId: string,

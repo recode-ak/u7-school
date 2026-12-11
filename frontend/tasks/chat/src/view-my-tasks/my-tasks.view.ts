@@ -7,10 +7,12 @@ import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 type Data = NonNullable<DataOf<typeof MyTasksScreenDef>>;
 type Card = NonNullable<Data['card']>;
 type JoinCard = Extract<Card, { kind: 'groupJoinRequest' }>;
+type OutsiderCard = Extract<Card, { kind: 'groupOutsider' }>;
 type Decided = NonNullable<Data['decided']>;
 type JoinDecided = Extract<Decided, { kind: 'groupJoinRequest' }>;
+type OutsiderDecided = Extract<Decided, { kind: 'groupOutsider' }>;
 
-/** Имя вместо имени подавшего, когда профиль не прочитан. */
+/** Имя вместо имени человека дела, когда профиль не прочитан. */
 const NO_NAME = 'Без имени';
 
 /** Слова «Моих задач» в беседе. */
@@ -25,6 +27,14 @@ const TEXTS = {
   joinAlready: {
     approved: 'ℹ️ Это дело уже решено: заявка принята.',
     declined: 'ℹ️ Это дело уже решено: заявка отклонена.',
+  },
+  outsiderHead: '🚪 Участник без основания',
+  outsiderIs: 'в группе студентов, но сейчас не учится.',
+  inGroupToday: 'В группе с сегодня.',
+  outsiderAlready: {
+    excluded: 'ℹ️ Это дело уже решено: участник исключён.',
+    kept: 'ℹ️ Это дело уже решено: участник оставлен.',
+    gone: 'ℹ️ Это дело уже не ждёт решения: участник вышел из группы или у него появилось основание.',
   },
 } as const;
 
@@ -44,11 +54,27 @@ const joinDecidedLine = (decided: JoinDecided): string => {
     : `❌ Заявка отклонена: ${name}.`;
 };
 
+/**
+ * Итог решения об участнике без основания: исход и имя; уже решил другой или
+ * участник уже не ждёт — только исход.
+ */
+const outsiderDecidedLine = (decided: OutsiderDecided): string => {
+  if (decided.already || decided.outcome === 'gone') {
+    return TEXTS.outsiderAlready[decided.outcome];
+  }
+  const name = decided.person?.name ?? NO_NAME;
+  return decided.outcome === 'excluded'
+    ? `🚪 Участник исключён из группы студентов: ${name}.`
+    : `✅ Участник оставлен в группе студентов: ${name}.`;
+};
+
 /** Строка итога прошлого нажатия — по виду дела, у каждого вида своя ветка. */
 const decidedLine = (decided: Decided): string => {
   switch (decided.kind) {
     case 'groupJoinRequest':
       return joinDecidedLine(decided);
+    case 'groupOutsider':
+      return outsiderDecidedLine(decided);
   }
 };
 
@@ -75,10 +101,45 @@ const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
 };
 
 /**
+ * С какого дня участник в группе: «В группе с 2 дек. — 9 дн.», вошёл сегодня —
+ * «В группе с сегодня.»; момент входа не прочитан — «Ждёт N дн.» от открытия
+ * задачи, как у незнакомого дела.
+ */
+const inGroup = (days: number, since: string | undefined): string => {
+  if (since === undefined) return waiting(days, undefined);
+  return days === 0 ? TEXTS.inGroupToday : `В группе с ${since} — ${days} дн.`;
+};
+
+/** Карточка участника без основания: заголовок, «Имя (@ник) в группе студентов…», с какого дня. */
+const outsiderCard = (
+  text: TextBuilder,
+  card: OutsiderCard,
+  zone: LocalZone,
+) => {
+  text
+    .bold(TEXTS.outsiderHead)
+    .line()
+    .text(card.person?.name ?? NO_NAME);
+  if (card.person !== undefined) {
+    ContactLinks.of(card.person).appendNickInline(text);
+  }
+  text
+    .text(` ${TEXTS.outsiderIs}`)
+    .line()
+    .text(
+      inGroup(
+        card.waitingDays,
+        card.since === undefined ? undefined : zone.formatShortDate(card.since),
+      ),
+    );
+};
+
+/**
  * «Мои задачи» в беседе: первым абзацем — строка итога прошлого нажатия
  * (если есть), затем «📋 Мои задачи · k из N» и карточка дела. Заявка в
  * группу — кто подал (имя, ник в скобках ссылкой) и сколько ждёт с датой
- * подачи по зоне места; незнакомое дело — подсказка решить по уведомлению.
+ * подачи по зоне места; участник без основания — кто вошёл и с какого дня в
+ * группе; незнакомое дело — подсказка решить по уведомлению.
  * Дел нет — «Ничего не ждёт…». Ряды: решения, листание; «Профиль» и «Главное
  * меню» — каждая своим рядом.
  */
@@ -95,8 +156,11 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
       text
         .bold(`${TEXTS.head} · ${data.page + 1} из ${data.total}`)
         .paragraph();
+      const zone = LocalZone.of(context.timeZone);
       if (data.card.kind === 'groupJoinRequest') {
-        joinCard(text, data.card, LocalZone.of(context.timeZone));
+        joinCard(text, data.card, zone);
+      } else if (data.card.kind === 'groupOutsider') {
+        outsiderCard(text, data.card, zone);
       } else {
         text.text(
           `${TEXTS.other} ${waiting(data.card.waitingDays, undefined)}`,
@@ -106,7 +170,7 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
     return kit.message(
       text.build(),
       ViewRows.of(kit.options)
-        .join('decide', ['approve', 'decline'])
+        .join('decide', ['approve', 'decline', 'exclude', 'keep'])
         .join('pages', ['prev', 'next']).options,
     );
   },

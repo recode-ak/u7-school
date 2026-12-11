@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/groupOutsiders`
 
-Вошедшие в группу студентов без основания: имя, ник и момент входа, действие «Исключить» у каждой строки с подтверждением.
+Вошедшие в группу студентов без основания: имя, ник и момент входа; у каждого человека «Исключить» и «Оставить» с подтверждением. Оставленного больше не спрашивают, пока он не выйдет из группы.
 
 Код: `platform/ui/src/streams/review-outsiders/group-outsiders.screen.ts`, `frontend/streams/logic/src/review-outsiders/group-outsiders.scode.ts`, `frontend/streams/chat/src/review-outsiders/group-outsiders.view.ts`
 
@@ -19,17 +19,18 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 1 |
+| Действие экрана | 2 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="exclude"></a>🚪 Исключить `openSchoolUi/streams/groupOutsiders/exclude` | Исключает выбранного участника из группы студентов; вернуться он сможет по ссылке с заявкой. | hint: Вывести участника из группы студентов; input: { participantId: string (uuid) } | → Вызывает UC: [Исключить постороннего из группы](../../open-school/stream/excludeOutsider.md) |
+| <a id="keep"></a>✅ Оставить `openSchoolUi/streams/groupOutsiders/keep` | Оставляет выбранного участника в группе студентов: решение организатора — его основание, больше о нём не спрашивают. | hint: Оставить человека в группе студентов; input: { participantId: string (uuid) } | → Вызывает UC: [Оставить участника без основания](../../open-school/stream/keepOutsider.md) |
 
 ## Свойства
 
-- `hint`: Выведи из группы тех, у кого нет основания
+- `hint`: Реши, кого исключить из группы, а кого оставить
 - `examples`: list, empty, long
 
 ### `params`

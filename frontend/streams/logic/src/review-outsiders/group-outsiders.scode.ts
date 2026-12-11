@@ -15,14 +15,29 @@ import {
 type Outsiders = typeof GroupOutsidersScreenDef;
 
 const ROW_PREFIX = '🚪 Исключить: ';
+const KEEP_PREFIX = '✅ Оставить: ';
 
 /** Подпись строки без имени: профиля нет или чтение отказало. */
 const NO_NAME = 'без имени';
 
+/** Перечитать список после решения и после отказа «уже решено». */
+const reread = () => ({
+  command: ({ input }: { readonly input: { participantId: string } }) => ({
+    participantId: input.participantId,
+  }),
+  done: () => GroupOutsidersScreenDef.at({}),
+  caught: () => GroupOutsidersScreenDef.at({}),
+});
+
+/** Действие строки видно, пока список не пуст. */
+const whileListed = ({ data }: { readonly data: DataOf<Outsiders> }) =>
+  data.outsiders.length === 0 ? Availability.hidden() : Availability.yes();
+
 /**
  * Код экрана «Участники без основания»: строки — из `ListGroupOutsidersUcDef`
  * в порядке домена, имя и ник — одним чтением `GetUsersByIdsUcDef` (отказ или
- * нет профиля — строка без имени). Исключение берёт участника из строки;
+ * нет профиля — строка без имени). Строки «Оставить» (`keepRows`) — те же люди
+ * тем же проходом. «Исключить» и «Оставить» берут участника из строки;
  * `NOT_OUTSIDER`, `HAS_BASIS` и `NOT_FOUND` перехвачены — список перечитывается,
  * строка исчезает. Основания и право считает домен.
  *
@@ -30,16 +45,13 @@ const NO_NAME = 'без имени';
  */
 export class GroupOutsidersScreenCode extends ScreenCode<Outsiders> {
   override readonly actions: Partial<ActionSteps<Outsiders>> = {
-    exclude: {
-      command: ({ input }) => ({ participantId: input.participantId }),
-      done: () => GroupOutsidersScreenDef.at({}),
-      caught: () => GroupOutsidersScreenDef.at({}),
-    },
+    exclude: reread(),
+    keep: reread(),
   };
 
   override readonly availability: Partial<AvailabilityFns<Outsiders>> = {
-    exclude: ({ data }) =>
-      data.outsiders.length === 0 ? Availability.hidden() : Availability.yes(),
+    exclude: whileListed,
+    keep: whileListed,
   };
 
   override async load({
@@ -47,22 +59,27 @@ export class GroupOutsidersScreenCode extends ScreenCode<Outsiders> {
   }: LoadContext<Outsiders>): Promise<Result<DataOf<Outsiders>, DomainError>> {
     const list = await read(ListGroupOutsidersUcDef, {});
     if (!list.ok) return list;
-    if (list.value.length === 0) return ok({ outsiders: [] });
+    if (list.value.length === 0) return ok({ outsiders: [], keepRows: [] });
     const users = await read(GetUsersByIdsUcDef, {
       userIds: list.value.map((row) => row.userId),
     });
     const profiles = users.ok ? users.value : [];
+    const people = list.value.map((row) => ({
+      row,
+      user: profiles.find((one) => one.uuid === row.userId),
+    }));
     return ok({
-      outsiders: list.value.map((row) => {
-        const user = profiles.find((one) => one.uuid === row.userId);
-        return {
-          participantId: row.key,
-          label: RowLabel.fit(`${ROW_PREFIX}${user?.name ?? NO_NAME}`),
-          ...(user === undefined ? {} : { name: user.name }),
-          ...(user?.nick === undefined ? {} : { nick: user.nick }),
-          since: row.since,
-        };
-      }),
+      outsiders: people.map(({ row, user }) => ({
+        participantId: row.key,
+        label: RowLabel.fit(`${ROW_PREFIX}${user?.name ?? NO_NAME}`),
+        ...(user === undefined ? {} : { name: user.name }),
+        ...(user?.nick === undefined ? {} : { nick: user.nick }),
+        since: row.since,
+      })),
+      keepRows: people.map(({ row, user }) => ({
+        participantId: row.key,
+        label: RowLabel.fit(`${KEEP_PREFIX}${user?.name ?? NO_NAME}`),
+      })),
     });
   }
 }

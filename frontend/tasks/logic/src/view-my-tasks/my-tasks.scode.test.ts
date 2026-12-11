@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ApproveJoinRequestUcDef,
+  ExcludeOutsiderUcDef,
   GroupParticipantErrors,
+  KeepOutsiderUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ProfilePerson } from '@u7-scl/fe-app';
@@ -12,9 +14,12 @@ import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   ALIYA,
+  ASKAR,
   BAUYRZHAN,
   CHINGIZ,
+  JOINED_AT,
   joinTask,
+  outsiderTask,
   profileOf,
   REQUESTED_AT,
   refuse,
@@ -30,11 +35,15 @@ import {
 // экран ловит его отказы «уже решено» и перечитывается с признаком. Строка
 // итога прошлого нажатия — по делу из адреса (вид и ключ), сверенная чтением
 // у владельца; задачу решённого дела реакция потоков могла ещё не закрыть —
-// экран её не показывает и не считает. Тексты — снимки примеров.
+// экран её не показывает и не считает. Участник без основания — второй вид
+// дела: карточку дочитывает `getGroupOutsider` (момент входа и решение), «Ждёт»
+// — от входа; «Исключить» и «Оставить» — UC потоков с подтверждением; строка
+// итога и «решение принято» — по статусу участника у владельца. Тексты —
+// снимки примеров.
 
 type Params = {
   page?: number;
-  decidedKind?: 'groupJoinRequest';
+  decidedKind?: 'groupJoinRequest' | 'groupOutsider';
   decidedKey?: string;
   alreadyDecided?: boolean;
 };
@@ -42,6 +51,10 @@ type Params = {
 /** Адрес строки итога: решена заявка участника `participantId`. */
 const decidedJoin = (participantId: string) =>
   ({ decidedKind: 'groupJoinRequest', decidedKey: participantId }) as const;
+
+/** Адрес строки итога: решён участник без основания `participantId`. */
+const decidedOutsider = (participantId: string) =>
+  ({ decidedKind: 'groupOutsider', decidedKey: participantId }) as const;
 
 const open = (kit: RuntimeKit, params: Params = {}, timeZone = 'Asia/Oral') =>
   kit.runtime.open(
@@ -194,6 +207,10 @@ describe('«Мои задачи» — дело, которое UI не умее�
     [
       'refs заявки не по схеме',
       { ...joinTask(ALIYA), refs: { participantId: ALIYA.participantId } },
+    ],
+    [
+      'refs участника без основания не по схеме',
+      { ...outsiderTask(ASKAR), refs: { participantId: ASKAR.participantId } },
     ],
   ])('%s — карточка other с днями от открытия задачи', async (_, task) => {
     const screen = await open(new TasksWorld().withTask(task).kit());
@@ -422,6 +439,18 @@ describe('«Мои задачи» — какие действия видны', (
       0,
       ['approve', 'decline', 'mainMenu'],
     ],
+    [
+      'участник без основания — «Исключить», «Оставить» и «Профиль», без решения заявки',
+      new TasksWorld().withOutsider(ASKAR).withPerson(ASKAR),
+      0,
+      ['exclude', 'keep', 'profile', 'mainMenu'],
+    ],
+    [
+      'участник без профиля — без «Профиля»',
+      new TasksWorld().withOutsider(ASKAR),
+      0,
+      ['exclude', 'keep', 'mainMenu'],
+    ],
   ] as const)('%s', async (_, world, page, names) => {
     const screen = await open(world.kit(), { page });
 
@@ -444,4 +473,277 @@ describe('«Мои задачи» — двери', () => {
 
     expect(await act(screen, action)).toEqual(expected);
   });
+});
+
+/** Участник без основания Аскар, следом — заявка Бауыржана; профили есть у обоих. */
+const outsiderThenRequest = () =>
+  new TasksWorld()
+    .withOutsider(ASKAR)
+    .withRequest(BAUYRZHAN)
+    .withPerson(ASKAR)
+    .withPerson(BAUYRZHAN);
+
+describe('«Мои задачи» — карточка участника без основания', () => {
+  test('участник, человек, момент входа и дни от входа по зоне места; одно чтение участника и одно — профилей', async () => {
+    const kit = new TasksWorld().withOutsider(ASKAR).withPerson(ASKAR).kit();
+
+    const screen = await open(kit);
+
+    // Вход 02.12 14:35 по Уральску, сейчас 11.12 12:00 по Уральску: 9 дн.
+    expect(screen.view().data).toStrictEqual({
+      total: 1,
+      page: 0,
+      card: {
+        kind: 'groupOutsider',
+        participantId: ASKAR.participantId,
+        userId: ASKAR.userId,
+        person: ProfilePerson.of(profileOf(ASKAR)),
+        since: JOINED_AT,
+        waitingDays: 9,
+      },
+    });
+    expect(callsOf(kit, 'getGroupOutsider').map((call) => call.input)).toEqual([
+      { participantId: ASKAR.participantId },
+    ]);
+    expect(callsOf(kit, 'getGroupJoinRequest')).toEqual([]);
+    expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+      { userIds: [ASKAR.userId] },
+    ]);
+  });
+
+  test('участник не прочитан — без момента входа, дни — от открытия задачи', async () => {
+    const kit = new TasksWorld()
+      .withTask(outsiderTask(ASKAR))
+      .withPerson(ASKAR)
+      .kit();
+
+    const screen = await open(kit);
+
+    // Открыта 09.12 10:00 по Уральску: 2 дн.
+    expect(screen.view().data).toStrictEqual({
+      total: 1,
+      page: 0,
+      card: {
+        kind: 'groupOutsider',
+        participantId: ASKAR.participantId,
+        userId: ASKAR.userId,
+        person: ProfilePerson.of(profileOf(ASKAR)),
+        waitingDays: 2,
+      },
+    });
+  });
+});
+
+describe('«Мои задачи» — решение по участнику без основания', () => {
+  test.each([
+    ['exclude', 'excludeOutsider'],
+    ['keep', 'keepOutsider'],
+  ] as const)(
+    '«%s» — сначала подтверждение, UC не вызван',
+    async (action, uc) => {
+      const kit = outsiderThenRequest().kit();
+      const screen = await open(kit);
+
+      const asked = await act(screen, action);
+
+      expect(asked).toMatchObject({ kind: 'confirm' });
+      expect(callsOf(kit, uc)).toEqual([]);
+    },
+  );
+
+  test.each([
+    ['exclude', 'excludeOutsider'],
+    ['keep', 'keepOutsider'],
+  ] as const)(
+    '«%s» с подтверждением: %s с участником из задачи; переход — та же страница со строкой итога участника',
+    async (action, uc) => {
+      const kit = new TasksWorld()
+        .withRequest(BAUYRZHAN)
+        .withOutsider(ASKAR)
+        .kit();
+      const screen = await open(kit, { page: 1 });
+
+      const outcome = await act(screen, action, true);
+
+      expect(callsOf(kit, uc).map((call) => call.input)).toEqual([
+        { participantId: ASKAR.participantId },
+      ]);
+      expect(outcome).toEqual(
+        movedTo('myTasks', {
+          page: 1,
+          ...decidedOutsider(ASKAR.participantId),
+        }),
+      );
+    },
+  );
+
+  test.each([
+    [
+      'exclude',
+      'NOT_OUTSIDER',
+      ExcludeOutsiderUcDef,
+      GroupParticipantErrors.NOT_OUTSIDER.make(),
+    ],
+    [
+      'keep',
+      'NOT_OUTSIDER',
+      KeepOutsiderUcDef,
+      GroupParticipantErrors.NOT_OUTSIDER.make(),
+    ],
+    [
+      'keep',
+      'HAS_BASIS',
+      KeepOutsiderUcDef,
+      GroupParticipantErrors.HAS_BASIS.make(),
+    ],
+    [
+      'exclude',
+      'NOT_FOUND',
+      ExcludeOutsiderUcDef,
+      GroupParticipantErrors.NOT_FOUND.make({
+        participantId: ASKAR.participantId,
+      }),
+    ],
+  ] as const)(
+    '«%s», отказ %s перехвачен: та же страница с признаком «уже решено»',
+    async (action, _, uc, error) => {
+      const kit = outsiderThenRequest().kit();
+      kit.ucs.answer(uc, refuse(error));
+      const screen = await open(kit);
+
+      const outcome = await act(screen, action, true);
+
+      expect(outcome).toEqual(
+        movedTo('myTasks', {
+          page: 0,
+          ...decidedOutsider(ASKAR.participantId),
+          alreadyDecided: true,
+        }),
+      );
+    },
+  );
+
+  test('«Профиль» — профиль участника карточки', async () => {
+    const screen = await open(
+      new TasksWorld().withOutsider(ASKAR).withPerson(ASKAR).kit(),
+    );
+
+    expect(await act(screen, 'profile')).toEqual(
+      movedTo('profile', { userId: ASKAR.userId }),
+    );
+  });
+});
+
+describe('«Мои задачи» — строка итога по участнику без основания', () => {
+  test.each([
+    ['исключён этим нажатием', 'excluded', undefined, 'excluded', false],
+    ['оставлен этим нажатием', 'kept', undefined, 'kept', false],
+    ['исключён другим', 'excluded', true, 'excluded', true],
+    ['оставлен другим', 'kept', true, 'kept', true],
+    [
+      'вышел или получил основание, нажатие отказало',
+      'gone',
+      true,
+      'gone',
+      true,
+    ],
+  ] as const)(
+    'участник %s — исход, человек и признак «уже»; профили — одним чтением с карточкой',
+    async (_, status, alreadyDecided, outcome, already) => {
+      const kit = outsiderThenRequest().settleOutsider(ASKAR, status).kit();
+
+      const screen = await open(kit, {
+        ...decidedOutsider(ASKAR.participantId),
+        ...(alreadyDecided === undefined ? {} : { alreadyDecided }),
+      });
+
+      expect(screen.view().data).toMatchObject({
+        total: 1,
+        card: { participantId: BAUYRZHAN.participantId },
+        decided: {
+          kind: 'groupOutsider',
+          outcome,
+          person: ProfilePerson.of(profileOf(ASKAR)),
+          already,
+        },
+      });
+      expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+        { userIds: [BAUYRZHAN.userId, ASKAR.userId] },
+      ]);
+    },
+  );
+
+  test.each([
+    [
+      'вышел, а нажатие прошло',
+      outsiderThenRequest().settleOutsider(ASKAR, 'gone'),
+      decidedOutsider(ASKAR.participantId),
+      1,
+    ],
+    [
+      'ещё в списке',
+      outsiderThenRequest(),
+      decidedOutsider(ASKAR.participantId),
+      2,
+    ],
+    [
+      'ещё в списке, «уже решено»',
+      outsiderThenRequest(),
+      { ...decidedOutsider(ASKAR.participantId), alreadyDecided: true },
+      2,
+    ],
+    [
+      'не прочитан',
+      outsiderThenRequest(),
+      decidedOutsider(CHINGIZ.participantId),
+      2,
+    ],
+  ] as const)('%s — строки итога нет', async (_, world, params, total) => {
+    const screen = await open(world.kit(), params);
+
+    expect(screen.view().data).toMatchObject({ total });
+    expect(screen.view().data).not.toHaveProperty('decided');
+  });
+
+  test('вид решает строку итога: у участника принята заявка, решено дело участника — строка «оставлен», заявку не читают', async () => {
+    const kit = new TasksWorld()
+      .withRequest(ALIYA)
+      .settle(ALIYA, 'approved')
+      .withOutsider(ALIYA)
+      .settleOutsider(ALIYA, 'kept')
+      .withRequest(BAUYRZHAN)
+      .kit();
+
+    const screen = await open(kit, decidedOutsider(ALIYA.participantId));
+
+    expect(screen.view().data).toMatchObject({
+      decided: { kind: 'groupOutsider', outcome: 'kept', already: false },
+    });
+    expect(
+      callsOf(kit, 'getGroupJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: BAUYRZHAN.participantId }]);
+  });
+});
+
+describe('«Мои задачи» — задача только что решённого участника ещё открыта', () => {
+  test.each([
+    ['оставлен', 'kept'],
+    ['вышел', 'gone'],
+  ] as const)(
+    'участник %s, задача в выдаче — его карточки нет, в счёт не входит',
+    async (_, status) => {
+      const kit = outsiderThenRequest().settleOutsiderLate(ASKAR, status).kit();
+
+      const screen = await open(kit, decidedOutsider(ASKAR.participantId));
+
+      expect(screen.view().data).toMatchObject({
+        total: 1,
+        page: 0,
+        card: {
+          kind: 'groupJoinRequest',
+          participantId: BAUYRZHAN.participantId,
+        },
+      });
+    },
+  );
 });

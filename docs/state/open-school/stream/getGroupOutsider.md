@@ -2,7 +2,7 @@
 
 # Участник без основания
 
-Вид: UC (`useCase`) · id: `open-school/stream/getGroupOutsider`
+Вид: UC (`useCase`) · id: `open-school/stream/getGroupOutsider` · открыт человеку
 
 Вход участника в группу без основания и решение по нему — для карточки дела организатора.
 
@@ -12,6 +12,7 @@
 
 - → Отказывает ошибкой: [Участник группы не найден](errors.md#group-participant/GROUP_PARTICIPANT_NOT_FOUND)
 - → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
+- ← Читает UC: [📋 Мои задачи](../../openSchoolUi/tasks/myTasks.md)
 
 ## Свойства
 
