@@ -6,7 +6,9 @@ import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
 import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 import { CloseJoinRequestTasksEr } from './group-participant/er/close-join-request-tasks.er';
+import { CloseOutsiderTasksEr } from './group-participant/er/close-outsider-tasks.er';
 import { OpenJoinRequestTasksEr } from './group-participant/er/open-join-request-tasks.er';
+import { OpenOutsiderTasksEr } from './group-participant/er/open-outsider-tasks.er';
 import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
 import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
 import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
@@ -15,6 +17,8 @@ import { DeclineJoinRequestUc } from './group-participant/uc/decline-join-reques
 import { ExcludeOutsiderUc } from './group-participant/uc/exclude-outsider.uc';
 import { GetGroupInviteUc } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUc } from './group-participant/uc/get-group-join-request.uc';
+import { GetGroupOutsiderUc } from './group-participant/uc/get-group-outsider.uc';
+import { KeepOutsiderUc } from './group-participant/uc/keep-outsider.uc';
 import { ListGroupOutsidersUc } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUc } from './group-participant/uc/list-join-approvals.uc';
 import { ListJoinDeclinesUc } from './group-participant/uc/list-join-declines.uc';
@@ -195,8 +199,10 @@ export const streamMap = {
     approveJoinRequest: ApproveJoinRequestUc,
     declineJoinRequest: DeclineJoinRequestUc,
     excludeOutsider: ExcludeOutsiderUc,
+    keepOutsider: KeepOutsiderUc,
     acceptOutsiderLeave: AcceptOutsiderLeaveUc,
     getGroupJoinRequest: GetGroupJoinRequestUc,
+    getGroupOutsider: GetGroupOutsiderUc,
     getGroupInvite: GetGroupInviteUc,
     listGroupOutsiders: ListGroupOutsidersUc,
     listJoinApprovals: ListJoinApprovalsUc,
@@ -210,6 +216,8 @@ export const streamMap = {
     markStreamTopicFinished: MarkStreamTopicFinishedEr,
     openJoinRequestTasks: OpenJoinRequestTasksEr,
     closeJoinRequestTasks: CloseJoinRequestTasksEr,
+    openOutsiderTasks: OpenOutsiderTasksEr,
+    closeOutsiderTasks: CloseOutsiderTasksEr,
   },
   jobs: {
     checkStudentGroup: CheckStudentGroupJob,

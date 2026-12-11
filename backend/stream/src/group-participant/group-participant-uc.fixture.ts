@@ -57,6 +57,7 @@ export const approvedBy = (by: 'basis' | 'organizer') =>
   ({ status: 'approved', by, requestedAt: T0, decidedAt: T0 }) as const;
 export const LISTED = { since: T0 } as const;
 export const EXCLUDED = { since: T0, excludedAt: T0 } as const;
+export const KEPT = { since: T0, keptAt: T0 } as const;
 
 /** Живая запись студента `USER` в потоке `STREAM` — основание `studying`. */
 export const studying = () => studentState('active', { streamId: STREAM });

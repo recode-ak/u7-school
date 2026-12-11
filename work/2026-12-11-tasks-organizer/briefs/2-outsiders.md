@@ -598,3 +598,97 @@ bun run gen er stream.group-participant close-outsider-tasks --write
 - **security-auditor:** согласен — `keepOutsider` и `getGroupOutsider` с `canDecide` и загрузкой до Policy; вид в адресе выбирает, кого читать, а строку итога даёт чтение владельца; ключ строки `keep` сверяется платформой. Находок нет.
 
 Возражений нет. Бриф достаточен, чтобы обе комнаты работали без spec.
+
+## Сдача — комната 1
+
+*Комната 1 (домен, прикладной слой, сборка): эстафета test-designer → developer, ритм «по одному». Режим — новое поведение.*
+
+**Что сделано.**
+
+- Домен `stream`:
+  - `GroupOutsiderVo.keptAt`;
+  - событие `outsiderKept`;
+  - тексты `NOT_OUTSIDER`, `HAS_BASIS` — по 5.1;
+  - в Ar: `keep`, `isKept`, новые смыслы `isOutsider`, `isAdmittedByOrganizer`, `exclude`, `noteJoined`; общий тип отказа — `DecisionReject`.
+- `GroupOutsiderStatusDqs` поверх `GroupOutsidersDqs`; `GroupOutsiderStatus` и схема `GroupOutsiderStatusVo` — в `group-outsiders.types.ts`.
+- Def: `KeepOutsiderUcDef`, `GetGroupOutsiderUcDef`, `OpenOutsiderTasksErDef`, `CloseOutsiderTasksErDef`. Константы `STREAM_TASK_KINDS.groupOutsider`, `StreamTaskRefs.groupOutsider`. Всё подключено в `StreamModuleDef` и экспортировано из контракта.
+- Бэк: `KeepOutsiderUc`, `GetGroupOutsiderUc`, `OpenOutsiderTasksEr`, `CloseOutsiderTasksEr`, регистрация в фабрике `stream`.
+- Сборка — новый describe в `u7-app.test.ts`. Снимок `docs/state` обновлён через `docs:gen`.
+- Точка передачи А — коммит `a9f05e08d`.
+
+**Случаи.** D-1…D-15 закреплены, все зелёные:
+
+| Случаи | Файл | Тестов |
+|---|---|---|
+| D-1, D-2 | `group-participant.ar.test.ts`, describe `keep` | 1 + таблица на 5 строк |
+| D-3 | там же, «вопросы об оставленном» | таблица на 4 строки |
+| D-4 | там же, строка в таблице отказов `exclude` | 1 строка |
+| D-5 | там же, describe `noteJoined` | таблица на 2 строки |
+| D-6 | там же, «вышел и вошёл снова» | 1 |
+| D-7 | `group-outsiders.dqs.test.ts` | 1 |
+| D-8 | `group-outsider-status.dqs.test.ts` | таблица на 5 строк |
+| D-9, D-10 | `keep-outsider.uc.test.ts` | 5 |
+| D-11 | `get-group-outsider.uc.test.ts` | 3 |
+| D-12 | `open-outsider-tasks.er.test.ts` | 3 |
+| D-13 | `close-outsider-tasks.er.test.ts` | 3 |
+| D-14 | `docs:gen --check` | — |
+| D-15 | `u7-app.test.ts` | 1 |
+
+Красными до кода были все, кроме перечисленных ниже. По каждому исключению красный проверен мутацией или причина названа:
+
+- **D-5, строка «основания нет».** Прежний код случайно давал тот же `unchanged`: оставленный считался `isOutsider`. Строка «основание есть» была красной.
+- **D-6.** Это характеризация. `noteLeft` и раньше снимал вход целиком; бриф: «как есть».
+- **D-7.** Тест написан после Ar, как в порядке брифа. Красный проверен мутацией: оба новых смысла (`isOutsider` и `isAdmittedByOrganizer`) откатывались — тест падал.
+- **D-12, повтор события.** Тест зелёный и на пустой реакции — так же было в Ф1.
+- **D-15.** Тест написан после UC и ER. Красный проверен мутацией: ER закрытия закрывала задачу чужого вида — тест падал.
+
+**Отступления от брифа — с причиной.**
+
+1. **Схема `GroupOutsiderStatusVo`.** Бриф называл только тип `GroupOutsiderStatus`. Выход `getGroupOutsider` требует схему picklist, а схема и тип по одному знанию лежат в одном месте. Образец — `StandingVo` в `stream-progress.types.ts`. Схема экспортирована из контракта с «Кто / Зачем».
+2. **`visible: true` у `keepOutsider` и `getGroupOutsider` не стоит.** Так велит бриф (5.1): ставит комната 2. В Def — комментарий об этом.
+3. **В коммит точки А попали Def двух ER.** В разделе 1 они не названы. Они нужны модулю вместе с константами вида, а на комнату 2 не влияют.
+4. **D-7 — отдельный случай.** Бриф просил строку в таблице отбора, но в `group-outsiders.dqs.test.ts` таблицы нет: там отдельные случаи.
+5. **`getGroupOutsider` без входа не отдаёт поле `since`.** Бриф: «нет — поля нет». Ключа нет совсем, а не `undefined`.
+
+**Все ли крайние случаи.** Да, по брифу:
+
+- обычный путь;
+- каждый отказ и порядок проверок `keep` (входа нет и основание есть → `NOT_OUTSIDER`);
+- повтор: уже оставлен → `NOT_OUTSIDER`, повтор сигнала входа у оставленного → `unchanged`, повтор события ER;
+- выход и повторный вход;
+- не тот, кто вправе, — в том числе по несуществующему участнику;
+- отказ фасада задач.
+
+**Нет ли лишних тестов.** Нет:
+
+- ветки статуса — только в D-8; UC держит проводку одним сценарием `listed`;
+- основания по ролям и по заявке в `keepOutsider` не повторяются: их держит тест `excludeOutsider`, сборщик фактов общий;
+- D-3 строка «заявка одобрена по основанию → false» ловит, если `isAdmittedByOrganizer` начнёт считать любое одобрение.
+
+**Сомнения для ревьюера.**
+
+- **Загрузка «запись, записи студента, факты» теперь в трёх UC:** `excludeOutsider`, `keepOutsider`, `getGroupOutsider` — по 8 одинаковых строк. Бриф велел копировать. Если третья копия — повод, есть кандидат: метод `GroupFactsCollector`, например `participant(participantId)`.
+- **`GroupOutsiderStatusDqs` спрашивает `GroupOutsidersDqs` списком из одного кандидата.** Это прямое следование «основания — только через `GroupOutsidersDqs`»; отдельного метода «в списке ли» у списка нет.
+- Подсказка гейта про `dmg-data-keeper` (затронут state): поле необязательное, вердикт data-keeper — раздел 9. Отдельно его не звали.
+
+**Что передаю комнате 2.**
+
+- **Откуда импортировать.** Из `@u7-scl/domain/stream/contract`: `KeepOutsiderUcDef`, `GetGroupOutsiderUcDef`, `GroupOutsiderStatus` (+ `GroupOutsiderStatusVo`), `STREAM_TASK_KINDS.groupOutsider`, `StreamTaskRefs.groupOutsider`, `GroupParticipantEvents.outsiderKept`.
+- **Ответ `getGroupOutsider`** — `{ userId, since?, status }`:
+  - `NOT_FOUND` — только если записи участника нет;
+  - вышел из группы → `status: 'gone'` без `since`;
+  - исключён и оставлен — `since` есть.
+- **`visible: true`** у обоих UC ставит комната 2 вместе с экранами (UI-11).
+- **Метки ошибок поменялись:** `HAS_BASIS` — «…решать нечего», описание `NOT_OUTSIDER` — новое. Снимок `docs/state/openSchoolUi/streams/groupOutsiders.md` уже обновлён; снимки `.snap` бесед этих текстов не содержат.
+
+**Гейт.** Перед ним — `bun run docs:gen`. `bun run scripts/agent-gate.ts` — зелёный, 116 с: 33 пакета и `arch:check`. `docs:gen --check` — расхождений нет. `graph` и `seed:fixtures` не понадобились.
+
+**Хвосты.**
+
+- **`gen er` пишет заготовку под `created`:** `on: [created]`, `touches: [агрегат]`. Для ER, которая зовёт чужой модуль, всё переписывается руками. Заготовка теста `gen uc` берёт вход `groupParticipantId` вместо имени поля из Def.
+- **D-7 в брифе ссылается на «таблицу отбора», которой нет в тесте.** Tech-lead'у брифа стоит сверять форму «строка в таблице» с файлом.
+
+**Вердикты.**
+
+- **test-designer (домен и прикладной слой):** согласен — D-1…D-15 закреплены на уровнях брифа. Красные до кода, исключения названы и проверены мутацией. Повторов между уровнями нет.
+- **developer (домен, прикладной слой, сборка):** согласен — контракт и точка А по брифу, образцы `exclude`/`excludeOutsider`, `getGroupJoinRequest`, ER Ф1. Отступления 1–5 — с причинами.

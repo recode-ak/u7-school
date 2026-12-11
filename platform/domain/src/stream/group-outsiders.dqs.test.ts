@@ -4,6 +4,7 @@ import { GroupOutsidersDqs } from './group-outsiders.dqs';
 import { GroupParticipantAr } from './group-participant/group-participant.ar';
 import {
   approvedBy,
+  KEPT,
   LISTED,
   OTHER_USER,
   PARTICIPANT,
@@ -19,8 +20,8 @@ import type { StudentState } from './student/student.state';
 // Список «Участники без основания»: из кандидатов — участников с
 // записью о входе в обход — остаются те, кто сейчас в списке и у кого нет
 // ни одного основания (`GroupBasesDqs`, ветки оснований — в его тесте).
-// Исключённых и вышедших нет в списке; принятый организатором — основание, его
-// тоже нет. Порядок — по `since` (раньше вошёл — выше); при равенстве — как
+// Исключённых и вышедших нет в списке; принятый или оставленный
+// организатором — основание, его тоже нет. Порядок — по `since` (раньше вошёл — выше); при равенстве — как
 // пришли кандидаты.
 
 const SECOND = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
@@ -79,6 +80,12 @@ describe('GroupOutsidersDqs', () => {
     const dqs = new GroupOutsidersDqs([
       candidate({ outsider: LISTED, request: approvedBy('organizer') }),
     ]);
+
+    expect(dqs.outsiders()).toEqual([]);
+  });
+
+  it('оставленный организатором не виден: о нём больше не спрашивают', () => {
+    const dqs = new GroupOutsidersDqs([candidate({ outsider: KEPT })]);
 
     expect(dqs.outsiders()).toEqual([]);
   });

@@ -11,7 +11,7 @@
 ## Связи
 
 - → Публикует: [Посторонний исключён из группы студентов](events.md#group-participant/outsiderExcluded)
-- → Отказывает ошибкой: [У участника появилось основание — исключать нечего](errors.md#group-participant/GROUP_PARTICIPANT_HAS_BASIS), [Участник группы не найден](errors.md#group-participant/GROUP_PARTICIPANT_NOT_FOUND), [Участник уже не в списке](errors.md#group-participant/GROUP_PARTICIPANT_NOT_OUTSIDER)
+- → Отказывает ошибкой: [У участника появилось основание — решать нечего](errors.md#group-participant/GROUP_PARTICIPANT_HAS_BASIS), [Участник группы не найден](errors.md#group-participant/GROUP_PARTICIPANT_NOT_FOUND), [Участник уже не в списке](errors.md#group-participant/GROUP_PARTICIPANT_NOT_OUTSIDER)
 - → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
 - ← Вызывает UC: [🚪 Исключить](../../openSchoolUi/streams/groupOutsiders.md#exclude)
 

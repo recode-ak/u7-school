@@ -49,3 +49,6 @@ export const LISTED = { since: T0 };
 
 /** Вошёл в обход в `T0`, исключён в `T0`. */
 export const EXCLUDED = { since: T0, excludedAt: T0 };
+
+/** Вошёл в обход в `T0`, оставлен организатором в `T0`. */
+export const KEPT = { since: T0, keptAt: T0 };
