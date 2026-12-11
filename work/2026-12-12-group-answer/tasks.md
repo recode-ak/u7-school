@@ -26,10 +26,10 @@
 ## Ф1. Заявка: «дошла», отказ со словом, «приняли»
 
 - [x] Бриф Ф1 → tech-lead'ы домена и UI, test-designer, data-keeper, security-auditor — `briefs/1-request.md`
-- [ ] Домен: `note` у заявки, `userId` в `joinDeclined` и `joinApproved` → test-designer, developer (домен) — Айгерим US-1, US-2; «вниз» US-2
-- [ ] UI: уведомления «дошла», «не приняли», «приняли» → test-designer, developer (UI) — Айгерим US-1, US-2, US-3, US-5; «вверх» US-1, US-6
-- [ ] UI: «Отклонить» со словом на экране заявки и карточке, строка «написать не сможет», тексты подтверждений → test-designer, developer (UI) — «вниз» US-6; «вверх» US-4, US-5
-- [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer
+- [x] Домен: `note` у заявки, `userId` в `joinDeclined` и `joinApproved` → test-designer, developer (домен) — Айгерим US-1, US-2; «вниз» US-2
+- [x] UI: уведомления «дошла», «не приняли», «приняли» → test-designer, developer (UI) — Айгерим US-1, US-2, US-3, US-5; «вверх» US-1, US-6
+- [x] UI: «Отклонить» со словом на экране заявки и карточке, строка «написать не сможет», тексты подтверждений → test-designer, developer (UI) — «вниз» US-6; «вверх» US-4, US-5
+- [x] Гейт фазы, ревью Ф1 → менеджер, reviewer — принять; заметки 1–7 → бриф Ф2
 
 ## Ф2. Исключение
 
