@@ -33,7 +33,7 @@
 
 ## Ф2. Исключение
 
-- [ ] Бриф Ф2 → tech-lead'ы, test-designer, data-keeper, security-auditor — `briefs/2-exclusion.md`
+- [x] Бриф Ф2 → tech-lead'ы, test-designer, data-keeper, security-auditor — `briefs/2-exclusion.md`
 - [ ] Домен: `note` у участника, `userId` и `note` в `outsiderExcluded` → test-designer, developer — Тимур US-1, US-2
 - [ ] UI: уведомление «ты больше не в группе», «Исключить» со словом на карточке, тексты на списке → test-designer, developer — Тимур US-1…US-4; «вниз» US-3; «вверх» US-2
 - [ ] Гейт фазы, ревью Ф2 → менеджер, reviewer
