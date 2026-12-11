@@ -54,7 +54,7 @@
 ## Ф4. Ушедший и получивший основание — сразу (по приёмке, вопрос 1 — A)
 
 - [x] Бриф Ф4 → tech-lead'ы, test-designer, data-keeper — `briefs/4-immediate-close.md` (`34acffa0a`)
-- [ ] Событие выхода из группы, реакции «вышел» и «зачислен» → `closeTasks` → test-designer, developer — К-3 «сразу»
+- [x] Событие выхода из группы, реакции «вышел» и «зачислен» → `closeTasks` → test-designer, developer — К-3 «сразу» (`6e9413cba`)
 - [ ] Гейт фазы, ревью Ф4 → менеджер, reviewer — `reviews/4-immediate-close.md`
 
 ## Приёмка
