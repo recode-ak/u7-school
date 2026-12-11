@@ -46,7 +46,8 @@ export { LessonErrors } from './lesson/lesson.errors';
 export { GetLessonUcDef } from './lesson/uc/get-lesson.uc';
 /**
  * Агрегат модуля для клиента: `ModuleAr.readonly(view)` — вопросы к выходу
- * `getModule` (опубликованные проекты), без мутаций.
+ * `getModule` без мутаций. Потребитель — строки модулей каталога (`ModuleRows`
+ * во `frontend/courses/logic`): число опубликованных проектов без снимка.
  */
 export {
   ModuleAr,
