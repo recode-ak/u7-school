@@ -31,7 +31,7 @@ function ids() {
 
 const openFor = (executorId: string) =>
   expectOk(
-    TaskAr.open(
+    TaskAr.create(
       {
         uuid: crypto.randomUUID(),
         kind: KIND,

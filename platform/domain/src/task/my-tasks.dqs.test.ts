@@ -13,7 +13,7 @@ const T1 = Date.UTC(2026, 11, 9, 9);
 
 const task = (uuid: string, at: number) =>
   expectOk(
-    TaskAr.open(
+    TaskAr.create(
       {
         uuid,
         kind: 'stream.groupJoinRequest',

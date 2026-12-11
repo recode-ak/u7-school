@@ -45,6 +45,35 @@ const GroupJoinRequestCard = v.object({
   waitingDays: WaitingDays,
 });
 
+/**
+ * Виды дел, решённых с карточки: вид адреса строки итога. Имена — как у
+ * карточек (`kind` в `data.card`); новый вид — своё имя здесь и своя ветка
+ * `decided`.
+ */
+const DecidedKind = v.pipe(
+  v.picklist(['groupJoinRequest']),
+  v.description(
+    'Вид дела, решённого последним нажатием: заявка в группу студентов',
+  ),
+);
+
+/** Строка итога решения заявки в группу. */
+const GroupJoinRequestDecided = v.object({
+  kind: v.literal('groupJoinRequest'),
+  outcome: v.pipe(
+    v.picklist(['approved', 'declined']),
+    v.description('Чем решена заявка: принята или отклонена'),
+  ),
+  person: v.pipe(
+    v.optional(PersonVo),
+    v.description('Подавший решённую заявку; профиля нет — поля нет'),
+  ),
+  already: v.pipe(
+    v.boolean(),
+    v.description('Дело уже решил кто-то другой, а не это нажатие'),
+  ),
+});
+
 /** Карточка дела, которое UI не умеет показать: вид не знаком или `refs` не по схеме. */
 const OtherCard = v.object({
   kind: v.literal('other'),
@@ -82,6 +111,12 @@ const ALIYA_CARD = {
   waitingDays: 3,
 } as const;
 
+/** Адрес строки итога примеров: решена заявка Алии. */
+const DECIDED_ALIYA = {
+  decidedKind: 'groupJoinRequest',
+  decidedKey: EXAMPLE_PARTICIPANTS.first,
+} as const;
+
 /** Карточка заявки Бауыржана примеров: следующая после решённой. */
 const BAUYRZHAN_CARD = {
   kind: 'groupJoinRequest',
@@ -99,8 +134,10 @@ const BAUYRZHAN_CARD = {
  * `GetGroupJoinRequestUcDef`, имя и ник — `GetUsersByIdsUcDef`. Решение —
  * UC потоков; право и статус проверяет домен потоков, гонку организаторов
  * ловят `catches` — экран перечитывается с признаком «уже решено». Строка
- * итога прошлого нажатия приходит параметрами адреса и сверяется чтением
- * заявки. Параметры адреса недоверены.
+ * итога прошлого нажатия приходит параметрами адреса — вид и ключ дела — и
+ * сверяется чтением у владельца по виду; задачу решённого дела экран не
+ * показывает и не считает, даже если реакция её ещё не закрыла. Параметры
+ * адреса недоверены.
  */
 export const MyTasksScreenDef = ScreenDef.define({
   name: 'myTasks',
@@ -117,7 +154,12 @@ export const MyTasksScreenDef = ScreenDef.define({
         v.description('Номер карточки с нуля; нет — первая'),
       ),
     ),
-    decided: v.optional(F.uuid('участника дела, решённого последним нажатием')),
+    decidedKind: v.optional(DecidedKind),
+    decidedKey: v.optional(
+      F.uuid(
+        'дела, решённого последним нажатием, у владельца: у заявки в группу — участник группы; без вида строки итога нет',
+      ),
+    ),
     alreadyDecided: v.optional(
       v.pipe(
         v.boolean(),
@@ -136,24 +178,9 @@ export const MyTasksScreenDef = ScreenDef.define({
       v.description('Карточка дела страницы; дел нет — поля нет'),
     ),
     decided: v.pipe(
-      v.optional(
-        v.object({
-          outcome: v.pipe(
-            v.picklist(['approved', 'declined']),
-            v.description('Чем решена заявка: принята или отклонена'),
-          ),
-          person: v.pipe(
-            v.optional(PersonVo),
-            v.description('Подавший решённую заявку; профиля нет — поля нет'),
-          ),
-          already: v.pipe(
-            v.boolean(),
-            v.description('Дело уже решил кто-то другой, а не это нажатие'),
-          ),
-        }),
-      ),
+      v.optional(v.variant('kind', [GroupJoinRequestDecided])),
       v.description(
-        'Строка итога прошлого нажатия: по статусу решённой заявки; заявка ждёт или не прочитана — поля нет',
+        'Строка итога прошлого нажатия по виду дела: по статусу у владельца; дело ждёт или не прочитано — поля нет',
       ),
     ),
   }),
@@ -276,38 +303,50 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Принято, следующее',
       description:
         'Заявку Алии приняли этим нажатием: строка итога над следующей карточкой — последней из двух.',
-      params: { page: 1, decided: EXAMPLE_PARTICIPANTS.first },
+      params: { page: 1, ...DECIDED_ALIYA },
       data: {
         total: 2,
         page: 1,
         card: BAUYRZHAN_CARD,
-        decided: { outcome: 'approved', person: ALIYA, already: false },
+        decided: {
+          kind: 'groupJoinRequest',
+          outcome: 'approved',
+          person: ALIYA,
+          already: false,
+        },
       },
     },
     declinedLast: {
       label: 'Отклонено, дел больше нет',
       description:
         'Последнюю заявку отклонили этим нажатием: строка итога над пустым списком.',
-      params: { decided: EXAMPLE_PARTICIPANTS.first },
+      params: DECIDED_ALIYA,
       data: {
         total: 0,
         page: 0,
-        decided: { outcome: 'declined', person: ALIYA, already: false },
+        decided: {
+          kind: 'groupJoinRequest',
+          outcome: 'declined',
+          person: ALIYA,
+          already: false,
+        },
       },
     },
     already: {
       label: 'Уже решено',
       description:
         'Заявку раньше решил другой организатор: «Это дело уже решено» над следующей карточкой.',
-      params: {
-        decided: EXAMPLE_PARTICIPANTS.first,
-        alreadyDecided: true,
-      },
+      params: { ...DECIDED_ALIYA, alreadyDecided: true },
       data: {
         total: 1,
         page: 0,
         card: BAUYRZHAN_CARD,
-        decided: { outcome: 'approved', person: ALIYA, already: true },
+        decided: {
+          kind: 'groupJoinRequest',
+          outcome: 'approved',
+          person: ALIYA,
+          already: true,
+        },
       },
     },
     empty: {
@@ -327,7 +366,7 @@ export const MyTasksScreenDef = ScreenDef.define({
       label: 'Длинные имя и ник',
       description:
         'Длинные имя и ник подавшего и строка итога — проверка лимитов сообщения мессенджера.',
-      params: { page: 1, decided: EXAMPLE_PARTICIPANTS.first },
+      params: { page: 1, ...DECIDED_ALIYA },
       data: {
         total: 12,
         page: 1,
@@ -338,6 +377,7 @@ export const MyTasksScreenDef = ScreenDef.define({
           waitingDays: 128,
         },
         decided: {
+          kind: 'groupJoinRequest',
           outcome: 'approved',
           person: { ...ALIYA, name: LONG_STUDENT_NAME, nick: LONG_NICK },
           already: false,

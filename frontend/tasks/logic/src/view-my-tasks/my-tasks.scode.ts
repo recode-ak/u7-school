@@ -17,6 +17,7 @@ import {
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
+  type ParamsOf,
   ScreenCode,
   type Transition,
 } from 'dmg-ui';
@@ -24,6 +25,7 @@ import * as v from 'valibot';
 
 type Screen = typeof MyTasksScreenDef;
 type Data = DataOf<Screen>;
+type Params = ParamsOf<Screen>;
 type Read = LoadContext<Screen>['read'];
 type Task = NonNullable<MyTasksPage['task']>;
 type Card = NonNullable<Data['card']>;
@@ -36,10 +38,15 @@ type JoinRequest = {
   readonly requestedAt?: number;
 };
 
-/** Решённая заявка из адреса: исход и подавший. */
-type Decided = {
-  readonly outcome: 'approved' | 'declined';
+/**
+ * Дело из адреса, решённое прошлым нажатием и больше не ждущее: его задача
+ * (вид и ключ у владельца), подавший и строка итога без человека.
+ */
+type Settled = {
+  readonly taskKind: string;
+  readonly key: string;
   readonly userId: string;
+  readonly line: NonNullable<Data['decided']>;
 };
 
 const DAY_MS = 86_400_000;
@@ -63,12 +70,14 @@ const decide = () => ({
   done: ({ data }: { readonly data: Data }): Transition =>
     MyTasksScreenDef.at({
       page: data.page,
-      decided: joinCard(data).participantId,
+      decidedKind: 'groupJoinRequest',
+      decidedKey: joinCard(data).participantId,
     }),
   caught: ({ data }: { readonly data: Data }): Transition =>
     MyTasksScreenDef.at({
       page: data.page,
-      decided: joinCard(data).participantId,
+      decidedKind: 'groupJoinRequest',
+      decidedKey: joinCard(data).participantId,
       alreadyDecided: true,
     }),
 });
@@ -80,8 +89,10 @@ const decide = () => ({
  * решённой заявки (нет профиля или отказ — без человека). Задача вида, которого
  * код не знает, или `refs` не по схеме — карточка `other`. «Ждёт» —
  * календарные дни по зоне места от подачи, не прочитана — от открытия задачи.
- * Строка итога — по `decided` из адреса: заявка решена — исход, ждёт или не
- * прочитана — строки нет. Решения — UC потоков, их отказы «уже решено»
+ * Строка итога — по делу из адреса (вид и ключ), у каждого вида своя ветка
+ * чтения у владельца: дело решено — исход, ждёт или не прочитано — строки
+ * нет. Задачу решённого дела экран не показывает и не считает, даже если
+ * реакция владельца её ещё не закрыла. Решения — UC потоков, их отказы «уже решено»
  * перехвачены: переход — та же страница с признаком. Часы — `now`, у сборки —
  * системные.
  *
@@ -121,19 +132,16 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
     read,
     context,
   }: LoadContext<Screen>): Promise<Result<Data, DomainError>> {
-    const mine = await read(ListMyTasksUcDef, { page: params.page ?? 0 });
+    const settled = await MyTasksScreenCode.settled(params, read);
+    const mine = await MyTasksScreenCode.page(params.page ?? 0, settled, read);
     if (!mine.ok) return mine;
     const { total, page, task } = mine.value;
     const request =
       task === undefined
         ? undefined
         : await MyTasksScreenCode.joinRequest(task, read);
-    const decided =
-      params.decided === undefined
-        ? undefined
-        : await MyTasksScreenCode.decided(params.decided, read);
     const people = await MyTasksScreenCode.people(
-      [request?.userId, decided?.userId],
+      [request?.userId, settled?.userId],
       read,
     );
     const zone = LocalZone.of(context.timeZone);
@@ -162,15 +170,46 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
                     ),
                   },
           }),
-      ...(decided === undefined
+      ...(settled === undefined
         ? {}
         : {
             decided: {
-              outcome: decided.outcome,
-              ...MyTasksScreenCode.personOf(people, decided.userId),
-              already: params.alreadyDecided === true,
+              ...settled.line,
+              ...MyTasksScreenCode.personOf(people, settled.userId),
             },
           }),
+    });
+  }
+
+  /**
+   * Страница задач без дела, решённого прошлым нажатием. Его задачу
+   * закрывает реакция владельца, а шина не ждёт обработчиков: перечитывание
+   * после нажатия может её опередить. Тогда задача не в счёте, на её месте —
+   * соседняя: следующая, у последней — предыдущая.
+   */
+  private static async page(
+    asked: number,
+    settled: Settled | undefined,
+    read: Read,
+  ): Promise<Result<MyTasksPage, DomainError>> {
+    const mine = await read(ListMyTasksUcDef, { page: asked });
+    if (!mine.ok || settled === undefined) return mine;
+    const { total, page, task } = mine.value;
+    if (task?.kind !== settled.taskKind || task.key !== settled.key) {
+      return mine;
+    }
+    if (total === 1) return ok({ total: 0, page: 0 });
+    const last = page === total - 1;
+    const neighbour = await read(ListMyTasksUcDef, {
+      page: last ? page - 1 : page + 1,
+    });
+    if (!neighbour.ok) return neighbour;
+    return ok({
+      total: total - 1,
+      page: last ? page - 1 : page,
+      ...(neighbour.value.task === undefined
+        ? {}
+        : { task: neighbour.value.task }),
     });
   }
 
@@ -190,14 +229,41 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
       : { participantId, userId };
   }
 
-  /** Решённая заявка участника из адреса; ждёт или не прочитана — `undefined`. */
-  private static async decided(
-    participantId: string,
+  /**
+   * Дело из адреса, решённое прошлым нажатием, — по виду: у каждого вида своя
+   * ветка чтения у владельца. Вида или ключа нет — `undefined`.
+   */
+  private static async settled(
+    params: Params,
     read: Read,
-  ): Promise<Decided | undefined> {
+  ): Promise<Settled | undefined> {
+    const { decidedKind, decidedKey } = params;
+    if (decidedKind === undefined || decidedKey === undefined) return undefined;
+    const already = params.alreadyDecided === true;
+    switch (decidedKind) {
+      case 'groupJoinRequest':
+        return MyTasksScreenCode.settledJoinRequest(decidedKey, already, read);
+    }
+  }
+
+  /** Решённая заявка в группу; ждёт или не прочитана — `undefined`. */
+  private static async settledJoinRequest(
+    participantId: string,
+    already: boolean,
+    read: Read,
+  ): Promise<Settled | undefined> {
     const request = await read(GetGroupJoinRequestUcDef, { participantId });
     if (!request.ok || request.value.status === 'pending') return undefined;
-    return { outcome: request.value.status, userId: request.value.userId };
+    return {
+      taskKind: STREAM_TASK_KINDS.groupJoinRequest,
+      key: participantId,
+      userId: request.value.userId,
+      line: {
+        kind: 'groupJoinRequest',
+        outcome: request.value.status,
+        already,
+      },
+    };
   }
 
   /** Профили подавших одним чтением; отказ — никого. */

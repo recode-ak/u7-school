@@ -8,6 +8,7 @@ type Data = NonNullable<DataOf<typeof MyTasksScreenDef>>;
 type Card = NonNullable<Data['card']>;
 type JoinCard = Extract<Card, { kind: 'groupJoinRequest' }>;
 type Decided = NonNullable<Data['decided']>;
+type JoinDecided = Extract<Decided, { kind: 'groupJoinRequest' }>;
 
 /** Имя вместо имени подавшего, когда профиль не прочитан. */
 const NO_NAME = 'Без имени';
@@ -21,7 +22,7 @@ const TEXTS = {
   empty:
     'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
   today: 'Ждёт с сегодня.',
-  already: {
+  joinAlready: {
     approved: 'ℹ️ Это дело уже решено: заявка принята.',
     declined: 'ℹ️ Это дело уже решено: заявка отклонена.',
   },
@@ -34,13 +35,21 @@ const waiting = (days: number, since: string | undefined): string => {
   return since === undefined ? head : `${head} — с ${since}`;
 };
 
-/** Строка итога прошлого нажатия: исход и имя; уже решил другой — только исход. */
-const decidedLine = (decided: Decided): string => {
-  if (decided.already) return TEXTS.already[decided.outcome];
+/** Итог решения заявки в группу: исход и имя; уже решил другой — только исход. */
+const joinDecidedLine = (decided: JoinDecided): string => {
+  if (decided.already) return TEXTS.joinAlready[decided.outcome];
   const name = decided.person?.name ?? NO_NAME;
   return decided.outcome === 'approved'
     ? `✅ Заявка принята: ${name} в группе студентов.`
     : `❌ Заявка отклонена: ${name}.`;
+};
+
+/** Строка итога прошлого нажатия — по виду дела, у каждого вида своя ветка. */
+const decidedLine = (decided: Decided): string => {
+  switch (decided.kind) {
+    case 'groupJoinRequest':
+      return joinDecidedLine(decided);
+  }
 };
 
 /** Карточка заявки: заголовок, «Имя (@ник) просится…», сколько ждёт. */

@@ -28,14 +28,20 @@ import {
 // календарные дни по зоне места от подачи, а не прочитана — от открытия
 // задачи. Решения — UC потоков: право и статус проверяет домен потоков,
 // экран ловит его отказы «уже решено» и перечитывается с признаком. Строка
-// итога прошлого нажатия — по `decided` из адреса, сверенная чтением заявки.
-// Тексты — снимки примеров.
+// итога прошлого нажатия — по делу из адреса (вид и ключ), сверенная чтением
+// у владельца; задачу решённого дела реакция потоков могла ещё не закрыть —
+// экран её не показывает и не считает. Тексты — снимки примеров.
 
 type Params = {
   page?: number;
-  decided?: string;
+  decidedKind?: 'groupJoinRequest';
+  decidedKey?: string;
   alreadyDecided?: boolean;
 };
+
+/** Адрес строки итога: решена заявка участника `participantId`. */
+const decidedJoin = (participantId: string) =>
+  ({ decidedKind: 'groupJoinRequest', decidedKey: participantId }) as const;
 
 const open = (kit: RuntimeKit, params: Params = {}, timeZone = 'Asia/Oral') =>
   kit.runtime.open(
@@ -211,7 +217,7 @@ describe('«Мои задачи» — строка итога прошлого �
       const kit = threeRequests().settle(ALIYA, outcome).kit();
 
       const screen = await open(kit, {
-        decided: ALIYA.participantId,
+        ...decidedJoin(ALIYA.participantId),
         ...(alreadyDecided === undefined ? {} : { alreadyDecided }),
       });
 
@@ -219,6 +225,7 @@ describe('«Мои задачи» — строка итога прошлого �
         total: 2,
         card: { participantId: BAUYRZHAN.participantId },
         decided: {
+          kind: 'groupJoinRequest',
           outcome,
           person: ProfilePerson.of(profileOf(ALIYA)),
           already,
@@ -236,22 +243,82 @@ describe('«Мои задачи» — строка итога прошлого �
       .settle(ALIYA, 'declined')
       .kit();
 
-    const screen = await open(kit, { decided: ALIYA.participantId });
+    const screen = await open(kit, decidedJoin(ALIYA.participantId));
 
     expect(screen.view().data).toStrictEqual({
       total: 0,
       page: 0,
-      decided: { outcome: 'declined', already: false },
+      decided: {
+        kind: 'groupJoinRequest',
+        outcome: 'declined',
+        already: false,
+      },
     });
   });
 
   test.each([
-    ['заявка ещё ждёт', threeRequests(), ALIYA.participantId],
-    ['заявка не прочитана', threeRequests(), CHINGIZ.taskId],
-  ])('%s — строки итога нет', async (_, world, decided) => {
-    const screen = await open(world.kit(), { decided });
+    ['заявка ещё ждёт', threeRequests(), decidedJoin(ALIYA.participantId)],
+    ['заявка не прочитана', threeRequests(), decidedJoin(CHINGIZ.taskId)],
+    [
+      'ключ без вида',
+      threeRequests().settleLate(ALIYA, 'approved'),
+      { decidedKey: ALIYA.participantId },
+    ],
+  ] as const)(
+    '%s — строки итога нет, дел столько же',
+    async (_, world, params) => {
+      const screen = await open(world.kit(), params);
 
-    expect(screen.view().data).not.toHaveProperty('decided');
+      expect(screen.view().data).toMatchObject({ total: 3 });
+      expect(screen.view().data).not.toHaveProperty('decided');
+    },
+  );
+});
+
+describe('«Мои задачи» — реакция потоков ещё не закрыла задачу решённого дела', () => {
+  // Задачу закрывает реакция потоков на решение, а шина доставляет событие,
+  // не дожидаясь обработчиков: экран после нажатия может перечитать список
+  // раньше. Дело из адреса уже не ждёт — его карточки нет, в счёт оно не
+  // входит, на его месте — соседняя.
+  test.each([
+    [
+      'первое из трёх — на его месте следующее',
+      threeRequests().settleLate(ALIYA, 'approved'),
+      ALIYA,
+      0,
+      { total: 2, page: 0, card: BAUYRZHAN },
+    ],
+    [
+      'последнее из трёх — на его месте предыдущее',
+      threeRequests().settleLate(CHINGIZ, 'declined'),
+      CHINGIZ,
+      2,
+      { total: 2, page: 1, card: BAUYRZHAN },
+    ],
+    [
+      'единственное — дел нет',
+      new TasksWorld().withRequest(ALIYA).settleLate(ALIYA, 'approved'),
+      ALIYA,
+      0,
+      { total: 0, page: 0, card: undefined },
+    ],
+  ] as const)('%s', async (_, world, decided, page, expected) => {
+    const screen = await open(world.kit(), {
+      page,
+      ...decidedJoin(decided.participantId),
+    });
+
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect({ total: data.total, page: data.page }).toEqual({
+      total: expected.total,
+      page: expected.page,
+    });
+    expect(
+      data.card?.kind === 'groupJoinRequest'
+        ? data.card.participantId
+        : data.card,
+    ).toBe(expected.card?.participantId);
+    expect(data.decided).toMatchObject({ kind: 'groupJoinRequest' });
   });
 });
 
@@ -266,7 +333,7 @@ describe('«Мои задачи» — решение на карточке', () 
       callsOf(kit, 'approveJoinRequest').map((call) => call.input),
     ).toEqual([{ participantId: BAUYRZHAN.participantId }]);
     expect(outcome).toEqual(
-      movedTo('myTasks', { page: 1, decided: BAUYRZHAN.participantId }),
+      movedTo('myTasks', { page: 1, ...decidedJoin(BAUYRZHAN.participantId) }),
     );
   });
 
@@ -290,7 +357,7 @@ describe('«Мои задачи» — решение на карточке', () 
       callsOf(kit, 'declineJoinRequest').map((call) => call.input),
     ).toEqual([{ participantId: ALIYA.participantId }]);
     expect(outcome).toEqual(
-      movedTo('myTasks', { page: 0, decided: ALIYA.participantId }),
+      movedTo('myTasks', { page: 0, ...decidedJoin(ALIYA.participantId) }),
     );
   });
 
@@ -314,7 +381,7 @@ describe('«Мои задачи» — решение на карточке', () 
       expect(outcome).toEqual(
         movedTo('myTasks', {
           page: 0,
-          decided: ALIYA.participantId,
+          ...decidedJoin(ALIYA.participantId),
           alreadyDecided: true,
         }),
       );
@@ -372,7 +439,7 @@ describe('«Мои задачи» — двери', () => {
     // Строка итога прошлого нажатия в адресе: листание её не переносит.
     const screen = await open(threeRequests().kit(), {
       page: 1,
-      decided: ALIYA.participantId,
+      ...decidedJoin(ALIYA.participantId),
     });
 
     expect(await act(screen, action)).toEqual(expected);

@@ -4,7 +4,7 @@ import type { TaskOpening, TaskOpeningRequest } from './task-opening.types';
 
 /**
  * Открытие дела исполнителям (DOM-06): у кого открытой задачи этого вида и
- * ключа нет — `TaskAr.open`, у кого есть — `refresh` (момент открытия
+ * ключа нет — `TaskAr.create`, у кого есть — `refresh` (момент открытия
  * прежний, Р-1). Повтор исполнителя во входе даёт одну задачу. Вход —
  * открытые задачи этого дела; id новых задач даёт вызывающий.
  */
@@ -30,7 +30,7 @@ export class TaskOpeningDcs {
         refreshed.push(existing);
         continue;
       }
-      const created = TaskAr.open(
+      const created = TaskAr.create(
         { uuid: newId(), kind, key, refs, executorId },
         at,
       );

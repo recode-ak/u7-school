@@ -42,7 +42,7 @@ new RepoContract<TaskAr, TaskState, TaskRepo>({
   fake: () => new TaskRepoFake(),
   sample: (uuid) =>
     expectOk(
-      TaskAr.open(
+      TaskAr.create(
         { uuid, kind: KIND, key: KEY, refs: {}, executorId: EXECUTOR },
         T0,
       ),

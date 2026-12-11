@@ -17,9 +17,9 @@ const openInput: OpenTask = {
   executorId: EXECUTOR,
 };
 
-const opened = () => expectOk(TaskAr.open(openInput, T0));
+const opened = () => expectOk(TaskAr.create(openInput, T0));
 
-describe('TaskAr.open', () => {
+describe('TaskAr.create', () => {
   it('открытая задача с видом, ключом, refs, исполнителем и моментом открытия', () => {
     expect(opened().snapshot()).toEqual({
       uuid: ID,

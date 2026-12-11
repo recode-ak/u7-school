@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { ListMyTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
+import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
@@ -13,7 +15,11 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 // Граница: тексты — снимки примеров `myTasks` и `homeMenu`, ветки карточки
 // (листание, «уже решено», незнакомое дело, подтверждение «Отклонить») — код
 // экрана (`my-tasks.scode.test.ts`), гонку двух организаторов держит
-// `REQUEST_NOT_PENDING` домена и перехват экрана. Группа студентов —
+// `REQUEST_NOT_PENDING` домена и перехват экрана. Реакции потоков, которые
+// открывают и закрывают дела, идут после события без порядка с беседой: тест
+// дожидается их явно, а экран решившего от них не зависит — задачу решённого
+// дела код экрана не показывает, даже если реакция её ещё не закрыла (это
+// держит `my-tasks.scode.test.ts`). Группа студентов —
 // `TEST_SCHOOL.studentGroup.id`.
 
 const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
@@ -57,6 +63,17 @@ const TASKS_WORLD: WorldDefinition = {
   ],
 };
 
+/** Сколько дел ждёт человека `tg`: чтение модуля задач мимо беседы. */
+const openTasksOf = async (world: BotWorld, tg: number): Promise<number> =>
+  expectOk(
+    await world.app.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      await world.app.userByTelegramId(tg),
+      testTrace(),
+    ),
+  ).total;
+
 const labelsOf = (line: BotChatLine): string[] =>
   line.keyboard.flat().map((button) => button.text);
 
@@ -85,6 +102,7 @@ describe('«Мои задачи»: заявка в группу у двух ор
 
   test('заявка → дело в меню и в /tasks у организатора; «Принять заявку» → approveChatJoinRequest ровно один, итог и «Ничего не ждёт»; у второго организатора дело ушло', async () => {
     await world.receive(world.updates.joinRequest(STUDENT_GROUP, ASKAR_TG));
+    await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
 
     await organizerA().say('/start');
     expect(labelsOf(organizerA().last())).toContain(TASKS_BUTTON);
@@ -99,6 +117,9 @@ describe('«Мои задачи»: заявка в группу у двух ор
     expect(organizerA().last().text).toContain(APPROVED);
     expect(organizerA().last().text).toContain(NOTHING);
 
+    await waitUntil(
+      async () => (await openTasksOf(world, ORGANIZER_B_TG)) === 0,
+    );
     await organizerB().say('/tasks');
     expect(organizerB().last().text).toContain(NOTHING);
     await organizerB().say('/start');

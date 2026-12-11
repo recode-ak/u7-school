@@ -20,7 +20,8 @@ import { TasksTestSet } from './tasks-test-set.test-kit';
 // (`MyTasksDqs`: за краем — последняя, пусто — 0); правила порядка и сужения
 // держат тесты домена. Заявки — по минимуму домена: решённую второй раз не
 // решить (`REQUEST_NOT_PENDING`), чужого участника нет (`NOT_FOUND`);
-// решение закрывает задачу заявки — так делает реакция потоков. Профили —
+// решение закрывает задачу заявки — так делает реакция потоков; реакцию,
+// которая ещё не успела, задаёт `settleLate`. Профили —
 // `withPerson`; кого нет — тот без профиля. Часы кода экрана — `NOW`. Имена
 // вымышленные.
 
@@ -139,9 +140,18 @@ export class TasksWorld {
 
   /** Заявку решили: статус сменился, задача закрыта реакцией потоков. */
   settle(who: Applicant, status: 'approved' | 'declined'): this {
+    this.settleLate(who, status);
+    this.tasks = this.tasks.filter((task) => task.key !== who.participantId);
+    return this;
+  }
+
+  /**
+   * Заявку решили, а реакция потоков задачу ещё не закрыла: статус сменился,
+   * задача заявки по-прежнему в выдаче `listMyTasks`.
+   */
+  settleLate(who: Applicant, status: 'approved' | 'declined'): this {
     const request = this.requests.get(who.participantId);
     if (request !== undefined) request.status = status;
-    this.tasks = this.tasks.filter((task) => task.key !== who.participantId);
     return this;
   }
 

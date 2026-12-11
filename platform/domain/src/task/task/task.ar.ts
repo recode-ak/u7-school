@@ -42,7 +42,7 @@ export class TaskAr extends Aggregate<typeof TaskArDef, TaskView> {
   }
 
   /** Новая открытая задача: момент открытия — `createdAt`. */
-  static open(input: OpenTask, at: Timestamp): Result<TaskAr, never> {
+  static create(input: OpenTask, at: Timestamp): Result<TaskAr, never> {
     return ok(
       new TaskAr({
         ...TaskAr.newState(input.uuid, at),
