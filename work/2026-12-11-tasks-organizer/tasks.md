@@ -88,7 +88,7 @@
 
 ## Закрытие
 
-- [ ] Знание оседает → documentalist; владельцы: `roadmap/tasks-system.md` (product), концепции `platform/ui/docs/tasks.md` (ux) и `platform/domain/docs/task.md` (domain-modeler)
+- [x] Знание оседает → documentalist; владельцы (2026-12-12, вложенная комната, эстафета): domain-modeler — новая [platform/domain/docs/task.md](../../platform/domain/docs/task.md), [school.md](../../platform/domain/docs/school.md) §1, §4 («Оставить», дела в «Моих задачах»), оглавление; ux — новая [platform/ui/docs/tasks.md](../../platform/ui/docs/tasks.md), [profile.md](../../platform/ui/docs/profile.md) §5 (вход из карточки дела), [docs/ux.md](../../docs/ux.md) §4 (кнопки карточки — двух родов), оглавление; product — [roadmap/tasks-system.md](../../roadmap/tasks-system.md) приведён к сделанному (Т1 сделано, Т2–Т5 — карта, проблемы 1–3 и вопрос 7 сняты); `docs/state/` перегенерировано, `docs:check` и `docs:links` зелёные
 - [x] Итог `summary.md`
 - [x] Фасилитация — `facilitation.md` (2026-12-12): разбор, ответы человека, закрепление; «Что изменили в системе» — в итоге
 - [ ] Архив — `work/archive/`: spec и итог

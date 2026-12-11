@@ -14,7 +14,9 @@
 
 **Выпуск.** Новая коллекция `data/task/tasks.json`, необязательное поле `outsider.keptAt` — миграции нет, откат безопасен (plan § выпуск). Прод 2026-12-11 (только чтение): ждущих заявок и участников без основания нет — первая сверка заведёт 0 дел.
 
-**Не сделано в работе:** «знание оседает» (концепции модулей `task`, `tasks`, `roadmap/tasks-system.md`) и архив (`work/archive/`).
+**Знание осело:** `platform/domain/docs/task.md` (новая), `platform/ui/docs/tasks.md` (новая), `platform/domain/docs/school.md`, `platform/ui/docs/profile.md`, `docs/ux.md`, `roadmap/tasks-system.md`, оглавления `platform/domain/docs/index.md` и `platform/ui/docs/index.md`.
+
+**Не сделано в работе:** архив (`work/archive/`).
 
 ## Что изменили в системе
 
