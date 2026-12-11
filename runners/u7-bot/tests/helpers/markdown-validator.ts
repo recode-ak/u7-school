@@ -4,7 +4,7 @@
  * Роли функций:
  * - `validateMarkdownV2` — диагностика: возвращает список issues без исключений.
  *
- * Потребитель — тесты `safeConvert` (`markdown.test.ts`): валидатор служит
+ * Потребитель — тесты `safeConvert` (`src/shared/markdown.test.ts`): валидатор служит
  * оракулом «выход конвертера — валидный MarkdownV2».
  *
  * Семантика Telegram (Bot API, MarkdownV2):

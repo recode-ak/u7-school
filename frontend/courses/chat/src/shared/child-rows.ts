@@ -28,9 +28,9 @@ export class ChildRows {
   static stages(rows: readonly StageRowData[]): ChildRows {
     return new ChildRows(
       'Этапы курса',
-      rows.map((row, index) =>
+      rows.map((row) =>
         ChildRows.line(
-          index + 1,
+          row.number,
           row.title,
           CountedNoun.MODULES.text(row.childCount),
         ),
@@ -59,9 +59,9 @@ export class ChildRows {
   static projects(rows: readonly ProjectRowData[]): ChildRows {
     return new ChildRows(
       'Проекты модуля',
-      rows.map((row, index) =>
+      rows.map((row) =>
         ChildRows.line(
-          index + 1,
+          row.number,
           row.title,
           CountedNoun.LESSONS.text(row.childCount),
         ),
@@ -73,9 +73,9 @@ export class ChildRows {
   static lessons(rows: readonly LessonRowData[]): ChildRows {
     return new ChildRows(
       'Уроки проекта',
-      rows.map((row, index) =>
+      rows.map((row) =>
         ChildRows.line(
-          index + 1,
+          row.number,
           row.title,
           CountedNoun.STEPS.text(row.childCount),
         ),
@@ -103,8 +103,8 @@ export class ChildRows {
   }
 
   /**
-   * Строка списка: «{номер}. {название} ({N} детей)». Номер — из программы
-   * или из порядка списка; значок статуса не дублирует такой же значок,
+   * Строка списка: «{номер}. {название} ({N} детей)». Номер — поле строки
+   * (тот же, что в подписи кнопки), у шага — порядок списка; значок статуса не дублирует такой же значок,
    * который контент поставил в само название.
    */
   private static line(

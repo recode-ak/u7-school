@@ -70,13 +70,35 @@ export const snapshotOf = (
     })),
   }));
 
-const moduleView = (id: string, title: string): ModuleView => ({
+/**
+ * Запись модуля, как её отдаёт `getModule`: опубликованные проекты — из снимка
+ * модуля, черновики — как у автора, который их видит.
+ */
+const moduleView = (
+  id: string,
+  title: string,
+  snapshot: ContentSnapshot,
+  drafts: readonly string[],
+): ModuleView => ({
   uuid: id,
   title,
   description: 'Модуль каталога',
   authorId: OTHER_USER,
   status: 'published',
-  projects: [],
+  projects: [
+    ...snapshot.map((project) => ({
+      uuid: project.projectId,
+      title: project.projectTitle,
+      status: 'published' as const,
+      lessonIds: project.lessons.map((lesson) => lesson.lessonId),
+    })),
+    ...drafts.map((draftTitle, i) => ({
+      uuid: catalogId(6, i + 1),
+      title: draftTitle,
+      status: 'draft' as const,
+      lessonIds: [],
+    })),
+  ],
   createdAt: T0,
   updatedAt: T0,
   version: 1,
@@ -93,6 +115,7 @@ export class CatalogWorld {
   readonly published: string[] = [];
   readonly modules = new Map<string, string>();
   readonly snapshots = new Map<string, ContentSnapshot>();
+  readonly drafts = new Map<string, readonly string[]>();
   readonly steps: StepsByLesson = {};
   readonly wishes: WishState[] = [];
 
@@ -103,10 +126,19 @@ export class CatalogWorld {
     return this;
   }
 
-  /** Модуль с названием и снимком проектов. */
-  withModule(n: number, title: string, snapshot: ContentSnapshot = []): this {
+  /**
+   * Модуль с названием и снимком проектов; `drafts` — заголовки проектов-
+   * черновиков, которые `getModule` отдаёт автору (в снимок они не входят).
+   */
+  withModule(
+    n: number,
+    title: string,
+    snapshot: ContentSnapshot = [],
+    drafts: readonly string[] = [],
+  ): this {
     this.modules.set(moduleId(n), title);
     this.snapshots.set(moduleId(n), snapshot);
+    this.drafts.set(moduleId(n), drafts);
     return this;
   }
 
@@ -141,7 +173,14 @@ export class CatalogWorld {
       const title = this.modules.get(id);
       return title === undefined
         ? refuse(ModuleErrors.NOT_FOUND.make({ moduleId: id }))
-        : ok(moduleView(id, title));
+        : ok(
+            moduleView(
+              id,
+              title,
+              this.snapshots.get(id) ?? [],
+              this.drafts.get(id) ?? [],
+            ),
+          );
     });
     kit.ucs.answer(GetModuleSnapshotUcDef, (call) => {
       const id = (call.input as { moduleId: string }).moduleId;

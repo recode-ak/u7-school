@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { validateMarkdownV2 } from '../../tests/helpers/markdown-validator';
 import { safeConvert } from './markdown';
-import { validateMarkdownV2 } from './markdown-validator';
 
 describe('safeConvert', () => {
   // ── Таблицы ──
