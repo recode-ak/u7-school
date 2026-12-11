@@ -7,7 +7,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { CloseTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { CoreErrors, ok } from 'dmg-core';
-import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
+import { ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade, TEST_NOW } from 'dmg-core/testing';
 import { makeEnv, PARTICIPANT, USER } from '../group-participant-uc.fixture';
 import { CancelOutsiderTasksEr } from './cancel-outsider-tasks.er';
