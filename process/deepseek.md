@@ -2,6 +2,8 @@
 
 **Назначение:** как orchestrator отдаёт шаги ролей исполнителю DeepSeek через pi, когда Нурболат просит «часть задач — через deepseek». Основание — A/B-тест Ф2 трека `stream-dmg` ([статья](../docs/research/deepseek-ab-2026-11.md)): flash в ~12 раз дешевле Sonnet на исполнителях, качество ниже (слепое ревью 7/10 против 8/10), время ~1.7×.
 
+> **Только в режиме `claude-max`** ([agent-modes.md](./agent-modes.md)). В `claude-ultra` DeepSeek не привлекается, шаги flash идут на Sonnet.
+
 ---
 
 ## 1. Ключевые правила

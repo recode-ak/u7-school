@@ -6,6 +6,7 @@
 
 - [agents.md](./agents.md) — ведёшь трек оркестратором: кто куда пишет, гейт, связь с conductor
 - [environments.md](./environments.md) — работаешь в Claude Code или pi, передаёшь трек между средами
+- [agent-modes.md](./agent-modes.md) — узнаёшь текущий режим расхода (`claude-ultra`, `claude-max`) и что он меняет в выборе модели
 - [token-economy.md](./token-economy.md) — выбираешь модель и усилие шага, сжимаешь или сбрасываешь сессию
 - [agent-roles.md](./agent-roles.md) — добавляешь, встраиваешь или обкатываешь роль агента
 - [questions.md](./questions.md) — готовишь вопрос Нурболату
