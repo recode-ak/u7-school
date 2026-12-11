@@ -40,7 +40,7 @@
 
 ## Ф3. Задержка: «ещё ждёт» подавшему и напоминание организаторам (вопрос 1 — A)
 
-- [ ] Бриф Ф3 → tech-lead'ы, test-designer, data-keeper — `briefs/3-linger.md`
+- [x] Бриф Ф3 → tech-lead'ы, test-designer, data-keeper — `briefs/3-linger.md`; security-auditor — триггер не сработал
 - [ ] Домен: пометка, событие, Job → test-designer, developer — Айгерим US-4; «вниз» US-4
 - [ ] UI: «ещё ждёт» подавшему, «ждёт 3 дня» организаторам, срок в «дошла» → test-designer, developer — Айгерим US-4; «вверх» US-3; решение Нурболата
 - [ ] Гейт фазы, ревью Ф3 → менеджер, reviewer
