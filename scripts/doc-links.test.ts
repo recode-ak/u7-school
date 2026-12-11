@@ -10,8 +10,7 @@ const EXISTING = new Set([
   'docs/a.md',
   'docs/guides/b.md',
   'docs/guides',
-  'conductor/tracks/t/spec.md',
-  'process/x.md',
+  'work/t/spec.md',
   'scripts/tool.ts',
   'AGENTS.md',
 ]);
@@ -145,19 +144,14 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
 
   it('все корни репо из регулярки распознаются, чужой каталог — нет', () => {
     const roots = [
-      'conductor',
       'docs',
-      'process',
       'roadmap',
       'scripts',
       'platform',
       'runners',
       'frontend',
       'backend',
-      '.agents-core',
-      '.pi',
       '.dmg',
-      '.claude',
     ];
     const text = roots.map((r) => `\`${r}/z.md\``).join(' ');
 
@@ -166,20 +160,19 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
   });
 
   it('белый список пропускает записи и всё внутри них', () => {
-    const text =
-      '`conductor/process/kinship.md` `conductor/process/workflow.md` `conductor/code_styleguides/x.md` `data/db.json` `data/`';
+    const text = '`data/db.json` `data/`';
 
     expect(check(file('docs/index.md', text))).toEqual([]);
   });
 });
 
 describe('DocLinkChecker: история — только относительные ссылки', () => {
-  it('путь в кавычках в conductor/tracks не проверяется, ссылка — проверяется', () => {
+  it('путь в кавычках в work/ не проверяется, ссылка — проверяется', () => {
     const text = '`docs/missing.md`\n[a](missing.md)\n[ok](spec.md)';
-    const lines = check(file('conductor/tracks/t/plan.md', text));
+    const lines = check(file('work/t/plan.md', text));
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toStartWith('conductor/tracks/t/plan.md:2: ');
+    expect(lines[0]).toStartWith('work/t/plan.md:2: ');
   });
 
   it.each(['docs/decisions.md', 'docs/research/r.md', 'roadmap/debt/code.md'])(
@@ -194,25 +187,18 @@ describe('DocLinkChecker: история — только относительн
 });
 
 describe('DocLinkChecker.isChecked', () => {
-  it.each([
-    'llms.txt',
-    'docs/llms.txt',
-    '.claude/skills/x/SKILL.md',
-    '.agents-core/roles/own.md',
-  ])('%s — проверяется', (path) => {
-    expect(DocLinkChecker.isChecked(path)).toBe(true);
-  });
+  it.each(['llms.txt', 'docs/llms.txt', 'work/t/plan.md'])(
+    '%s — проверяется',
+    (path) => {
+      expect(DocLinkChecker.isChecked(path)).toBe(true);
+    },
+  );
 
   it.each([
-    'conductor/archive/t/spec.md',
     'node_modules/dmg-core/docs/a.md',
     'data/notes.md',
     'authoring/w3school/README.md',
     'docs/state/index.md',
-    '.claude/agents/role.md',
-    '.pi/agents/role.md',
-    '.agents-core/roles/dmg-reviewer.md',
-    '.pi/skills/dmg-ui/SKILL.md',
     'CHANGELOG.md',
     'scripts/tool.ts',
   ])('%s — не проверяется', (path) => {

@@ -1,26 +1,5 @@
 {
   "providers": ["dmg-ui"],
-  "skills": {
-    "dirs": [".pi/skills"]
-  },
-  "roles": {
-    "targets": [
-      {
-        "dir": ".agents-core/roles",
-        "format": "neutral",
-        "common": ".agents-core/dmg-core-common.md"
-      }
-    ],
-    "refs": {
-      "dmg-ui-author": [
-        "docs/architecture/frontend.md",
-        "docs/architecture/naming.md"
-      ],
-      "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"],
-      "dmg-reviewer": ["docs/architecture/frontend.md"]
-    }
-  },
-  "instructions": "AGENTS.md",
   "graph": {
     "app": "scripts/open-school.graph.ts"
   },
@@ -62,14 +41,6 @@
       {
         "path": "CHANGELOG.md",
         "reason": "журнал выпусков: история, не режется"
-      },
-      {
-        "path": "conductor/archive/",
-        "reason": "архив треков: история, не правится"
-      },
-      {
-        "path": "conductor/tracks/",
-        "reason": "документы живых треков: spec, план и брифы растут с треком и уходят в архив при закрытии — постоянное исключение процесса"
       },
       {
         "path": "work/",
