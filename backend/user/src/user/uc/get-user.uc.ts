@@ -29,6 +29,6 @@ export class GetUserUc extends UseCaseFromDef<
   }
 
   protected async execute(_: Input, { user }: Loaded) {
-    return ok(user.view());
+    return ok(user.publicView());
   }
 }

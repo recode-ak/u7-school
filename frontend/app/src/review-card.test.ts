@@ -2,25 +2,41 @@ import { describe, expect, test } from 'bun:test';
 import type {
   ReviewDirection,
   ReviewOccasions,
+  ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
-import {
-  AUTHOR,
-  MENTOR,
-  OWNER,
-  reviewOf,
-  SETTLED_AT,
-  STREAM_START,
-  VIEWER,
-} from '../profile-world.test-kit';
-import { ProfileReviewCard } from './profile-review-card';
+import { ReviewCardOf } from './review-card';
 
-// Сборка карточки отзыва из снимка, повода, имён и потока: шапка повода,
-// роли автора и адресата из направления отзыва, статус — только там, где
-// он известен без лишних чтений: у автора-студента — исход в снимке, у
-// адресата — только если он студент, по чьему итогу открыт повод. Чтений
-// нет: их делает код экрана (`profile-reviews.scode.test.ts`).
+// Одна сборка карточки отзыва из снимка, повода, имён и потока: шапка повода,
+// роли автора и адресата из направления отзыва, статус автора-студента — исход
+// в снимке, адресата — итог повода, если он его субъект. Статус одногруппника
+// по составу потока держат тесты экрана отзывов потока
+// (`frontend/peer-review/logic/src/read-scope-reviews/scope-reviews.scode.test.ts`);
+// здесь состав не передаётся — как в профиле. Чтений нет: их делает код экрана.
 
 type Occasion = ReviewOccasions['occasions'][number];
+
+const OWNER = '00000000-0000-4000-8000-0000000c0001';
+const VIEWER = '00000000-0000-4000-8000-0000000c0002';
+const MENTOR = '00000000-0000-4000-8000-0000000c0003';
+const AUTHOR = '00000000-0000-4000-8000-0000000c0004';
+const STREAM_START = Date.UTC(2026, 7, 1, 4);
+const SETTLED_AT = Date.UTC(2026, 8, 20, 10);
+
+/** Снимок отзыва студента `AUTHOR` о менторе; поверх — `extra`. */
+const reviewOf = (
+  n: number,
+  extra: Partial<ReviewSnapshot> = {},
+): ReviewSnapshot => ({
+  reviewId: `00000000-0000-4000-8000-0000000a000${n}`,
+  scopeId: `00000000-0000-4000-8000-0000000b000${n}`,
+  campaignId: `00000000-0000-4000-8000-0000000d000${n}`,
+  authorId: AUTHOR,
+  direction: 'student_mentor',
+  authorOutcome: 'completed_passed',
+  text: `Отзыв номер ${n}`,
+  createdAt: SETTLED_AT + n * 86_400_000,
+  ...extra,
+});
 
 const NAMES = new Map([
   [AUTHOR, 'Иван Студент'],
@@ -46,11 +62,11 @@ const cardOf = (
   recipientId: string,
   review = reviewOf(1),
   occasion: Occasion = occasionOf(),
-) => ProfileReviewCard.of({ recipientId, review }, occasion);
+) => new ReviewCardOf({ recipientId, review }, occasion);
 
 /** Карточка отзыва, у которого повод не найден. */
 const cardWithoutOccasion = (recipientId: string) =>
-  ProfileReviewCard.of({ recipientId, review: reviewOf(1) }, undefined);
+  new ReviewCardOf({ recipientId, review: reviewOf(1) }, undefined);
 
 describe('карточка отзыва — люди для чтения имён', () => {
   test('автор, адресат и ментор повода — каждый один раз', () => {
@@ -74,7 +90,7 @@ describe('карточка отзыва — люди для чтения имё�
 
 describe('карточка отзыва — шапка повода', () => {
   test('повод есть: контекст, поток, ментор, начало учёбы — старт потока, итог', () => {
-    const card = cardOf(OWNER).build(NAMES, STREAM);
+    const card = cardOf(OWNER).build(NAMES, [], STREAM);
 
     expect(card.occasion).toStrictEqual({
       context: 'stream_fate',
@@ -86,7 +102,7 @@ describe('карточка отзыва — шапка повода', () => {
   });
 
   test('повода нет — шапки нет', () => {
-    const card = cardWithoutOccasion(OWNER).build(NAMES, STREAM);
+    const card = cardWithoutOccasion(OWNER).build(NAMES, [], STREAM);
 
     expect(Object.keys(card)).not.toContain('occasion');
   });
@@ -94,7 +110,7 @@ describe('карточка отзыва — шапка повода', () => {
   test('поток стартовал позже итога — поток назван, начала учёбы нет', () => {
     const late = { title: STREAM.title, startDate: SETTLED_AT + 1 };
 
-    const card = cardOf(OWNER).build(NAMES, late);
+    const card = cardOf(OWNER).build(NAMES, [], late);
 
     expect(card.occasion).toStrictEqual({
       context: 'stream_fate',
@@ -107,7 +123,7 @@ describe('карточка отзыва — шапка повода', () => {
   test('поток стартовал ровно в момент итога — начало учёбы есть', () => {
     const same = { title: STREAM.title, startDate: SETTLED_AT };
 
-    const card = cardOf(OWNER).build(NAMES, same);
+    const card = cardOf(OWNER).build(NAMES, [], same);
 
     expect(card.occasion?.studiedFrom).toBe(SETTLED_AT);
   });
@@ -133,7 +149,7 @@ describe('карточка отзыва — автор и адресат', () =>
     (direction: ReviewDirection, author, recipient) => {
       const review = reviewOf(1, { direction });
 
-      const card = cardOf(OWNER, review).build(NAMES, STREAM);
+      const card = cardOf(OWNER, review).build(NAMES, [], STREAM);
 
       expect(card.author.role).toBe(author);
       expect(card.recipient.role).toBe(recipient);
@@ -143,7 +159,7 @@ describe('карточка отзыва — автор и адресат', () =>
   test('автор-студент: статус — исход из снимка отзыва', () => {
     const review = reviewOf(1, { authorOutcome: 'dropped' });
 
-    const card = cardOf(OWNER, review).build(NAMES, STREAM);
+    const card = cardOf(OWNER, review).build(NAMES, [], STREAM);
 
     expect(card.author).toStrictEqual({
       name: 'Иван Студент',
@@ -159,7 +175,7 @@ describe('карточка отзыва — автор и адресат', () =>
       authorOutcome: undefined,
     });
 
-    const card = cardOf(AUTHOR, review).build(NAMES, STREAM);
+    const card = cardOf(AUTHOR, review).build(NAMES, [], STREAM);
 
     expect(card.author).toStrictEqual({
       name: 'Алексей Ментор',
@@ -177,7 +193,7 @@ describe('карточка отзыва — автор и адресат', () =>
       subjectOutcome: 'completed_not_passed',
     });
 
-    const card = cardOf(OWNER, review, occasion).build(NAMES, STREAM);
+    const card = cardOf(OWNER, review, occasion).build(NAMES, [], STREAM);
 
     expect(card.recipient).toStrictEqual({
       name: 'Марина Иванова',
@@ -189,13 +205,13 @@ describe('карточка отзыва — автор и адресат', () =>
   test('адресат — другой студент потока (не субъект повода): статуса нет', () => {
     const review = reviewOf(1, { direction: 'student_student' });
 
-    const card = cardOf(VIEWER, review).build(NAMES, STREAM);
+    const card = cardOf(VIEWER, review).build(NAMES, [], STREAM);
 
     expect(card.recipient).toStrictEqual({ role: 'student' });
   });
 
   test('адресат-ментор: статуса нет', () => {
-    const card = cardOf(MENTOR).build(NAMES, STREAM);
+    const card = cardOf(MENTOR).build(NAMES, [], STREAM);
 
     expect(card.recipient).toStrictEqual({
       name: 'Алексей Ментор',
@@ -204,7 +220,7 @@ describe('карточка отзыва — автор и адресат', () =>
   });
 
   test('имя не найдено — поля name нет у автора, адресата и ментора повода', () => {
-    const card = cardOf(OWNER).build(new Map(), STREAM);
+    const card = cardOf(OWNER).build(new Map(), [], STREAM);
 
     expect(card.author).toStrictEqual({
       role: 'student',

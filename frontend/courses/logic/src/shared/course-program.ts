@@ -53,12 +53,16 @@ export class CourseProgram {
 
   /** Строки этапов карточки курса: номер этапа — адрес перехода, подпись — номер и название. */
   get stageRows(): StageRowData[] {
-    return this.course.stages.map((stage, index) => ({
-      title: stage.title,
-      label: CatalogTitle.numbered(index + 1, stage.title),
-      childCount: stage.moduleIds.length,
-      stage: index,
-    }));
+    return this.course.stages.map((stage, index) => {
+      const number = index + 1;
+      return {
+        number,
+        title: stage.title,
+        label: CatalogTitle.numbered(number, stage.title),
+        childCount: stage.moduleIds.length,
+        stage: index,
+      };
+    });
   }
 
   /** Модули карточки курса: единственного этапа или всей программы. */

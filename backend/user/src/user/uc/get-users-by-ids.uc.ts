@@ -1,7 +1,7 @@
 import {
   GetUsersByIdsUcDef,
   type UserModuleDef,
-  type UserView,
+  type UserPublicView,
 } from '@u7-scl/domain/user/contract';
 import { type Identified, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
@@ -10,7 +10,7 @@ import type { UserDeps } from '../../user.module';
 type Input = ParsedInputOf<typeof GetUsersByIdsUcDef>;
 
 /**
- * Профили одним запросом к порту: дубли отбрасываются, порядок — как во
+ * Публичные профили одним запросом к порту: дубли отбрасываются, порядок — как во
  * входе, ненайденные пропускаются с предупреждением в журнал (UI рисует
  * запасной вариант карточки). Пустой вход — пустой ответ без запроса.
  */
@@ -34,14 +34,14 @@ export class GetUsersByIdsUc extends UseCaseFromDef<
     const unique = [...new Set(userIds)];
     const found = await this.resolve.users.findByIds(unique);
     const byUuid = new Map(found.map((user) => [user.uuid, user]));
-    const views: UserView[] = [];
+    const views: UserPublicView[] = [];
     const missing: string[] = [];
     for (const uuid of unique) {
       const user = byUuid.get(uuid);
       if (user === undefined) {
         missing.push(uuid);
       } else {
-        views.push(user.view());
+        views.push(user.publicView());
       }
     }
     if (missing.length > 0) {

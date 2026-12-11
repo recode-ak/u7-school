@@ -31,12 +31,27 @@ export const UserArDef = AggregateDef.define({
 });
 
 /**
- * Пользователь наружу: форма state — даты числами, `version` включена.
- * Отдельного вида нет, `view()` не переопределяется.
+ * Вся запись наружу — себе и системе: форма state, даты числами, `version`
+ * включена. `view()` не переопределяется.
  */
 export const UserView = UserState;
 
 export type UserView = v.InferOutput<typeof UserView>;
+
+/**
+ * Человек для чужих глаз: поля показа и дата регистрации.
+ * `telegramId`, роли и зона — только во всей записи (`UserView`).
+ */
+export const UserPublicView = v.pick(UserState, [
+  'uuid',
+  'name',
+  'nick',
+  'nameSource',
+  'directChannel',
+  'createdAt',
+]);
+
+export type UserPublicView = v.InferOutput<typeof UserPublicView>;
 
 /** Вход создания: имя и ник — сырые, из Telegram. Роль — всегда гость. */
 export type CreateUser = {
@@ -140,6 +155,20 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
   /** Можно ли писать в личку бота: неизвестный признак считается `open`. */
   isDirectChannelReachable(): boolean {
     return this.state.directChannel !== 'blocked';
+  }
+
+  /** Публичный вид: собирается явно, необязательные поля — только если есть. */
+  publicView(): UserPublicView {
+    const { uuid, name, nick, nameSource, directChannel, createdAt } =
+      this.state;
+    return {
+      uuid,
+      name,
+      ...(nick === undefined ? {} : { nick }),
+      ...(nameSource === undefined ? {} : { nameSource }),
+      ...(directChannel === undefined ? {} : { directChannel }),
+      createdAt,
+    };
   }
 
   // ── Мутации ──

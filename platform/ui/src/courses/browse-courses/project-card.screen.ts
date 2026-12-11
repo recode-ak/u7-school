@@ -99,12 +99,14 @@ export const ProjectCardScreenDef = ScreenDef.define({
           nextId: TYPES,
           lessons: [
             {
+              number: 1,
               title: 'Настройка окружения',
               label: '1. Настройка окружения',
               childCount: 2,
               lessonId: ENVIRONMENT,
             },
             {
+              number: 2,
               title: 'Первая программа',
               label: '2. Первая программа',
               childCount: 1,

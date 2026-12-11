@@ -91,12 +91,14 @@ export const ModuleCardScreenDef = ScreenDef.define({
           nextId: JS_ADVANCED,
           projects: [
             {
+              number: 1,
               title: 'Введение в JS',
               label: '1. Введение в JS',
               childCount: 2,
               projectId: INTRO,
             },
             {
+              number: 2,
               title: 'Базовые типы и операторы',
               label: '2. Базовые типы и операторы',
               childCount: 2,
@@ -119,6 +121,7 @@ export const ModuleCardScreenDef = ScreenDef.define({
           nextId: JS_ADVANCED,
           projects: [
             {
+              number: 1,
               title: 'Введение в JS',
               label: '1. Введение в JS',
               childCount: 2,

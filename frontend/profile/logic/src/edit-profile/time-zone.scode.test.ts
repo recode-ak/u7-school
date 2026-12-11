@@ -6,8 +6,8 @@ import { SCHOOL_TIME_ZONE } from '../profile-test-set.test-kit';
 import { OWNER, ProfileWorld, subjectContext } from '../profile-world.test-kit';
 import { TimeZoneChoices } from '../time-zone-choices';
 
-// Код экрана «Часовой пояс»: зона человека из его записи (`getUser` по
-// субъекту) и список городов `TimeZoneChoices.rows` — строки выбора с
+// Код экрана «Часовой пояс»: зона человека из его записи (`getMyAccount`:
+// своя запись по субъекту) и список городов `TimeZoneChoices.rows` — строки выбора с
 // отметкой текущей. Зоны нет — в данных только список; зона вне списка
 // показывается своим именем, ни одна строка не отмечена. Выбор строки (`pick`)
 // и текст с зоной (`write`) зовут `setTimeZone` и остаются на этом экране: он
@@ -63,8 +63,8 @@ describe('часовой пояс — данные', () => {
 
     const screen = await open(kit);
 
-    expect(callsOf(kit, 'getUser').map((call) => call.input)).toEqual([
-      { uuid: OWNER },
+    expect(callsOf(kit, 'getMyAccount').map((call) => call.input)).toEqual([
+      {},
     ]);
     const data = dataOf(screen);
     expect(data).toMatchObject({

@@ -4,7 +4,7 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-91
+**Последний выданный ID:** C-DEBT-101
 
 ---
 
@@ -33,14 +33,6 @@
 - **Погашает:** трек «История модулей курса» ([course-module-history.md](../course-module-history.md))
 - **Критерий снятия:** одно правило выбора курса модуля, `getCoursesStartingWithModule` — по кандидату; методов `firstIncluding`/`firstPublishedIncluding` нет
 
-### C-DEBT-51: каталог курсов — два чтения на каждый модуль при каждом показе
-- **Место:** `frontend/courses/logic/src/shared/module-rows.ts` — `ModuleRows.of` (`getModule` + `getModuleSnapshot` на модуль; строки модулей карточек курса и этапа)
-- **Признак:** `await read\(GetModuleSnapshotUcDef, \{ moduleId \}\)`
-- **Корень:** `frontend/courses/logic/src/**`
-- **Причина:** переход каталога на `dmg-ui` (трек `courses-dmg-ui`, Ф4) сохранил прежнее устройство: снимок читается ради числа проектов в строке модуля. Каждый вызов пишет строку в `data/oplog`, карточка курса из 4 модулей — ≈ 8 вызовов на показ.
-- **Триггер:** рост числа курсов и модулей или объёма `oplog`, заметный на показе каталога; вариант решения — один `listModules` для заголовков и снимок только на уровне модуля
-- **Критерий снятия:** показ карточки курса и этапа — без вызова `getModuleSnapshot` на каждый модуль
-
 ### C-DEBT-59: данные школы U7 — в коде сборки
 - **Место:** `runners/assembly/src/school/*.ts` — `U7_SCHOOL_STATIC` (название, зона, описание, адрес, телефон, менторы и организаторы школы U7, срок жизни темы потока, срок пересмотра выпускников, основание номера потока `streamNumberBase`), фабрика `createSchool` и `TEST_SCHOOL` поверх неё, `SchoolRoster`, реэкспорт и тест
 - **Признак:** `\bU7_SCHOOL_STATIC\b`
@@ -52,7 +44,7 @@
 - **Место:** `platform/domain/src/stream/stream/uc/get-stream.uc.ts` — выход берёт `StreamView` целиком, с `startDate` (момент), рядом с `startDay` и `startTime` (день и время по зоне школы)
 - **Признак:** `\.\.\.StreamView\.entries`
 - **Корень:** `platform/domain/src/stream/**/uc/**`
-- **Причина:** трек `streams-group-wizard` (Ф2, 2026-12-02) перевёл показ дня старта на `startDay`; после ручной проверки 0.8.0 (2026-12-04) старт вводится со временем, и карточка с «Вы записаны» снова форматируют момент `startDate` по зоне места, а уведомлениям в тему (зоны места у них нет) домен отдаёт `startDay` и `startTime`. Читатели момента: карточка (`stream-card.scode.ts`), «Вы записаны» (`stream-enrolled.scode.ts`), отзывы школы (`school-reviews.scode.ts`), карточки отзывов (`review-cards.ts`). Три поля об одном факте — путаница для нового читателя.
+- **Причина:** трек `streams-group-wizard` (Ф2, 2026-12-02) перевёл показ дня старта на `startDay`; после ручной проверки 0.8.0 (2026-12-04) старт вводится со временем, и карточка с «Вы записаны» снова форматируют момент `startDate` по зоне места, а уведомлениям в тему (зоны места у них нет) домен отдаёт `startDay` и `startTime`. Читатели момента: карточка (`stream-card.scode.ts`), «Вы записаны» (`stream-enrolled.scode.ts`), отзывы школы (`school-reviews.scode.ts`), карточки отзывов (`frontend/app/src/review-card.ts`, `ReviewCardOf`). Три поля об одном факте — путаница для нового читателя.
 - **Триггер:** правка любого из читателей `startDate` из `getStream`
 - **Критерий снятия:** у старта одно поле в выходе `getStream` (момент, а уведомлениям — зона места из пакета) или читатели разведены по своим UC; признака в Корне нет
 
@@ -117,14 +109,6 @@
 - **Критерий снятия:** вход графа проверок архитектуры — из `graph.app`; признака в Месте нет
 - **Платформа:** работа пакета — заявкой через трек `dmg-core` (2026-12-12); в u7 до приёма заявки пакетом
 
-### C-DEBT-79: `getUser` и `getUsersByIds` отдают полный профиль любому вызывающему
-- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserView = UserState` (`user.ar.ts`): `telegramId`, роли, сообщества, зона; экраны берут через `ProfilePerson.of` (`fe-app`, с тестом) только uuid, имя, ник, `nameSource`, `directChannel`
-- **Признак:** `policy: allowAll`
-- **Корень:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`, `platform/domain/src/user/user/uc/get-user.uc.ts`
-- **Причина:** найдено аудитом безопасности правок ручной проверки трека `stream-late-enrollment_20261208` (2026-12-08): список заявителей сужен до ментора потока, но по известному uuid профиль заявителя (и любого пользователя) читает кто угодно. Сейчас UC зовут только экраны с uuid из других ответов — открытой дыры в боте нет, есть лишний выход. Трек `my-profile_20261209` открыл `getUser` экрану профиля (`visible`) — тот же выход по uuid из адреса; публичный вид — правка контракта `user` у ~30 читателей (spec трека, «За рамками»; сводный аудит Ф12).
-- **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC; кнопка связи по `telegramId` (`tg://user?id=`); экран или уведомление, кладущее `UserView` в данные мимо `ProfilePerson`. Тогда же `syncNick` и `setDirectChannel` перестают принимать значение от человека (сейчас их зовёт только раннер со значением из апдейта Telegram)
-- **Критерий снятия:** чтение чужой записи отдаёт только публичный вид (uuid, имя, ник, `nameSource`, `directChannel`, `createdAt`); `telegramId`, роли и зона — себе и `system`; признака в Месте нет
-
 ### C-DEBT-80: JSON-репозиторий записей студентов разбирает весь файл на каждое чтение
 - **Место:** `backend/stream/src/infra/student.json-repo.ts` — `rows()`: каждое чтение (`findByUser`, `findByStream`, `findById`, …) и каждая запись читают `students.json` и разбирают valibot все записи; тот же приём в остальных JSON-репозиториях (`backend/*/src/infra`, 16 файлов), но заметен только здесь
 - **Признак:** `v\.parse\(Rows, raw\)`
@@ -132,14 +116,6 @@
 - **Причина:** замер Ф2 трека `my-profile_20261209` (`summary.md` трека, «Замеры»): ~75% времени чтения — разбор valibot всех записей, ~25% — `JSON.parse`. `getUserStudy` (окно «🎓 Учёба», карточка профиля) на 5 000 записей — ~400 мс, на 20 000 — ~1,4–2 с; `getUserMentoring` после `findByStreams` — один разбор плюс `StudentAr.restore` всех R записей потоков ментора и `UserMentoringDqs.participants()` с обходом O(S×R) (S — потоки ментора; разбор Ф9, бриф `achievements` трека): на 5 000 записей при R = 210 — ~0,5 с, при R = 2 100 — 1,0–1,5 с; `streams.findAll` со снимками контента не узкое место (100 потоков × 27 КБ — ~70 мс). Прод (2026-12-09): 104 записи, 1,9 МБ — `getUserMentoring` ~50–120 мс, зовётся только окном «Менторство»; дешёвая правка `participants()` (один проход с группировкой по `streamId`) — вместе со снятием.
 - **Триггер:** `students.json` больше ~3 000 записей или 20 МБ; жалоба на задержку карточки профиля
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
-
-### C-DEBT-83: карточка отзыва собирается трижды, листание отзывов школы — своё
-- **Место:** `frontend/profile/logic/src/shared/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
-- **Признак:** `ReviewCard`
-- **Корень:** `frontend/profile/logic/src/shared/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
-- **Причина:** трек `my-profile_20261209`, Ф9 (Q-2 брифа `achievements` → А): сборка из `peer-review` модулю профиля недоступна (UI-30), вынос в общий код трогает `frontend/school` и `frontend/peer-review` соседнего трека `test-audit-u7`.
-- **Триггер:** четвёртая сборка карточки отзыва или правка листания отзывов школы (прежний триггер — слияние с `test-audit-u7` — сработал 2026-12-10; подходящего трека нет, Нурболат: пусть висит)
-- **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`
 
 ### C-DEBT-84: второй формат человека `GroupPerson` рядом с именем человека
 - **Место:** `frontend/streams/chat/src/student-group/group-person.ts` — «Имя (@ник)» для `groupOutsiders` и уведомлений группы: ник в скобках и без ссылки, рядом с именем и строкой ника `ContactLinks` других экранов
@@ -157,14 +133,6 @@
 - **Триггер:** третье место счёта недели или `weekStartOf(day)` в контракте `stream`
 - **Критерий снятия:** неделя считается в одном месте; признака в Месте нет
 
-### C-DEBT-88: тестовый оракул MarkdownV2 в `src/` раннера
-- **Место:** `runners/u7-bot/src/shared/markdown-validator.ts` — валидатор MarkdownV2, потребитель только `markdown.test.ts`
-- **Признак:** `оракулом «выход конвертера`
-- **Корень:** `runners/u7-bot/src/**`
-- **Причина:** прод его не импортирует — это оракул теста конвертера, ему место в `tests/helpers/`; найдено аудитом Ф8 трека `test-audit-u7` (2026-12-10), перенос — правка раскладки вне аудита
-- **Триггер:** следующая правка `runners/u7-bot/src/shared/markdown.ts`
-- **Критерий снятия:** валидатор в `runners/u7-bot/tests/helpers/`, в `src/` его нет; ссылки в комментариях `markdown.ts` — на новое место
-
 ### C-DEBT-91: задачи — закрытые не уходят, главное меню читает весь файл
 - **Место:** `backend/task/src/infra/task.json-repo.ts` — `rows()`: каждое чтение (`listMyTasks` при каждом открытии главного меню у любого человека, `openTasks`, `closeTasks`) читает `task/tasks.json` и разбирает valibot все записи, закрытые задачи из файла не удаляются никогда
 - **Признак:** `v\.parse\(Rows, raw\)`
@@ -172,3 +140,20 @@
 - **Причина:** ревью Ф1 работы `work/2026-12-11-tasks-organizer` (находка 6): файл растёт на «организаторы × решённые дела», а чтение главного экрана растёт вместе с ним. Закрытые задачи пока держим: исход дела нужен будущему «кто и когда решил» ([DISC-OS-39](../discussion.md)); срок хранения не решён. Тот же приём, что в C-DEBT-80.
 - **Триггер:** `task/tasks.json` больше ~2 000 записей или 1 МБ; жалоба на задержку главного меню; или старт Т2 карты [tasks](../../work/maps/tasks.md) — виды на каждого желающего (решить хранение закрытых до выпуска видов анкеты)
 - **Критерий снятия:** открытые задачи человека читаются без разбора всего файла (индекс открытых, отдельное хранение закрытых или срок хранения закрытых с чисткой сверкой `sync-organizer-tasks`); признака в Месте нет
+
+### C-DEBT-100: `listUsers` и `getUserByTelegramId` отдают гостю всю запись
+- **Место:** `platform/domain/src/user/user/uc/list-users.uc.ts`, `platform/domain/src/user/user/uc/get-user-by-telegram-id.uc.ts` — `callers` с `guest`, `allowAll`, выход — вся запись (`UserView`: `telegramId`, роли, зона); у `listUsers` нет потолка `limit` и есть фильтр по `telegramId`
+- **Признак:** `output: (v\.array\()?UserView`
+- **Корень:** `platform/domain/src/user/user/uc/{list-users,get-user-by-telegram-id}.uc.ts`
+- **Причина:** та же, что у снятого C-DEBT-79 (один вид на все чтения): работа `work/archive/2026-12-12-user-public-view.md` закрыла `getUser` и `getUsersByIds`, эти два — за её рамкой (ревью: security-auditor, находка 1). Сейчас вызывающих с канала нет: `listUsers` зовут скрипты (`call-uc`), `getUserByTelegramId` — резолвер бота от системы; гостевой вход — наследие «вход бота для незарегистрированного гостя». Открыто у product: нужен ли заместителю (`DelegateCaller`, только чтение) доступ к своей записи принципала через `getMyAccount` (`personal`), и помечать ли `telegramId` `F.sensitive`.
+- **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC по имени — тот же, что был у C-DEBT-79
+- **Критерий снятия:** `listUsers` и `getUserByTelegramId` гостю и пользователю недоступны (`callers: ['system']`) или отдают публичный вид; у `listUsers` есть потолок `limit`; признака в Месте нет
+
+### C-DEBT-101: копии текстов между фронт-модулями канала
+- **Место:** `scripts/text-copy-scanner.ts` — список `KNOWN_TEXT_COPIES` (текст и его модули; состав — там, здесь не повторяется): 9 текстов живут копией в двух местах — заголовки списков и отказы каталога (`courses` и `learning`), подписи и тексты карточек ментора (`profile`, `tasks`, `learning` — со `streams`), слово исхода «пройден, но не освоен» (`frontend/app` и `streams`)
+- **Признак:** `KNOWN_TEXT_COPIES: readonly KnownTextCopy\[\] = \[\n  \{`
+- **Корень:** `scripts/text-copy-scanner.ts`
+- **Причина:** первый прогон проверки D-OS-20 (работа `work/archive/2026-12-12-text-copy-check.md`): копии были до проверки; снимать их — правка трёх пар модулей, в том числе `streams` соседнего трека DISC-OS-38, вне рамки работы
+- **Триггер:** правка любого из этих текстов или экрана, где он стоит; слияние DISC-OS-38 (пары со `streams`)
+- **Критерий снятия:** у каждого текста один хозяин (`public.ts` модуля или `chat-kit`), список пуст; признака в Месте нет
+

@@ -3,8 +3,10 @@ import { type UserAr, UserModuleDef } from '@u7-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { AddRoleToUserUc } from './user/uc/add-role-to-user.uc';
+import { GetMyAccountUc } from './user/uc/get-my-account.uc';
 import { GetTelegramAddressesUc } from './user/uc/get-telegram-addresses.uc';
 import { GetUserUc } from './user/uc/get-user.uc';
+import { GetUserAccountUc } from './user/uc/get-user-account.uc';
 import { GetUserByTelegramIdUc } from './user/uc/get-user-by-telegram-id.uc';
 import { GetUsersByIdsUc } from './user/uc/get-users-by-ids.uc';
 import { JoinCommunityUc } from './user/uc/join-community.uc';
@@ -31,7 +33,9 @@ export const userModuleMap = {
   useCases: {
     addRoleToUser: AddRoleToUserUc,
     getTelegramAddresses: GetTelegramAddressesUc,
+    getMyAccount: GetMyAccountUc,
     getUser: GetUserUc,
+    getUserAccount: GetUserAccountUc,
     getUserByTelegramId: GetUserByTelegramIdUc,
     getUsersByIds: GetUsersByIdsUc,
     joinCommunity: JoinCommunityUc,

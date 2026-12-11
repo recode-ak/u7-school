@@ -47,7 +47,6 @@ runners/u7-bot/
       logger/                     # TelegramLogger, FileLogger, CompositeLogger
     shared/
       markdown.ts                 # safeConvert: Markdown → Telegram MarkdownV2 (рассылка уроков)
-      markdown-validator.ts       # валидатор MarkdownV2 — оракул тестов safeConvert
   scripts/                        # dev-persona, seed-fixtures, world-check/list — инструменты фикстурного мира
   tests/
     helpers/
@@ -55,6 +54,7 @@ runners/u7-bot/
       ui-chat-world.ts            # UiChatWorld — беседа без grammy: апдейт входит в узел
       test-app.ts                 # createTestApp() — мир бота над TestU7App (@u7-scl/assembly/testing)
       fixture-loader.ts           # copy-on-write фикстуры
+      markdown-validator.ts       # валидатор MarkdownV2 — оракул тестов safeConvert
     worlds/                       # декларативные миры фикстур
     fixtures/data-capsule/        # Капсула данных релиза 0.5.0
     mentor/ wish/                 # Интеграционные тесты

@@ -133,14 +133,14 @@ function convertTablesInText(text: string): string {
  *
  * `convert()` рендерит markdown hard break (два пробела или `\` в конце
  * строки) как `\` перед переводом строки. Голый `\` перед переносом —
- * issue для валидатора (markdown-validator.ts), а Telegram такой `\`
+ * issue для валидатора (`tests/helpers/markdown-validator.ts`), а Telegram такой `\`
  * «съедает» вместе со следующим символом. Обычный LF Telegram рендерит
  * тем же переносом, поэтому экранирование избыточно — снимаем.
  *
  * Код-сущности не трогаем: внутри pre и инлайн-кода `\\` — легитимно
  * экранированный слеш (например, перенос строки в bash-команде), снятие
  * экранирования исказило бы код. Сканируем линейно по тем же правилам,
- * что и валидатор (markdown-validator.ts), чтобы интерпретация текста
+ * что и валидатор (`tests/helpers/markdown-validator.ts`), чтобы интерпретация текста
  * совпадала один в один.
  */
 function unescapeLineBreaks(text: string): string {

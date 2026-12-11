@@ -1,6 +1,5 @@
 import {
   GetCourseUcDef,
-  GetModuleSnapshotUcDef,
   GetModuleUcDef,
   ListCoursesUcDef,
 } from '@u7-scl/domain/course/contract';
@@ -91,7 +90,6 @@ export const CourseCardScreenDef = ScreenDef.define({
     ListCoursesUcDef,
     GetCourseUcDef,
     GetModuleUcDef,
-    GetModuleSnapshotUcDef,
     ListUserWishesUcDef,
   ],
   data: v.object({
@@ -245,12 +243,14 @@ export const CourseCardScreenDef = ScreenDef.define({
           nextId: ALGORITHMS,
           stageRows: [
             {
+              number: 1,
               title: 'Синтаксис',
               label: '1. Синтаксис',
               childCount: 2,
               stage: 0,
             },
             {
+              number: 2,
               title: 'Алгоритмика',
               label: '2. Алгоритмика',
               childCount: 1,
@@ -274,12 +274,14 @@ export const CourseCardScreenDef = ScreenDef.define({
           prevId: FULLSTACK,
           stageRows: [
             {
+              number: 1,
               title: 'Сортировки',
               label: '1. Сортировки',
               childCount: 1,
               stage: 0,
             },
             {
+              number: 2,
               title: 'Структуры данных',
               label: '2. Структуры данных',
               childCount: 1,
@@ -302,12 +304,14 @@ export const CourseCardScreenDef = ScreenDef.define({
           title: 'Алгоритмика',
           stageRows: [
             {
+              number: 1,
               title: 'Сортировки',
               label: '1. Сортировки',
               childCount: 1,
               stage: 0,
             },
             {
+              number: 2,
               title: 'Структуры данных',
               label: '2. Структуры данных',
               childCount: 1,

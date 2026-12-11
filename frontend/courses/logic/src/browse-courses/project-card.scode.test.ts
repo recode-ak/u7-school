@@ -66,12 +66,14 @@ describe('карточка проекта', () => {
         nextId: projectId(3),
         lessons: [
           {
+            number: 1,
             title: 'У1',
             label: '1. У1',
             childCount: 1,
             lessonId: lessonId(1),
           },
           {
+            number: 2,
             title: 'У2',
             label: '2. У2',
             childCount: 0,

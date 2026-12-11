@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  GetUserAccountUcDef,
   GetUserByTelegramIdUcDef,
-  GetUserUcDef,
   UserAr,
   UserErrors,
   UserModuleDef,
@@ -16,7 +16,7 @@ import { U7App } from './u7-app';
 import { U7CallerResolver } from './u7-caller-resolver';
 
 // Резолвер `Caller` корня сборки (D-50): идентичность из транспорта →
-// человек на входе; пользователя читает UC `user.getUser` от системы (D-51),
+// человек на входе; пользователя читает UC `user.getUserAccount` от системы (D-51),
 // субъект — `UserAr` (D-69).
 
 /** Запись `users.json`: даты — числа (мс UTC). */
@@ -72,7 +72,7 @@ describe('U7CallerResolver: приложение целиком', () => {
   });
 });
 
-describe('U7CallerResolver: вызов getUser (подмена api)', () => {
+describe('U7CallerResolver: вызов getUserAccount (подмена api)', () => {
   type Call = Parameters<
     ConstructorParameters<typeof U7CallerResolver>[0]['dispatch']
   >;
@@ -88,7 +88,7 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
       new SchoolRoster([], []),
     );
 
-  test('getUser — от SystemCaller (D-51) с тем же следом', async () => {
+  test('getUserAccount — от SystemCaller (D-51) с тем же следом', async () => {
     const calls: Call[] = [];
     const trace = testTrace();
     const view = UserAr.restore({
@@ -104,10 +104,10 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
     await resolverOver(ok(view), calls).resolve(KNOWN.uuid, trace);
 
     const [call] = calls;
-    if (call === undefined) throw new Error('getUser не вызван');
+    if (call === undefined) throw new Error('getUserAccount не вызван');
     const [module, command, caller, passed] = call;
     expect(module).toBe(UserModuleDef);
-    expect(command).toEqual(GetUserUcDef.command({ uuid: KNOWN.uuid }));
+    expect(command).toEqual(GetUserAccountUcDef.command({ uuid: KNOWN.uuid }));
     expect(caller).toBeInstanceOf(SystemCaller);
     expect((caller as SystemCaller).from).toEqual({
       kind: 'app',
@@ -125,7 +125,7 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
     expect(caller).toBeInstanceOf(GuestCaller);
   });
 
-  test('прочий отказ getUser — исключение с кодом (ERR-01)', async () => {
+  test('прочий отказ getUserAccount — исключение с кодом (ERR-01)', async () => {
     const answer = err({ code: 'UNAUTHORIZED' });
 
     await expect(
