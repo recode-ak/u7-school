@@ -38,8 +38,8 @@
 ## Ф2. Участники без основания
 
 - [x] Бриф Ф2 → tech-lead'ы домена и UI, test-designer, data-keeper, security-auditor — `briefs/2-outsiders.md` (две комнаты: домен, затем UI)
-- [ ] `keep`, `keptAt`, `outsiderKept`, `keepOutsider` → test-designer, developer (домен) — US «вниз» 3, «вверх» 3
-- [ ] Реакция: участники без основания → открыть / закрыть при пустом списке → test-designer, developer — US «вниз» 3
+- [x] `keep`, `keptAt`, `outsiderKept`, `keepOutsider` → test-designer, developer (домен) — US «вниз» 3, «вверх» 3
+- [x] Реакция: участники без основания → открыть / закрыть при пустом списке → test-designer, developer — US «вниз» 3
 - [ ] UI: строка вида «без основания», «✅ Оставить» на экране → test-designer, developer (UI) — US «вверх» 3
 - [ ] Гейт фазы, ревью Ф2
 
