@@ -26,6 +26,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 export class LocalZone {
   /** Один форматтер на зону: создание `Intl.DateTimeFormat` дорогое. */
   private readonly parts: Intl.DateTimeFormat;
+  /** Короткая дата по-русски: «8 дек.». */
+  private readonly shortDate: Intl.DateTimeFormat;
 
   private constructor(
     /** Имя зоны IANA (`Asia/Oral`). */
@@ -40,6 +42,11 @@ export class LocalZone {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+    });
+    this.shortDate = new Intl.DateTimeFormat('ru-RU', {
+      timeZone: name,
+      day: 'numeric',
+      month: 'short',
     });
   }
 
@@ -86,6 +93,11 @@ export class LocalZone {
   formatDate(at: Timestamp): string {
     const p = this.local(at);
     return `${p.day}.${p.month}.${p.year}`;
+  }
+
+  /** «8 дек.» — день и месяц словом, без года и без подписи зоны. */
+  formatShortDate(at: Timestamp): string {
+    return this.shortDate.format(at);
   }
 
   /** `чч:мм (UTC+5)` — время с подписью зоны. */

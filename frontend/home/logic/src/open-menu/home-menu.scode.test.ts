@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
 import { USER_NAME_DEFAULT } from '@u7-scl/domain/user/contract';
 import { movedTo } from '@u7-scl/fe-app/testing';
 import { HomeMenuScreenDef } from '@u7-scl/ui';
@@ -13,9 +14,11 @@ import {
   subjectContext,
 } from '../home-world.test-kit';
 
-// Код экрана «Главное меню»: пять дверей и справка. «Школа», «Курсы» и
+// Код экрана «Главное меню»: шесть дверей и справка. «Школа», «Курсы» и
 // «Профиль» — всем; «Моя учёба» — по данным: у человека есть записи студента
-// (`listOwnStudents`, отказ чтения скрывает только её); «Менторинг» — по
+// (`listOwnStudents`, отказ чтения скрывает только её); «Мои задачи» — по
+// данным: решения человека ждут дела (`listMyTasks`, число — в данных, отказ
+// чтения скрывает только её); «Менторинг» — по
 // субъекту: ментор школы или админ (показ, не защита — защита в UC, D-UI-29).
 // «Помощь» — локальное действие: переключает `state.help`, всегда доступно.
 // Имя временное (`nameSource: 'default'`) — имя в данных пустое и стоит признак
@@ -135,6 +138,47 @@ describe('главное меню — отказ чтения записей', (
   });
 });
 
+describe('главное меню — «Мои задачи»', () => {
+  test('дела ждут решения — число в данных, «Мои задачи» после «Моей учёбы»', async () => {
+    const kit = new HomeWorld().withStudy().withTasks(3).kit();
+
+    const screen = await open(kit, {});
+
+    expect(dataOf(screen)).toMatchObject({ tasksCount: 3 });
+    expect(doorsOf(screen)).toEqual([
+      'school',
+      'courses',
+      'study',
+      'tasks',
+      'profile',
+    ]);
+    expect(
+      kit.ucs.calls
+        .filter((call) => call.uc === 'listMyTasks')
+        .map((call) => call.input),
+    ).toEqual([{}]);
+  });
+
+  test('дел нет — числа нет, «Мои задачи» скрыта', async () => {
+    const screen = await open(new HomeWorld().withTasks(0).kit(), {});
+
+    expect(dataOf(screen)).not.toHaveProperty('tasksCount');
+    expect(doorsOf(screen)).not.toContain('tasks');
+  });
+
+  test('отказ listMyTasks скрывает только «Мои задачи»: экран готов, дефекта нет', async () => {
+    const kit = new HomeWorld().withTasks(3).kit();
+    kit.ucs.answer(ListMyTasksUcDef, refuse(CoreErrors.SERVER_INTERNAL.make()));
+
+    const screen = await open(kit, {});
+
+    expect(screen.view().status).toBe('ready');
+    expect(dataOf(screen)).not.toHaveProperty('tasksCount');
+    expect(doorsOf(screen)).toEqual(['school', 'courses', 'profile']);
+    expect(kit.faults).toEqual([]);
+  });
+});
+
 describe('главное меню — шаги', () => {
   test('«Помощь» переключает показ справки туда и обратно; сначала справка закрыта', async () => {
     const screen = await open(new HomeWorld().kit(), {});
@@ -155,10 +199,11 @@ describe('главное меню — двери без параметров', (
     ['school', movedTo('schoolHub', {})],
     ['courses', movedTo('courseCard', {})],
     ['study', movedTo('studyHub', {})],
+    ['tasks', movedTo('myTasks', {})],
     ['mentoring', movedTo('mentorStreams', {})],
     ['profile', movedTo('profile', {})],
   ] as const)('дверь «%s» → экран', async (action, expected) => {
-    const screen = await open(new HomeWorld().withStudy().kit(), {
+    const screen = await open(new HomeWorld().withStudy().withTasks(1).kit(), {
       mentor: true,
     });
 

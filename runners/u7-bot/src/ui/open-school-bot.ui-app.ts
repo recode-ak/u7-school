@@ -21,6 +21,7 @@ import {
   MentorInvitedNotificationDef,
   MyStreamsStoryDef,
   MyStudyStoryDef,
+  MyTasksScreenDef,
   NewStreamStoryDef,
   OpenMenuStoryDef,
   OpenSchoolUiSetDef,
@@ -53,6 +54,7 @@ import {
   StudyStalledNotificationDef,
   SubjectInvitedNotificationDef,
   TopicRemovalSoonNotificationDef,
+  ViewMyTasksStoryDef,
   ViewProfileStoryDef,
   ViewProgramStoryDef,
   ViewStreamStoryDef,
@@ -68,7 +70,7 @@ import {
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
 
-/** Приложение UI платформы в Telegram-боте: беседа мессенджера, входы — главное меню, каталог курсов, учёба, новый поток. */
+/** Приложение UI платформы в Telegram-боте: беседа мессенджера, входы — главное меню, каталог курсов, учёба, мои задачи, новый поток. */
 export const OpenSchoolBotUiAppDef = UiAppDef.define({
   name: 'openSchoolBot',
   label: 'Бот платформы',
@@ -98,6 +100,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     ChooseNextStoryDef,
     MyStudyStoryDef,
     ViewStudentProgressStoryDef,
+    ViewMyTasksStoryDef,
     MyStreamsStoryDef,
     SetStudentOutcomeStoryDef,
     ViewStudentHistoryStoryDef,
@@ -162,6 +165,12 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
       description:
         'Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.',
       address: StudyHubScreenDef.at({}),
+    },
+    tasks: {
+      label: 'Мои задачи',
+      description:
+        'Мои задачи — дела, которые ждут моего решения: кнопка меню и команда `/tasks`.',
+      address: MyTasksScreenDef.at({}),
     },
   },
 });

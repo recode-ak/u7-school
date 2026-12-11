@@ -16,7 +16,7 @@ export const ListMyTasksUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: TaskArDef,
   callers: ['user'],
-  // `visible: true` ставит фаза экрана-потребителя (UI-11): экран «Мои задачи».
+  visible: true,
   policy: allowAll,
   input: v.object({
     page: v.optional(v.pipe(F.int('Номер страницы с нуля'), v.minValue(0))),

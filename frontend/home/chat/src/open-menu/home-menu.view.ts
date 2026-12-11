@@ -23,7 +23,8 @@ const HELP_LINES = [
  * «Главное меню» в беседе: приветствие (с именем или без), строка «что
  * здесь», при временном имени — просьба вписать его и — при открытой
  * справке — блок «Как со мной работать:» о беседе.
- * Двери — кнопками под сообщением: подписей и подсказок в блоке нет.
+ * Двери — кнопками под сообщением: подписей и подсказок в блоке нет. Число
+ * дел — в подписи кнопки: «📋 Мои задачи (N)».
  */
 export const HomeMenuView = ScreenPresenter.of(HomeMenuScreenDef, {
   render: ({ data, state }, kit) => {
@@ -37,6 +38,13 @@ export const HomeMenuView = ScreenPresenter.of(HomeMenuScreenDef, {
       text.paragraph().text(HELP_TITLE);
       for (const line of HELP_LINES) text.line().text(line);
     }
-    return kit.message(text.build());
+    const options = kit.options.map((option) =>
+      option.kind === 'action' &&
+      option.name === 'tasks' &&
+      data.tasksCount !== undefined
+        ? { ...option, label: `${option.label} (${data.tasksCount})` }
+        : option,
+    );
+    return kit.message(text.build(), options);
   },
 });

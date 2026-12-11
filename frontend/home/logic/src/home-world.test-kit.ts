@@ -1,10 +1,12 @@
 import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { HomeTestSet } from './home-test-set.test-kit';
 
-// Мир тестов кода главного меню: единственное чтение — `listOwnStudents`
-// (есть ли у человека записи студента). Кто смотрит, определяет субъект
+// Мир тестов кода главного меню: чтения — `listOwnStudents` (есть ли у
+// человека записи студента) и `listMyTasks` (сколько дел ждут его решения;
+// задачи меню не читает — только число). Кто смотрит, определяет субъект
 // контекста: доступность «Менторинга» читается с него, а не из мира.
 // Содержимое записей меню не читает — нужно только их число, поэтому запись
 // мира — минимум, которого хватает ответу. Имена вымышленные.
@@ -42,9 +44,10 @@ export const subjectContext = (
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 
-/** Мир меню: есть ли у человека записи студента. */
+/** Мир меню: есть ли у человека записи студента и сколько дел ждут его решения. */
 export class HomeWorld {
   private records = 0;
+  private tasks = 0;
 
   /** У человека `count` записей студента (по умолчанию одна). */
   withStudy(count = 1): this {
@@ -52,12 +55,19 @@ export class HomeWorld {
     return this;
   }
 
-  /** Набор меню с кодом и мир, отвечающий на чтение записей. */
+  /** Решения человека ждут `count` дел. */
+  withTasks(count: number): this {
+    this.tasks = count;
+    return this;
+  }
+
+  /** Набор меню с кодом и мир, отвечающий на чтения записей и дел. */
   kit(): RuntimeKit {
     const kit = new RuntimeKit(HomeTestSet.codes());
     kit.ucs.answer(ListOwnStudentsUcDef, () =>
       ok(Array.from({ length: this.records }, () => ({ student: {} }))),
     );
+    kit.ucs.answer(ListMyTasksUcDef, () => ok({ total: this.tasks, page: 0 }));
     return kit;
   }
 }

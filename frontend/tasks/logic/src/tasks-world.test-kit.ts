@@ -1,0 +1,199 @@
+import {
+  ApproveJoinRequestUcDef,
+  DeclineJoinRequestUcDef,
+  GetGroupJoinRequestUcDef,
+  GroupParticipantErrors,
+  STREAM_TASK_KINDS,
+} from '@u7-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
+import {
+  GetUsersByIdsUcDef,
+  type UserView,
+} from '@u7-scl/domain/user/contract';
+import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
+import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import { TasksTestSet } from './tasks-test-set.test-kit';
+
+// Мир тестов кода «Моих задач»: что отвечают чтения задач, заявок и
+// профилей и две команды решения. Задачи мир отдаёт в том порядке, в каком
+// их отдаёт домен (давние первыми), страницу сужает так же, как домен
+// (`MyTasksDqs`: за краем — последняя, пусто — 0); правила порядка и сужения
+// держат тесты домена. Заявки — по минимуму домена: решённую второй раз не
+// решить (`REQUEST_NOT_PENDING`), чужого участника нет (`NOT_FOUND`);
+// решение закрывает задачу заявки — так делает реакция потоков. Профили —
+// `withPerson`; кого нет — тот без профиля. Часы кода экрана — `NOW`. Имена
+// вымышленные.
+
+/** Сейчас в тестах: 11.12.2026 07:00 UTC — 12:00 по Уральску. */
+export const NOW = Date.UTC(2026, 11, 11, 7, 0);
+
+/** Подача заявок мира: 08.12.2026 09:35 UTC — 14:35 по Уральску, за 3 дня до `NOW`. */
+export const REQUESTED_AT = Date.UTC(2026, 11, 8, 9, 35);
+
+/** Открытие задач мира: 09.12.2026 05:00 UTC — за 2 дня до `NOW`. */
+export const OPENED_AT = Date.UTC(2026, 11, 9, 5, 0);
+
+/** Заявки мира: участник группы, подавший и задача. */
+export const ALIYA = {
+  participantId: '00000000-0000-4000-8000-0000000f0001',
+  userId: '00000000-0000-4000-8000-0000000a0101',
+  taskId: '00000000-0000-4000-8000-0000000c0001',
+  name: 'Алия Студентова',
+  nick: 'aliya_s',
+} as const;
+export const BAUYRZHAN = {
+  participantId: '00000000-0000-4000-8000-0000000f0002',
+  userId: '00000000-0000-4000-8000-0000000a0102',
+  taskId: '00000000-0000-4000-8000-0000000c0002',
+  name: 'Бауыржан Ахметов',
+  nick: 'baur_a',
+} as const;
+export const CHINGIZ = {
+  participantId: '00000000-0000-4000-8000-0000000f0003',
+  userId: '00000000-0000-4000-8000-0000000a0103',
+  taskId: '00000000-0000-4000-8000-0000000c0003',
+  name: 'Чингиз Омаров',
+  nick: 'chingiz_o',
+} as const;
+
+/** Подавший заявку мира. */
+export type Applicant = typeof ALIYA | typeof BAUYRZHAN | typeof CHINGIZ;
+
+/** Статус заявки в ответе `getGroupJoinRequest`. */
+export type RequestStatus = 'pending' | 'approved' | 'declined';
+
+/** Задача мира — так её отдаёт `listMyTasks`. */
+export type TaskSeed = {
+  readonly taskId: string;
+  readonly kind: string;
+  readonly key: string;
+  readonly refs: Record<string, string>;
+  readonly openedAt: number;
+};
+
+/** Заявка мира: человек, статус и момент подачи. */
+type RequestSeed = {
+  userId: string;
+  status: RequestStatus;
+  requestedAt: number;
+};
+
+const T0 = Date.UTC(2026, 7, 26, 10);
+
+/** Запись профиля человека мира: так её отдаёт `getUsersByIds`. */
+export const profileOf = (who: Applicant): UserView => ({
+  uuid: who.userId,
+  name: who.name,
+  nick: who.nick,
+  telegramId: 4_000_000_100,
+  roles: ['GUEST'],
+  createdAt: T0,
+  updatedAt: T0,
+  version: 1,
+});
+
+/** Задача заявки в группу на подавшего `who`. */
+export const joinTask = (who: Applicant): TaskSeed => ({
+  taskId: who.taskId,
+  kind: STREAM_TASK_KINDS.groupJoinRequest,
+  key: who.participantId,
+  refs: { participantId: who.participantId, userId: who.userId },
+  openedAt: OPENED_AT,
+});
+
+/** Отказ UC на проводе. */
+export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
+
+type Call = { readonly input: unknown };
+
+export class TasksWorld {
+  /** Открытые задачи зрителя в порядке домена. */
+  private tasks: TaskSeed[] = [];
+  /** Заявки по участнику группы. */
+  private readonly requests = new Map<string, RequestSeed>();
+  /** Люди с профилем; прочие — без профиля. */
+  private readonly people = new Set<Applicant>();
+
+  /** Ждущая заявка `who` с задачей у зрителя: задачи — в порядке вызовов. */
+  withRequest(who: Applicant, requestedAt = REQUESTED_AT): this {
+    this.tasks.push(joinTask(who));
+    this.requests.set(who.participantId, {
+      userId: who.userId,
+      status: 'pending',
+      requestedAt,
+    });
+    return this;
+  }
+
+  /** Задача как есть — вид или `refs`, каких UI может не знать. */
+  withTask(task: TaskSeed): this {
+    this.tasks.push(task);
+    return this;
+  }
+
+  /** Профиль подавшего; без него `getUsersByIds` его не находит. */
+  withPerson(who: Applicant): this {
+    this.people.add(who);
+    return this;
+  }
+
+  /** Заявку решили: статус сменился, задача закрыта реакцией потоков. */
+  settle(who: Applicant, status: 'approved' | 'declined'): this {
+    const request = this.requests.get(who.participantId);
+    if (request !== undefined) request.status = status;
+    this.tasks = this.tasks.filter((task) => task.key !== who.participantId);
+    return this;
+  }
+
+  /** Набор «Моих задач» с кодом на часах `NOW` и мир, отвечающий на UC. */
+  kit(now: () => number = () => NOW): RuntimeKit {
+    const kit = new RuntimeKit(TasksTestSet.codes(now));
+    kit.ucs.answer(ListMyTasksUcDef, (call) => this.page(call));
+    kit.ucs.answer(GetUsersByIdsUcDef, (call) => {
+      const ids = (call.input as { userIds: readonly string[] }).userIds;
+      return ok(
+        [...this.people]
+          .filter((who) => ids.includes(who.userId))
+          .map(profileOf),
+      );
+    });
+    kit.ucs.answer(GetGroupJoinRequestUcDef, (call) => {
+      const found = this.request(call);
+      if (!found.ok) return found;
+      const { userId, status, requestedAt } = found.value;
+      return ok({ userId, status, requestedAt });
+    });
+    const decide = (status: 'approved' | 'declined') => (call: Call) => {
+      const found = this.request(call);
+      if (!found.ok) return found;
+      if (found.value.status !== 'pending') {
+        return refuse(GroupParticipantErrors.REQUEST_NOT_PENDING.make());
+      }
+      found.value.status = status;
+      const id = (call.input as { participantId: string }).participantId;
+      this.tasks = this.tasks.filter((task) => task.key !== id);
+      return ok({});
+    };
+    kit.ucs.answer(ApproveJoinRequestUcDef, decide('approved'));
+    kit.ucs.answer(DeclineJoinRequestUcDef, decide('declined'));
+    return kit;
+  }
+
+  /** Страница как у домена: за краем — последняя, пусто — 0 без задачи. */
+  private page(call: Call) {
+    const asked = (call.input as { page?: number }).page ?? 0;
+    const total = this.tasks.length;
+    if (total === 0) return ok({ total, page: 0 });
+    const page = Math.min(asked, total - 1);
+    return ok({ total, page, task: this.tasks[page] });
+  }
+
+  /** Заявка по участнику из входа; нет — отказ `NOT_FOUND`. */
+  private request(call: Call) {
+    const id = (call.input as { participantId: string }).participantId;
+    const request = this.requests.get(id);
+    return request === undefined
+      ? refuse(GroupParticipantErrors.NOT_FOUND.make({ participantId: id }))
+      : ok(request);
+  }
+}

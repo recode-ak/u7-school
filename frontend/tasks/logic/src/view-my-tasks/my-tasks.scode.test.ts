@@ -1,0 +1,380 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  ApproveJoinRequestUcDef,
+  GroupParticipantErrors,
+} from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
+import { movedTo } from '@u7-scl/fe-app/testing';
+import { MyTasksScreenDef } from '@u7-scl/ui';
+import { CoreErrors } from 'dmg-core';
+import type { DataOf } from 'dmg-ui';
+import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import {
+  ALIYA,
+  BAUYRZHAN,
+  CHINGIZ,
+  joinTask,
+  profileOf,
+  REQUESTED_AT,
+  refuse,
+  TasksWorld,
+} from '../tasks-world.test-kit';
+
+// «Мои задачи»: задачи и фактическую страницу отдаёт `listMyTasks` (порядок
+// и сужение страницы — правило домена, его тесты); карточку заявки в группу
+// код дочитывает у потоков (`getGroupJoinRequest` — момент подачи) и у
+// профилей (`getUsersByIds` — одно чтение на экран). «Ждёт N дн.» —
+// календарные дни по зоне места от подачи, а не прочитана — от открытия
+// задачи. Решения — UC потоков: право и статус проверяет домен потоков,
+// экран ловит его отказы «уже решено» и перечитывается с признаком. Строка
+// итога прошлого нажатия — по `decided` из адреса, сверенная чтением заявки.
+// Тексты — снимки примеров.
+
+type Params = {
+  page?: number;
+  decided?: string;
+  alreadyDecided?: boolean;
+};
+
+const open = (kit: RuntimeKit, params: Params = {}, timeZone = 'Asia/Oral') =>
+  kit.runtime.open(
+    MyTasksScreenDef.at(params),
+    RuntimeKit.options({ timeZone }),
+  );
+
+type Opened = Awaited<ReturnType<typeof open>>;
+
+const trace = requestTrace('r-act');
+
+const act = (screen: Opened, action: string, confirmed?: boolean) =>
+  screen.act({
+    action,
+    revision: 1,
+    trace,
+    ...(confirmed === undefined ? {} : { confirmed }),
+  });
+
+const actionNames = (screen: Opened) =>
+  screen.view().actions.map((action) => action.name);
+
+const cardOf = (screen: Opened) =>
+  (screen.view().data as DataOf<typeof MyTasksScreenDef>).card;
+
+const callsOf = (kit: RuntimeKit, uc: string) =>
+  kit.ucs.calls.filter((call) => call.uc === uc);
+
+/** Три ждущие заявки: Алия, Бауыржан, Чингиз; профили есть у всех. */
+const threeRequests = () =>
+  new TasksWorld()
+    .withRequest(ALIYA)
+    .withRequest(BAUYRZHAN)
+    .withRequest(CHINGIZ)
+    .withPerson(ALIYA)
+    .withPerson(BAUYRZHAN)
+    .withPerson(CHINGIZ);
+
+describe('«Мои задачи» — открытие', () => {
+  test('карточка заявки: число дел, страница, подавший, момент подачи и дни ожидания; одно чтение профилей', async () => {
+    const kit = threeRequests().kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      total: 3,
+      page: 0,
+      card: {
+        kind: 'groupJoinRequest',
+        participantId: ALIYA.participantId,
+        userId: ALIYA.userId,
+        person: ProfilePerson.of(profileOf(ALIYA)),
+        requestedAt: REQUESTED_AT,
+        waitingDays: 3,
+      },
+    });
+    expect(callsOf(kit, 'listMyTasks').map((call) => call.input)).toEqual([
+      { page: 0 },
+    ]);
+    expect(
+      callsOf(kit, 'getGroupJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: ALIYA.participantId }]);
+    expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+      { userIds: [ALIYA.userId] },
+    ]);
+  });
+
+  test('дел нет — число 0, страница 0, карточки нет', async () => {
+    const screen = await open(new TasksWorld().kit());
+
+    expect(screen.view().data).toStrictEqual({ total: 0, page: 0 });
+  });
+
+  test('номер за краем — страница из ответа домена', async () => {
+    const screen = await open(threeRequests().kit(), { page: 7 });
+
+    expect(screen.view().data).toMatchObject({ total: 3, page: 2 });
+  });
+});
+
+describe('«Мои задачи» — карточка заявки без части сведений', () => {
+  test('профиля подавшего нет — карточка без человека', async () => {
+    const screen = await open(new TasksWorld().withRequest(ALIYA).kit());
+
+    expect(screen.view().data).toMatchObject({
+      card: { kind: 'groupJoinRequest', userId: ALIYA.userId },
+    });
+    expect(cardOf(screen)).not.toHaveProperty('person');
+  });
+
+  test('чтение профилей отказало — карточка без человека, экран открыт', async () => {
+    const kit = new TasksWorld().withRequest(ALIYA).withPerson(ALIYA).kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(CoreErrors.SERVER_INTERNAL.make()),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect(cardOf(screen)).not.toHaveProperty('person');
+  });
+
+  test('заявка не прочитана — без момента подачи, дни — от открытия задачи', async () => {
+    const kit = new TasksWorld()
+      .withTask(joinTask(ALIYA))
+      .withPerson(ALIYA)
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      total: 1,
+      page: 0,
+      card: {
+        kind: 'groupJoinRequest',
+        participantId: ALIYA.participantId,
+        userId: ALIYA.userId,
+        person: ProfilePerson.of(profileOf(ALIYA)),
+        waitingDays: 2,
+      },
+    });
+  });
+});
+
+describe('«Мои задачи» — дни ожидания по зоне места', () => {
+  // Подача — 23:30 по Уральску (18:30 UTC), сейчас — 00:30 следующего дня по
+  // Уральску (19:30 UTC того же дня): в Уральске сутки сменились, в UTC — нет.
+  const requestedAt = Date.UTC(2026, 11, 8, 18, 30);
+  const now = Date.UTC(2026, 11, 8, 19, 30);
+
+  test.each([
+    ['Asia/Oral', 1],
+    ['UTC', 0],
+  ] as const)('зона %s — %i дн.', async (timeZone, days) => {
+    const kit = new TasksWorld().withRequest(ALIYA, requestedAt).kit(() => now);
+
+    const screen = await open(kit, {}, timeZone);
+
+    expect(cardOf(screen)).toMatchObject({ waitingDays: days });
+  });
+});
+
+describe('«Мои задачи» — дело, которое UI не умеет показать', () => {
+  test.each([
+    [
+      'незнакомый вид',
+      { ...joinTask(ALIYA), kind: 'wish.somethingNew', refs: {} },
+    ],
+    [
+      'refs заявки не по схеме',
+      { ...joinTask(ALIYA), refs: { participantId: ALIYA.participantId } },
+    ],
+  ])('%s — карточка other с днями от открытия задачи', async (_, task) => {
+    const screen = await open(new TasksWorld().withTask(task).kit());
+
+    expect(screen.view().data).toStrictEqual({
+      total: 1,
+      page: 0,
+      card: { kind: 'other', waitingDays: 2 },
+    });
+  });
+});
+
+describe('«Мои задачи» — строка итога прошлого нажатия', () => {
+  test.each([
+    ['принята этим нажатием', 'approved', undefined, false],
+    ['отклонена этим нажатием', 'declined', undefined, false],
+    ['уже решена другим', 'approved', true, true],
+  ] as const)(
+    'заявка %s — исход, подавший и признак «уже»; профили — одним чтением',
+    async (_, outcome, alreadyDecided, already) => {
+      const kit = threeRequests().settle(ALIYA, outcome).kit();
+
+      const screen = await open(kit, {
+        decided: ALIYA.participantId,
+        ...(alreadyDecided === undefined ? {} : { alreadyDecided }),
+      });
+
+      expect(screen.view().data).toMatchObject({
+        total: 2,
+        card: { participantId: BAUYRZHAN.participantId },
+        decided: {
+          outcome,
+          person: ProfilePerson.of(profileOf(ALIYA)),
+          already,
+        },
+      });
+      expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+        { userIds: [BAUYRZHAN.userId, ALIYA.userId] },
+      ]);
+    },
+  );
+
+  test('решённая без профиля подавшего — строка итога без человека', async () => {
+    const kit = new TasksWorld()
+      .withRequest(ALIYA)
+      .settle(ALIYA, 'declined')
+      .kit();
+
+    const screen = await open(kit, { decided: ALIYA.participantId });
+
+    expect(screen.view().data).toStrictEqual({
+      total: 0,
+      page: 0,
+      decided: { outcome: 'declined', already: false },
+    });
+  });
+
+  test.each([
+    ['заявка ещё ждёт', threeRequests(), ALIYA.participantId],
+    ['заявка не прочитана', threeRequests(), CHINGIZ.taskId],
+  ])('%s — строки итога нет', async (_, world, decided) => {
+    const screen = await open(world.kit(), { decided });
+
+    expect(screen.view().data).not.toHaveProperty('decided');
+  });
+});
+
+describe('«Мои задачи» — решение на карточке', () => {
+  test('«Принять» без подтверждения: approveJoinRequest с участником из задачи; переход — та же страница со строкой итога', async () => {
+    const kit = threeRequests().kit();
+    const screen = await open(kit, { page: 1 });
+
+    const outcome = await act(screen, 'approve');
+
+    expect(
+      callsOf(kit, 'approveJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: BAUYRZHAN.participantId }]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 1, decided: BAUYRZHAN.participantId }),
+    );
+  });
+
+  test('«Отклонить» — сначала подтверждение, UC не вызван', async () => {
+    const kit = threeRequests().kit();
+    const screen = await open(kit);
+
+    const asked = await act(screen, 'decline');
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
+  });
+
+  test('«Отклонить» с подтверждением: declineJoinRequest с участником из задачи; переход — та же страница со строкой итога', async () => {
+    const kit = threeRequests().kit();
+    const screen = await open(kit);
+
+    const outcome = await act(screen, 'decline', true);
+
+    expect(
+      callsOf(kit, 'declineJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: ALIYA.participantId }]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 0, decided: ALIYA.participantId }),
+    );
+  });
+
+  test.each([
+    ['REQUEST_NOT_PENDING', GroupParticipantErrors.REQUEST_NOT_PENDING.make()],
+    [
+      'NOT_FOUND',
+      GroupParticipantErrors.NOT_FOUND.make({
+        participantId: ALIYA.participantId,
+      }),
+    ],
+  ])(
+    'отказ %s перехвачен: переход — та же страница с признаком «уже решено»',
+    async (_, error) => {
+      const kit = threeRequests().kit();
+      kit.ucs.answer(ApproveJoinRequestUcDef, refuse(error));
+      const screen = await open(kit);
+
+      const outcome = await act(screen, 'approve');
+
+      expect(outcome).toEqual(
+        movedTo('myTasks', {
+          page: 0,
+          decided: ALIYA.participantId,
+          alreadyDecided: true,
+        }),
+      );
+    },
+  );
+});
+
+describe('«Мои задачи» — какие действия видны', () => {
+  test.each([
+    ['дел нет', new TasksWorld(), 0, ['mainMenu']],
+    [
+      'незнакомое дело — без решения и профиля',
+      new TasksWorld().withTask({ ...joinTask(ALIYA), kind: 'wish.other' }),
+      0,
+      ['mainMenu'],
+    ],
+    [
+      'первая из трёх — без «Пред.»',
+      threeRequests(),
+      0,
+      ['approve', 'decline', 'profile', 'next', 'mainMenu'],
+    ],
+    [
+      'средняя из трёх — листание в обе стороны',
+      threeRequests(),
+      1,
+      ['approve', 'decline', 'profile', 'prev', 'next', 'mainMenu'],
+    ],
+    [
+      'последняя из трёх — без «След.»',
+      threeRequests(),
+      2,
+      ['approve', 'decline', 'profile', 'prev', 'mainMenu'],
+    ],
+    [
+      'профиля нет — без «Профиля»',
+      new TasksWorld().withRequest(ALIYA),
+      0,
+      ['approve', 'decline', 'mainMenu'],
+    ],
+  ] as const)('%s', async (_, world, page, names) => {
+    const screen = await open(world.kit(), { page });
+
+    expect(actionNames(screen)).toEqual([...names]);
+  });
+});
+
+describe('«Мои задачи» — двери', () => {
+  test.each([
+    ['profile', movedTo('profile', { userId: BAUYRZHAN.userId })],
+    ['prev', movedTo('myTasks', { page: 0 })],
+    ['next', movedTo('myTasks', { page: 2 })],
+    ['mainMenu', { kind: 'exited', exit: 'mainMenu' }],
+  ] as const)('«%s» → цель', async (action, expected) => {
+    // Строка итога прошлого нажатия в адресе: листание её не переносит.
+    const screen = await open(threeRequests().kit(), {
+      page: 1,
+      decided: ALIYA.participantId,
+    });
+
+    expect(await act(screen, action)).toEqual(expected);
+  });
+});
