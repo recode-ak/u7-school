@@ -8,6 +8,7 @@ import {
   MISSING_ID,
   makeEnv,
   REQ,
+  T0,
   userState,
 } from './user-uc.fixture';
 
@@ -19,12 +20,19 @@ beforeEach(() => {
 });
 
 describe('GetUserUc', () => {
-  it('пользователь найден — его UserView', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
+  it('пользователь найден — публичный вид: telegramId, ролей и зоны нет', async () => {
+    env.seed(
+      userState({ roles: ['MENTOR'], nick: 'ivan', timeZone: 'Asia/Oral' }),
+    );
 
     const res = await uc().handle({ uuid: MEMBER_ID }, asMember, REQ);
 
-    expect(expectOk(res)).toEqual(userState({ roles: ['MENTOR'] }));
+    expect(expectOk(res)).toEqual({
+      uuid: MEMBER_ID,
+      name: 'Иван',
+      nick: 'ivan',
+      createdAt: T0,
+    });
   });
 
   it('пользователя нет — USER_NOT_FOUND с uuid в payload', async () => {

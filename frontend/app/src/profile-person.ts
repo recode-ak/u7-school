@@ -1,4 +1,4 @@
-import type { UserView } from '@u7-scl/domain/user/contract';
+import type { UserPublicView } from '@u7-scl/domain/user/contract';
 import type { PersonVo } from '@u7-scl/ui';
 
 /**
@@ -11,7 +11,7 @@ export class ProfilePerson {
   private constructor() {}
 
   /** Поля показа записи человека; необязательные — только если они есть. */
-  static of(user: UserView): PersonVo {
+  static of(user: UserPublicView): PersonVo {
     return {
       uuid: user.uuid,
       name: user.name,

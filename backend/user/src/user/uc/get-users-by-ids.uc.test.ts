@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import type { UserState } from '@u7-scl/domain/user';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUsersByIdsUc } from './get-users-by-ids.uc';
@@ -15,12 +16,18 @@ import {
 } from './user-uc.fixture';
 
 // Перенос `api/user/get-users-by-ids-uc.test.ts` (5 → 4: «возвращает всех»
-// слилось с порядком). Порог 100 — граница схемы входа Def.
+// слилось с порядком). Порог 100 — граница схемы входа Def. Ответ — публичный
+// вид: записи фикстур без ника, источника имени и канала.
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetUsersByIdsUc(env.deps, UserModuleDef);
 const ivan = userState({ name: 'Иван' });
 const maria = userState({ uuid: OTHER_ID, name: 'Мария', telegramId: 222 });
+const shown = ({ uuid, name, createdAt }: UserState) => ({
+  uuid,
+  name,
+  createdAt,
+});
 
 beforeEach(() => {
   env = makeEnv();
@@ -42,7 +49,7 @@ describe('GetUsersByIdsUc', () => {
       REQ,
     );
 
-    expect(expectOk(res)).toEqual([maria, ivan, adminState]);
+    expect(expectOk(res)).toEqual([maria, ivan, adminState].map(shown));
     expect(env.asked.byIds).toEqual([[OTHER_ID, MEMBER_ID, ADMIN_ID]]);
   });
 
@@ -53,7 +60,7 @@ describe('GetUsersByIdsUc', () => {
       REQ,
     );
 
-    expect(expectOk(res)).toEqual([ivan]);
+    expect(expectOk(res)).toEqual([shown(ivan)]);
     const warns = env.logs.filter((r) => r.level === 'warn');
     expect(warns).toHaveLength(1);
     expect(warns[0]?.source).toBe('user');

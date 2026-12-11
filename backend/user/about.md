@@ -2,7 +2,7 @@
 
 Модуль «User» (Пользователи) отвечает за учётные записи, роли и идентификацию
 пользователей платформы U7. Модуль живёт на DMG: `UserModuleDef`
-(`@u7-scl/domain/user/contract`) — 14 UC, агрегат `UserAr`, репозиторий сборки
+(`@u7-scl/domain/user/contract`) — 16 UC, агрегат `UserAr`, репозиторий сборки
 `<dbDir>/users/users.json`.
 
 ## Ответственность
@@ -31,10 +31,15 @@ bun run scripts/call-uc.ts getUser '{"uuid":"<uuid>"}'
 
 ### Чтения (гость и пользователь)
 
-- **`getUser`** — профиль по `uuid`; нет пользователя — `USER_NOT_FOUND`.
+- **`getUser`** — публичный профиль по `uuid` (без `telegramId`, ролей и зоны);
+  нет пользователя — `USER_NOT_FOUND`.
 - **`getUserByTelegramId`** — профиль по Telegram ID (вход бота для
   незарегистрированного гостя).
-- **`getUsersByIds`** — пакет профилей по списку `uuid` (до 100).
+- **`getUsersByIds`** — пакет публичных профилей по списку `uuid` (до 100).
+- **`getMyAccount`** — своя запись целиком (зона, роли); только пользователь,
+  uuid — из субъекта.
+- **`getUserAccount`** — вся запись по `uuid`; только система (резолвер
+  `Caller`).
 - **`listUsers`** — список с фильтрами (`role`, `name`, `telegramId`) и
   сортировкой `field:dir`.
 - **`getTelegramAddresses`** — адреса Telegram по списку пользователей; только
