@@ -2,7 +2,10 @@ import {
   ListMyTasksUcDef,
   type MyTasksPage,
 } from '@u7-scl/domain/task/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  GetUsersByIdsUcDef,
+  type UserView,
+} from '@u7-scl/domain/user/contract';
 import { CardGuard, ProfilePerson, Visible } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { MyTasksScreenDef, type PersonVo, ProfileScreenDef } from '@u7-scl/ui';
@@ -71,6 +74,25 @@ const decide = (kind: DecidedKind) => ({
 });
 
 /**
+ * Отказ по заявке карточки с необязательным словом организатора: `note` шага
+ * поля; «След.» без слова — вход UC без `note`.
+ */
+const declineJoin = () => ({
+  command: ({
+    data,
+    input,
+  }: {
+    readonly data: Data;
+    readonly input: { readonly note?: string };
+  }) => ({
+    participantId: personCard(data).participantId,
+    ...(input.note === undefined ? {} : { note: input.note }),
+  }),
+  done: decide('groupJoinRequest').done,
+  caught: decide('groupJoinRequest').caught,
+});
+
+/**
  * Код «Моих задач»: задачи и фактическая страница — `listMyTasks`; карточку
  * дочитывает класс вида дела у владельца (`JoinRequestCard` — заявка в
  * группу, `OutsiderCard` — участник без основания; отказ — без момента), людей
@@ -89,7 +111,7 @@ const decide = (kind: DecidedKind) => ({
 export class MyTasksScreenCode extends ScreenCode<Screen> {
   override readonly actions: ActionSteps<Screen> = {
     approve: decide('groupJoinRequest'),
-    decline: decide('groupJoinRequest'),
+    decline: declineJoin(),
     exclude: decide('groupOutsider'),
     keep: decide('groupOutsider'),
     profile: {
@@ -153,6 +175,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
                 : draft.complete(
                     MyTasksScreenCode.personOf(people, draft.userId),
                     waitingDays(draft.since ?? task.openedAt),
+                    MyTasksScreenCode.directClosed(people, draft.userId),
                   ),
           }),
       ...(settled?.line === undefined
@@ -225,21 +248,31 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
   private static async people(
     ids: readonly (string | undefined)[],
     read: MyTasksRead,
-  ): Promise<readonly PersonVo[]> {
+  ): Promise<readonly UserView[]> {
     const userIds = [
       ...new Set(ids.filter((id): id is string => id !== undefined)),
     ];
     if (userIds.length === 0) return [];
     const users = await read(GetUsersByIdsUcDef, { userIds });
-    return users.ok ? users.value.map((user) => ProfilePerson.of(user)) : [];
+    return users.ok ? users.value : [];
   }
 
   /** Поле `person` человека; профиля нет — пусто. */
   private static personOf(
-    people: readonly PersonVo[],
+    people: readonly UserView[],
     userId: string,
   ): { person?: PersonVo } {
-    const person = people.find((one) => one.uuid === userId);
-    return person === undefined ? {} : { person };
+    const user = people.find((one) => one.uuid === userId);
+    return user === undefined ? {} : { person: ProfilePerson.of(user) };
+  }
+
+  /** Личный чат человека с ботом закрыт; профиля нет — нет. */
+  private static directClosed(
+    people: readonly UserView[],
+    userId: string,
+  ): boolean {
+    return (
+      people.find((one) => one.uuid === userId)?.directChannel === 'blocked'
+    );
   }
 }

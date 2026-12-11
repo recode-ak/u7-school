@@ -39,9 +39,29 @@ const decide = () => ({
 });
 
 /**
+ * Отказ с необязательным словом организатора: поле `note` шага; «След.» без
+ * слова — вход UC без `note`.
+ */
+const decline = () => ({
+  command: ({
+    params,
+    input,
+  }: {
+    readonly params: { readonly participantId: string };
+    readonly input: { readonly note?: string };
+  }) => ({
+    participantId: params.participantId,
+    ...(input.note === undefined ? {} : { note: input.note }),
+  }),
+  done: stay,
+  caught: stay,
+});
+
+/**
  * Код экрана заявки в группу студентов: заявка — из `GetGroupJoinRequestUcDef`
  * по участнику, подавший — из `GetUsersByIdsUcDef` (нет профиля или чтение
- * отказало — данные без подавшего). Решённая заявка получает строку итога, решения скрыты; «Профиль»
+ * отказало — данные без подавшего); `directClosed` — личный чат подавшего с
+ * ботом закрыт (`directChannel: 'blocked'`), нет профиля — `false`. Решённая заявка получает строку итога, решения скрыты; «Профиль»
  * открывает профиль подавшего и скрыт, пока профиль не прочитан. Право решать и статус заявки проверяет домен; его отказы
  * `REQUEST_NOT_PENDING` и `NOT_FOUND` перехвачены — экран перечитывается.
  *
@@ -50,7 +70,7 @@ const decide = () => ({
 export class GroupRequestScreenCode extends ScreenCode<Request> {
   override readonly actions: Partial<ActionSteps<Request>> = {
     approve: decide(),
-    decline: decide(),
+    decline: decline(),
     profile: {
       done: ({ data }) =>
         ProfileScreenDef.at({
@@ -90,6 +110,7 @@ export class GroupRequestScreenCode extends ScreenCode<Request> {
           }),
       requestedAt,
       status,
+      directClosed: user?.directChannel === 'blocked',
       ...(status === 'pending'
         ? {}
         : { decisionLabel: GROUP_REQUEST_TEXTS[status] }),

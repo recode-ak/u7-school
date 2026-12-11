@@ -62,6 +62,25 @@ describe('«Мои задачи» — текст карточки', () => {
     expect(lines.some((line) => line.includes('Ник'))).toBe(false);
   });
 
+  test('закрытый личный чат подавшего — строка «✉️» с ником; без ника — «как найдёшь в профиле»', () => {
+    const withNick = linesOf(join({ directClosed: true })).filter((line) =>
+      line.startsWith('✉️'),
+    );
+    const noNick = linesOf(
+      join({ directClosed: true, person: { ...ALIYA, nick: undefined } }),
+    ).filter((line) => line.startsWith('✉️'));
+
+    expect(withNick).toHaveLength(1);
+    expect(withNick[0]).toContain('ник в профиле');
+    expect(noNick).toHaveLength(1);
+    expect(noNick[0]).toContain('как найдёшь в профиле');
+  });
+
+  test('личный чат открыт — строки «✉️» нет', () => {
+    const lines = linesOf(join({ directClosed: false }));
+    expect(lines.some((line) => line.startsWith('✉️'))).toBe(false);
+  });
+
   test('заявка без профиля — «👤 Кто: Без имени», ника нет', () => {
     const lines = linesOf(join({ person: undefined }));
     expect(lines).toContain('👤 Кто: Без имени');

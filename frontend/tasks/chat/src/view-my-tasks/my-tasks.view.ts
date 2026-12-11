@@ -20,7 +20,9 @@ const TEXTS = {
   head: '📋 Мои задачи',
   joinHead: '🙋 Заявка в группу студентов',
   joinContext:
-    'Просится в группу студентов школы, но не учится в потоке и не работает в школе. Примешь — войдёт в группу; отклонишь — не войдёт, бот ему ничего не напишет.',
+    'Просится в группу студентов школы, но не учится в потоке и не работает в школе. Примешь — войдёт в группу; отклонишь — не войдёт, бот напишет ему почему.',
+  chatClosed:
+    '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам',
   other: 'Дело без карточки: реши его по сообщению-уведомлению.',
   empty:
     'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
@@ -110,7 +112,7 @@ const decidedLine = (decided: Decided): string => {
   }
 };
 
-/** Карточка заявки: вид, пояснение, «👤 Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи. */
+/** Карточка заявки: вид, пояснение, «👤 Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи; личный чат закрыт — строка «✉️». */
 const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
   head(text, TEXTS.joinHead, TEXTS.joinContext);
   who(text, card.person);
@@ -125,6 +127,15 @@ const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
       TEXTS.requestedToday,
     ),
   );
+  if (card.directClosed) {
+    const hasNick =
+      card.person !== undefined && ContactLinks.of(card.person).hasNick;
+    text
+      .paragraph()
+      .text(
+        `${TEXTS.chatClosed}${hasNick ? ' — ник в профиле' : ', как найдёшь в профиле'}.`,
+      );
+  }
 };
 
 /**

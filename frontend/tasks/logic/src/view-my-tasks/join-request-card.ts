@@ -29,13 +29,14 @@ export class JoinRequestCard implements MyTaskKind {
     return {
       userId,
       ...(requestedAt === undefined ? {} : { since: requestedAt }),
-      complete: (person, waitingDays) => ({
+      complete: (person, waitingDays, directClosed) => ({
         kind: 'groupJoinRequest',
         participantId,
         userId,
         ...person,
         ...(requestedAt === undefined ? {} : { requestedAt }),
         waitingDays,
+        directClosed,
       }),
     };
   }

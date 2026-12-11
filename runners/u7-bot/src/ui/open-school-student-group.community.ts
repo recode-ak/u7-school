@@ -100,7 +100,7 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       name: 'groupJoinDecline',
       label: 'Отклонить заявку в группу студентов',
       description:
-        'Организатор отклонил заявку — бот отклоняет её в Telegram и ничего не пишет человеку. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+        'Организатор отклонил заявку — бот отклоняет её в Telegram; причину и слово организатора человеку пишет уведомление `groupJoinDeclined`, не эта реакция. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
       event: GroupParticipantEvents.joinDeclined,
       uc: ListJoinDeclinesUcDef,
       input: { participantId: 'participantId' },

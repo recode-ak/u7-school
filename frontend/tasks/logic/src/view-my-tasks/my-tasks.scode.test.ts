@@ -66,12 +66,18 @@ type Opened = Awaited<ReturnType<typeof open>>;
 
 const trace = requestTrace('r-act');
 
-const act = (screen: Opened, action: string, confirmed?: boolean) =>
+const act = (
+  screen: Opened,
+  action: string,
+  confirmed?: boolean,
+  input?: Record<string, unknown>,
+) =>
   screen.act({
     action,
     revision: 1,
     trace,
     ...(confirmed === undefined ? {} : { confirmed }),
+    ...(input === undefined ? {} : { input }),
   });
 
 const actionNames = (screen: Opened) =>
@@ -109,6 +115,7 @@ describe('«Мои задачи» — открытие', () => {
         person: ProfilePerson.of(profileOf(ALIYA)),
         requestedAt: REQUESTED_AT,
         waitingDays: 3,
+        directClosed: false,
       },
     });
     expect(callsOf(kit, 'listMyTasks').map((call) => call.input)).toEqual([
@@ -132,6 +139,50 @@ describe('«Мои задачи» — открытие', () => {
     const screen = await open(threeRequests().kit(), { page: 7 });
 
     expect(screen.view().data).toMatchObject({ total: 3, page: 2 });
+  });
+});
+
+describe('«Мои задачи» — закрытый личный чат подавшего', () => {
+  test.each([
+    ['закрыт (blocked)', 'blocked', true],
+    ['открыт (open)', 'open', false],
+  ] as const)(
+    'личный чат %s — directClosed %s на карточке заявки',
+    async (_, directChannel, directClosed) => {
+      const kit = new TasksWorld()
+        .withRequest(ALIYA)
+        .withPerson(ALIYA, directChannel)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(cardOf(screen)).toMatchObject({
+        kind: 'groupJoinRequest',
+        directClosed,
+      });
+    },
+  );
+
+  test('профиля нет — directClosed false', async () => {
+    const kit = new TasksWorld().withRequest(ALIYA).kit();
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
+  });
+
+  test('чтение профилей отказало — directClosed false, экран открыт', async () => {
+    const kit = threeRequests().kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
   });
 });
 
@@ -175,6 +226,7 @@ describe('«Мои задачи» — карточка заявки без ча�
         userId: ALIYA.userId,
         person: ProfilePerson.of(profileOf(ALIYA)),
         waitingDays: 2,
+        directClosed: false,
       },
     });
   });
@@ -354,28 +406,41 @@ describe('«Мои задачи» — решение на карточке', () 
     );
   });
 
-  test('«Отклонить» — сначала подтверждение, UC не вызван', async () => {
+  test('«Отклонить»: отдельного подтверждения нет — без ввода UC не вызван, «Да» не спрашивают', async () => {
     const kit = threeRequests().kit();
     const screen = await open(kit);
 
     const asked = await act(screen, 'decline');
 
-    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(asked).not.toMatchObject({ kind: 'confirm' });
     expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
   });
 
-  test('«Отклонить» с подтверждением: declineJoinRequest с участником из задачи; переход — та же страница со строкой итога', async () => {
+  test('«Отклонить» со словом: declineJoinRequest с участником из задачи и note; переход — та же страница со строкой итога', async () => {
     const kit = threeRequests().kit();
     const screen = await open(kit);
 
-    const outcome = await act(screen, 'decline', true);
+    const outcome = await act(screen, 'decline', undefined, {
+      note: 'Набор в январе',
+    });
+
+    expect(
+      callsOf(kit, 'declineJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: ALIYA.participantId, note: 'Набор в январе' }]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 0, ...decidedJoin(ALIYA.participantId) }),
+    );
+  });
+
+  test('«Отклонить» без слова («След.» на шаге поля): declineJoinRequest без note', async () => {
+    const kit = threeRequests().kit();
+    const screen = await open(kit);
+
+    await act(screen, 'decline', undefined, {});
 
     expect(
       callsOf(kit, 'declineJoinRequest').map((call) => call.input),
     ).toEqual([{ participantId: ALIYA.participantId }]);
-    expect(outcome).toEqual(
-      movedTo('myTasks', { page: 0, ...decidedJoin(ALIYA.participantId) }),
-    );
   });
 
   test.each([

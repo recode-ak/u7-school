@@ -123,6 +123,9 @@ export { EnrollmentRequestedNotificationDef } from './streams/decide-enrollment-
 export { EnrollmentRequestsScreenDef } from './streams/decide-enrollment-request/enrollment-requests.screen';
 export { StudentEnrolledNotificationDef } from './streams/decide-enrollment-request/student-enrolled.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
+export { GroupJoinApprovedNotificationDef } from './streams/decide-group-join/group-join-approved.notification';
+export { GroupJoinDeclinedNotificationDef } from './streams/decide-group-join/group-join-declined.notification';
+export { GroupJoinRequestReceivedNotificationDef } from './streams/decide-group-join/group-join-request-received.notification';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
 export { StreamEnrollScreenDef } from './streams/enroll-in-stream/stream-enroll.screen';

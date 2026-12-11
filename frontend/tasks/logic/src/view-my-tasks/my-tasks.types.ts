@@ -29,10 +29,14 @@ export type CardDraft = {
   readonly userId: string;
   /** С какого момента дело ждёт; не прочитано — нет, дни — от открытия задачи. */
   readonly since?: number;
-  /** Готовая карточка с человеком (профиля нет — поля нет) и днями ожидания. */
+  /**
+   * Готовая карточка с человеком (профиля нет — поля нет), днями ожидания и
+   * признаком закрытого личного чата человека с ботом.
+   */
   readonly complete: (
     person: { readonly person?: PersonVo },
     waitingDays: number,
+    directClosed: boolean,
   ) => MyTaskCard;
 };
 

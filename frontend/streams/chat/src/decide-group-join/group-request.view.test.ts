@@ -29,6 +29,39 @@ describe('заявка в группу студентов — текст бес�
     expect(lines).toContain('📅 Подана: 03.12.2026, 04:30');
   });
 
+  test('закрытый личный чат: строка «✉️» с ником — «ник в профиле», без ника — «как найдёшь в профиле»', () => {
+    const base = {
+      requestedAt: Date.UTC(2026, 11, 2, 9, 35),
+      status: 'pending',
+      directClosed: true,
+    };
+    const person = { uuid: 'u', name: 'Иван Петров', nameSource: 'given' };
+    const closed = (applicant: Record<string, unknown>) =>
+      linesOf({ ...base, applicant }).filter((line) => line.startsWith('✉️'));
+
+    const withNick = closed({ ...person, nick: 'ivan' });
+    const noNick = closed(person);
+
+    expect(withNick).toHaveLength(1);
+    expect(withNick[0]).toContain('ник в профиле');
+    expect(noNick).toHaveLength(1);
+    expect(noNick[0]).toContain('как найдёшь в профиле');
+  });
+
+  test('личный чат открыт, а у решённой заявки закрыт — строки «✉️» нет', () => {
+    const base = { requestedAt: Date.UTC(2026, 11, 2, 9, 35) };
+    const open = linesOf({ ...base, status: 'pending', directClosed: false });
+    const decided = linesOf({
+      ...base,
+      status: 'declined',
+      directClosed: true,
+      decisionLabel: 'итог',
+    });
+
+    expect(open.some((line) => line.startsWith('✉️'))).toBe(false);
+    expect(decided.some((line) => line.startsWith('✉️'))).toBe(false);
+  });
+
   test('данных нет (экран закрыт отказом) — только подпись экрана', () => {
     expect(linesOf(undefined)).toEqual(['Заявка в группу студентов']);
   });

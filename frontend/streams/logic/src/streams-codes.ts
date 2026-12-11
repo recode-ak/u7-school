@@ -7,7 +7,10 @@ import {
   EnrollmentRequestedNotificationDef,
   EnrollmentRequestScreenDef,
   EnrollmentRequestsScreenDef,
+  GroupJoinApprovedNotificationDef,
+  GroupJoinDeclinedNotificationDef,
   GroupJoinRequestNotificationDef,
+  GroupJoinRequestReceivedNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
   ProgramFinishedNotificationDef,
@@ -330,6 +333,27 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
         new (
           await import('./decide-enrollment-request/enrollment-requests.scode')
         ).EnrollmentRequestsScreenCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestReceivedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-request-received.ncode')
+        ).GroupJoinRequestReceivedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinDeclinedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-declined.ncode')
+        ).GroupJoinDeclinedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinApprovedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-approved.ncode')
+        ).GroupJoinApprovedNotificationCode(),
     ),
     // gen:codes
   ]);
