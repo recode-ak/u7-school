@@ -9,7 +9,7 @@ import {
   NotificationCode,
   type NotificationLoadContext,
 } from 'dmg-ui';
-import { loadGroupApplicant } from './group-applicant';
+import { GroupApplicant } from './group-applicant';
 
 type Note = typeof GroupJoinRequestNotificationDef;
 type Payload = EventOf<typeof GroupParticipantEvents.joinRequested>['payload'];
@@ -22,7 +22,7 @@ type Payload = EventOf<typeof GroupParticipantEvents.joinRequested>['payload'];
  */
 export class GroupJoinRequestNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
-    return loadGroupApplicant(read, (payload as Payload).userId);
+    return GroupApplicant.load(read, (payload as Payload).userId);
   }
 
   override links(_data: unknown, payload: unknown): readonly Address[] {

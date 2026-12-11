@@ -13,13 +13,18 @@ type ApplicantRead = ReadPort<{
  * получателя. Нет профиля — данные пусты; ник есть не всегда. Общее для
  * уведомлений организаторам о заявке и о её задержке.
  */
-export async function loadGroupApplicant(read: ApplicantRead, userId: string) {
-  const users = await read(GetUsersByIdsUcDef, { userIds: [userId] });
-  if (!users.ok) return users;
-  const user = users.value.find((one) => one.uuid === userId);
-  if (user === undefined) return ok({});
-  return ok({
-    ...(user.nick === undefined ? {} : { nick: user.nick }),
-    name: user.name,
-  });
+export class GroupApplicant {
+  private constructor() {}
+
+  /** Имя и ник подавшего по `userId`; отказ чтения — как есть. */
+  static async load(read: ApplicantRead, userId: string) {
+    const users = await read(GetUsersByIdsUcDef, { userIds: [userId] });
+    if (!users.ok) return users;
+    const user = users.value.find((one) => one.uuid === userId);
+    if (user === undefined) return ok({});
+    return ok({
+      ...(user.nick === undefined ? {} : { nick: user.nick }),
+      name: user.name,
+    });
+  }
 }

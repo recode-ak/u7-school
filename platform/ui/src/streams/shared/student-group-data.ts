@@ -2,6 +2,7 @@ import { GroupJoinRequestStatus } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { PersonVo } from '../../profile/shared/person-data';
+import { LONG_STUDENT_NAME } from './inactivity-data';
 
 /**
  * Имя человека группы студентов (подавший заявку, вошедший без основания).
@@ -139,6 +140,43 @@ export const STUDENT_GROUP_EXAMPLE = {
   name: 'Аскар Жумабаев',
   nick: 'askar_zh',
 } as const;
+
+/**
+ * Примеры уведомлений организаторам о подавшем заявку в группу студентов (о
+ * заявке и о её задержке): имя и ник из профиля, без ника, без профиля,
+ * длинные, со спецсимволами MarkdownV2. Данные одни — разнится текст.
+ */
+export const GROUP_APPLICANT_EXAMPLES = {
+  request: {
+    label: 'Заявка',
+    description: 'Имя и ник подавшего взяты из профиля-гостя.',
+    data: {
+      name: STUDENT_GROUP_EXAMPLE.name,
+      nick: STUDENT_GROUP_EXAMPLE.nick,
+    },
+  },
+  noNick: {
+    label: 'Без ника',
+    description: 'В профиле нет `username` — строки в скобках нет.',
+    data: { name: STUDENT_GROUP_EXAMPLE.name },
+  },
+  noProfile: {
+    label: 'Без профиля',
+    description: 'Профиля подавшего нет — сообщение только о факте заявки.',
+    data: {},
+  },
+  long: {
+    label: 'Длинное имя и ник',
+    description: 'Длинные имя и ник — проверка лимитов сообщения мессенджера.',
+    data: { name: LONG_STUDENT_NAME, nick: LONG_NICK },
+  },
+  markdown: {
+    label: 'Спецсимволы MarkdownV2',
+    description:
+      'Имя и ник со спецсимволами MarkdownV2 — проверка экранирования.',
+    data: { name: MARKDOWN_NAME, nick: MARKDOWN_NICK },
+  },
+};
 
 /** Участники и моменты в примерах (UTC): 02.12.2026 09:35 и 03.12.2026 04:10. */
 export const GROUP_EXAMPLE_IDS = {
