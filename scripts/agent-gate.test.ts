@@ -58,7 +58,7 @@ describe('planGate', () => {
 
   test('только .md — пропуск', () => {
     const plan = planGate(
-      ['conductor/tracks/x/plan.md', 'backend/user/README.md'],
+      ['work/x/plan.md', 'backend/user/README.md'],
       WORKSPACES,
     );
     expect(plan.kind).toBe('skip');
@@ -99,16 +99,6 @@ describe('planGate', () => {
       WORKSPACES,
     );
     expect(plan.kind).toBe('full');
-  });
-
-  test('.md ролей агентов — полный check (его проверяет agents:check)', () => {
-    for (const path of [
-      '.agents-core/roles/dmg-reviewer.md',
-      '.claude/agents/dmg-reviewer.md',
-      '.pi/agents/dmg-reviewer.md',
-    ]) {
-      expect(planGate([path], WORKSPACES).kind).toBe('full');
-    }
   });
 
   test('пакет без скрипта check — полный check', () => {
@@ -284,9 +274,14 @@ describe('dataKeeperHint', () => {
     'backend/wish/src/wish.repo.ts',
     'backend/user/src/user-json-repo.ts',
     'platform/domain/src/stream/content-snapshot.ts',
-  ])('%s — подсказка про dmg-data-keeper', (path) => {
-    expect(dataKeeperHint([path])).toContain('dmg-data-keeper');
-  });
+  ])(
+    '%s — подсказка про data-keeper (docs/product/people/data-keeper.md)',
+    (path) => {
+      expect(dataKeeperHint([path])).toContain(
+        'docs/product/people/data-keeper.md',
+      );
+    },
+  );
 
   test.each([
     'platform/domain/src/stream/content-snapshot.test.ts',

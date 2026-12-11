@@ -1,7 +1,7 @@
 /**
  * Проверка ссылок документов: относительные ссылки Markdown и пути репо в
  * обратных кавычках. `dmg-core docs --check` видит только ссылки документов,
- * достижимых от входов; этот сканер ловит и недостижимые файлы (скилы, роли),
+ * достижимых от входов; этот сканер ловит и недостижимые файлы,
  * и пути в кавычках. Якоря не проверяются. Запуск — `bun run docs:links`.
  * @see ./doc-links.test.ts
  */
@@ -17,7 +17,18 @@ const REF_LINK = /^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?([^\s>]+)>?/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const REPO_ROOTS =
-  /^(?:conductor|docs|process|roadmap|scripts|platform|runners|frontend|backend|\.agents-core|\.pi|\.dmg|\.claude)\//;
+  /^(?:docs|roadmap|scripts|platform|runners|frontend|backend|\.dmg|conductor|process|\.agents-core|\.claude|\.pi)\//;
+/**
+ * Каталоги старого процесса, удалённые 2026-12-12 (тег `v0.17.2`): имя каталога
+ * в тексте — описание перехода, путь внутрь — битая ссылка.
+ */
+const REMOVED_ROOTS = new Set([
+  'conductor',
+  'process',
+  '.agents-core',
+  '.claude',
+  '.pi',
+]);
 const ROOT_FILES = new Set([
   'AGENTS.md',
   'README.md',
@@ -35,14 +46,11 @@ const FENCE = /^\s*(`{3,}|~{3,})/;
  * История и планы: пути в кавычках — состояние на момент записи (треки, работы `work/`, реестр
  * решений, разовые отчёты) или будущее (`roadmap/`); проверяются только ссылки.
  */
-const HISTORY =
-  /^(conductor\/tracks\/|work\/|docs\/decisions\.md$|docs\/research\/|roadmap\/)/;
+const HISTORY = /^(work\/|docs\/decisions\.md$|docs\/research\/|roadmap\/)/;
 
 export class DocLinkChecker {
   /** Пути, которые репо не содержит; префикс → причина. */
   static readonly ALLOWED: Readonly<Record<string, string>> = {
-    'conductor/process/': 'процесс polis — чужой репо',
-    'conductor/code_styleguides': 'общий скил conductor, не файл репо',
     'data/': 'данные проекта вне git',
   };
 
@@ -54,7 +62,7 @@ export class DocLinkChecker {
   static isChecked(path: string): boolean {
     return (
       /(\.md$|(^|\/)llms\.txt$)/.test(path) &&
-      !/^(conductor\/archive\/|node_modules\/|data\/|authoring\/w3school\/|\.agents-core\/(roles\/)?dmg-|\.pi\/skills\/dmg-|docs\/state\/|\.claude\/agents\/|\.pi\/agents\/)/.test(
+      !/^(node_modules\/|data\/|authoring\/w3school\/|docs\/state\/)/.test(
         path,
       ) &&
       path !== 'CHANGELOG.md'
@@ -137,6 +145,7 @@ export class DocLinkChecker {
 
   private missing(path: string): boolean {
     const bare = path.replace(/\/$/, '');
+    if (REMOVED_ROOTS.has(bare)) return false;
     const allowed = Object.keys(DocLinkChecker.ALLOWED).some((prefix) => {
       const base = prefix.replace(/\/$/, '');
       return bare === base || bare.startsWith(`${base}/`);

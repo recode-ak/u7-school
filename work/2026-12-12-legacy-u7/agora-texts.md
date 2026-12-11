@@ -4,7 +4,7 @@
 
 ## 1. Ответ на R-1 (в раздел «Ответ» и «Судьба» `R-1-u7-school-machine.md`, статус — отвечен)
 
-**Ответ.** Сделано треком У «Уборка старого процесса в u7» (ветка `work/legacy-u7`, коммит `<sha Ф4>`):
+**Ответ.** Сделано треком У «Уборка старого процесса в u7» (ветка `work/legacy-u7`, коммит `cbd80c792`):
 
 1. `process/token-economy.md` — удалён; § 4 «Тропинки» — в `docs/ops/commands.md`, «Тропинки».
 2. `process/deepseek.md`, `process/environments.md` — удалены; устройство гейта фазы (`scripts/agent-gate.ts`, `AGENT_GATE_JOBS`) — `docs/ops/commands.md`, «Гейт по уровням».
@@ -57,7 +57,7 @@ polis ссылается на `u7-school/process/numbering.md` («новая с�
 ## Что помешало
 1. `knowledge/projects/u7-school.md`: «Среды и роли» описывает роли, модель роли, хук, pi-роли, скилы, `pi-role.ts`, «Копии в репо (до R-1)» — всего этого больше нет. Остаётся: гейт фазы (`scripts/agent-gate.ts`, `AGENT_GATE_JOBS`), `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50` в `.claude/settings.json`, «Память и проверки», «Прод».
 2. `knowledge/agents.md`, Автопилот: п. 8 ведёт в «шаг „Хвосты приёмки“ в `workflow.md` проекта» — в u7 его заменяет `docs/product/processes/shared/acceptance.md`; п. 9 — «в u7-school — `conductor/queue.md`» — теперь строка «Разрешение» в `work/index.md`, правило — `docs/product/processes/development.md`, «Выбор работы». Термин «plan.md трека» в u7 — `tasks.md` работы.
-3. Решение Нурболата 2026-12-12: заготовки `roadmap/model-effort-ab.md` (A/B модели и усилия по шагам) и `roadmap/agent-step-journal.md` (журнал шагов агента) — машинное знание, переносятся в agora с переписью под комнаты нового формата (скелет сравнения сохранить). Из u7 удалены, текст — git u7, тег `v0.17.2` / коммит `<sha Ф4>^`.
+3. Решение Нурболата 2026-12-12: заготовки `roadmap/model-effort-ab.md` (A/B модели и усилия по шагам) и `roadmap/agent-step-journal.md` (журнал шагов агента) — машинное знание, переносятся в agora с переписью под комнаты нового формата (скелет сравнения сохранить). Из u7 удалены, текст — git u7, тег `v0.17.2` / коммит `cbd80c792^`.
 
 ## Предложение
 1. `projects/u7-school.md` — переписать «Среды и роли» под новый формат: процесс читается по путям, ролей и скилов нет.

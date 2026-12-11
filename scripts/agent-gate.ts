@@ -6,11 +6,11 @@
  * граф, сканеры проекта — `check` пакета их не видит). Корневые конфиги и
  * файлы вне пакетов → полный `bun run check`. Только `.md` → пропуск. Красный гейт — exit 2 и хвост
  * вывода в stderr (так Claude Code возвращает ошибку субагенту). Правка
- * `state`, репозиториев и снимков — подсказка про `dmg-data-keeper`.
+ * `state`, репозиториев и снимков — подсказка про data-keeper.
  * Пакеты проверяются не больше `AGENT_GATE_JOBS` одновременно (по умолчанию
  * `DEFAULT_JOBS`): `check` пакета — `tsc` и тесты, 0,4–1 ГБ каждый, и все
  * пакеты сразу на машине 8 ГБ исчерпывают память (замер —
- * `process/environments.md`, «Память»).
+ * `docs/ops/commands.md`, «Гейт по уровням»).
  *
  * Запуск: `bun run scripts/agent-gate.ts`.
  */
@@ -53,9 +53,6 @@ export interface GateResult {
   stderr: string;
 }
 
-/** `.md` в этих каталогах — источник и копии ролей, их сверяет `agents:check` */
-const AGENT_DIRS = ['.agents-core/', '.claude/agents/', '.pi/agents/'];
-
 /** Сколько последних строк вывода упавшей проверки отдавать агенту */
 export const TAIL_LINES = 60;
 
@@ -73,10 +70,6 @@ export function parseStatus(out: string): string[] {
     }
   }
   return paths;
-}
-
-function isAgentFile(path: string): boolean {
-  return AGENT_DIRS.some((dir) => path.startsWith(dir));
 }
 
 function ownerOf(path: string, workspaces: Workspace[]): Workspace | undefined {
@@ -101,7 +94,7 @@ function withDependents(start: Workspace[], all: Workspace[]): Workspace[] {
 
 /** Изменённые пути → что прогонять */
 export function planGate(paths: string[], workspaces: Workspace[]): GatePlan {
-  const relevant = paths.filter((p) => !p.endsWith('.md') || isAgentFile(p));
+  const relevant = paths.filter((p) => !p.endsWith('.md'));
   if (relevant.length === 0) {
     return {
       kind: 'skip',
@@ -244,14 +237,14 @@ const DATA_FILE_RE =
 
 /**
  * Подсказка: diff затрагивает формат хранимых записей — стоит вызвать
- * `dmg-data-keeper`. Только подсказка, код выхода гейта не меняет.
+ * data-keeper. Только подсказка, код выхода гейта не меняет.
  */
 export function dataKeeperHint(paths: string[]): string | undefined {
   const files = paths.filter(
     (p) => DATA_FILE_RE.test(p) && !p.endsWith('.test.ts'),
   );
   if (files.length === 0) return undefined;
-  return `agent-gate: подсказка — затронут формат хранения (${files.join(', ')}); вызови dmg-data-keeper`;
+  return `agent-gate: подсказка — затронут формат хранения (${files.join(', ')}); нужен взгляд data-keeper (docs/product/people/data-keeper.md)`;
 }
 
 /** Изменённые пути рабочего дерева; разбирается только stdout git */

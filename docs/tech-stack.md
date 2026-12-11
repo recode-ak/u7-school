@@ -10,4 +10,4 @@
 
 ## Агентная инфраструктура
 - **Процесс и специалисты:** `docs/product/`; среда агента (модель, pi, DeepSeek) — вне репо, в agora
-- **Гейт после субагента:** `scripts/agent-gate.ts` — хук `SubagentStop` в Claude Code; уровни гейта — `docs/product/processes/shared/implementation.md`
+- **Гейт фазы:** `scripts/agent-gate.ts` (`docs/ops/commands.md`, «Гейт по уровням»)

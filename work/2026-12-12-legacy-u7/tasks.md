@@ -34,12 +34,12 @@
 ### Ф3 Живые документы
 - [x] Очередь (2а): C-DEBT-78, D-DEBT-2, D-DEBT-35, C-DEBT-42 — работа платформы: пометка «заявкой через К/UI», в u7 остаётся только при обходе со сроком; D-DEBT-9, -15, -18, -29, DISC-OS-2, -5, -41, -42 — боль продукта, ждёт платформу: остаётся со ссылкой; список заявок — координатору
 - [x] `README.md`, `llms.txt`, `docs/index.md`, `docs/` (кроме истории), активные `roadmap/` — без ссылок на старое (опись § 7); запись «где переход» в `AGENTS.md`, `roadmap/dev-system.md`
-- [ ] Ревью фазы → reviewer (Opus)
+- [x] Ревью фазы (замечание; правки — отдельным коммитом) → reviewer (Opus)
 
 ### Ф4 Удаление, гейт и конфиги (после «да» на расклад `plan.md` § 6)
-- [ ] 39 файлов архива — коммитит координатор в `main`; взять его коммит в ветку (cherry-pick) до удаления, иначе при слиянии они останутся в `main`
-- [ ] Удаление по `plan.md` § 6 (+ `roadmap/model-effort-ab.md`, `agent-step-journal.md` — в agora по решению Нурболата, строки `roadmap/index.md`; правило `.gitignore` `conductor/archive/`; блок `dmg-core` в `AGENTS.md` — снять `instructions` из конфига и вести руками без «загрузи скил»); `package.json`, `doc-links.ts`(+тест), `agent-gate`(+тест), `.dmg/config.json`, `.claude/settings.json`; гейт
-- [ ] Ревью фазы → reviewer (Opus)
+- [x] 39 файлов архива — коммитит координатор в `main`; взять его коммит в ветку (cherry-pick) до удаления, иначе при слиянии они останутся в `main`
+- [x] Удаление по `plan.md` § 6 (+ `roadmap/model-effort-ab.md`, `agent-step-journal.md` — в agora по решению Нурболата, строки `roadmap/index.md`; правило `.gitignore` `conductor/archive/`; блок `dmg-core` в `AGENTS.md` — снять `instructions` из конфига и вести руками без «загрузи скил»); `package.json`, `doc-links.ts`(+тест), `agent-gate`(+тест), `.dmg/config.json`, `.claude/settings.json`; гейт
+- [x] Ревью фазы (замечание: проверка путей в удалённые каталоги возвращена тестом; оговорка о `dmg-core sync`) → reviewer (Opus)
 
 ### Ф5 Вне репо
 - [ ] agora: ответ R-1, запрос о битых ссылках polis, обновление `projects/u7-school.md`, Автопилот пп. 8–9 (очередь, «Хвосты приёмки»), перенос `model-effort-ab`/`agent-step-journal` — тексты координатору

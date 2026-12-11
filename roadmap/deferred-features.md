@@ -12,7 +12,7 @@
 
 ## 2. Несколько курсов и школ одновременно
 
-Несколько курсов — сделано треком `multi-enrollment` (п. 20а очереди, 2026-12-09): D-OS-15 ([decisions.md](../docs/decisions.md)). Всё «по школе» — требования к треку модуля школ ([schools-system.md](./schools-system.md)).
+Несколько курсов — сделано треком `multi-enrollment` (2026-12-09): D-OS-15 ([decisions.md](../docs/decisions.md)). Всё «по школе» — требования к треку модуля школ ([schools-system.md](./schools-system.md)).
 
 ## 3. Хвосты `learning` для трека `mentor`
 
