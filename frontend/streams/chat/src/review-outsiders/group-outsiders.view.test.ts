@@ -41,6 +41,26 @@ describe('участники без основания — текст бесед
     );
   });
 
+  test('пояснение: что за группа и что значит без основания; исключение — из какой группы', () => {
+    const lines = linesOf({
+      outsiders: [
+        {
+          participantId: ID_ONE,
+          label: '🚪 Исключить: Аскар',
+          since: SINCE_ONE,
+          name: 'Аскар',
+        },
+      ],
+    });
+
+    expect(lines[1]).toBe(
+      'Вошли в группу студентов школы, но не учатся в потоке и не работают в школе:',
+    );
+    expect(lines.at(-1)).toStartWith(
+      'Исключение выводит из группы студентов школы:',
+    );
+  });
+
   test('данных нет (экран закрыт отказом) — только подпись экрана', () => {
     expect(linesOf(undefined)).toEqual([GroupOutsidersScreenDef.label]);
   });

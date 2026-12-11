@@ -19,22 +19,23 @@ const NO_NAME = 'Без имени';
 const TEXTS = {
   head: '📋 Мои задачи',
   joinHead: '🙋 Заявка в группу студентов',
+  joinContext:
+    'Просится в группу студентов школы, но не учится в потоке и не работает в школе. Примешь — войдёт в группу; отклонишь — не войдёт, бот ему ничего не напишет.',
   other: 'Дело без карточки: реши его по сообщению-уведомлению.',
   empty:
     'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
-  who: 'Кто:',
+  who: '👤 Кто:',
   waits: '⏳ Ждёт:',
   requestedToday: 'подана сегодня',
+  joinedToday: 'вошёл сегодня',
   lessThanDay: 'меньше суток',
-  inGroup: 'В группе с:',
-  inGroupToday: 'сегодня',
-  study: 'Учёба:',
-  notStudying: 'сейчас не учится',
   joinAlready: {
     approved: 'ℹ️ Это дело уже решено: заявка принята.',
     declined: 'ℹ️ Это дело уже решено: заявка отклонена.',
   },
   outsiderHead: '🚪 Участник без основания',
+  outsiderContext:
+    'Вошёл в группу студентов школы, но не учится в потоке и не работает в школе. Реши: исключить из группы или оставить.',
   outsiderAlready: {
     excluded: 'ℹ️ Это дело уже решено: участник исключён.',
     kept: 'ℹ️ Это дело уже решено: участник оставлен.',
@@ -44,22 +45,29 @@ const TEXTS = {
 
 /**
  * Значение строки «⏳ Ждёт:»: «3 дн., с 8 дек.»; дата не прочитана — «3 дн.»;
- * подана сегодня — «подана сегодня»; сегодня и даты нет — «меньше суток».
+ * начало дела сегодня — `today` («подана сегодня», «вошёл сегодня»); сегодня и
+ * даты нет — «меньше суток».
  */
-const waiting = (days: number, since: string | undefined): string => {
-  if (days === 0) {
-    return since === undefined ? TEXTS.lessThanDay : TEXTS.requestedToday;
-  }
+const waiting = (
+  days: number,
+  since: string | undefined,
+  today: string,
+): string => {
+  if (days === 0) return since === undefined ? TEXTS.lessThanDay : today;
   return since === undefined ? `${days} дн.` : `${days} дн., с ${since}`;
 };
+
+/** Начало карточки: вид дела и пояснение к нему — каждое своим абзацем. */
+const head = (text: TextBuilder, kind: string, context: string) =>
+  text.bold(kind).paragraph().text(context).paragraph();
 
 /** Строка «подпись: значение»: подпись жирным, перед ней — перенос. */
 const row = (text: TextBuilder, label: string, value: string) =>
   text.line().bold(label).text(` ${value}`);
 
-/** Строки «Кто:» и «💬 Ник:»: нет ника — нет строки; нет профиля — «Кто: Без имени». */
+/** Строки «👤 Кто:» и «💬 Ник:»: нет ника — нет строки; нет профиля — «👤 Кто: Без имени». */
 const who = (text: TextBuilder, person: PersonVo | undefined) => {
-  row(text, TEXTS.who, person?.name ?? NO_NAME);
+  text.bold(TEXTS.who).text(` ${person?.name ?? NO_NAME}`);
   if (person !== undefined) {
     const contact = ContactLinks.of(person);
     if (contact.hasNick) {
@@ -102,9 +110,9 @@ const decidedLine = (decided: Decided): string => {
   }
 };
 
-/** Карточка заявки: заголовок, «Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи. */
+/** Карточка заявки: вид, пояснение, «👤 Кто:», «💬 Ник:», «⏳ Ждёт:» с датой подачи. */
 const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
-  text.bold(TEXTS.joinHead);
+  head(text, TEXTS.joinHead, TEXTS.joinContext);
   who(text, card.person);
   row(
     text,
@@ -114,43 +122,41 @@ const joinCard = (text: TextBuilder, card: JoinCard, zone: LocalZone) => {
       card.requestedAt === undefined
         ? undefined
         : zone.formatShortDate(card.requestedAt),
+      TEXTS.requestedToday,
     ),
   );
 };
 
 /**
- * Карточка участника без основания: заголовок, «Кто:», «💬 Ник:», «В группе
- * с: 2 дек., 9 дн.» (вошёл сегодня — «сегодня»; момент входа не прочитан —
- * «⏳ Ждёт: N дн.» от открытия задачи) и «Учёба: сейчас не учится».
+ * Карточка участника без основания: вид, пояснение, «👤 Кто:», «💬 Ник:» и
+ * «⏳ Ждёт: 9 дн., с 2 дек.» — с момента входа, как у заявки (вошёл сегодня —
+ * «вошёл сегодня»; момент входа не прочитан — «N дн.» от открытия задачи).
  */
 const outsiderCard = (
   text: TextBuilder,
   card: OutsiderCard,
   zone: LocalZone,
 ) => {
-  text.bold(TEXTS.outsiderHead);
+  head(text, TEXTS.outsiderHead, TEXTS.outsiderContext);
   who(text, card.person);
-  if (card.since === undefined) {
-    row(text, TEXTS.waits, waiting(card.waitingDays, undefined));
-  } else {
-    row(
-      text,
-      TEXTS.inGroup,
-      card.waitingDays === 0
-        ? TEXTS.inGroupToday
-        : `${zone.formatShortDate(card.since)}, ${card.waitingDays} дн.`,
-    );
-  }
-  row(text, TEXTS.study, TEXTS.notStudying);
+  row(
+    text,
+    TEXTS.waits,
+    waiting(
+      card.waitingDays,
+      card.since === undefined ? undefined : zone.formatShortDate(card.since),
+      TEXTS.joinedToday,
+    ),
+  );
 };
 
 /**
  * «Мои задачи» в беседе: первым абзацем — строка итога прошлого нажатия
- * (если есть), затем «📋 Мои задачи · k из N» и карточка дела строками
- * «подпись: значение», как на экране заявки. Заявка в группу — «Кто:», «💬 Ник:»
- * (ссылкой), «⏳ Ждёт:» с датой подачи по зоне места; участник без основания —
- * «Кто:», «💬 Ник:», «В группе с:» и «Учёба: сейчас не учится»; незнакомое
- * дело — подсказка решить по уведомлению. Автокнопка «Назад» канала скрыта:
+ * (если есть), затем «📋 Мои задачи · k из N» и карточка дела: вид дела,
+ * пояснение и строки «эмодзи подпись: значение», как на экране заявки, —
+ * абзацами. У обоих видов — «👤 Кто:», «💬 Ник:» (ссылкой) и «⏳ Ждёт:» с
+ * датой начала дела по зоне места; незнакомое дело — подсказка решить по
+ * уведомлению. Автокнопка «Назад» канала скрыта:
  * рядом «Главное меню» ведёт туда же, путь «Профиль → Назад» её не требует.
  * Дел нет — «Ничего не ждёт…». Ряды: решения, листание; «Профиль» и «Главное
  * меню» — каждая своим рядом.
@@ -163,7 +169,7 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
       text.text(decidedLine(data.decided)).paragraph();
     }
     if (data.card === undefined) {
-      text.bold(TEXTS.head).line().text(TEXTS.empty);
+      text.bold(TEXTS.head).paragraph().text(TEXTS.empty);
     } else {
       text
         .bold(`${TEXTS.head} · ${data.page + 1} из ${data.total}`)
@@ -175,7 +181,11 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
         outsiderCard(text, data.card, zone);
       } else {
         text.text(TEXTS.other);
-        row(text, TEXTS.waits, waiting(data.card.waitingDays, undefined));
+        row(
+          text,
+          TEXTS.waits,
+          waiting(data.card.waitingDays, undefined, TEXTS.lessThanDay),
+        );
       }
     }
     return kit.message(
