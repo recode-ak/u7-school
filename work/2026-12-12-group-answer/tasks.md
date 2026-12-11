@@ -25,7 +25,7 @@
 
 ## Ф1. Заявка: «дошла», отказ со словом, «приняли»
 
-- [ ] Бриф Ф1 → tech-lead'ы домена и UI, test-designer, data-keeper, security-auditor — `briefs/1-request.md`
+- [x] Бриф Ф1 → tech-lead'ы домена и UI, test-designer, data-keeper, security-auditor — `briefs/1-request.md`
 - [ ] Домен: `note` у заявки, `userId` в `joinDeclined` и `joinApproved` → test-designer, developer (домен) — Айгерим US-1, US-2; «вниз» US-2
 - [ ] UI: уведомления «дошла», «не приняли», «приняли» → test-designer, developer (UI) — Айгерим US-1, US-2, US-3, US-5; «вверх» US-1, US-6
 - [ ] UI: «Отклонить» со словом на экране заявки и карточке, строка «написать не сможет», тексты подтверждений → test-designer, developer (UI) — «вниз» US-6; «вверх» US-4, US-5
