@@ -117,14 +117,6 @@
 - **Триггер:** `students.json` больше ~3 000 записей или 20 МБ; жалоба на задержку карточки профиля
 - **Критерий снятия:** чтение записей человека или потока не разбирает весь файл (индекс, кэш или БД); замер `getUserStudy` и `getUserMentoring` (10×30 и ментор с ~2 000 записей) на 5 000 записей — p95 ≤ 300 мс (Ф2 после `findByStreams`: 431 мс и 1,7 с)
 
-### C-DEBT-83: карточка отзыва собирается трижды, листание отзывов школы — своё
-- **Место:** `frontend/profile/logic/src/shared/profile-review-card.ts` (`ProfileReviewCard`), `frontend/school/logic/src/explore-school/school-reviews.scode.ts` (сборка карточки и самодельное листание по `page` вместо `PageWindow` `fe-app`), `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts` — три сборки общей `ReviewCard` из снимка отзыва
-- **Признак:** `ReviewCard`
-- **Корень:** `frontend/profile/logic/src/shared/profile-review-card.ts`, `frontend/school/logic/src/explore-school/school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`
-- **Причина:** трек `my-profile_20261209`, Ф9 (Q-2 брифа `achievements` → А): сборка из `peer-review` модулю профиля недоступна (UI-30), вынос в общий код трогает `frontend/school` и `frontend/peer-review` соседнего трека `test-audit-u7`.
-- **Триггер:** четвёртая сборка карточки отзыва или правка листания отзывов школы (прежний триггер — слияние с `test-audit-u7` — сработал 2026-12-10; подходящего трека нет, Нурболат: пусть висит)
-- **Критерий снятия:** одна сборка `ReviewCard` (в `fe-app` или вход `public.ts` модуля), отзывы школы листаются `PageWindow`
-
 ### C-DEBT-84: второй формат человека `GroupPerson` рядом с именем человека
 - **Место:** `frontend/streams/chat/src/student-group/group-person.ts` — «Имя (@ник)» для `groupOutsiders` и уведомлений группы: ник в скобках и без ссылки, рядом с именем и строкой ника `ContactLinks` других экранов
 - **Признак:** `class GroupPerson`

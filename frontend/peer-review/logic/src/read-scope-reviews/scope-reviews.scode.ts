@@ -7,6 +7,7 @@ import {
   GetStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ReviewCardOf, ReviewFeed, type StreamMember } from '@u7-scl/fe-app';
 import { ScopeReviewsScreenDef, StreamCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -17,7 +18,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { ReviewCardOf, ReviewFeed, type StreamMember } from './review-cards';
 
 type Screen = typeof ScopeReviewsScreenDef;
 

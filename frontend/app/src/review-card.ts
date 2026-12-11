@@ -3,30 +3,16 @@ import {
   RECIPIENT_ROLE,
   type RecipientReviewsGroup,
   type ReviewOccasions,
-  type ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
-import type { GetStreamMembersUcDef } from '@u7-scl/domain/stream/contract';
 import type { ReviewCard, ReviewPersonStatus } from '@u7-scl/ui';
-import type { OutputOf } from 'dmg-core';
+import type {
+  OccasionStream,
+  PlacedReview,
+  StreamMember,
+} from './review-card.types';
 
 type Occasion = ReviewOccasions['occasions'][number];
-/** Студент потока из `getStreamMembers`. */
-export type StreamMember = NonNullable<
-  OutputOf<typeof GetStreamMembersUcDef>
->['students'][number];
 type Side = ReviewCard['author']['role'];
-
-/** Поток повода: название и старт — из `getStream` или `listStreams`. */
-export type OccasionStream = {
-  readonly title: string;
-  readonly startDate: number;
-};
-
-/** Отзыв в ленте: адресат из группы UC и сам снимок. */
-export type PlacedReview = {
-  readonly recipientId: string;
-  readonly review: ReviewSnapshot;
-};
 
 /** Статус студента в потоке → статус участника на карточке. */
 const MEMBER_STATUSES: Readonly<
@@ -41,7 +27,7 @@ const MEMBER_STATUSES: Readonly<
 };
 
 /**
- * Лента отзывов потока: порядок карточек и номер показа. Чтений не делает:
+ * Лента отзывов (поток, школа): порядок карточек и номер показа. Чтений не делает:
  * UC читает код экрана.
  */
 export class ReviewFeed {
@@ -76,11 +62,14 @@ export class ReviewFeed {
 }
 
 /**
- * Карточка одного отзыва: шапка повода — поток, ментор и срок учёбы
+ * Карточка одного отзыва — одна сборка общей `ReviewCard` на все экраны
+ * (отзывы потока, профиль, школа): шапка повода — поток, ментор и срок учёбы
  * (со старта потока до итога — открытия кампании); роли из направления, у
  * автора-студента — снимок исхода, у адресата-субъекта — исход кампании, у
  * одногруппника — статус в потоке сейчас (нужен состав потока,
- * `needsMembers`).
+ * `needsMembers`; без состава статуса нет).
+ *
+ * @see ./review-card.test.ts
  */
 export class ReviewCardOf {
   constructor(
