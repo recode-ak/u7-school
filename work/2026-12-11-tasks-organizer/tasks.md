@@ -31,8 +31,8 @@
 - [x] Домен `task`: state, Ar, Policy, `openTasks`, `closeTasks`, `listMyTasks` → test-designer, developer (домен) — US «вниз» 1, 2; «вверх» 1, 4
 - [x] Бэк `task`, сборка, файл данных → developer (прикладной слой) — служебная
 - [x] Реакции потоков: заявка → открыть, решение → закрыть → test-designer, developer — US «вниз» 4, «вверх» 5
-- [ ] UI `tasks`: экран «Мои задачи», строка заявки, пусто, страницы → test-designer, developer (UI) — US «вниз» 2, «вверх» 4
-- [ ] Меню: «📋 Мои задачи (N)»; канал: `/tasks` → developer (UI, канал) — US «вверх» 4
+- [x] UI `tasks`: экран «Мои задачи», карточка заявки, пусто, листание → test-designer, developer (UI) — US «вниз» 2, «вверх» 4
+- [x] Меню: «📋 Мои задачи (N)»; канал: `/tasks` → developer (UI, канал) — US «вверх» 4
 - [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer
 
 ## Ф2. Участники без основания
