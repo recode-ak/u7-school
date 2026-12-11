@@ -63,6 +63,7 @@ polis ссылается на `u7-school/process/numbering.md` («новая с�
 1. `projects/u7-school.md` — переписать «Среды и роли» под новый формат: процесс читается по путям, ролей и скилов нет.
 2. Автопилот пп. 8–9 — ссылаться на процесс проекта без имён файлов u7 или с новыми адресами.
 3. Заготовки — в `agora/work/` или `knowledge/environment/` по выбору Asema.
+4. `knowledge/environment/machine.md`: тяжёлые прогоны (гейт, `bun run check`, `bun test` всего репо) при нескольких сессиях — через `flock ~/.cache/heavy-run.lock <команда>` (правило координатора u7 2026-12-12; в репо проекта его нет — знание машины).
 ```
 
 ## 4. Память агента (`~/.claude/projects/-home-nur-dev-kalki-u7-school/memory/`)
