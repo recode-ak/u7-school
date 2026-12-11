@@ -2,7 +2,7 @@
 person: test-designer
 question: какими случаями закрепить поведение, чтобы его нельзя было сломать незаметно
 owns:
-  - process/test-worlds.md
+  - docs/guides/testing/test-worlds.md
 ---
 # test-designer — случаи и тесты
 
@@ -36,7 +36,7 @@ owns:
 
 **По ситуации:**
 
-- данные для сквозных тестов и ручной проверки — `process/test-worlds.md`.
+- данные для сквозных тестов и ручной проверки — `docs/guides/testing/test-worlds.md`.
 
 ## Режимы
 

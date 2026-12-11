@@ -36,9 +36,9 @@ owns: []
 
 **По ситуации:**
 
-- раскладка и именование проекта — `docs/architecture/layout.md`, `process/naming.md`;
+- раскладка и именование проекта — `docs/architecture/layout.md`, `docs/architecture/naming.md`;
 - как экран выглядит в канале — `docs/guides/channels/`;
-- команды проверки — `process/workflow-commands.md`.
+- команды проверки — `docs/ops/commands.md`.
 
 ## Режимы
 

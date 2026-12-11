@@ -29,7 +29,7 @@ owns: []
 **Всегда:**
 
 - изменённое и бриф фазы со сдачей исполнителей;
-- правила слоя: `node_modules/dmg-core/docs/reference/rules.md`, для UI — `node_modules/dmg-ui/docs/reference/rules.md`; как они ложатся на проект — `process/rules.md`;
+- правила слоя: `node_modules/dmg-core/docs/reference/rules.md`, для UI — `node_modules/dmg-ui/docs/reference/rules.md`; как они ложатся на проект — `docs/architecture/rules.md`;
 - навык слоя — тот же, что у разработчика.
 
 **По ситуации:**

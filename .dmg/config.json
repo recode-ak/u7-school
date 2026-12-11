@@ -12,7 +12,10 @@
       }
     ],
     "refs": {
-      "dmg-ui-author": ["docs/architecture/frontend.md", "process/naming.md"],
+      "dmg-ui-author": [
+        "docs/architecture/frontend.md",
+        "docs/architecture/naming.md"
+      ],
       "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"],
       "dmg-reviewer": ["docs/architecture/frontend.md"]
     }

@@ -3,7 +3,7 @@
  * долг, код UI, чтение роли MENTOR, тесты `*.ui-app.test.ts` и снятые пути
  * старого UI (D-OS-14).
  * Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
- * @see process/naming.md
+ * @see docs/architecture/naming.md
  */
 import { Glob } from 'bun';
 import {

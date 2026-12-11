@@ -3,8 +3,8 @@ person: tech-lead
 question: что уже есть, куда это кладётся и какими фазами это сделать
 owns:
   - docs/architecture/
-  - process/naming.md
-  - process/rules.md
+  - docs/architecture/naming.md
+  - docs/architecture/rules.md
 ---
 # tech-lead — раскладка и фазы
 
@@ -44,11 +44,11 @@ owns:
 - spec работы — целиком при плане; при брифе — саммари и разделы своей фазы;
 - страницы состояния затронутых модулей (`docs/state/`) и запросы к графу: `bunx dmg-core impact <id>`, `who-calls <id>`, `show <id>`;
 - навык слоя: домен и прикладной слой — `node_modules/dmg-core/skills/dmg-architecture/SKILL.md`; UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md`;
-- раскладку проекта — `docs/architecture/layout.md`, `process/naming.md`.
+- раскладку проекта — `docs/architecture/layout.md`, `docs/architecture/naming.md`.
 
 **По ситуации:**
 
-- как правило пакета ложится на проект — `process/rules.md`;
+- как правило пакета ложится на проект — `docs/architecture/rules.md`;
 - почему принято так — `bunx dmg-core docs show <ID>`;
 - что отложено рядом — `roadmap/debt/`.
 
