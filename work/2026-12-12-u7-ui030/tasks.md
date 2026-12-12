@@ -27,11 +27,11 @@
 - [x] Поиск путей кодом (D-UI-163); гейт `agent-gate` (полный check, зелёный); коммит. Остались по рамке: `.claude/settings.json`, `scripts/subagent-gate.ts` (сняты в `main` `39df86a69`); история — D-30, `tech-stack.md`, «Откуда» DISC, `roadmap/dmg-ui-form.md` (хвост)
 
 ## Приёмка
-- [ ] Ревью работы целиком → reviewer (Opus) (`reviews/acceptance.md`)
-- [ ] Свежий читатель → отдельная комната (`reviews/fresh-reader.md`)
-- [ ] `bun run check` зелёный
+- [x] Ревью работы целиком → reviewer (Opus): принять после правок, 2 важных + 4 заметки — внесены (`reviews/acceptance.md`)
+- [x] Свежий читатель → отдельная комната: 4 прямо / 6 собрал / 0 не нашёл, правки внесены (`reviews/fresh-reader.md`)
+- [x] `bun run check` зелёный (после правок, 5553 теста)
 
 ## Закрытие
-- [ ] Знание оседает → documentalist
-- [ ] `summary.md` → менеджер
+- [x] Знание оседает → documentalist: работа сама — правка знания; осевшее — `docs/product/`, `AGENTS.md`, `llms.txt`, `frontend.md`, `ui-module.md`, D-30, `tech-stack.md`, `dev-system.md`, `roadmap/debt/`; состояние не задето (`docs:gen --check` зелёный)
+- [x] `summary.md` → менеджер
 - [ ] Фасилитация и архив — на карту

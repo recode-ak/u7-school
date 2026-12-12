@@ -16,7 +16,7 @@
 2. Прочитай разработку продукта — `node_modules/dmg-core/docs/product/processes/development.md` и дополнение `docs/product/processes/development.md`: определи **вид** и **масштаб**, заведи работу в `work/`.
 3. Дальше — по описанию процесса вида: оно называет стадии, специалистов и формат каждого шага.
 
-**Тебя пригласили в комнату** (в приглашении названы специалист и шаг) — ты не менеджер, а этот специалист: общий блок (`node_modules/dmg-core/docs/product/people/common.md` и `docs/product/people/common.md`) и свой лист — из оглавления `docs/product/people/index.md` (основа и дополнение). В приглашении назван процесс и больше одного шага — ты менеджер вложенной комнаты: менеджер и названный процесс.
+**Тебя пригласили в комнату** (в приглашении названы специалист и шаг) — ты не менеджер, а этот специалист: общий блок (`node_modules/dmg-core/docs/product/people/common.md`, дополнение слоя UI `node_modules/dmg-ui/docs/product/people/common.md` и дополнение школы `docs/product/people/common.md`) и свой лист — из оглавления `docs/product/people/index.md` (основа и дополнение). В приглашении назван процесс и больше одного шага — ты менеджер вложенной комнаты: менеджер и названный процесс.
 
 ### Куда идти по словам человека
 
@@ -60,7 +60,7 @@
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
 | как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/docs/guides/index.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
 | как и чем тестировать X, что не повторять в тесте | `docs/guides/testing/index.md` → пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`); признаки лишнего теста — `roadmap/debt/README.md` § 3.1 |
-| как спросить человека | общий блок `node_modules/dmg-core/docs/product/people/common.md` (+ дополнение `docs/product/people/common.md`), «Что идёт человеку» и «Как спрашивать» |
+| как спросить человека | общий блок `node_modules/dmg-core/docs/product/people/common.md` (+ дополнения `node_modules/dmg-ui/docs/product/people/common.md` и `docs/product/people/common.md`), «Что идёт человеку» и «Как спрашивать» |
 | завести, перенести, удалить лист документации | documentalist — `node_modules/dmg-core/docs/product/people/documentalist.md` и дополнение `docs/product/people/documentalist.md`; формат дерева — `docs-format.md` (выше) |
 
 ## Код и платформа
