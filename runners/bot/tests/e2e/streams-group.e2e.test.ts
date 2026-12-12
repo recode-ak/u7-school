@@ -690,7 +690,8 @@ describe('группа студентов: человек без аккаунт�
     expect(organizer().last().text).toContain('Контроль');
   });
 
-  test('заявка того, кто заблокировал бота: отклонена, ни одного сообщения, организатору тишина', async () => {
+  // D-DEBT-39: «закрыт» — и заблокировал, и не открывал новый бот после переезда.
+  test('заявка того, у кого личный канал закрыт: отклонена, одно сообщение в чат заявки, организатору тишина', async () => {
     expectOk(
       await world.app.apiApp.dispatch(
         UserModuleDef,
@@ -706,9 +707,10 @@ describe('группа студентов: человек без аккаунт�
     expect(
       decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG),
     ).toHaveLength(1);
-    expect(world.api.journal.filter((c) => c.method === 'sendMessage')).toEqual(
-      [],
-    );
+    expect(world.person(NEWCOMER_TG).lines()).toHaveLength(1);
+    const notice = world.person(NEWCOMER_TG).last();
+    expect(notice.text).toContain('/start');
+    expect(notice.text).toMatch(/заявк/);
     expect(organizer().lines()).toEqual([]);
 
     await controlRequest();

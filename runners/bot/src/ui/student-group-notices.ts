@@ -15,6 +15,13 @@ export class StudentGroupNotices {
     );
   }
 
+  /** Подавшему заявку с закрытым личным каналом: отклонена, как попасть. */
+  requestRefusedClosed(): Message {
+    return StudentGroupNotices.text(
+      'Заявку в группу студентов я отклонил: ты ещё не открыл этот бот, и ответить тебе я не смогу. Нажми /start в этом чате, потом подай заявку в группу ещё раз.',
+    );
+  }
+
   /** Добавившему: убрал человека без аккаунта, которого он добавил. */
   removedByAdder(newcomer: GroupNewcomer): Message {
     return StudentGroupNotices.text(
