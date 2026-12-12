@@ -169,10 +169,55 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
     expect(check(file('docs/index.md', bare))).toEqual([]);
   });
 
+  it('перенесённый корень roadmap: голое имя — можно, путь внутрь — битый', () => {
+    const exists = (p: string) => p === 'docs/roadmap/index.md';
+    const text = '`roadmap/` `roadmap/index.md` `docs/roadmap/index.md`';
+    const lines = new DocLinkChecker(exists).check([
+      file('docs/index.md', text),
+    ]);
+
+    expect(lines).toEqual([
+      'docs/index.md:1: roadmap/index.md — путь не найден',
+    ]);
+  });
+
   it('белый список пропускает записи и всё внутри них', () => {
     const text = '`data/db.json` `data/`';
 
     expect(check(file('docs/index.md', text))).toEqual([]);
+  });
+});
+
+describe('DocLinkChecker: планы docs/roadmap/ — живые', () => {
+  it('путь в кавычках в заготовке и реестре долга проверяется', () => {
+    const lines = check(
+      file('docs/roadmap/debt/code.md', '`platform/core/x.ts`'),
+    );
+
+    expect(lines).toEqual([
+      'docs/roadmap/debt/code.md:1: platform/core/x.ts — путь не найден',
+    ]);
+  });
+
+  it('будущий путь — с меткой «(будет)» сразу после кавычек', () => {
+    const text =
+      '`platform/new/x.ts` (будет), `docs/tech/`(будет)\n`platform/old.ts`';
+
+    expect(check(file('docs/roadmap/plan.md', text))).toEqual([
+      'docs/roadmap/plan.md:2: platform/old.ts — путь не найден',
+    ]);
+  });
+
+  it('путь другого репо — формой node_modules/<пакет>/…, не проверяется', () => {
+    const text = '`node_modules/dmg-core/docs/roadmap/debt.md`';
+
+    expect(check(file('docs/roadmap/debt/README.md', text))).toEqual([]);
+  });
+
+  it('регулярка-признак (экранированная точка) — не путь', () => {
+    expect(
+      check(file('docs/roadmap/debt/code.md', '`scripts/x\\.graph\\.ts`')),
+    ).toEqual([]);
   });
 });
 
@@ -185,12 +230,8 @@ describe('DocLinkChecker: история — только относительн
     expect(lines[0]).toStartWith('work/t/plan.md:2: ');
   });
 
-  it.each([
-    'docs/decisions.md',
-    'docs/research/r.md',
-    'docs/roadmap/debt/code.md',
-  ])(
-    '%s: пути в кавычках — на момент записи или план, не проверяются',
+  it.each(['docs/decisions.md', 'docs/research/r.md'])(
+    '%s: пути в кавычках — на момент записи, не проверяются',
     (path) => {
       const lines = check(file(path, '`platform/core/x.ts`\n[a](missing.md)'));
 

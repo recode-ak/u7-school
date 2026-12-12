@@ -4,7 +4,7 @@
 
 ## Знания проекта
 
-- Проверка ссылок проекта — переносишь или удаляешь лист: `bun run docs:links` (пути в тексте, кавычках и комментариях кода, раздел после пути; `scripts/doc-links.ts`) и `bun run docs:check`
+- Проверка ссылок проекта — переносишь или удаляешь лист: `bun run docs:links` (пути в тексте, кавычках и комментариях кода, раздел после пути; `scripts/doc-links.ts`; в `docs/roadmap/` будущий путь — `(будет)` после кавычек, путь другого репо — `node_modules/<пакет>/…`) и `bun run docs:check`
 - Каталоги истории open-school — правишь ссылки: `work/archive/`, `docs/research/`, закрытые работы в `work/`, `CHANGELOG.md` не трогаешь
 
 ## Дополнительно к [«Перенос и удаление»](../../../node_modules/dmg-core/docs/product/people/documentalist.md#перенос-и-удаление)
