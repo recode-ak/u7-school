@@ -32,7 +32,7 @@
 
 ## Ф2. Сверка с исполнителем у дела
 
-- [ ] Бриф Ф2 → tech-lead домена, test-designer, data-keeper — `briefs/2-sync.md`
+- [x] Бриф Ф2 → tech-lead домена, test-designer, data-keeper — `briefs/2-sync.md`
 - [ ] `syncTasks` / `TaskSyncDcs` — `items[].executorIds`; перевод `SyncOrganizerTasksJob` → test-designer, developer — служебная (поведение сохраняется)
 - [ ] Job `syncQuestionnaireTasks`, порт `findInProgress` → test-designer, developer — К-8
 - [ ] C-DEBT-91: запись «решено в Т2» → менеджер — служебная
