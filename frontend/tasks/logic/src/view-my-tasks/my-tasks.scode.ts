@@ -4,7 +4,7 @@ import {
 } from '@u7-scl/domain/task/contract';
 import {
   GetUsersByIdsUcDef,
-  type UserView,
+  type UserPublicView,
 } from '@u7-scl/domain/user/contract';
 import { CardGuard, ProfilePerson, Visible } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
@@ -252,7 +252,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
   private static async people(
     ids: readonly (string | undefined)[],
     read: MyTasksRead,
-  ): Promise<readonly UserView[]> {
+  ): Promise<readonly UserPublicView[]> {
     const userIds = [
       ...new Set(ids.filter((id): id is string => id !== undefined)),
     ];
@@ -263,7 +263,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
 
   /** Поле `person` человека; профиля нет — пусто. */
   private static personOf(
-    people: readonly UserView[],
+    people: readonly UserPublicView[],
     userId: string,
   ): { person?: PersonVo } {
     const user = people.find((one) => one.uuid === userId);
@@ -272,7 +272,7 @@ export class MyTasksScreenCode extends ScreenCode<Screen> {
 
   /** Личный чат человека с ботом закрыт; профиля нет — нет. */
   private static directClosed(
-    people: readonly UserView[],
+    people: readonly UserPublicView[],
     userId: string,
   ): boolean {
     return (
