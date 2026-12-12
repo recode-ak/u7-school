@@ -447,7 +447,8 @@ export const QuestionnaireScreenDef = ScreenDef.define({
     },
     abandoned: {
       label: 'Закрыта',
-      description: 'Анкета прервана: человеком или по простою.',
+      description:
+        'Анкета прервана человеком; у лежащих записей — и по простою (прежнее закрытие).',
       params: QuestionnaireExamples.params(),
       data: { kind: 'standard', status: 'abandoned' },
     },

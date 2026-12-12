@@ -1,3 +1,4 @@
+import { WISH_PENDING_NOTE } from '@o-scl/fe-courses-chat/public';
 import { ContactLinks } from '@o-scl/fe-profile-chat/public';
 import { LocalZone } from '@o-scl/kernel';
 import { MyTasksScreenDef, type PersonVo } from '@o-scl/ui';
@@ -43,8 +44,7 @@ const TEXTS = {
   },
   questionnaireHead: '📝 Завершить анкету',
   questionnaireUnfinished: 'Анкета не закончена.',
-  questionnaireContext:
-    'Пока она не завершена, твоё желание пройти курс пока не записано: приглашение на набор придёт только после анкеты.',
+  questionnaireContext: WISH_PENDING_NOTE,
   course: '📚 Курс:',
   remaining: '❓ Осталось вопросов:',
 } as const;

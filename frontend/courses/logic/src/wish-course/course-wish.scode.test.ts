@@ -40,7 +40,6 @@ const trace = requestTrace('r-act');
 /** Анкета, запущенная желанием на курс. */
 const QUESTIONNAIRE_ID = '3f6c9a1e-5b24-4d7a-9c80-e1d2b3a4f5c6';
 
-/** Открытая стандартная анкета пользователя по курсу — как её отдаёт `getQuestionnairesByUser`. */
 /** Анкета глазами респондента: в работе, вопрос 2 из 3. */
 const inProgressView = (): RespondentView => ({
   questionnaireId: QUESTIONNAIRE_ID,
@@ -56,6 +55,7 @@ const inProgressView = (): RespondentView => ({
   },
 });
 
+/** Открытая стандартная анкета пользователя по курсу — как её отдаёт `getQuestionnairesByUser`. */
 const openQuestionnaire = (): QuestionnaireView => ({
   kind: 'standard',
   uuid: QUESTIONNAIRE_ID,

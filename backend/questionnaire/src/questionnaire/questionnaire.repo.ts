@@ -8,7 +8,7 @@ import type { Repository } from 'dmg-core/app';
 /** Вид анкеты, который отбирают выборки. */
 export type QuestionnaireKind = QuestionnaireState['kind'];
 
-/** Условия отбора брошенных анкет: порог простоя на момент `at`. */
+/** Условия отбора простаивающих незавершённых анкет: порог простоя на момент `at`. */
 export type QuestionnaireIdle = {
   readonly idleMs: number;
   readonly at: Timestamp;

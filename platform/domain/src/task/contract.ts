@@ -4,18 +4,18 @@
  * схема entity сюда не входят.
  */
 
-/** Кто: модули-владельцы дел — потоки, анкеты (вход `closeTasks`). Зачем: исход закрытия дела. */
+/** Кто: модули-владельцы дел (вход `closeTasks`). Зачем: исход закрытия дела. */
 export { TaskOutcome } from './task/task.state';
-/** Кто: модули-владельцы дел — реакции потоков (`closeJoinRequestTasks`) и анкет (`closeQuestionnaireTask`). Зачем: дело ушло у всех исполнителей. */
+/** Кто: модули-владельцы дел — их реакции «закрыть» (`who-calls closeTasks`). Зачем: дело ушло у всех исполнителей. */
 export { CloseTasksUcDef } from './task/uc/close-tasks.uc';
 /** Кто: экраны «Мои задачи» и главное меню бота. Зачем: дела, которые ждут меня, по одному. */
 export {
   ListMyTasksUcDef,
   type MyTasksPage,
 } from './task/uc/list-my-tasks.uc';
-/** Кто: модули-владельцы дел — реакции потоков (`openJoinRequestTasks`) и анкет (`openQuestionnaireTask`). Зачем: открыть дело исполнителям. */
+/** Кто: модули-владельцы дел — их реакции «открыть» (`who-calls openTasks`). Зачем: открыть дело исполнителям. */
 export { OpenTasksUcDef } from './task/uc/open-tasks.uc';
-/** Кто: задания владельцев — потоков (`syncOrganizerTasks`) и анкет (`syncQuestionnaireTasks`). Зачем: дела без события и дела на момент выпуска — привести задачи вида к тому, что ждёт у владельца. */
+/** Кто: модули-владельцы дел — их задания сверки (`who-calls syncTasks`). Зачем: дела без события и дела на момент выпуска — привести задачи вида к тому, что ждёт у владельца. */
 export { SyncTasksUcDef } from './task/uc/sync-tasks.uc';
 /** Кто: сборка приложения и `dependsOn` других модулей. Зачем: паспорт модуля. */
 export { TaskModuleDef } from './task.module';

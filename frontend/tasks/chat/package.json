@@ -12,6 +12,7 @@
     "check": "bun run lint && bun run tslint && bun test --pass-with-no-tests"
   },
   "dependencies": {
+    "@o-scl/fe-courses-chat": "workspace:*",
     "@o-scl/fe-profile-chat": "workspace:*",
     "@o-scl/kernel": "workspace:*",
     "@o-scl/ui": "workspace:*",

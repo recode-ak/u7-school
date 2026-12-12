@@ -1,5 +1,6 @@
 import { CourseWishScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { WISH_PENDING_NOTE } from '../shared/wish-pending-note';
 
 /**
  * Желание курса в беседе: текст — по состоянию желания, у ждущего анкету —
@@ -15,7 +16,7 @@ export const CourseWishView = ScreenPresenter.of(CourseWishScreenDef, {
     const texts = {
       none: `🎓 Курс «${title}». Нажми «Хочу пройти курс» — напишем, когда откроется набор.`,
       expressed: `🎯 Желание пройти курс «${title}» зафиксировано. Напишем, когда откроется набор.`,
-      pending: `📝 Анкета по курсу «${title}» ждёт ответов${left}. Пока она не завершена, твоё желание пройти курс пока не записано: приглашение на набор придёт только после анкеты.`,
+      pending: `📝 Анкета по курсу «${title}» ждёт ответов${left}. ${WISH_PENDING_NOTE}`,
       confirmed: `✅ Желание пройти курс «${title}» подтверждено анкетой. Напишем, когда откроется набор.`,
     };
     return kit.message(new TextBuilder().text(texts[data.wish]).build());

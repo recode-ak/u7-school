@@ -2,7 +2,8 @@
  * Контракт модуля questionnaire для других модулей и входных адаптеров
  * (D-42, D-45): паспорт модуля, 12 UC, два Job (напоминания и сверка дел), две
  * реакции, события, ошибки, ответ респондента и вид задачи «Завершить
- * анкету» со схемой `refs` и конвертом дела.
+ * анкету» со схемой `refs`. Конверт дела (`QuestionnaireCompleteTask`) —
+ * знание своего бэка, в `index.ts` модуля.
  */
 
 export { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
@@ -52,13 +53,8 @@ export { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 export { QuestionnaireModuleDef } from './questionnaire.module';
-export { QuestionnaireCompleteTask } from './questionnaire-complete-task';
 export {
   QUESTIONNAIRE_TASK_KINDS,
   QuestionnaireTaskRefs,
 } from './questionnaire-tasks.const';
-export type {
-  QuestionnaireCompleteItem,
-  QuestionnaireCompleteRefs,
-  QuestionnaireTaskSource,
-} from './questionnaire-tasks.types';
+export type { QuestionnaireCompleteRefs } from './questionnaire-tasks.types';

@@ -3,7 +3,7 @@ import {
   QUESTIONNAIRE_TASK_KINDS,
   QuestionnaireCompleteTask,
   type QuestionnaireModuleDef,
-} from '@o-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire';
 import { OpenTasksUcDef } from '@o-scl/domain/task/contract';
 import { ok, type SystemCaller } from 'dmg-core';
 import {
