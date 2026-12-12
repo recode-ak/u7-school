@@ -89,4 +89,4 @@
 
 ## Фреймворк dmg-core
 
-Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/docs/guides/index.md` (читай перед работой с модулем); основа процесса — `node_modules/dmg-core/docs/product/manager.md` и оглавление `node_modules/dmg-core/docs/product/index.md` (D-129).
+Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/docs/guides/index.md` (читай перед работой с модулем); основа процесса — `node_modules/dmg-core/docs/product/manager.md` и оглавление `node_modules/dmg-core/docs/product/index.md`, дополнения школы — оглавление контура `docs/product/index.md` (D-129).
