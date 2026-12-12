@@ -56,5 +56,5 @@
 
 - [x] Знание оседает → documentalist (`2dde4c720`): `platform/domain/docs/questionnaire.md` § 6, `platform/domain/docs/task.md` § 3, § 7, `platform/ui/docs/tasks.md`, `platform/ui/docs/questionnaire.md` § 1, `docs/roadmap/tasks-system.md` (вопрос 5), C-DEBT-91, состояние
 - [ ] Итог `summary.md` → менеджер (шаги выпуска для координатора)
-- [ ] Фасилитация
+- [x] Фасилитация — `facilitation.md`, `3f1bba00c`; вопрос человеку о фразе напоминания — через координатора
 - [ ] Архив — координатор при слиянии / выпуске (D-OS-21)
