@@ -30,24 +30,24 @@
 - [x] DOM-19, фабрики `StudentAr`, помощники `StreamAr` → test-designer, developer
 - [x] `dmg-core call`, фабрика, снятие `call-uc.ts`, C-DEBT-42, `dmg-cli.md`; `gen.packageScripts` → test-designer, developer
 - [x] Гейт фазы, коммит → менеджер
-- [ ] Ревью Ф2 → reviewer
+- [x] Ревью Ф2 → reviewer — «согласен после правок», правки 1–8, 12, 13 сделаны (бриф 2, «Ревью»)
 
 ## Ф3. Обходы в уведомлениях и подпись пропуска — К7
 
 - [x] Бриф Ф3 → tech-lead UI, ui, test-designer — `briefs/3-notification-links.md`
-- [ ] Четыре уведомления — кнопка-ссылка → test-designer, developer
-- [ ] `fieldSkip` на трёх полях «Слово организатора», подсказки → test-designer, developer
-- [ ] Получатели `groupJoinApproved` — `NotificationRecipients` → test-designer
-- [ ] Гейт фазы, коммит → менеджер
+- [x] Четыре уведомления — кнопка-ссылка → test-designer, developer
+- [x] `fieldSkip` на трёх полях «Слово организатора», подсказки → test-designer, developer
+- [x] Получатели `groupJoinApproved` — `NotificationRecipients` → test-designer
+- [x] Гейт фазы, коммит → менеджер — `e4e7ff1b0`
 - [ ] Ревью Ф3 → reviewer, ux
 
 ## Ф4. Долг и заявки — К6, К8, К9
 
-- [ ] D-DEBT-35 — судьба пунктов, запись закрыта → менеджер (шляпа tech-lead)
-- [ ] Повторы основы в дополнениях `development.md`, `acceptance.md` — снять → владельцы листов
-- [ ] Заявка `dmg-core` в agora — остаток кандидатов → менеджер
-- [ ] DISC-OS-51 — решение «копить» записано → tech-lead UI
-- [ ] Проверки документов, коммит → менеджер
+- [x] D-DEBT-35 — судьба пунктов, запись закрыта → менеджер (шляпа tech-lead) — журнал, «Судьба пунктов D-DEBT-35»
+- [x] Повторы основы в дополнениях `development.md`, `acceptance.md` — снять → владельцы листов
+- [x] Заявка `dmg-core` в agora — остаток кандидатов → менеджер — agora R-31
+- [x] DISC-OS-51 — решение «копить» записано → tech-lead UI; кандидат UI-43 — DISC-OS-52, копить
+- [x] Проверки документов, коммит → менеджер
 - [ ] Ревью Ф4 → reviewer
 
 ## Приёмка
