@@ -1,9 +1,0 @@
-# Вынос единицы в проекте
-
-**Назначение:** что добавляет open-school к выносу модуля бэка, фронт-модуля канала или общего кирпича. Сам путь выноса — гайды пакетов: модуль бэка — [extract-module.md](../../node_modules/dmg-core/docs/guides/extract-module.md) (GR-01, GR-02); фронт-модуль или канал — [extract-frontend-module.md](../../node_modules/dmg-ui/docs/guides/extract-frontend-module.md) (GR-UI-01, GR-UI-02); кирпич для разделов на разных фреймворках — [shared-brick.md](../../node_modules/dmg-ui/docs/guides/shared-brick.md) (GR-UI-04). Все три вживую не проверены.
-
----
-
-- **Проверки в корне монорепо** при выносе переписываются в репо единицы руками: `.dmg/config.json` (`providers`, `gen`, `layers`), `biome.json` (карта линтера с шаблонами фронта, npm-список D-OS-7), `scripts/ui-file-names.test.ts` (NM-01, зоны), `scripts/arch-check.ts` и `scripts/domain-arch.ts` (`arch:check`, раскладка долга), `scripts/ui-code-scanner.ts` (только оболочке раннера), `tsconfig.json` (`extends` к корню).
-- **Бэк.** Репозитории модуля — `backend/<m>/src/infra` — уходят с ним; общие адаптеры портов пакета (`runners/assembly/src/infra`: отсев повторов, прогоны Job) и раскладка `DB_DIR` (`data-layout.ts`) — у сборки: сервис объявляет свою сборку (D-OS-4). Домен — один пакет `@o-scl/domain`: сервису нужны только `contract` зависимостей (D-28 пакета), но публикуется пакет целиком (цена D-OS-2).
-- **Фронт.** «Школа для бота» — пара `frontend/school/chat` (`@o-scl/fe-school-chat`; канал проекта — `chat`, а не `telegram` примера гайда, D-OS-2). Факты школы код получает при сборке (`SchoolCodes.of(facts)`), тестовые — `TEST_SCHOOL` сборки в тестах оболочки (D-OS-7): оболочке разработки пары нужны свои. Тестов в `frontend/school/chat/src` нет — CH-01 и превью живут в оболочке (`runners/bot/src/ui/open-school-bot-views.test.ts`, `open-school-bot.preview.test.ts`).

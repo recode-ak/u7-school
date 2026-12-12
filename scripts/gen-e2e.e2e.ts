@@ -2,7 +2,7 @@
  * Приёмка генераторов на раскладке проекта: срез module → … → dqs во временной
  * копии проходит biome, tsc, bun test и arch:check без ручных правок.
  * Имя без `.test` — запуск отдельным шагом `bun run gen:e2e` (долгий).
- * @see docs/architecture/naming.md
+ * @see docs/guides/architecture/naming.md
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import {
@@ -59,7 +59,7 @@ function copyProject(): void {
     'package.json',
     'tsconfig.json',
     '.dmg/config.json',
-    'roadmap/debt/code.md',
+    'docs/roadmap/debt/code.md',
   ]) {
     mkdirSync(dirname(join(project, file)), { recursive: true });
     cpSync(join(REPO, file), join(project, file));

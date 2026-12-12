@@ -14,7 +14,7 @@
 
 **Выпуск.** Новая коллекция `data/task/tasks.json`, необязательное поле `outsider.keptAt` — миграции нет, откат безопасен (plan § выпуск). Прод 2026-12-11 (только чтение): ждущих заявок и участников без основания нет — первая сверка заведёт 0 дел.
 
-**Знание осело:** `platform/domain/docs/task.md` (новая), `platform/ui/docs/tasks.md` (новая), `platform/domain/docs/school.md`, `platform/ui/docs/profile.md`, `docs/ux.md`, `roadmap/tasks-system.md`, оглавления `platform/domain/docs/index.md` и `platform/ui/docs/index.md`.
+**Знание осело:** `platform/domain/docs/task.md` (новая), `platform/ui/docs/tasks.md` (новая), `platform/domain/docs/school.md`, `platform/ui/docs/profile.md`, `docs/product/about/ux.md`, `docs/roadmap/tasks-system.md`, оглавления `platform/domain/docs/index.md` и `platform/ui/docs/index.md`.
 
 **Не сделано в работе:** архив (`work/archive/`).
 
@@ -24,7 +24,7 @@
 
 - **Оформление экранов** (Ч-1, Ч-2, Ч-7, Ч-9 — повтор хвоста ab-modeling): лист канала `docs/guides/channels/chat.md` — у ui во «Всегда», альбом сверяется по нему; `product-guidelines.md` без MarkdownV2.
 - **Замечание к одному экрану — на все однородные** (Ч-3, Рх.4, Рх.5; правило с согласия человека): `people/ui.md`.
-- **Непонятное слово домена** (Ч-4, Ч-10, П-9, П-16): `docs/ux.md` § 2 — с пояснением; `acceptance.md` — такое слово «к решению».
+- **Непонятное слово домена** (Ч-4, Ч-10, П-9, П-16): `docs/product/about/ux.md` § 2 — с пояснением; `acceptance.md` — такое слово «к решению».
 - **Бриф** (Г-9–Г-11): форма действий UI — на плане (`tech-lead.md`); порядок реакций — в «Риски»; форма случая и числа — сверка с файлом теста (`test-designer.md`, правило с согласия человека); каркас брифа дописан (`design.md`).
 - **Примеры экранов** (Г-14, правило с согласия человека): один мир, часы приложения — `test-designer.md`, `developer.md`.
 - **Параллельные комнаты** (Г-15, решение человека): пишущая рядом с пишущей — в своём `git worktree` — `implementation.md`.

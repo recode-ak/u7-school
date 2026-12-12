@@ -3,7 +3,7 @@
  * долг, код UI, чтение роли MENTOR, тесты `*.ui-app.test.ts`, снятые пути
  * старого UI (D-OS-14) и копии текстов между фронт-модулями (D-OS-20).
  * Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
- * @see docs/architecture/naming.md
+ * @see docs/guides/architecture/naming.md
  */
 import { Glob } from 'bun';
 import {
@@ -38,8 +38,8 @@ const DEBT_LAYOUT: DebtLayout = {
   exclude: ['scripts/**/*.test.ts'],
   registries: {
     code: DEBT_MD,
-    tests: 'roadmap/debt/tests.md',
-    product: 'roadmap/debt/product.md',
+    tests: 'docs/roadmap/debt/tests.md',
+    product: 'docs/roadmap/debt/product.md',
   },
 };
 

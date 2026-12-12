@@ -4,9 +4,9 @@
 
 ## Знания проекта
 
-- [Стек](../../tech-stack.md) — выбор задевает библиотеку, версию или пакет платформы
-- [Видение](../../vision.md) — проверяешь, не спорит ли решение с направлением роста
-- [Релиз](../../ops/release.md), [данные](../../ops/data.md), [бэкап](../../ops/backup.md) — решение задевает выкатку, хранилище или резервные копии
+- [Стек](../about/tech-stack.md) — выбор задевает библиотеку, версию или пакет платформы
+- [Видение](../about/vision.md) — проверяешь, не спорит ли решение с направлением роста
+- [Релиз](../../guides/ops/release.md), [данные](../../guides/ops/data.md), [бэкап](../../guides/ops/backup.md) — решение задевает выкатку, хранилище или резервные копии
 
 ## Дополнительно к [«На что смотришь»](../../../node_modules/dmg-core/docs/product/people/architect.md#на-что-смотришь)
 
@@ -14,4 +14,4 @@
 
 ## Дополнительно к [«Что правишь сам»](../../../node_modules/dmg-core/docs/product/people/architect.md#что-правишь-сам)
 
-- `docs/decisions.md`, `docs/tech-stack.md`, `docs/vision.md`.
+- `docs/decisions.md`, `docs/product/about/tech-stack.md`, `docs/product/about/vision.md`.

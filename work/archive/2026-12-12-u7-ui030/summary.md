@@ -27,7 +27,7 @@
 
 ## Хвосты и кандидаты — координатору
 
-- `roadmap/dmg-ui-form.md` — заготовка закрытого трека (роли, `dmg:sync`), всё ещё в `roadmap/index.md`: к хвосту трека У «живые заготовки `roadmap/`».
+- `roadmap/dmg-ui-form.md` — заготовка закрытого трека (роли, `dmg:sync`), всё ещё в `docs/roadmap/index.md`: к хвосту трека У «живые заготовки `docs/roadmap/`».
 - Кандидат заявки `dmg-core`: общий блок ядра перечисляет роли человека без ux, а `modeling.md` ядра («Решающий голос») называет `ux`.
 - Кандидат заявки `dmg-ui`: `work/` пакета приезжает в `node_modules/dmg-ui/` (`files` в `package.json`).
 - D-DEBT-29 (`note: false` на выходах `mainMenu`) — не тронут по рамке.

@@ -6,6 +6,6 @@
 |---|---|
 | готовишь урок, шаги, mentor-файлы, практический урок | [lesson-design/index.md](./lesson-design/index.md): общие требования — до генерации любых шагов |
 | нужна структура учебного проекта студента, имена папок и файлов | [course-project-structure.md](./course-project-structure.md) |
-| оформляешь тексты бота, не контент курса | `docs/product/product-guidelines.md` |
+| оформляешь тексты бота, не контент курса | `docs/product/about/product-guidelines.md` |
 
 **Кто берёт:** авторы контента, tester при наполнении мира реалистичным контентом.

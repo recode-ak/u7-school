@@ -6,7 +6,7 @@
 
 ## Вход: кто ты и откуда начинать
 
-Разработка ведётся в новом формате работы (с 2026-12-11: A/B на фиче «Задачи» выиграл вслепую, `docs/research/ab-tasks-2026-12.md`). Замысел опыта — `roadmap/dev-system.md` (действующее устройство — основа процесса из `dmg-core`, ниже); что проверено — `docs/research/dev-system-2026-12.md`.
+Разработка ведётся в новом формате работы (с 2026-12-11: A/B на фиче «Задачи» выиграл вслепую, `docs/research/ab-tasks-2026-12.md`). Замысел опыта — `docs/roadmap/dev-system.md` (действующее устройство — основа процесса из `dmg-core`, ниже); что проверено — `docs/research/dev-system-2026-12.md`.
 
 **Процесс — основа из `dmg-core` и дополнения школы** (D-129): вход пакета — `node_modules/dmg-core/llms.txt`; оглавление контура open-school — `docs/product/index.md`, его «Основа» — оглавление слоя UI `node_modules/dmg-ui/docs/product/index.md` (шляпы ux, ui, tester, D-UI-163), а его — оглавление пакета `node_modules/dmg-core/docs/product/index.md`. Лист читаешь так: основа пакета (ядро, затем `dmg-ui`), затем дополнение open-school по тому же пути, при споре права за дополнением; листа нет в контуре open-school — только основа.
 
@@ -30,7 +30,7 @@
 | «продолжи работу», «что с треком» | — | `work/index.md` → `tasks.md` и `journal.md` работы |
 | «разбери, как прошло», «почему опять…», замечания по готовому | фасилитация | `node_modules/dmg-core/docs/product/processes/shared/facilitation.md` |
 | вопрос, разбор, поиск — ничего не меняется | не работа | ответ без процесса |
-| релиз, выкатка, эксплуатация, учебный контент, правка самой системы | процесс не описан | знание — `docs/ops/release.md`, `docs/guides/testing/release-check.md`, `docs/guides/content/index.md`; правка системы — правкой дополнений и своих листов `docs/product/` с записью в `work/observations.md`, правка основы — заявкой платформе |
+| релиз, выкатка, эксплуатация, учебный контент, правка самой системы | процесс не описан | знание — `docs/guides/ops/release.md`, `docs/guides/testing/release-check.md`, `docs/guides/content/index.md`; правка системы — правкой дополнений и своих листов `docs/product/` с записью в `work/observations.md`, правка основы — заявкой платформе |
 
 Вид не ясен из слов — определи по рамке; не ясен и по ней — один вопрос человеку.
 
@@ -57,18 +57,18 @@
 | что затронет изменение X, кто вызывает X | `bunx dmg-core impact <id>`, `bunx dmg-core who-calls <id>` (хвост `id` вместо полного), все связи узла — `show <id>`; до чтения страниц `docs/state/`; карта, а не код — логика, значения и тексты в коде |
 | что есть в коде | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
-| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/docs/guides/index.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
-| как и чем тестировать X, что не повторять в тесте | `docs/guides/testing/index.md` → пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`); признаки лишнего теста — `roadmap/debt/README.md` § 3.1 |
+| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/docs/guides/index.md` → гайд вида; привязка к монорепо — `docs/guides/architecture/layout.md` (пакеты, эталон `wish`), `docs/guides/architecture/naming.md` (генератор, раскладка, фронт), `docs/guides/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/guides/architecture/frontend.md` |
+| как и чем тестировать X, что не повторять в тесте | `docs/guides/testing/index.md` → пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`); признаки лишнего теста — `docs/roadmap/debt/README.md` § 3.1 |
 | как спросить человека | общий блок `node_modules/dmg-core/docs/product/people/common.md` (+ дополнения `node_modules/dmg-ui/docs/product/people/common.md` и `docs/product/people/common.md`), «Что идёт человеку» и «Как спрашивать» |
 | завести, перенести, удалить лист документации | documentalist — `node_modules/dmg-core/docs/product/people/documentalist.md` и дополнение `docs/product/people/documentalist.md`; формат дерева — `docs-format.md` (выше) |
 
 ## Код и платформа
 
-**Перед созданием или правкой кода** — навык слоя (строка «как сделать артефакт вида» выше) и правила с ID: пакета и проекта (`docs/architecture/rules.md`; новая машинная проверка — там же, «Новая проверка проекта»).
+**Перед созданием или правкой кода** — навык слоя (строка «как сделать артефакт вида» выше) и правила с ID: пакета и проекта (`docs/guides/architecture/rules.md`; новая машинная проверка — там же, «Новая проверка проекта»).
 
 - Код: класс с зоной ответственности и API; свободная функция — только с обоснованием; типы простые, в `*.types.ts`.
-- `dmg-core` и `dmg-ui` правятся в своих репо, не в `node_modules` и не из работы продукта: продукт подаёт заявку (`node_modules/dmg-core/docs/product/platform/processes/request.md`), правку делает команда платформы своей работой в репо пакета; подъём версии в open-school — `docs/ops/commands.md`, «Подъём пакета платформы».
-- Новый серийный ID (решение, долг, правило) в open-school, `dmg-core`, `dmg-ui`, polis — по `docs/architecture/numbering.md`: у префикса один репо-владелец.
+- `dmg-core` и `dmg-ui` правятся в своих репо, не в `node_modules` и не из работы продукта: продукт подаёт заявку (`node_modules/dmg-core/docs/product/platform/processes/request.md`), правку делает команда платформы своей работой в репо пакета; подъём версии в open-school — `docs/guides/ops/commands.md`, «Подъём пакета платформы».
+- Новый серийный ID (решение, долг, правило) в open-school, `dmg-core`, `dmg-ui`, polis — по `docs/guides/architecture/numbering.md`: у префикса один репо-владелец.
 - **Родственный проект — polis**, процесс скопирован отсюда: важная правка процесса (дополнения `docs/product/`, гейт, нумерация) — проверить, не нужна ли там; перенос процесса в polis отложен.
 - Ошибки `biome check` и `tsc --noEmit` — сигнал реальной проблемы: чини причину, не глуши (`_`, комментарий-игнор). В своём коде — сразу; в чужом, который не трогал, — сообщи, без спроса не правь.
 
@@ -79,7 +79,7 @@
 
 ## Данные пользователей
 
-Мы на сервере: сохранность данных пользователей — абсолютный приоритет. Данные БД — JSON-файлы в `data/` (`DB_DIR`). Защищены git только `data/courses/*.json`, `data/sources/`, `data/fullstack-js/`; остальное в `data/` — живые данные, потеря безвозвратна; сомнение — `git ls-files <путь>`, иначе считать незащищённым. Каталоги и скрипты для операций с данными (не ручная правка JSON) — `docs/ops/data.md`.
+Мы на сервере: сохранность данных пользователей — абсолютный приоритет. Данные БД — JSON-файлы в `data/` (`DB_DIR`). Защищены git только `data/courses/*.json`, `data/sources/`, `data/fullstack-js/`; остальное в `data/` — живые данные, потеря безвозвратна; сомнение — `git ls-files <путь>`, иначе считать незащищённым. Каталоги и скрипты для операций с данными (не ручная правка JSON) — `docs/guides/ops/data.md`.
 
 **Без остановки и явного подтверждения запрещено** всё, что может потерять, перезаписать или испортить незащищённые данные: удаление, перезапись, перемещение файлов (`rm`, `mv`, `>`, скрипты), перегенерация «с нуля», миграции и массовые скрипты. Seed — только в `DB_DIR=./data/fixtures`; `start:prod*` (pm2) задевает живой сервис.
 

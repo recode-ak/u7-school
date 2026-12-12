@@ -27,7 +27,7 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
     mono
       .root({ name: 'open-school', workspaces })
       .file('.dmg/config.json', gen)
-      .file('roadmap/debt/code.md', '# Долг кода\n')
+      .file('docs/roadmap/debt/code.md', '# Долг кода\n')
       .unit('platform/kernel', {
         name: '@o-scl/kernel',
         exports: { '.': './src/index.ts' },

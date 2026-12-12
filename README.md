@@ -13,14 +13,14 @@ open-school — это современная LMS (Learning Management System), 
 1.  **README.md (этот файл)**: Обзор проекта, инструкции по установке и быстрому старту.
 2.  **[llms.txt](./llms.txt)** — вход документации:
     -   [docs/](./docs/index.md) — концепция и устройство: продукт, UX, модули, архитектура, решения, эксплуатация; состояние из графа — [docs/state/](./docs/state/index.md).
-    -   [AGENTS.md](./AGENTS.md) — вход для агента и [процесс разработки](./docs/product/processes/development.md); справочное — [docs/ops/](./docs/ops/commands.md) и [docs/guides/](./docs/guides/content/index.md).
-    -   [roadmap/](./roadmap/index.md) — планы, долг, открытые вопросы.
+    -   [AGENTS.md](./AGENTS.md) — вход для агента и [процесс разработки](./docs/product/processes/development.md); справочное — [docs/guides/ops/](./docs/guides/ops/commands.md) и [docs/guides/](./docs/guides/content/index.md).
+    -   [docs/roadmap/](./docs/roadmap/index.md) — планы, долг, открытые вопросы.
     -   [work/](./work/index.md) — работы и треки: очередь, ход, итоги.
 3.  **Платформа** — гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
 
 ## Модули проекта
 
-Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [docs/architecture/layout.md](./docs/architecture/layout.md).
+Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [docs/guides/architecture/layout.md](./docs/guides/architecture/layout.md).
 
 ### Фреймворк
 - **dmg-core**, **dmg-ui** (внешние пакеты, свои репо `recode-ak/dmg-core`, `recode-ak/dmg-ui`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
@@ -32,7 +32,7 @@ open-school — это современная LMS (Learning Management System), 
 
 ### Реализации (`backend/`, `frontend/`)
 - **`backend/<m>`** (`@o-scl/be-<m>`, 1:1 с модулем домена): `user`, `wish`, `course`, `stream`, `questionnaire`, `peer-review`, `dossier`.
-- **`frontend/<m>/logic`** (`@o-scl/fe-<m>`) — код экранов модуля; **`frontend/<m>/chat`** (`@o-scl/fe-<m>-chat`) — представления мессенджера (D-OS-7); модули — [layout.md](./docs/architecture/layout.md).
+- **`frontend/<m>/logic`** (`@o-scl/fe-<m>`) — код экранов модуля; **`frontend/<m>/chat`** (`@o-scl/fe-<m>-chat`) — представления мессенджера (D-OS-7); модули — [layout.md](./docs/guides/architecture/layout.md).
 
 ### Раннеры (`runners/`)
 - **[assembly](./runners/assembly/)** (`@o-scl/assembly`): сборка приложения — `OpenSchoolApp`, резолвер `Caller`, файловые адаптеры, логгер, часы, сведения школы (D-OS-4).

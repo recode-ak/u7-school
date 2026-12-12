@@ -185,7 +185,11 @@ describe('DocLinkChecker: история — только относительн
     expect(lines[0]).toStartWith('work/t/plan.md:2: ');
   });
 
-  it.each(['docs/decisions.md', 'docs/research/r.md', 'roadmap/debt/code.md'])(
+  it.each([
+    'docs/decisions.md',
+    'docs/research/r.md',
+    'docs/roadmap/debt/code.md',
+  ])(
     '%s: пути в кавычках — на момент записи или план, не проверяются',
     (path) => {
       const lines = check(file(path, '`platform/core/x.ts`\n[a](missing.md)'));
@@ -370,7 +374,7 @@ describe('DocLinkChecker: раздел после пути', () => {
 describe('DocLinkChecker.isCode', () => {
   it.each([
     'scripts/tool.ts',
-    'roadmap/test-modes/a.case.js',
+    'docs/roadmap/test-modes/a.case.js',
     'frontend/x/y.tsx',
   ])('%s — комментарии проверяются', (path) => {
     expect(DocLinkChecker.isCode(path)).toBe(true);

@@ -65,9 +65,10 @@ const SECTION = /^,?\s*«((?:[^«»]|«[^«»]*»)+)»/;
 const FENCE = /^\s*(`{3,}|~{3,})/;
 /**
  * История и планы: пути в кавычках — состояние на момент записи (треки, работы `work/`, реестр
- * решений, разовые отчёты) или будущее (`roadmap/`); проверяются только ссылки.
+ * решений, разовые отчёты) или будущее (`docs/roadmap/`); проверяются только ссылки.
  */
-const HISTORY = /^(work\/|docs\/decisions\.md$|docs\/research\/|roadmap\/)/;
+const HISTORY =
+  /^(work\/|docs\/decisions\.md$|docs\/research\/|docs\/roadmap\/)/;
 
 export class DocLinkChecker {
   /** Пути, которые репо не содержит; префикс → причина. */
