@@ -44,7 +44,7 @@ owns:
 
 - spec работы — целиком при плане; при брифе — саммари и разделы своей фазы;
 - страницы состояния затронутых модулей (`docs/state/`) и запросы к графу: `bunx dmg-core impact <id>`, `who-calls <id>`, `show <id>`;
-- навык слоя: домен и прикладной слой — `node_modules/dmg-core/skills/dmg-architecture/SKILL.md`; UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md`;
+- навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`; UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md`;
 - раскладку проекта — `docs/architecture/layout.md`, `docs/architecture/naming.md`.
 
 **По ситуации:**

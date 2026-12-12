@@ -56,7 +56,7 @@
 | что затронет изменение X, кто вызывает X | `bunx dmg-core impact <id>`, `bunx dmg-core who-calls <id>` (хвост `id` вместо полного), все связи узла — `show <id>`; до чтения страниц `docs/state/`; карта, а не код — логика, значения и тексты в коде |
 | что есть в коде | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
-| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/skills/dmg-architecture/SKILL.md`, UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
+| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
 | как и чем тестировать X, что не повторять в тесте | `docs/guides/testing/index.md` → пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`); признаки лишнего теста — `roadmap/debt/README.md` § 3.1 |
 | как спросить человека | `docs/product/people/index.md`, «Что идёт человеку» и «Как спрашивать» |
 | завести, перенести, удалить лист документации | `docs/product/people/documentalist.md`; формат дерева — `docs-format.md` (выше) |
@@ -87,4 +87,4 @@
 
 ## Фреймворк dmg-core
 
-Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/skills/dmg-architecture/SKILL.md` (читай перед работой с модулем).
+Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/docs/guides/index.md` (читай перед работой с модулем); основа процесса — `node_modules/dmg-core/docs/product/manager.md` и оглавление `node_modules/dmg-core/docs/product/index.md` (D-129).

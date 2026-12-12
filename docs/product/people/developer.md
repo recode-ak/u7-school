@@ -33,7 +33,7 @@ owns:
 **Всегда:**
 
 - бриф фазы — целиком;
-- навык слоя: домен и прикладной слой — `node_modules/dmg-core/skills/dmg-architecture/SKILL.md`; UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md`; дальше — гайд вида того, что пишешь;
+- навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`; UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md`; дальше — гайд вида того, что пишешь;
 - образец, названный в брифе.
 
 **По ситуации:**
