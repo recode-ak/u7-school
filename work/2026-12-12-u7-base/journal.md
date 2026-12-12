@@ -6,7 +6,12 @@
 | 2026-12-12 | Моделирование, рамка | штурм (одна шляпа) | product | `spec.md`; вопросов человеку нет | Opus, — |
 | 2026-12-12 | Проектирование | штурм | tech-lead, architect | `plan.md`: 3 фазы + приёмка | Opus, — |
 | 2026-12-12 | Ф1 подъём | менеджер (шляпа developer) | — | 25 `package.json`, маршрут `AGENTS.md` (D-129 п. 4), навык слоя → `docs/guides/index.md` пакета, `feature-modeling.md`, `commands.md`, `tech-stack.md`; `docs:links` поймал путь пакета без `node_modules/` | полный `check` ~35 с, зелёный, 5553 теста |
+| 2026-12-12 | Ф1 ревью | проверка | reviewer (Opus, 105k ток., 3,8 мин) | замечание: 2 важных (живой «process.md §6» в `feature-modeling.md`, D-30 без пометки D-129), 5 заметок; 1–5 внесены в коммит Ф2 | — |
+| 2026-12-12 | Ф2 оглавление и процесс + правки ревью Ф1 | менеджер (шляпы documentalist, tech-lead) | — | `docs/product/index.md`, `people/index.md` (оглавление), `people/common.md`; дополнения manager, development, modeling, implementation, acceptance; удалены 5 процессов и `platform/` (совпадают с основой — `diff`); `AGENTS.md`, `llms.txt`, ссылки; `docs.exempt` снят; DOC-04 ловит битый якорь основы — проверено порчей | гейт фазы (`agent-gate` → полный check) зелёный |
 
 ## Хвосты
 
 - Свежая копия: `bun run check` красный без `bun run graph` и `seed:fixtures` — описано в `docs/ops/commands.md` «Свежая копия», но копию, заведённую координатором, это не готовит; заметил только по красному.
+- Ревью Ф1 (п. 6): хук `SubagentStop` в `.claude/settings.json` настроен на снятые роли — хвост трека У, уже в карте (после трека П).
+- Ревью Ф1 (п. 7): `docs/architecture/ui-module.md:9` — роль `dmg-ui-author`, которой больше нет — треку UI.
+- Бриф Ф1 перечислил строки `feature-modeling.md` по номерам и пропустил живую строку 15: гейт ловит только ссылки, упоминание пути текстом — нет. В брифе уборки — `grep` по имени, а не номера строк.
