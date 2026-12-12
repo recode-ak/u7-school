@@ -17,7 +17,7 @@ import {
 // UC `allowAll`, право на неопубликованное считает Policy внутри execute,
 // пересмотр Ф4а: черновики видят только админ и автор модуля (ментор — нет);
 // отказ — базовый ACCESS_DENIED (не MODULE_ACCESS_DENIED). Правила видимости —
-// `platform/domain/src/module/module.policy.test.ts`, проекты модуля — `module.ar.test.ts`
+// `platform/domain/src/course/module/module.policy.test.ts`, проекты модуля — `module.ar.test.ts`
 // (TST-08).
 
 let env: ReturnType<typeof makeEnv>;

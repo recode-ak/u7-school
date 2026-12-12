@@ -8,8 +8,6 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
  * причина «записаться нельзя», пояснение про заявку в идущем потоке,
  * причина прошлого отказа и строка про ментора: ник ссылкой, без ника —
  * подсказка и кнопка группы сообщества. Что можно подать (`canApply`) решает код экрана, вид только читает.
- *
- * @see ./stream-enroll.view.test.ts
  */
 export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
   render: ({ data, context }, kit) => {

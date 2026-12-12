@@ -1,4 +1,4 @@
-// Общее для скриптов оркестратора трека: аргументы, дерево на коммите, прогон bun test, имена тестов.
+// Общее для скриптов аудита тестов: аргументы, дерево на коммите, прогон bun test, имена тестов.
 import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

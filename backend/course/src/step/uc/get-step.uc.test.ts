@@ -20,7 +20,7 @@ import { GetStepUc } from './get-step.uc';
 // Перенос `api/step/get-step-uc.test.ts` (4) на Def UC. Видимость шага
 // считает `ModulePolicy.canSeeUnpublished` с модулем-владельцем; отказ —
 // базовый ACCESS_DENIED (не STEP_ACCESS_DENIED). Правила видимости —
-// `platform/domain/src/module/module.policy.test.ts`, представление шага — `step.ar.test.ts`
+// `platform/domain/src/course/module/module.policy.test.ts`, представление шага — `step.ar.test.ts`
 // (TST-08). Пересмотр Ф4а: тело опубликованного шага — `canReadStepBody`
 // (админ, автор модуля, MENTOR, AUTHOR); черновик и архив — `canSeeUnpublished`
 // (админ, автор модуля).

@@ -78,7 +78,7 @@ const CARD = {
  * (D-72). Запись и отзывы — переходы, «Покинуть учёбу» — команда `dropStudent`
  * с подтверждением; отказ команды возвращает на карточку и перечитывает её.
  *
- * @see ./stream-card.scode.test.ts
+ * @see ../../../../../frontend/streams/logic/src/view-stream/stream-card.scode.test.ts
  */
 export const StreamCardScreenDef = ScreenDef.define({
   name: 'streamCard',
