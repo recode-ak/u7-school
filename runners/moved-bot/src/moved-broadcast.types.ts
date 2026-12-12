@@ -19,10 +19,11 @@ export type MovedBroadcastPorts = {
   readonly progress?: (done: number, total: number) => void;
 };
 
-/** Настройки темпа: пауза между отправками и предел повторов на 429. */
+/** Темп: пауза между отправками, предел повторов, отказов подряд до остановки. */
 export type MovedBroadcastPace = {
   readonly gapMs: number;
   readonly retries: number;
+  readonly failStreak: number;
 };
 
 /** Итог рассылки: счётчики и причины отказов. */
@@ -31,6 +32,8 @@ export type BroadcastReport = {
   readonly blocked: number;
   readonly failed: number;
   readonly reasons: Readonly<Record<string, number>>;
+  /** Остановлена серией отказов: позиция (с 1), с которой продолжить (`--from`). */
+  readonly stoppedAt?: number;
 };
 
 export type { AudienceRecipient };

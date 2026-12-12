@@ -11,7 +11,7 @@ describe('MovedAudience — кому рассылка «бот переехал�
   test('порядок: студенты, затем заполнявшие анкету, затем остальные', () => {
     const audience = new MovedAudience({
       users: [user('guest', 1), user('respondent', 2), user('student', 3)],
-      students: [{ userId: 'student' }],
+      students: [{ userId: 'student', status: 'active' }],
       questionnaires: [{ respondentId: 'respondent', status: 'completed' }],
     });
 
@@ -25,7 +25,10 @@ describe('MovedAudience — кому рассылка «бот переехал�
   test('студент с анкетой — один раз, как студент', () => {
     const audience = new MovedAudience({
       users: [user('student', 3)],
-      students: [{ userId: 'student' }, { userId: 'student' }],
+      students: [
+        { userId: 'student', status: 'active' },
+        { userId: 'student', status: 'active' },
+      ],
       questionnaires: [{ respondentId: 'student', status: 'completed' }],
     });
 
@@ -51,7 +54,7 @@ describe('MovedAudience — кому рассылка «бот переехал�
   test('заблокировал бота — пропуск и счёт', () => {
     const audience = new MovedAudience({
       users: [user('open', 1, 'open'), user('blocked', 2, 'blocked')],
-      students: [{ userId: 'blocked' }],
+      students: [{ userId: 'blocked', status: 'active' }],
       questionnaires: [],
     });
 
@@ -62,7 +65,10 @@ describe('MovedAudience — кому рассылка «бот переехал�
   test('число адресатов по группам — для сухого прогона', () => {
     const audience = new MovedAudience({
       users: [user('a', 1), user('b', 2), user('c', 3)],
-      students: [{ userId: 'a' }, { userId: 'b' }],
+      students: [
+        { userId: 'a', status: 'active' },
+        { userId: 'b', status: 'advanced' },
+      ],
       questionnaires: [],
     });
 
@@ -71,5 +77,45 @@ describe('MovedAudience — кому рассылка «бот переехал�
       questionnaire: 0,
       other: 1,
     });
+  });
+
+  test('отклонённая заявка в поток — не студент', () => {
+    const audience = new MovedAudience({
+      users: [user('declined', 1)],
+      students: [{ userId: 'declined', status: 'declined' }],
+      questionnaires: [],
+    });
+
+    expect(audience.recipients()).toEqual([{ chatId: 1, group: 'other' }]);
+  });
+
+  test('Telegram id не целый положительный — не адресат', () => {
+    const audience = new MovedAudience({
+      users: [user('group', -100), user('zero', 0), user('ok', 5)],
+      students: [],
+      questionnaires: [],
+    });
+
+    expect(audience.recipients()).toEqual([{ chatId: 5, group: 'other' }]);
+  });
+
+  test('две записи с одним Telegram id — один раз, по старшей группе', () => {
+    const audience = new MovedAudience({
+      users: [user('first', 7), user('second', 7)],
+      students: [{ userId: 'second', status: 'active' }],
+      questionnaires: [],
+    });
+
+    expect(audience.recipients()).toEqual([{ chatId: 7, group: 'student' }]);
+  });
+
+  test('заблокировавшие — счёт по Telegram id', () => {
+    const audience = new MovedAudience({
+      users: [user('a', 1, 'blocked'), user('b', 1, 'blocked')],
+      students: [],
+      questionnaires: [],
+    });
+
+    expect(audience.blocked()).toBe(1);
   });
 });

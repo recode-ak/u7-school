@@ -72,14 +72,23 @@ describe('TelegramMovedSender — отправка рассылки через B
     });
   });
 
-  test('сбой сети — без текста исходной ошибки: в нём адрес с токеном', async () => {
+  test('сбой сети — повторить: адресат не теряется', async () => {
     const { sender } = senderThat(
       new HttpError('сеть', new Error('https://api.telegram.org/botSECRET/')),
     );
 
     expect(await sender.send(42)).toEqual({
-      kind: 'failed',
-      reason: 'ошибка транспорта',
+      kind: 'retry',
+      after: TelegramMovedSender.TRANSIENT_RETRY_SECONDS,
+    });
+  });
+
+  test('5xx Telegram — повторить', async () => {
+    const { sender } = senderThat(refusal(502, 'Bad Gateway'));
+
+    expect(await sender.send(42)).toEqual({
+      kind: 'retry',
+      after: TelegramMovedSender.TRANSIENT_RETRY_SECONDS,
     });
   });
 });

@@ -10,12 +10,15 @@
  * Использование (на сервере, из корня рабочей копии, после выкатки переезда):
  *   bun run --env-file .env.production runners/moved-bot/scripts/broadcast.ts
  *   bun run --env-file .env.production runners/moved-bot/scripts/broadcast.ts --send
+ *   … --send --from 120   # продолжить с позиции после обрыва или остановки
  *
  * Окружение: `OLD_BOT_TOKEN` (шлёт он), `BOT_TOKEN` (username нового — `getMe`),
- * `DB_DIR` (по умолчанию `./data`). Темп — 10 сообщений в секунду, на 429 —
- * ожидание `retry_after` и до 3 повторов. Повторный запуск напишет всем ещё раз.
+ * `DB_DIR` (по умолчанию `./data`). Темп — 10 сообщений в секунду; 429, сбой
+ * сети и 5xx — ожидание и до 3 повторов; 5 отказов подряд — остановка с
+ * позицией для `--from`. Порядок адресатов при тех же данных один и тот же.
+ * Повторный запуск без `--from` напишет всем ещё раз.
  */
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { DATA_FILES } from '@o-scl/assembly';
 import { Api } from 'grammy';
 import { MovedAudience } from '../src/moved-audience';
@@ -30,7 +33,12 @@ import { MovedBroadcast } from '../src/moved-broadcast';
 import { TelegramMovedSender } from '../src/telegram-moved-sender';
 
 const send = process.argv.includes('--send');
-const dbDir = process.env.DB_DIR || './data';
+const fromArg = process.argv[process.argv.indexOf('--from') + 1];
+const from = process.argv.includes('--from') ? Number(fromArg) : 1;
+if (!Number.isInteger(from) || from < 1) {
+  throw new Error('--from: номер позиции с 1');
+}
+const dbDir = resolve(process.env.DB_DIR || './data');
 const start = new MovedBotStart(process.env);
 const tokens = start.tokens();
 
@@ -45,9 +53,7 @@ async function records<T>(file: string, required: boolean): Promise<T[]> {
 }
 
 const audience = new MovedAudience({
-  users: (await records<AudienceUser>(DATA_FILES.user, true)).filter(
-    (user) => Number.isInteger(user.telegramId) && user.telegramId > 0,
-  ),
+  users: await records<AudienceUser>(DATA_FILES.user, true),
   students: await records<AudienceStudent>(DATA_FILES.student, false),
   questionnaires: await records<AudienceQuestionnaire>(
     DATA_FILES.questionnaire,
@@ -65,9 +71,17 @@ console.info(
   ].join('\n'),
 );
 
-const target = await new Api(tokens.next).getMe().catch((error: unknown) => {
-  throw new Error(`getMe нового бота — ${start.failure(error)}`);
-});
+const me = (token: string, who: string) =>
+  new Api(token).getMe().catch((error: unknown) => {
+    throw new Error(`getMe ${who} — ${start.failure(error)}`);
+  });
+const target = await me(tokens.next, 'нового бота');
+const sender = await me(tokens.old, 'старого бота');
+// Перепутанные токены: рассылка шла бы от нового бота, и все отказы — 403.
+if (sender.username === target.username) {
+  throw new Error('OLD_BOT_TOKEN и BOT_TOKEN — один бот: нужен токен старого');
+}
+console.info(`Шлёт: @${sender.username} → ссылка на @${target.username}`);
 const moved = new MovedBot({ username: target.username });
 const preview = moved.announcement(0);
 console.info(
@@ -79,6 +93,7 @@ if (!send) {
     '\nСухой прогон: ничего не отправлено. Отправить — с флагом --send.',
   );
 } else {
+  const pace = { gapMs: 100, retries: 3, failStreak: 5 };
   const report = await new MovedBroadcast(
     {
       sender: new TelegramMovedSender(new Api(tokens.old), moved),
@@ -89,12 +104,17 @@ if (!send) {
         }
       },
     },
-    { gapMs: 100, retries: 3 },
-  ).run(recipients);
+    pace,
+  ).run(recipients, from);
   console.info(
-    `\nИтог: доставлено ${report.sent}, заблокировали ${report.blocked}, отказ ${report.failed}`,
+    `\nИтог: доставлено ${report.sent}, 403 (заблокировали, удалены или не писали) ${report.blocked}, отказ ${report.failed}`,
   );
   for (const [reason, count] of Object.entries(report.reasons)) {
     console.info(`  ${reason}: ${count}`);
+  }
+  if (report.stoppedAt !== undefined) {
+    console.info(
+      `\nОстановлено: ${pace.failStreak} отказов подряд. Продолжить: --send --from ${report.stoppedAt}`,
+    );
   }
 }

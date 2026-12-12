@@ -8,6 +8,7 @@ export type AudienceUser = {
 /** Запись студента `streams/students.json`: чей и в каком статусе. */
 export type AudienceStudent = {
   readonly userId: string;
+  readonly status: string;
 };
 
 /** Запись анкеты `questionnaires/questionnaires.json`: чья и в каком статусе. */

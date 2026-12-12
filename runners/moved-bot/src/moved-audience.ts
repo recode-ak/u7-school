@@ -7,13 +7,16 @@ import type {
 
 /**
  * Адресаты рассылки «бот переехал» (D-DEBT-38) по данным `DB_DIR`: все
- * пользователи с Telegram id, по порядку — студенты (любая запись студента),
+ * пользователи с личным Telegram id, по порядку — студенты (запись студента,
+ * кроме отклонённой заявки),
  * затем начавшие или заполнившие анкету, затем остальные. Кто заблокировал
  * бота (`directChannel: blocked`), — пропуск и счёт. Только чтение.
  */
 export class MovedAudience {
   /** Статусы анкеты, при которых человек — «заполнял анкету». */
   private static readonly ANSWERED = new Set(['in_progress', 'completed']);
+  /** Статусы записи студента, при которых человек — не студент: заявку отклонили. */
+  private static readonly NOT_STUDENT = new Set(['declined']);
   private static readonly ORDER: readonly AudienceGroup[] = [
     'student',
     'questionnaire',
@@ -23,32 +26,49 @@ export class MovedAudience {
   constructor(private readonly data: AudienceData) {}
 
   recipients(): readonly AudienceRecipient[] {
-    const students = new Set(this.data.students.map((s) => s.userId));
+    const students = new Set(
+      this.data.students
+        .filter((s) => !MovedAudience.NOT_STUDENT.has(s.status))
+        .map((s) => s.userId),
+    );
     const respondents = new Set(
       this.data.questionnaires
         .filter((q) => MovedAudience.ANSWERED.has(q.status))
         .map((q) => q.respondentId),
     );
-    const seen = new Set<number>();
-    const recipients: AudienceRecipient[] = [];
-    for (const user of this.reachable()) {
-      if (seen.has(user.telegramId)) continue;
-      seen.add(user.telegramId);
+    // Один Telegram id — один адресат; группа — старшая из его записей.
+    const groups = new Map<number, AudienceGroup>();
+    for (const user of this.valid()) {
+      if (user.directChannel === 'blocked') continue;
       const group: AudienceGroup = students.has(user.uuid)
         ? 'student'
         : respondents.has(user.uuid)
           ? 'questionnaire'
           : 'other';
-      recipients.push({ chatId: user.telegramId, group });
+      const known = groups.get(user.telegramId);
+      if (
+        known === undefined ||
+        MovedAudience.rank(group) < MovedAudience.rank(known)
+      ) {
+        groups.set(user.telegramId, group);
+      }
     }
+    const recipients = [...groups].map(([chatId, group]) => ({
+      chatId,
+      group,
+    }));
     return MovedAudience.ORDER.flatMap((group) =>
       recipients.filter((r) => r.group === group),
     );
   }
 
-  /** Сколько пропущено: заблокировали бота. */
+  /** Сколько пропущено: заблокировали бота (по Telegram id). */
   blocked(): number {
-    return this.data.users.filter((u) => u.directChannel === 'blocked').length;
+    return new Set(
+      this.valid()
+        .filter((u) => u.directChannel === 'blocked')
+        .map((u) => u.telegramId),
+    ).size;
   }
 
   counts(): AudienceCounts {
@@ -62,7 +82,14 @@ export class MovedAudience {
     };
   }
 
-  private reachable() {
-    return this.data.users.filter((u) => u.directChannel !== 'blocked');
+  /** Пользователи с личным Telegram id: целый положительный (у групп — отрицательный). */
+  private valid() {
+    return this.data.users.filter(
+      (u) => Number.isInteger(u.telegramId) && u.telegramId > 0,
+    );
+  }
+
+  private static rank(group: AudienceGroup): number {
+    return MovedAudience.ORDER.indexOf(group);
   }
 }
