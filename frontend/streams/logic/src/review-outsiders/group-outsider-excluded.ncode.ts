@@ -23,9 +23,7 @@ type Payload = EventOf<
  * по лимиту и экранирует транспорт, не код); слова нет — данных без поля.
  * Ссылку «попроситься обратно» читает `getGroupRequestLink` от имени
  * получателя; пусто или отказ чтения — данные без ссылки: уведомление уходит в
- * любом случае. Ссылка идёт кнопкой
- * «Попроситься обратно» (действие `askBack`, адрес — `requestUrl`); ссылка на
- * экран — хаб школы.
+ * любом случае. Ссылка на экран — хаб школы.
  */
 export class GroupOutsiderExcludedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {

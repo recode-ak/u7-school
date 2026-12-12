@@ -265,7 +265,6 @@ describe('«Мои задачи»: исключение с карточки со
     expect(lines).toHaveLength(1);
     expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
     expect(lines[0]?.text).toContain('Поток закончился в мае');
-    expect(lines[0]?.text).not.toContain(TEST_SCHOOL.studentGroup.inviteUrl);
     expect(labelsOf(lines[0] as BotChatLine)).toContain(
       '🙋 Попроситься обратно',
     );

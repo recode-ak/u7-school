@@ -18,7 +18,7 @@ import { EnrollmentApprovedNotificationCode } from './enrollment-approved.ncode'
 // название потока — из `getStream` от имени студента. Получатель — сам
 // студент из payload (`userId`). Ссылка — `streamEnrolled` этого потока: там
 // «Войти в группу» и «Моя учёба». Ссылка в группу — из `getGroupInvite` от
-// имени студента, пусто или отказ — без неё (кнопки нет). Тексты — `enrollment-approved.view.test.ts`.
+// имени студента, пусто или отказ — без неё (кнопки нет). Тексты — снимки примеров.
 
 const STREAM = streamId(1);
 

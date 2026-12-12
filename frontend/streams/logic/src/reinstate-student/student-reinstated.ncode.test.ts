@@ -23,7 +23,7 @@ import { StudentReinstatedNotificationCode } from './student-reinstated.ncode';
 // без `progress`: возврат важнее счётчика; нет потока — отказ загрузки.
 // Получатель — `userId` из payload (`from: 'payload'` в Def). Ссылка —
 // `streamEnrolled` этого потока. Ссылка в группу — `getGroupInvite` от имени
-// студента: пусто или отказ — без неё (кнопки нет). Тексты — `student-reinstated.view.test.ts`.
+// студента: пусто или отказ — без неё (кнопки нет). Тексты — снимки примеров.
 
 const STREAM = streamId(1);
 

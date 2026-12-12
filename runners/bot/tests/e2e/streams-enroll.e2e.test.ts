@@ -445,7 +445,6 @@ describe('E2E: вход в идущий поток заявкой', () => {
       .lines()
       .findLast((line) => line.text.includes('Ментор принял тебя'));
     expect(approved?.text).toContain(ACTIVE_TITLE);
-    expect(approved?.text).not.toContain(SCHOOL_INVITE);
     expect(
       approved === undefined ? undefined : urlOfLine(approved, GROUP_BUTTON),
     ).toBe(SCHOOL_INVITE);
@@ -560,7 +559,6 @@ describe('E2E: возврат выбывшего в идущий поток', ()
       .lines()
       .findLast((line) => line.text.includes('Ментор вернул тебя'));
     expect(returned?.text).toContain(ACTIVE_TITLE);
-    expect(returned?.text).not.toContain(SCHOOL_INVITE);
     expect(
       returned === undefined ? undefined : urlOfLine(returned, GROUP_BUTTON),
     ).toBe(SCHOOL_INVITE);

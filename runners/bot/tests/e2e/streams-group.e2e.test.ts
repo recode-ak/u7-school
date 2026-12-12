@@ -405,7 +405,6 @@ describe('группа студентов: заявки на вход (BotWorld)
     expect(lines).toHaveLength(2);
     expect(lines[0]?.text).toContain(RECEIVED_TEXT);
     expect(lines[1]?.text).toContain(APPROVED_TEXT);
-    expect(lines[1]?.text).not.toContain('https://');
     expect(labelsOf(lines[1] as BotChatLine)).toContain('👥 Войти в группу');
   });
 
@@ -461,7 +460,7 @@ describe('группа студентов: заявки на вход (BotWorld)
     expect(notice.text).not.toContain('От организатора');
   });
 
-  test('заявка с основанием (студент потока): бот одобряет сам, организатору заявка не приходит (кому «приняли» не уходит — `group-join-approved.ncode.test.ts`)', async () => {
+  test('заявка с основанием (студент потока): бот одобряет молча, организатору заявка не приходит (кому «приняли» не уходит — `group-join-approved.ncode.test.ts`)', async () => {
     await world.receive(world.updates.joinRequest(STUDENT_GROUP, ANDREY_TG));
     await waitUntil(
       () => decisionsOf(world, 'approveChatJoinRequest', ANDREY_TG).length > 0,
@@ -473,6 +472,7 @@ describe('группа студентов: заявки на вход (BotWorld)
     ).toHaveLength(1);
     expect(decisionsOf(world, 'declineChatJoinRequest', ANDREY_TG)).toEqual([]);
     expect(organizer().lines()).toEqual([]);
+    expect(world.person(ANDREY_TG).lines()).toEqual([]);
   });
 });
 

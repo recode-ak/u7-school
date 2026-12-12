@@ -3,8 +3,8 @@ import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**
  * «Возвращён в поток» студенту: ментор вернул, прогресс сохранён. Числа — из
- * данных, домен их считал. Ссылка в группу — кнопкой «Войти в группу»; группа и «Моя учёба» — ещё и
- * на экране по ссылке.
+ * данных, домен их считал. Ссылка в группу — кнопкой «Войти в группу»;
+ * группа и «Моя учёба» — ещё и на экране по ссылке.
  */
 export const StudentReinstatedView = NotificationPresenter.for(
   StudentReinstatedNotificationDef,
