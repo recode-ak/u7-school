@@ -1,6 +1,6 @@
 # Итог: «Подъём u7 на `dmg-ui` `v0.30.0` — ux, ui, tester дополнениями к основе `dmg-ui`»
 
-Ветка `work/u7-ui030` от `main` `6618cba28`, 2026-12-12. Spec — [spec.md](./spec.md), план — [plan.md](./plan.md), журнал — [journal.md](./journal.md) (там же сверка «что снято и где теперь»). Карта — [legacy-process.md](../maps/legacy-process.md).
+Ветка `work/u7-ui030` от `main` `6618cba28`, 2026-12-12. Spec — [spec.md](./spec.md), план — plan.md (`work/2026-12-12-u7-ui030/plan.md`, git `0a5fe684c`), журнал — journal.md (`work/2026-12-12-u7-ui030/journal.md`, git `0a5fe684c`) (там же сверка «что снято и где теперь»). Карта — [legacy-process.md](../2026-12-12-legacy-process/map.md).
 
 ## Что сделано
 
@@ -12,7 +12,7 @@
 
 **Гейт:** полный `check` зелёный, 5553 теста — как в пробе до работы; убыли тестов нет (код и тесты не менялись).
 
-**Приёмка:** ревью работы — «принять после правок»: 2 важных (D-DEBT-15 со старым путём `discussion.md` пакета; `AGENTS.md` — общий блок без звена `dmg-ui`) и 4 заметки, внесены ([reviews/acceptance.md](./reviews/acceptance.md)). Свежий читатель — 4 прямо / 6 собрал / 0 не нашёл; спотыкания внесены или разобраны в журнале ([reviews/fresh-reader.md](./reviews/fresh-reader.md)).
+**Приёмка:** ревью работы — «принять после правок»: 2 важных (D-DEBT-15 со старым путём `discussion.md` пакета; `AGENTS.md` — общий блок без звена `dmg-ui`) и 4 заметки, внесены (reviews/acceptance.md (`work/2026-12-12-u7-ui030/reviews/acceptance.md`, git `0a5fe684c`)). Свежий читатель — 4 прямо / 6 собрал / 0 не нашёл; спотыкания внесены или разобраны в журнале (reviews/fresh-reader.md (`work/2026-12-12-u7-ui030/reviews/fresh-reader.md`, git `0a5fe684c`)).
 
 ## Решено без человека
 

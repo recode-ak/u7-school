@@ -1,6 +1,6 @@
 # Spec: «Подъём u7 на `dmg-ui` `v0.30.0` — ux, ui, tester дополнениями к основе `dmg-ui`»
 
-Вид — рефакторинг (`node_modules/dmg-core/docs/product/processes/refactoring.md`): поведение продукта и процесса не меняется, меняется устройство листов процесса. Карта — [legacy-process.md](../maps/legacy-process.md), трек UI; входы — D-UI-163 «Подъём» (`node_modules/dmg-ui/docs/decisions.md`), итог трека UI (`work/2026-12-12-process-new-format/summary.md` в репо `dmg-ui`), итог [перевода u7 на основу](../2026-12-12-u7-base/summary.md), «Хвосты — треку UI».
+Вид — рефакторинг (`node_modules/dmg-core/docs/product/processes/refactoring.md`): поведение продукта и процесса не меняется, меняется устройство листов процесса. Карта — [legacy-process.md](../2026-12-12-legacy-process/map.md), трек UI; входы — D-UI-163 «Подъём» (`node_modules/dmg-ui/docs/decisions.md`), итог трека UI (`work/2026-12-12-process-new-format/summary.md` в репо `dmg-ui`), итог [перевода u7 на основу](../2026-12-12-u7-base/summary.md), «Хвосты — треку UI».
 
 ## 0. Саммари
 

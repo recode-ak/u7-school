@@ -1,6 +1,6 @@
 # Spec: «Перевод u7 на основу процесса из `dmg-core` + подъём на `v0.20.0`»
 
-Вид — рефакторинг (`docs/product/processes/refactoring.md`, после Ф2 — основа пакета): поведение продукта и процесса не меняется, меняется устройство листов процесса. Карта — [legacy-process.md](../maps/legacy-process.md); входы — запись очереди `work/index.md` (решение Нурболата 2026-12-12, вопрос плана К — A), D-129 «Подъём» (`node_modules/dmg-core/docs/decisions.md`), таблица перевода `u7-split.md` и итог трека К (`work/2026-12-12-process-new-format/` в репо `dmg-core`), разметка трека У [docs-product-delta.md](../2026-12-12-legacy-u7/docs-product-delta.md).
+Вид — рефакторинг (`docs/product/processes/refactoring.md`, после Ф2 — основа пакета): поведение продукта и процесса не меняется, меняется устройство листов процесса. Карта — [legacy-process.md](../2026-12-12-legacy-process/map.md); входы — запись очереди `work/index.md` (решение Нурболата 2026-12-12, вопрос плана К — A), D-129 «Подъём» (`node_modules/dmg-core/docs/decisions.md`), таблица перевода `u7-split.md` и итог трека К (`work/2026-12-12-process-new-format/` в репо `dmg-core`), разметка трека У docs-product-delta.md (`work/2026-12-12-legacy-u7/docs-product-delta.md`, git `0a5fe684c`).
 
 ## 0. Саммари
 

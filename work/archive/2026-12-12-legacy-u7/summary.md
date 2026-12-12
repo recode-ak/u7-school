@@ -1,6 +1,6 @@
 # Итог: «Уборка старого процесса в u7» (трек У)
 
-Карта — [legacy-process.md](../maps/legacy-process.md); spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Ветка `work/legacy-u7`, 2026-12-12. Слита в `main` до правок приёмки — `03328ede8`; правки приёмки и закрытие — последние коммиты ветки.
+Карта — [legacy-process.md](../2026-12-12-legacy-process/map.md); spec — [spec.md](./spec.md), план — plan.md (`work/2026-12-12-legacy-u7/plan.md`, git `0a5fe684c`). Ветка `work/legacy-u7`, 2026-12-12. Слита в `main` до правок приёмки — `03328ede8`; правки приёмки и закрытие — последние коммиты ветки.
 
 ## Что сделано
 
@@ -9,9 +9,9 @@
 3. **Ф3 — живые документы** без ссылок на старое; записи очереди, ждущие платформу, помечены; запись «где старое» — `AGENTS.md`, `roadmap/dev-system.md` § 9.
 4. **Ф4 — удаление** 475 файлов по одобренному раскладу; `check` без `agents:check`, `dmg:check`; `.dmg/config.json` без `roles`, `skills`, `instructions`; `doc-links` помнит удалённые каталоги.
 5. **Ф5 — вне репо**: тексты agora поданы координатором (R-1 отвечен, R-3 к polis, R-4 к agora); память агента — 12 файлов.
-6. **Для трека К** — разметка дельты `docs/product/` «общее / школьное / слой пакета»: [docs-product-delta.md](./docs-product-delta.md).
+6. **Для трека К** — разметка дельты `docs/product/` «общее / школьное / слой пакета»: docs-product-delta.md (`work/2026-12-12-legacy-u7/docs-product-delta.md`, git `0a5fe684c`).
 
-Приёмка: полный `check` зелёный (5527 тестов, ~35 с); ревью работы — «принять» ([reviews/acceptance.md](./reviews/acceptance.md)); свежий читатель (Fable, high) — 12 из 15 вопросов прямо, 2 собрал, 1 не нашёл (комната в pi) — исправлено строкой в `AGENTS.md` ([reviews/fresh-reader.md](./reviews/fresh-reader.md)). Ревью фаз — [reviews/](./reviews/), все «замечание», исправлены.
+Приёмка: полный `check` зелёный (5527 тестов, ~35 с); ревью работы — «принять» (reviews/acceptance.md (`work/2026-12-12-legacy-u7/reviews/acceptance.md`, git `0a5fe684c`)); свежий читатель (Fable, high) — 12 из 15 вопросов прямо, 2 собрал, 1 не нашёл (комната в pi) — исправлено строкой в `AGENTS.md` (reviews/fresh-reader.md (`work/2026-12-12-legacy-u7/reviews/fresh-reader.md`, git `0a5fe684c`)). Ревью фаз — reviews/ (`work/2026-12-12-legacy-u7/reviews/`, git `0a5fe684c`), все «замечание», исправлены.
 
 ## Решено без человека
 
