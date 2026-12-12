@@ -8,7 +8,7 @@
 
 Разработка ведётся в новом формате работы (с 2026-12-11: A/B на фиче «Задачи» выиграл вслепую, `docs/research/ab-tasks-2026-12.md`). Замысел опыта — `roadmap/dev-system.md` (действующее устройство — основа процесса из `dmg-core`, ниже); что проверено — `docs/research/dev-system-2026-12.md`.
 
-**Процесс — основа из `dmg-core` и дополнения школы** (D-129): вход пакета — `node_modules/dmg-core/llms.txt`; оглавление контура u7 — `docs/product/index.md`, его «Основа» — оглавление пакета `node_modules/dmg-core/docs/product/index.md`. Лист читаешь так: основа пакета, затем дополнение u7 по тому же пути, при споре права за дополнением; листа нет в контуре u7 — только основа.
+**Процесс — основа из `dmg-core` и дополнения школы** (D-129): вход пакета — `node_modules/dmg-core/llms.txt`; оглавление контура u7 — `docs/product/index.md`, его «Основа» — оглавление слоя UI `node_modules/dmg-ui/docs/product/index.md` (шляпы ux, ui, tester, D-UI-163), а его — оглавление пакета `node_modules/dmg-core/docs/product/index.md`. Лист читаешь так: основа пакета (ядро, затем `dmg-ui`), затем дополнение u7 по тому же пути, при споре права за дополнением; листа нет в контуре u7 — только основа.
 
 **Сессия с человеком — комната менеджера.** На любую задачу, которая что-то меняет:
 
@@ -16,7 +16,7 @@
 2. Прочитай разработку продукта — `node_modules/dmg-core/docs/product/processes/development.md` и дополнение `docs/product/processes/development.md`: определи **вид** и **масштаб**, заведи работу в `work/`.
 3. Дальше — по описанию процесса вида: оно называет стадии, специалистов и формат каждого шага.
 
-**Тебя пригласили в комнату** (в приглашении названы специалист и шаг) — ты не менеджер, а этот специалист: общий блок (`node_modules/dmg-core/docs/product/people/common.md` и `docs/product/people/common.md`) и свой лист — из оглавления `docs/product/people/index.md` (основа и дополнение). В приглашении назван процесс и больше одного шага — ты менеджер вложенной комнаты: менеджер и названный процесс.
+**Тебя пригласили в комнату** (в приглашении названы специалист и шаг) — ты не менеджер, а этот специалист: общий блок (`node_modules/dmg-core/docs/product/people/common.md`, дополнение слоя UI `node_modules/dmg-ui/docs/product/people/common.md` и дополнение школы `docs/product/people/common.md`) и свой лист — из оглавления `docs/product/people/index.md` (основа и дополнение). В приглашении назван процесс и больше одного шага — ты менеджер вложенной комнаты: менеджер и названный процесс.
 
 ### Куда идти по словам человека
 
@@ -58,9 +58,9 @@
 | что затронет изменение X, кто вызывает X | `bunx dmg-core impact <id>`, `bunx dmg-core who-calls <id>` (хвост `id` вместо полного), все связи узла — `show <id>`; до чтения страниц `docs/state/`; карта, а не код — логика, значения и тексты в коде |
 | что есть в коде | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
-| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/skills/dmg-ui/SKILL.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
+| как сделать артефакт вида | навык слоя: домен и прикладной слой — `node_modules/dmg-core/docs/guides/index.md`, UI и каналы — `node_modules/dmg-ui/docs/guides/index.md` → гайд вида; привязка к монорепо — `docs/architecture/layout.md` (пакеты, эталон `wish`), `docs/architecture/naming.md` (генератор, раскладка, фронт), `docs/architecture/rules.md` (правила с ID по пакетам); фронт проекта — `docs/architecture/frontend.md` |
 | как и чем тестировать X, что не повторять в тесте | `docs/guides/testing/index.md` → пирамида пакета (`node_modules/dmg-core/docs/reference/testing.md`; UI — `node_modules/dmg-ui/docs/reference/testing.md`); признаки лишнего теста — `roadmap/debt/README.md` § 3.1 |
-| как спросить человека | общий блок `node_modules/dmg-core/docs/product/people/common.md` (+ дополнение `docs/product/people/common.md`), «Что идёт человеку» и «Как спрашивать» |
+| как спросить человека | общий блок `node_modules/dmg-core/docs/product/people/common.md` (+ дополнения `node_modules/dmg-ui/docs/product/people/common.md` и `docs/product/people/common.md`), «Что идёт человеку» и «Как спрашивать» |
 | завести, перенести, удалить лист документации | documentalist — `node_modules/dmg-core/docs/product/people/documentalist.md` и дополнение `docs/product/people/documentalist.md`; формат дерева — `docs-format.md` (выше) |
 
 ## Код и платформа
