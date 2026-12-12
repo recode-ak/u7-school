@@ -5,7 +5,7 @@ import {
 } from '@o-scl/domain/stream/contract';
 import {
   type EnrollmentApprovedNotificationDef,
-  StreamEnrolledScreenDef,
+  StudyHubScreenDef,
 } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
@@ -20,8 +20,8 @@ type Payload = EventOf<typeof StudentEvents.requestApproved>['payload'];
 /**
  * Код `enrollmentApproved`: название потока и ссылку в группу читает от имени
  * студента (`getGroupInvite`: пусто или отказ — данные без `inviteUrl`, кнопки
- * нет). Получатель — студент из события. Ссылка на экран — «Вы записаны»
- * этого потока: там «Войти в группу» и «Моя учёба».
+ * нет). Получатель — студент из события. Ссылка на экран — «Моя учёба» с
+ * записью этого потока.
  */
 export class EnrollmentApprovedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
@@ -38,6 +38,6 @@ export class EnrollmentApprovedNotificationCode extends NotificationCode<Note> {
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
     const { streamId } = payload as Payload;
-    return [StreamEnrolledScreenDef.at({ streamId })];
+    return [StudyHubScreenDef.at({ streamId })];
   }
 }

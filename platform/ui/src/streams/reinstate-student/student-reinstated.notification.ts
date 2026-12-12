@@ -6,7 +6,7 @@ import {
 } from '@o-scl/domain/stream/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StreamEnrolledScreenDef } from '../enroll-in-stream/stream-enrolled.screen';
+import { StudyHubScreenDef } from '../../learning/my-study/study-hub.screen';
 import { ENROLLMENT_REQUEST_EXAMPLE } from '../shared/enrollment-request-data';
 import {
   GROUP_INVITE_EXAMPLE_URL,
@@ -25,14 +25,14 @@ const count = (about: string) =>
  * студент из события. Прогресс — число домена («пройдено из всего»);
  * не прочитался — поля нет, уведомление всё равно уходит. Ссылка в группу
  * читает `GetGroupInviteUcDef` от имени студента: есть — кнопка «Войти в
- * группу», нет или отказ — без неё. Ссылка на экран ведёт на «Вы записаны»:
- * там тоже «Войти в группу» и «Моя учёба».
+ * группу», нет или отказ — без неё. Ссылка на экран — «Моя учёба» с записью
+ * этого потока.
  */
 export const StudentReinstatedNotificationDef = NotificationDef.define({
   name: 'studentReinstated',
   label: 'Возврат в поток',
   description:
-    'Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.',
+    'Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Моя учёба» с записью этого потока; у каждой кнопки — строка, что за ней.',
   event: StudentEvents.reinstated,
   recipients: { from: 'payload', fields: ['userId'] },
   reads: [GetStreamUcDef, GetStudentProgressUcDef, GetGroupInviteUcDef],
@@ -57,7 +57,7 @@ export const StudentReinstatedNotificationDef = NotificationDef.define({
       link: 'inviteUrl',
     },
   },
-  links: () => [StreamEnrolledScreenDef],
+  links: () => [StudyHubScreenDef],
   examples: {
     reinstated: {
       label: 'Возвращён в поток',
@@ -72,7 +72,7 @@ export const StudentReinstatedNotificationDef = NotificationDef.define({
     noLink: {
       label: 'Без ссылки на группу',
       description:
-        'Ссылки на группу нет: кнопки «Войти в группу» нет, хвост текста прежний.',
+        'Ссылки на группу нет: кнопки «Войти в группу» и её строки нет, остаётся «Моя учёба».',
       data: {
         streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
         progress: { completed: 7, total: 20 },

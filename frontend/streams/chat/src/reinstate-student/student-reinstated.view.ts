@@ -1,10 +1,10 @@
 import { StudentReinstatedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
+import { EnrolledButtonsText } from '../shared/enrolled-buttons-text';
 
 /**
- * «Возвращён в поток» студенту: ментор вернул, прогресс сохранён. Числа — из
- * данных, домен их считал. Ссылка в группу — кнопкой «Войти в группу»;
- * группа и «Моя учёба» — ещё и на экране по ссылке.
+ * «Возвращён в поток» студенту: ментор вернул, прогресс сохранён (числа — из
+ * данных, домен их считал); ниже — строка на кнопку.
  */
 export const StudentReinstatedView = NotificationPresenter.for(
   StudentReinstatedNotificationDef,
@@ -14,8 +14,8 @@ export const StudentReinstatedView = NotificationPresenter.for(
       progress === undefined
         ? undefined
         : `Прогресс сохранён: пройдено ${progress.completed} из ${progress.total} шагов.`,
-      `Группа и учёба — по ${inviteUrl === undefined ? 'кнопке' : 'кнопкам'}.`,
     ]
       .filter((part) => part !== undefined)
-      .join(' '),
+      .join(' ') +
+    `\n\n${EnrolledButtonsText.lines(inviteUrl !== undefined, 'продолжить с того места, где остановился')}`,
 );

@@ -6,7 +6,7 @@ import {
   StudentErrors,
 } from '@o-scl/domain/stream/contract';
 import { ReadStub } from '@o-scl/fe-app/testing';
-import { StreamEnrolledScreenDef } from '@o-scl/ui';
+import { StudyHubScreenDef } from '@o-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
@@ -125,9 +125,9 @@ describe('studentReinstated — ссылка в группу', () => {
 });
 
 describe('studentReinstated — ссылка', () => {
-  test('одна ссылка — «Вы записаны» этого потока из payload', () => {
+  test('одна ссылка — «Моя учёба» с записью этого потока из payload', () => {
     expect(code.links(undefined, payload)).toEqual([
-      StreamEnrolledScreenDef.at({ streamId: STREAM }),
+      StudyHubScreenDef.at({ streamId: STREAM }),
     ]);
   });
 });

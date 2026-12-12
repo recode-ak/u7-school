@@ -4,7 +4,7 @@
 
 Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studentReinstated`
 
-Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.
+Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Моя учёба» с записью этого потока; у каждой кнопки — строка, что за ней.
 
 Код: `platform/ui/src/streams/reinstate-student/student-reinstated.notification.ts`, `frontend/streams/logic/src/reinstate-student/student-reinstated.ncode.ts`, `frontend/streams/chat/src/reinstate-student/student-reinstated.view.ts`
 
@@ -14,7 +14,7 @@
 
 ## Связи
 
-- → Ведёт на экран: [✅ Запись прошла](streamEnrolled.md)
+- → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md)
 - → Уведомляется событием: [Студент возвращён в поток](../../open-school/stream/events.md#student/reinstated)
 - → Читает UC: [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md), [Поток](../../open-school/stream/getStream.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)

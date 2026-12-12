@@ -76,8 +76,8 @@
 - **Критерий снятия:** одна фабрика с видом входа от `StreamAr`; правило `streamOpen` и выбор вида — на одном вопросе потока; признака нет
 
 ### C-DEBT-77: уведомления студенту о входе в поток — общая часть копией
-- **Место:** `frontend/streams/logic/src/decide-enrollment-request/enrollment-approved.ncode.ts`, `frontend/streams/logic/src/reinstate-student/student-reinstated.ncode.ts` — чтение `GetStreamUcDef` от имени студента, название потока и ссылка на «Вы записаны» повторены; отказ чтения потока отменяет уведомление целиком
-- **Признак:** `StreamEnrolledScreenDef\.at\(\{ streamId \}\)`
+- **Место:** `frontend/streams/logic/src/decide-enrollment-request/enrollment-approved.ncode.ts`, `frontend/streams/logic/src/reinstate-student/student-reinstated.ncode.ts` — чтение `GetStreamUcDef` и `GetGroupInviteUcDef` от имени студента, название потока, адрес группы и ссылка на «Моя учёба» повторены (с подъёма платформы 2026-12-12 копия выросла на чтение адреса группы); отказ чтения потока отменяет уведомление целиком
+- **Признак:** `StudyHubScreenDef\.at\(\{ streamId \}\)`
 - **Корень:** `frontend/*/logic/src/**/*.ncode.ts`
 - **Причина:** найдено ревью и аудитом Ф6 трека `stream-late-enrollment_20261208` (2026-12-08): две копии по десятку строк, общий класс «часть для студента» (по образцу `StreamStudentCard`) — ещё файл ради двух потребителей.
 - **Триггер:** третье уведомление студенту о входе в поток или жалоба «принят, а уведомления не было»

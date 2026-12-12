@@ -13,7 +13,6 @@
 - → Читает UC: [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md), [Поток](../../open-school/stream/getStream.md), [Запись студента в потоке](../../open-school/stream/getStudentInStream.md)
 - ← Включает: [Запись на поток](enrollInStream.md)
 - ← Ведёт на экран: [🔑 Ввести слово](streamEnroll.md#enterKey), [📝 Записаться](streamEnroll.md#join)
-- ← Ведёт на экран: [Заявка принята](enrollmentApproved.md), [Возврат в поток](studentReinstated.md)
 
 ## Состав
 

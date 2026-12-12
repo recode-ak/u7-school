@@ -4,7 +4,7 @@
 
 Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/enrollmentApproved`
 
-Студенту сообщают, что ментор принял его заявку в идущий поток: название потока; кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.
+Студенту сообщают, что ментор принял его заявку в идущий поток: название потока; кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Моя учёба» с записью этого потока; у каждой кнопки — строка, что за ней.
 
 Код: `platform/ui/src/streams/decide-enrollment-request/enrollment-approved.notification.ts`, `frontend/streams/logic/src/decide-enrollment-request/enrollment-approved.ncode.ts`, `frontend/streams/chat/src/decide-enrollment-request/enrollment-approved.view.ts`
 
@@ -14,7 +14,7 @@
 
 ## Связи
 
-- → Ведёт на экран: [✅ Запись прошла](streamEnrolled.md)
+- → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md)
 - → Уведомляется событием: [Заявка в идущий поток принята](../../open-school/stream/events.md#student/requestApproved)
 - → Читает UC: [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md), [Поток](../../open-school/stream/getStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)

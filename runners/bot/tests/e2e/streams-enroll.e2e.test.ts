@@ -431,7 +431,7 @@ describe('E2E: вход в идущий поток заявкой', () => {
     return line;
   };
 
-  test('12. студент получил «Ментор принял тебя» и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+  test('12. студент получил «Ментор принял тебя» с кнопками «Войти в группу» и «Моя учёба»; «Моя учёба» — учёба этого потока', async () => {
     await openCard(guest, ACTIVE_ROW);
     await guest.press(ENROLL);
     await guest.press(ENROLL);
@@ -453,11 +453,10 @@ describe('E2E: вход в идущий поток заявкой', () => {
     if (approved === undefined || open === undefined) {
       throw new Error('нет сообщения «принял» или кнопки перехода');
     }
+    expect(open.text).toBe('🎓 Моя учёба');
     await guest.tap(buttonData(approved, open.text), approved.message_id);
 
-    expect(guest.last().text).toContain('Поток идёт с');
-    expect(urlOf(guest, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
-    expect(labelsOfLast(guest)).toContain('🎓 Моя учёба');
+    expect(guest.last().text).toContain(`Поток: ${ACTIVE_TITLE}`);
   });
 
   test('13. ментор отклоняет с причиной на экране заявки: студент получает «Ментор отклонил» с причиной, живой записи нет', async () => {
@@ -546,7 +545,7 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     await toLeftCard(mentor);
   };
 
-  test('17. студент получил «Ментор вернул тебя» с прогрессом и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+  test('17. студент получил «Ментор вернул тебя» с прогрессом и кнопками «Войти в группу» и «Моя учёба»; «Моя учёба» — учёба этого потока', async () => {
     await andreyLeaves();
     await mentorToLeftCard();
     await mentor.press(REINSTATE);
@@ -570,10 +569,9 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     if (returned === undefined || open === undefined) {
       throw new Error('нет сообщения «вернул» или кнопки перехода');
     }
+    expect(open.text).toBe('🎓 Моя учёба');
     await andrey.tap(buttonData(returned, open.text), returned.message_id);
 
-    expect(andrey.last().text).toContain('Поток идёт с');
-    expect(urlOf(andrey, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
-    expect(labelsOfLast(andrey)).toContain('🎓 Моя учёба');
+    expect(andrey.last().text).toContain(`Поток: ${ACTIVE_TITLE}`);
   });
 });

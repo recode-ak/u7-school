@@ -5,8 +5,8 @@ import {
   type StudentEvents,
 } from '@o-scl/domain/stream/contract';
 import {
-  StreamEnrolledScreenDef,
   type StudentReinstatedNotificationDef,
+  StudyHubScreenDef,
 } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
@@ -24,7 +24,7 @@ type Payload = EventOf<typeof StudentEvents.reinstated>['payload'];
  * ответ без расчётов — данные без `progress`: возврат важнее счётчика.
  * Ссылку в группу читает `getGroupInvite`: пусто или отказ — данные без
  * `inviteUrl` (кнопки нет). Отказ чтения потока — отказ загрузки. Ссылка на
- * экран — «Вы записаны» этого потока.
+ * экран — «Моя учёба» с записью этого потока.
  */
 export class StudentReinstatedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
@@ -46,6 +46,6 @@ export class StudentReinstatedNotificationCode extends NotificationCode<Note> {
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
     const { streamId } = payload as Payload;
-    return [StreamEnrolledScreenDef.at({ streamId })];
+    return [StudyHubScreenDef.at({ streamId })];
   }
 }
