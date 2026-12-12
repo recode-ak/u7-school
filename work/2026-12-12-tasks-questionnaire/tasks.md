@@ -15,4 +15,46 @@
 
 ## Проектирование — `plan.md`
 
-- [ ] по `design.md` после утверждения spec
+- [x] 1. Проверка модели → tech-lead домена, tech-lead UI
+- [x] 2. Устройство → tech-lead'ы, architect (связь анкеты → задачи по D-OS-19)
+- [x] 3. Нарезка → tech-lead
+- [x] 4. Условные взгляды → data-keeper, security-auditor
+- [x] 5. Сверка со spec → product
+- [x] 6. Заключительный круг → все
+- [ ] 7. Утверждение по саммари → человек (`tech-lead`) через координатора
+
+## Ф1. Дело анкеты насквозь
+
+- [ ] Бриф Ф1 → tech-lead'ы домена и UI, test-designer — `briefs/1-questionnaire-task.md`
+- [ ] Вид `questionnaire.complete`, `dependsOn`, ER открыть/закрыть → test-designer, developer (домен) — «вниз» US-2, US-6; «вверх» US-2, US-9
+- [ ] Карточка анкеты, «Продолжить», «Прервать», пусто → test-designer, developer (UI, канал) — «вверх» US-3; «вниз» US-6
+- [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer — `reviews/1-questionnaire-task.md`
+
+## Ф2. Сверка с исполнителем у дела
+
+- [ ] Бриф Ф2 → tech-lead домена, test-designer, data-keeper — `briefs/2-sync.md`
+- [ ] `syncTasks` / `TaskSyncDcs` — `items[].executorIds`; перевод `SyncOrganizerTasksJob` → test-designer, developer — служебная (поведение сохраняется)
+- [ ] Job `syncQuestionnaireTasks`, порт `findInProgress` → test-designer, developer — К-8
+- [ ] C-DEBT-91: запись «решено в Т2» → менеджер — служебная
+- [ ] Гейт фазы, ревью Ф2 — `reviews/2-sync.md`
+
+## Ф3. Без закрытия по простою
+
+- [ ] Бриф Ф3 → tech-lead'ы домена и UI, test-designer, data-keeper — `briefs/3-no-timeout.md`
+- [ ] Агрегат анкеты: две ступени напоминания, без закрытия; Job `remindIdleQuestionnaires`; уход `abandonWarning` → test-designer, developer — «вниз» US-1, US-3, US-4; «вверх» US-1, US-4–US-6
+- [ ] UI: текст напоминания, уход `questionnaireWarning` и `questionnaireClosed`, текст экрана желания → test-designer, developer — «вниз» US-7; «вверх» US-7, US-8
+- [ ] Гейт работы (`bun run check`), ревью Ф3 — `reviews/3-no-timeout.md`
+
+## Приёмка
+
+- [ ] Глазами пользователя → персоны «вниз», «вверх», ux, ui, product
+- [ ] Итог против плана → architect (триггер: новая связь модулей)
+- [ ] Ручная проверка (путь человека менялся) → автопилот: checkpoint сам, панелью по миру фикстур
+- [ ] Хвосты
+
+## Закрытие работы
+
+- [ ] Знание оседает → documentalist: `platform/domain/docs/questionnaire.md` § 6, `platform/domain/docs/task.md` § 3, § 7, `platform/ui/docs/tasks.md`, `platform/ui/docs/questionnaire.md` § 1, `docs/roadmap/tasks-system.md` (вопрос 5), C-DEBT-91, состояние
+- [ ] Итог `summary.md` → менеджер (шаги выпуска для координатора)
+- [ ] Фасилитация
+- [ ] Архив — координатор при слиянии / выпуске (D-OS-21)
