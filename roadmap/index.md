@@ -28,7 +28,6 @@
 - [content-management.md](./content-management.md) — видение управления учебным контентом
 - [course-module-history.md](./course-module-history.md) — заготовка трека истории модулей курса
 - [my-profile.md](./my-profile.md) — «Мой профиль», вторая очередь: переписка, входы, капитан, паспорт
-- [dmg-ui-form.md](./dmg-ui-form.md) — вход для трека формы: каналонезависимый движок и мастер чата
 - [dmg-ui-tg-rich.md](./dmg-ui-tg-rich.md) — вход для трека структурного текста и «богатых» сообщений Telegram
 - [ui-screen-logic.md](./ui-screen-logic.md) — вход для трека логики экрана: текст, граф, проверка
 - [dmg-cli.md](./dmg-cli.md) — вход трека `dmg-cli`: ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42)
