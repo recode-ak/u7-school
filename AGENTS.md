@@ -26,7 +26,7 @@
 | «подправь экран», «поменяй текст, кнопку, порядок» | фича, обычно малая работа; экран расходится с задуманным — баг-фикс | вид решает рамка: `development.md`, «Выбор работы» |
 | «не работает», «ошибка», «должно быть иначе» | баг-фикс | `node_modules/dmg-core/docs/product/processes/bugfix.md` |
 | «переделай устройство», «вынеси», «убери дубль» — поведение то же | рефакторинг | `node_modules/dmg-core/docs/product/processes/refactoring.md` |
-| «внеси правки в `dmg-core` / `dmg-ui`» | заявка платформе | `node_modules/dmg-core/docs/product/platform/processes/request.md`; канал заявок называет настройка среды вне репо, нет её — заявка в каталоге работы, передаёт человек; правка — в репо пакета, не в `node_modules` |
+| «внеси правки в `dmg-core` / `dmg-ui`» | заявка платформе | `node_modules/dmg-core/docs/product/platform/processes/request.md`; канал — там же, «Канал заявок»; правка — в репо пакета, не в `node_modules` |
 | «продолжи работу», «что с треком» | — | `work/index.md` → `tasks.md` и `journal.md` работы |
 | «разбери, как прошло», «почему опять…», замечания по готовому | фасилитация | `node_modules/dmg-core/docs/product/processes/shared/facilitation.md` |
 | вопрос, разбор, поиск — ничего не меняется | не работа | ответ без процесса |
@@ -89,4 +89,4 @@
 
 ## Фреймворк dmg-core
 
-Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/docs/guides/index.md` (читай перед работой с модулем); основа процесса — `node_modules/dmg-core/docs/product/manager.md` и оглавление `node_modules/dmg-core/docs/product/index.md`, дополнения школы — оглавление контура `docs/product/index.md` (D-129).
+Модули пишутся на `dmg-core` (версия — `package.json`). Индекс документации для LLM — `node_modules/dmg-core/llms.txt`; навык слоя — `node_modules/dmg-core/docs/guides/index.md` (читай перед работой с модулем); процесс — «Вход» выше.
