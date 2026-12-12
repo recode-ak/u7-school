@@ -37,6 +37,7 @@
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 | D-OS-20 | одинаковый строковый литерал с кириллицей от 12 знаков в двух и более местах из `frontend/<m>/chat/src` и `frontend/app/src` (без тестов, комментариев, импортов; шаблон — без подстановок); известные копии — список `KNOWN_TEXT_COPIES` (текст и модули) с записью долга, известный текст в другом наборе модулей и снятая копия в списке — тоже нарушения — `TextCopyScanner` |
+| D-OS-21 | запись `work/` (кроме служебных) и карта `work/maps/` названы ссылкой в «В работе» или «Ждёт выпуска» `work/index.md`, ссылка оттуда ведёт на существующую запись — `WorkIndexCheck` |
 
 Тестирование бота — [ui-module.md](./ui-module.md) § 3 и [test-worlds.md](../testing/test-worlds.md).
 
