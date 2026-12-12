@@ -56,5 +56,5 @@
 
 - [x] Знание оседает → documentalist: `platform/domain/docs/school.md` (§ «Заявка без основания», «Отклонённому бот не пишет»), `platform/ui/docs/` потоков и задач, `docs/ux.md` при нужде; запись DISC-OS-38 в `roadmap/discussion.md`
 - [x] Итог → менеджер: `summary.md`
-- [ ] Фасилитация
+- [x] Фасилитация — 15 пунктов, правки листов tester, test-designer, developer, tech-lead, manager, development.md; 2 вопроса человеку через координатора (`summary.md`)
 - [ ] Архив → `work/archive/` (spec и итог)
