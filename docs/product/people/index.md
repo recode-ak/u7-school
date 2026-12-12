@@ -21,4 +21,3 @@
 - [data-keeper](./data-keeper.md) — меняется формат записи: данные, бэкап и скрипты школы
 - [security-auditor](./security-auditor.md) — ищешь злоупотребление: что в школе открыто намеренно
 - [documentalist](./documentalist.md) — правишь знание: вход, проверка ссылок и каталоги истории школы
-- [facilitator](./facilitator.md) — разбираешь, что в работе привело к хвосту

@@ -8,6 +8,7 @@
 | 2026-12-12 | Ф1 подъём | менеджер (шляпа developer) | — | 25 `package.json`, маршрут `AGENTS.md` (D-129 п. 4), навык слоя → `docs/guides/index.md` пакета, `feature-modeling.md`, `commands.md`, `tech-stack.md`; `docs:links` поймал путь пакета без `node_modules/` | полный `check` ~35 с, зелёный, 5553 теста |
 | 2026-12-12 | Ф1 ревью | проверка | reviewer (Opus, 105k ток., 3,8 мин) | замечание: 2 важных (живой «process.md §6» в `feature-modeling.md`, D-30 без пометки D-129), 5 заметок; 1–5 внесены в коммит Ф2 | — |
 | 2026-12-12 | Ф2 оглавление и процесс + правки ревью Ф1 | менеджер (шляпы documentalist, tech-lead) | — | `docs/product/index.md`, `people/index.md` (оглавление), `people/common.md`; дополнения manager, development, modeling, implementation, acceptance; удалены 5 процессов и `platform/` (совпадают с основой — `diff`); `AGENTS.md`, `llms.txt`, ссылки; `docs.exempt` снят; DOC-04 ловит битый якорь основы — проверено порчей | гейт фазы (`agent-gate` → полный check) зелёный |
+| 2026-12-12 | Ф3 специалисты | менеджер (шляпы documentalist, tech-lead) | — | 11 дополнений, facilitator удалён (`work/observations.md` — путь основы); знание слоя UI (tech-lead, developer, test-designer, reviewer, security-auditor — `MdText`) — «до навыка слоя UI от `dmg-ui`»; чек-лист допуска — в `layer-access.md` пакета (сверено `grep`); ритм: сам вместо задания — `diff` с основой мал. Процесс u7: 1 903 → 502 строки | гейт фазы: только `.md` — `docs:check`, `docs:links` зелёные |
 
 ## Хвосты
 
