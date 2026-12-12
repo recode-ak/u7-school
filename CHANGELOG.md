@@ -10,6 +10,23 @@ Added / Changed / Fixed / Migration.
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-12
+
+Платформа u7-school переименована в open-school; функций для пользователей нет.
+
+### Changed
+
+- **Платформа u7-school → open-school:** репо `recode-ak/open-school`, scope пакетов `@u7-scl` → `@o-scl`, бот `runners/u7-bot` → `runners/bot` (`@o-scl/bot`), классы `OpenSchool…`. Бренд «U7 School» и константы `U7_SCHOOL_ID`, `U7_SCHOOL_STATIC` остаются.
+- **Выкатка:** процесс pm2 `u7-school-bot` → `o-school-bot`, логи `logs/o-school-bot-*.log`, точка входа `runners/bot/src/main.ts`; `SERVICE` бэкапа (`scripts/backup.sh`) `u7-school` → `open-school`.
+
+### Migration
+
+- Данные не мигрируются; переменные `.env.production` те же.
+- До `deploy.sh`: `pm2 stop u7-school-bot` и `pm2 delete u7-school-bot` (иначе два процесса на одном токене); после деплоя — `pm2 save`.
+- Каталог `/srv/u7-school` → `/srv/open-school`, в нём `git remote set-url origin` на `recode-ak/open-school`.
+- `bun install --frozen-lockfile` по новому `bun.lock` (деплой делает сам).
+- В server-ops — привязки к имени процесса (`u7-school-bot`: health, ротация логов) и сервиса бэкапа (`u7-school`): переименовать, иначе ложная тревога «нет бэкапа».
+
 ## [0.19.0] — 2026-12-12
 
 Ответ подавшему заявку в группу студентов и исключённому; выход в главное меню без лишних строк; процесс разработки — из пакетов.
