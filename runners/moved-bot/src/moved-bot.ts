@@ -33,6 +33,11 @@ export class MovedBot {
     return this.message(message.chat.id, this.link(MovedBot.startKey(message)));
   }
 
+  /** Сообщение рассылки (`MovedBroadcast`): тот же текст, кнопка — на новый бот без ключа. */
+  announcement(chatId: number): MovedReply {
+    return this.message(chatId, this.link());
+  }
+
   private message(chatId: number, url: string): MovedReply {
     return {
       chatId,

@@ -1,0 +1,75 @@
+import { describe, expect, test } from 'bun:test';
+import { MovedAudience } from './moved-audience';
+
+const user = (uuid: string, telegramId: number, directChannel?: string) => ({
+  uuid,
+  telegramId,
+  ...(directChannel !== undefined ? { directChannel } : {}),
+});
+
+describe('MovedAudience — кому рассылка «бот переехал»', () => {
+  test('порядок: студенты, затем заполнявшие анкету, затем остальные', () => {
+    const audience = new MovedAudience({
+      users: [user('guest', 1), user('respondent', 2), user('student', 3)],
+      students: [{ userId: 'student' }],
+      questionnaires: [{ respondentId: 'respondent', status: 'completed' }],
+    });
+
+    expect(audience.recipients()).toEqual([
+      { chatId: 3, group: 'student' },
+      { chatId: 2, group: 'questionnaire' },
+      { chatId: 1, group: 'other' },
+    ]);
+  });
+
+  test('студент с анкетой — один раз, как студент', () => {
+    const audience = new MovedAudience({
+      users: [user('student', 3)],
+      students: [{ userId: 'student' }, { userId: 'student' }],
+      questionnaires: [{ respondentId: 'student', status: 'completed' }],
+    });
+
+    expect(audience.recipients()).toEqual([{ chatId: 3, group: 'student' }]);
+  });
+
+  test('анкета начата, но не заполнена — тоже «анкета»; приглашён и не начал — остальные', () => {
+    const audience = new MovedAudience({
+      users: [user('started', 1), user('invited', 2)],
+      students: [],
+      questionnaires: [
+        { respondentId: 'started', status: 'in_progress' },
+        { respondentId: 'invited', status: 'invited' },
+      ],
+    });
+
+    expect(audience.recipients()).toEqual([
+      { chatId: 1, group: 'questionnaire' },
+      { chatId: 2, group: 'other' },
+    ]);
+  });
+
+  test('заблокировал бота — пропуск и счёт', () => {
+    const audience = new MovedAudience({
+      users: [user('open', 1, 'open'), user('blocked', 2, 'blocked')],
+      students: [{ userId: 'blocked' }],
+      questionnaires: [],
+    });
+
+    expect(audience.recipients()).toEqual([{ chatId: 1, group: 'other' }]);
+    expect(audience.blocked()).toBe(1);
+  });
+
+  test('число адресатов по группам — для сухого прогона', () => {
+    const audience = new MovedAudience({
+      users: [user('a', 1), user('b', 2), user('c', 3)],
+      students: [{ userId: 'a' }, { userId: 'b' }],
+      questionnaires: [],
+    });
+
+    expect(audience.counts()).toEqual({
+      student: 2,
+      questionnaire: 0,
+      other: 1,
+    });
+  });
+});

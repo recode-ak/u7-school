@@ -61,3 +61,19 @@ describe('MovedBot — старый бот отвечает «переехал»
     expect(moved.reply({})).toBeUndefined();
   });
 });
+
+describe('MovedBot — сообщение рассылки', () => {
+  test('тот же текст, что в ответе, кнопка — на новый бот без ключа', () => {
+    const reply = moved.reply({ message: { chat: personal, text: 'привет' } });
+    const announcement = moved.announcement(42);
+
+    expect(announcement).toEqual({
+      chatId: 42,
+      text: reply?.text ?? '',
+      button: {
+        text: 'Открыть новый бот',
+        url: 'https://t.me/open_school_bot',
+      },
+    });
+  });
+});

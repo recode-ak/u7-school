@@ -5,5 +5,6 @@
 - `src/moved-bot.ts` — `MovedBot`: апдейт → ответ (текст здесь же).
 - `src/moved-bot-start.ts` — `MovedBotStart`: токены из окружения (совпадение — отказ) и причины отказа для лога без токена.
 - `src/main.ts` — процесс: `OLD_BOT_TOKEN` (старый бот), `BOT_TOKEN` (новый, username — `getMe`), long polling.
+- Рассылка «бот переехал» всем пользователям — `runners/moved-bot/scripts/broadcast.ts` (`MovedAudience` — кому и в каком порядке, `MovedBroadcast` — темп и повторы, `TelegramMovedSender` — Bot API): только чтение `DB_DIR`, без `--send` — сухой прогон; запуск на проде — шаг выкатки по «да» Нурболата (CHANGELOG, Migration).
 - Запуск — pm2 `o-school-moved-bot` (`pm2.config.cjs`), окружение — `.env.production`.
 - Снять: `pm2 delete o-school-moved-bot`, удалить каталог и app из `pm2.config.cjs` — критерий в записи D-DEBT-38.

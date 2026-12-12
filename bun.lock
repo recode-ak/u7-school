@@ -414,6 +414,7 @@
       "name": "@o-scl/moved-bot",
       "version": "0.1.0",
       "dependencies": {
+        "@o-scl/assembly": "workspace:*",
         "grammy": "^1.41.1",
       },
     },
