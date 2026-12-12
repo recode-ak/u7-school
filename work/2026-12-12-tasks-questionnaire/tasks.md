@@ -41,8 +41,8 @@
 ## Ф3. Без закрытия по простою
 
 - [x] Бриф Ф3 → tech-lead'ы домена и UI, test-designer, data-keeper — `briefs/3-no-timeout.md`
-- [ ] Агрегат анкеты: две ступени напоминания, без закрытия; Job `remindIdleQuestionnaires`; уход `abandonWarning` → test-designer, developer — «вниз» US-1, US-3, US-4; «вверх» US-1, US-4–US-6
-- [ ] UI: текст напоминания, уход `questionnaireWarning` и `questionnaireClosed`, текст экрана желания → test-designer, developer — «вниз» US-7; «вверх» US-7, US-8
+- [x] Агрегат анкеты: две ступени напоминания, без закрытия; Job `remindIdleQuestionnaires`; уход `abandonWarning` → test-designer, developer — «вниз» US-1, US-3, US-4; «вверх» US-1, US-4–US-6
+- [x] UI: текст напоминания, уход `questionnaireWarning` и `questionnaireClosed`, текст экрана желания → test-designer, developer — «вниз» US-7; «вверх» US-7, US-8
 - [ ] Гейт работы (`bun run check`), ревью Ф3 — `reviews/3-no-timeout.md`
 
 ## Приёмка

@@ -23,7 +23,7 @@
 | UC | 12 |
 | Реакция на событие | 2 |
 | Задание | 2 |
-| [Событие](events.md) | 6 |
+| [Событие](events.md) | 5 |
 | [Ошибка](errors.md) | 9 |
 
 ## Агрегат
@@ -60,5 +60,5 @@
 
 | Узел | Описание | Свойства | Связи | Код |
 |---|---|---|---|---|
-| <a id="sweepAbandonedQuestionnaires"></a>Продолжение, предупреждение и закрытие брошенных анкет `open-school/questionnaire/sweepAbandonedQuestionnaires` | Раз в 5 минут обходит обычные анкеты без активности: приглашает продолжить, предупреждает о закрытии, закрывает по таймауту. |  | → Публикует: [Анкета приостановлена](events.md#questionnaire/abandonWarning), [Анкета прервана](events.md#questionnaire/abandoned), [Приглашение продолжить анкету](events.md#questionnaire/continueInvite)<br>→ Работает с агрегатом: [Анкета](questionnaire.md) | `platform/domain/src/questionnaire/questionnaire/job/sweep-abandoned-questionnaires.job.ts`, `backend/questionnaire/src/questionnaire/job/sweep-abandoned-questionnaires.job.ts` |
+| <a id="remindIdleQuestionnaires"></a>Напоминания о незавершённых анкетах `open-school/questionnaire/remindIdleQuestionnaires` | Раз в 5 минут обходит обычные анкеты в работе без ответа: через сутки и через неделю простоя приглашает продолжить. Анкету не закрывает. |  | → Публикует: [Приглашение продолжить анкету](events.md#questionnaire/continueInvite)<br>→ Работает с агрегатом: [Анкета](questionnaire.md) | `platform/domain/src/questionnaire/questionnaire/job/remind-idle-questionnaires.job.ts`, `backend/questionnaire/src/questionnaire/job/remind-idle-questionnaires.job.ts` |
 | <a id="syncQuestionnaireTasks"></a>Сверить задачи «Завершить анкету» `open-school/questionnaire/syncQuestionnaireTasks` | При старте и раз в сутки приводит дела «Завершить анкету» к начатым анкетам: заводит дело респонденту анкеты, начатой без дела (в том числе до выпуска), закрывает дела анкет, которые уже завершены или прерваны. |  | → Вызывает UC: [Сверить задачи вида](../task/syncTasks.md)<br>→ Работает с агрегатом: [Анкета](questionnaire.md) | `platform/domain/src/questionnaire/questionnaire/job/sync-questionnaire-tasks.job.ts`, `backend/questionnaire/src/questionnaire/job/sync-questionnaire-tasks.job.ts` |

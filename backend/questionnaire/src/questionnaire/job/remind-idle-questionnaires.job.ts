@@ -2,7 +2,7 @@ import {
   INVITE_AFTER_IDLE_MS,
   type QuestionnaireAr,
   type QuestionnaireModuleDef,
-  SweepAbandonedQuestionnairesJobDef,
+  RemindIdleQuestionnairesJobDef,
 } from '@o-scl/domain/questionnaire';
 import { ok } from 'dmg-core';
 import {
@@ -14,16 +14,16 @@ import {
 import type { QuestionnaireDeps } from '../../questionnaire.module';
 
 /**
- * Обход брошенных анкет: ступень простоя (приглашение, предупреждение,
- * закрытие) выбирает `QuestionnaireAr.sweepIdle`; Job отбирает записи и
- * фиксирует их. События уходят из UoW записи, адресата в них нет (D-63).
+ * Напоминания о незавершённых анкетах: ступень (сутки, неделя простоя)
+ * выбирает `QuestionnaireAr.sweepIdle`; Job отбирает записи и фиксирует их.
+ * События уходят из UoW записи, адресата в них нет (D-63).
  */
-export class SweepAbandonedQuestionnairesJob extends JobFromDef<
-  typeof SweepAbandonedQuestionnairesJobDef,
+export class RemindIdleQuestionnairesJob extends JobFromDef<
+  typeof RemindIdleQuestionnairesJobDef,
   QuestionnaireDeps
 > {
   constructor(deps: QuestionnaireDeps, module: typeof QuestionnaireModuleDef) {
-    super(SweepAbandonedQuestionnairesJobDef, deps, module);
+    super(RemindIdleQuestionnairesJobDef, deps, module);
   }
 
   protected async run(job: JobRun): Promise<JobReport> {
@@ -40,8 +40,7 @@ export class SweepAbandonedQuestionnairesJob extends JobFromDef<
   private async sweep(questionnaire: QuestionnaireAr, uow: UnitOfWork) {
     const at = this.now();
     if (!questionnaire.needsSweep(at)) return ok();
-    const swept = questionnaire.sweepIdle(at);
-    if (!swept.ok) return swept;
+    questionnaire.sweepIdle(at);
     uow.register(questionnaire, this.resolve.questionnaires);
     return ok();
   }

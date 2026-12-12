@@ -4,8 +4,9 @@ import { QuestionnaireState } from './questionnaire.state';
 
 // Метки, которых нет в снимке `docs/state` (колонка «Метка» показывает только
 // `sensitive` у полей state и входа/выхода UC): ветки `variant` ответа.
-// Служебные поля верхнего уровня (`warnedAt`, `continueInvitedAt`) снимок
-// показывает в «Служебных полях» страницы агрегата — здесь не проверяются.
+// Служебные поля верхнего уровня (`continueInvitedAt`, `continueReinvitedAt`)
+// снимок показывает в «Служебных полях» страницы агрегата — здесь не
+// проверяются.
 // Открытость остальных полей — умолчание (D-124 `dmg-core`).
 
 describe('questionnaire: ответ — variant по флагу sensitive', () => {

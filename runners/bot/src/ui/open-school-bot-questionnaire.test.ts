@@ -10,7 +10,7 @@ import {
   SendLikertInviteUcDef,
   StartQuestionnaireUcDef,
 } from '@o-scl/domain/questionnaire/contract';
-import { CourseWishScreenDef, QuestionnaireScreenDef } from '@o-scl/ui';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { type AnyEventDef, type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
@@ -263,7 +263,7 @@ describe('анкета в беседе', () => {
 
       expect(person.lines()).toHaveLength(1);
       expect(person.place().text).toBe(
-        `⏳ Ты начал анкету по курсу «${COURSE_TITLE}» — осталось вопросов: 3. Продолжим?`,
+        `⏳ Анкета по курсу «${COURSE_TITLE}» не закончена — осталось вопросов: 3. Ответы сохранены, продолжишь с того же места. Приглашение на набор приходит только тем, кто заполнил анкету.`,
       );
       expect(person.labels()).toEqual([LINK]);
 
@@ -274,33 +274,6 @@ describe('анкета в беседе', () => {
       expect(person.labels()).toEqual(
         expect.arrayContaining(['1', '2', ABANDON]),
       );
-    });
-
-    test('«скоро закроется»: курс и число оставшихся, ссылка на анкету, «Прервать» нет', async () => {
-      const id = await startStandard(SINGLES());
-
-      publish(QuestionnaireEvents.abandonWarning, eventPayload(id));
-      await waitUntil(() => person.lines().length > 0);
-
-      expect(person.place().text).toBe(
-        `⚠️ Анкета по курсу «${COURSE_TITLE}» скоро закроется: если не продолжить, желание не закрепится. Осталось вопросов: 3.`,
-      );
-      expect(person.labels()).toEqual([LINK]);
-    });
-
-    test('«закрыта» по простою: курс в тексте, ссылка — желание курса, чтобы начать заново', async () => {
-      const id = await startStandard(SINGLES());
-
-      publish(QuestionnaireEvents.abandoned, {
-        ...eventPayload(id),
-        reason: 'timeout',
-      });
-      await waitUntil(() => person.lines().length > 0);
-
-      expect(person.place().text).toBe(
-        `Анкета по курсу «${COURSE_TITLE}» закрыта из-за долгого перерыва, желание не записано. Захочешь — нажми «Хочу» в карточке курса.`,
-      );
-      expect(person.labels()).toEqual([CourseWishScreenDef.label]);
     });
   });
 
@@ -454,7 +427,7 @@ describe('анкета в беседе', () => {
       expect(await statusOf(id)).toBe('completed');
     });
 
-    test('Лайкерт: «Пропустить» с подтверждением — заметка «пропущена» и меню; об остановке по простою речи нет', async () => {
+    test('Лайкерт: «Пропустить» с подтверждением — заметка «пропущена» и меню', async () => {
       const id = await inviteLikert();
       await person.press(LINK);
 
@@ -470,7 +443,6 @@ describe('анкета в беседе', () => {
       expect(said('⏭️ Анкета пропущена')).toBe(true);
       expect(person.labels()).toContain(MENU_BUTTON);
       expect(await statusOf(id)).toBe('abandoned');
-      expect(said('закрыта из-за долгого перерыва')).toBe(false);
     });
   });
 

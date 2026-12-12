@@ -13,7 +13,6 @@
 - Старт: [Анкета](questionnaire.md)
 - Уведомление [Продолжим анкету](questionnaireContinue.md), событие [Приглашение продолжить анкету](../../open-school/questionnaire/events.md#questionnaire/continueInvite) → [Анкета](questionnaire.md)
 - Уведомление [Приглашение на анкету](questionnaireInvited.md), событие [Респондент приглашён пройти анкету](../../open-school/questionnaire/events.md#questionnaire/invited) → [Анкета](questionnaire.md)
-- Уведомление [Анкета скоро закроется](questionnaireWarning.md), событие [Анкета приостановлена](../../open-school/questionnaire/events.md#questionnaire/abandonWarning) → [Анкета](questionnaire.md)
 - Действие [🎓 Хочу пройти курс](../courses/courseCard.md#want) на экране [Карточка курса](../courses/courseCard.md) → [Анкета](questionnaire.md)
 - Действие [▶️ Продолжить анкету](../courses/courseWish.md#questionnaire) на экране [Желание пройти курс](../courses/courseWish.md) → [Анкета](questionnaire.md)
 - Действие [🎓 Хочу пройти курс](../courses/courseWish.md#want) на экране [Желание пройти курс](../courses/courseWish.md) → [Анкета](questionnaire.md)

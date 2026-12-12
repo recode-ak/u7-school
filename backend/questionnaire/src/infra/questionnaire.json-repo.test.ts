@@ -89,7 +89,7 @@ const row = (ar: QuestionnaireAr) => ar.snapshot();
 
 const abandoned = (uuid: string) => {
   const ar = standard(uuid);
-  expectOk(ar.abandon(T0 + 1000, 'by_user'));
+  expectOk(ar.abandon(T0 + 1000));
   return row(ar);
 };
 

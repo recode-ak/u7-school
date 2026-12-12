@@ -4,7 +4,7 @@
 
 Вид: Уведомление (`notification`) · id: `openSchoolUi/questionnaire/questionnaireContinue`
 
-Респондент начал анкету и перестал отвечать: напоминание вернуться к вопросам.
+Респондент начал анкету и перестал отвечать: напоминание через сутки и через неделю простоя — ответы сохранены, приглашение на набор только после анкеты.
 
 Код: `platform/ui/src/questionnaire/fill-questionnaire/questionnaire-continue.notification.ts`, `frontend/questionnaire/logic/src/fill-questionnaire/questionnaire-continue.ncode.ts`, `frontend/questionnaire/chat/src/fill-questionnaire/questionnaire-continue.view.ts`
 

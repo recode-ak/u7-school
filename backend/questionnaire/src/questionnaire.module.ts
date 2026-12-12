@@ -4,7 +4,7 @@ import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { CloseQuestionnaireTaskEr } from './questionnaire/er/close-questionnaire-task.er';
 import { OpenQuestionnaireTaskEr } from './questionnaire/er/open-questionnaire-task.er';
-import { SweepAbandonedQuestionnairesJob } from './questionnaire/job/sweep-abandoned-questionnaires.job';
+import { RemindIdleQuestionnairesJob } from './questionnaire/job/remind-idle-questionnaires.job';
 import { SyncQuestionnaireTasksJob } from './questionnaire/job/sync-questionnaire-tasks.job';
 import type { QuestionnaireRepo } from './questionnaire/questionnaire.repo';
 import { AbandonUc } from './questionnaire/uc/abandon.uc';
@@ -30,7 +30,7 @@ export type QuestionnaireDeps = ModuleDeps & {
 
 /**
  * Карта «Def → класс» модуля анкет (API-05); реакции и сверка — дело
- * «Завершить анкету» в модуле задач, обход — брошенные анкеты.
+ * «Завершить анкету» в модуле задач, обход — напоминания о незавершённых.
  */
 export const questionnaireMap = {
   useCases: {
@@ -52,7 +52,7 @@ export const questionnaireMap = {
     closeQuestionnaireTask: CloseQuestionnaireTaskEr,
   },
   jobs: {
-    sweepAbandonedQuestionnaires: SweepAbandonedQuestionnairesJob,
+    remindIdleQuestionnaires: RemindIdleQuestionnairesJob,
     syncQuestionnaireTasks: SyncQuestionnaireTasksJob,
   },
 } satisfies ModuleMap<

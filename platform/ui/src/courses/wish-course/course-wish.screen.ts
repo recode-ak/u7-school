@@ -1,5 +1,8 @@
 import { GetCourseUcDef } from '@o-scl/domain/course/contract';
-import { GetQuestionnairesByUserUcDef } from '@o-scl/domain/questionnaire/contract';
+import {
+  GetQuestionnairesByUserUcDef,
+  GetRespondentViewUcDef,
+} from '@o-scl/domain/questionnaire/contract';
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
@@ -17,8 +20,8 @@ const TITLE = 'JavaScript с нуля';
 
 /**
  * Желание пройти курс: один экран на курс, состояние — из текущего желания
- * (нет, выражено, ждёт анкету, подтверждено). Действие пишет, экран после
- * него перечитывается.
+ * (нет, выражено, ждёт анкету, подтверждено); ждущему — сколько вопросов
+ * анкеты осталось. Действие пишет, экран после него перечитывается.
  */
 export const CourseWishScreenDef = ScreenDef.define({
   name: 'courseWish',
@@ -29,7 +32,12 @@ export const CourseWishScreenDef = ScreenDef.define({
   params: v.strictObject({
     courseId: WishTargetId('Курс'),
   }),
-  reads: [GetCourseUcDef, ListUserWishesUcDef, GetQuestionnairesByUserUcDef],
+  reads: [
+    GetCourseUcDef,
+    ListUserWishesUcDef,
+    GetQuestionnairesByUserUcDef,
+    GetRespondentViewUcDef,
+  ],
   data: v.object({
     ...WishScreenFields,
     questionnaireId: v.optional(
@@ -37,6 +45,16 @@ export const CourseWishScreenDef = ScreenDef.define({
         v.string(),
         v.uuid(),
         v.description('Открытая анкета желания; нет — продолжать нечего'),
+      ),
+    ),
+    remaining: v.optional(
+      v.pipe(
+        v.number(),
+        v.integer(),
+        v.minValue(1),
+        v.description(
+          'Сколько вопросов анкеты осталось, считая текущий; нет — анкеты нет или её прогресс не прочитан',
+        ),
       ),
     ),
   }),
@@ -106,6 +124,20 @@ export const CourseWishScreenDef = ScreenDef.define({
     pending: {
       label: 'Ждёт анкету',
       description: 'Анкета ждёт ответов — доступно продолжение.',
+      params: { courseId: COURSE_ID },
+      data: {
+        title: TITLE,
+        wish: 'pending',
+        canWant: false,
+        canResume: true,
+        canCancel: false,
+        questionnaireId: '3f6c9a1e-5b24-4d7a-9c80-e1d2b3a4f5c6',
+        remaining: 3,
+      },
+    },
+    pendingNoProgress: {
+      label: 'Ждёт анкету, прогресс не прочитан',
+      description: 'Анкета ждёт ответов, число оставшихся вопросов неизвестно.',
       params: { courseId: COURSE_ID },
       data: {
         title: TITLE,

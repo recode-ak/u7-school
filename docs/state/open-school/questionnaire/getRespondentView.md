@@ -12,7 +12,7 @@
 
 - → Отказывает ошибкой: [Анкета не найдена](errors.md#questionnaire/QUESTIONNAIRE_NOT_FOUND)
 - → Работает с агрегатом: [Анкета](questionnaire.md)
-- ← Читает UC: [Анкета](../../openSchoolUi/questionnaire/questionnaire.md), [Продолжим анкету](../../openSchoolUi/questionnaire/questionnaireContinue.md), [Анкета скоро закроется](../../openSchoolUi/questionnaire/questionnaireWarning.md), [📋 Мои задачи](../../openSchoolUi/tasks/myTasks.md)
+- ← Читает UC: [Желание пройти курс](../../openSchoolUi/courses/courseWish.md), [Анкета](../../openSchoolUi/questionnaire/questionnaire.md), [Продолжим анкету](../../openSchoolUi/questionnaire/questionnaireContinue.md), [📋 Мои задачи](../../openSchoolUi/tasks/myTasks.md)
 
 ## Свойства
 

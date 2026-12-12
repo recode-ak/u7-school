@@ -66,7 +66,7 @@ export const QuestionnaireEvents = EventDef.define(
     abandoned: {
       label: 'Анкета прервана',
       description:
-        'Анкета прервана: пользователем, отказом от приглашения или по простою (timeout).',
+        'Анкета прервана: пользователем или отказом от приглашения; `timeout` — у анкет, закрытых по простою раньше (по простою анкета больше не закрывается).',
       payload: v.object({
         questionnaireId: F.uuid('анкеты'),
         respondentId: F.uuid('респондента'),
@@ -78,21 +78,10 @@ export const QuestionnaireEvents = EventDef.define(
         ),
       }),
     },
-    abandonWarning: {
-      label: 'Анкета приостановлена',
-      description:
-        'Анкета простаивает 6 часов: респонденту отправляется предупреждение о закрытии.',
-      payload: v.object({
-        questionnaireId: F.uuid('анкеты'),
-        respondentId: F.uuid('респондента'),
-        kind,
-        ownerInfo,
-      }),
-    },
     continueInvite: {
       label: 'Приглашение продолжить анкету',
       description:
-        'Анкета простаивает 3 часа: респонденту отправляется приглашение продолжить заполнение.',
+        'Анкета простаивает сутки, затем неделю: респонденту отправляется приглашение продолжить заполнение (два раза на один простой).',
       payload: v.object({
         questionnaireId: F.uuid('анкеты'),
         respondentId: F.uuid('респондента'),

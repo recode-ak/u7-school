@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import {
   QUESTIONNAIRE_TASK_KINDS,
   QuestionnaireEvents,
+  RemindIdleQuestionnairesJobDef,
   StartQuestionnaireUcDef,
-  SweepAbandonedQuestionnairesJobDef,
 } from '@o-scl/domain/questionnaire/contract';
 import { OpenTasksUcDef, TaskModuleDef } from '@o-scl/domain/task/contract';
 import { ok } from 'dmg-core';
@@ -110,21 +110,21 @@ describe('createQuestionnaireModule', () => {
     ]);
   });
 
-  it('runJob: анкета, простаивающая 9 ч, закрыта — статус записан на диск', async () => {
+  it('runJob: анкета, простаивающая сутки, получает напоминание — флаг записан на диск, анкета в работе', async () => {
     await Bun.write(file(), JSON.stringify([state('in_progress')]));
     const { module, ctx } = makeModule();
-    ctx.setNow(T0 + 9 * HOUR);
+    ctx.setNow(T0 + 24 * HOUR);
 
     const report = await module.runJob(
-      SweepAbandonedQuestionnairesJobDef,
-      Trace.forJob(SweepAbandonedQuestionnairesJobDef),
+      RemindIdleQuestionnairesJobDef,
+      Trace.forJob(RemindIdleQuestionnairesJobDef),
     );
 
     expect(expectOk(report)).toEqual({ processed: 1, failed: 0 });
     const [saved] = await fromDisk();
     expect(saved?.view()).toMatchObject({
-      status: 'abandoned',
-      abandonReason: 'timeout',
+      status: 'in_progress',
+      continueInvitedAt: T0 + 24 * HOUR,
     });
   });
 });

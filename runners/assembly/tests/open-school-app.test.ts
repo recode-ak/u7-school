@@ -969,10 +969,10 @@ const JOBS = [
   'checkStudentGroup',
   'inactivitySweep',
   'noticeLingeringRequests',
+  'remindIdleQuestionnaires',
   'removeStreamTopics',
   'requestGroupReview',
   'sessionSweep',
-  'sweepAbandonedQuestionnaires',
   'syncOrganizerTasks',
   'syncQuestionnaireTasks',
 ] as const;

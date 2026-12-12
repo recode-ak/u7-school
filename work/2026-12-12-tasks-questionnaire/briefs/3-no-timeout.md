@@ -282,4 +282,39 @@
 
 ## 15. Сдача
 
-*Пишут исполнители.*
+**Статус — готово.** Эстафета test-designer → developer одной комнатой, ритм «по одному»: Ar (случаи 1–11) → состояние (12) → Job, smoke, сборка, раннер (13–18) → экран желания (22–24) → уход двух уведомлений и текст напоминания (19–21, 25) → документы. Красные до кода по делу: Ar — 11 из 98 (ступени 3/6/9 ч, `abandon` без причины); Job и smoke — модуль `remind-idle-questionnaires` не найден; экран желания — нет `remaining` и чтения прогресса; снимки — старые тексты, таблица полноты — нет строки `pendingNoProgress`.
+
+**Сделано:** ступени `sweepIdle`/`needsSweep` — сутки и неделя, без закрытия и предупреждения (общий выбор ступени — приватный `dueReminder`); `warnedAt` → `continueReinvitedAt`; пороги `INVITE_AFTER_*` (24 ч), `REINVITE_AFTER_*` (7 сут), `WARN_*`/`ABANDON_*` удалены; `abandon(at)` — только `by_user`; событие `abandonWarning` удалено, описания `continueInvite`, `abandoned`, `AbandonReason`; Job `remindIdleQuestionnaires` (Def и класс — `git mv`), паспорт, `contract.ts`, `questionnaireMap`; `AbandonUc`; уведомления `questionnaireWarning`, `questionnaireClosed` удалены по всем местам раздела 5.3; текст `questionnaireContinue`; экран желания — чтение `getRespondentView`, `remaining`, пример `pendingNoProgress`, текст ждущего; документы раздела 9; граф и состояние перегенерированы.
+
+**Отступления от брифа (с причиной):**
+
+1. **Сбросы флагов (случай 10) и разбор лежащей записи (случай 12) — зелёные сразу, без красного.** Сбросы: `change` разбирает черновик схемой состояния, и неизвестный до правки `continueReinvitedAt` отбрасывался сам — красный по контракту не получить; после правки схемы тесты держат удаление (проверено: без `delete draft.continueReinvitedAt` в `proceed` — красный). Случай 12 написан после правки схемы (ритм сбился на шаге), на прежней схеме `warnedAt` в выходе остался бы — тест по делу.
+2. **`sweepIdle` возвращает `Result<void, never>`** — отказа больше нет; Job не проверяет результат (`questionnaire.sweepIdle(at); uow.register(...)`), как и требует тип.
+3. **Критерий раздела 8 `grep … WARN_AFTER` по всему коду** находит `WARN_AFTER_DAYS` потоков (`student.types.ts`) — чужое и другое; по анкетам — пусто (`grep -rn "warnedAt\|abandonWarning\|WARN_AFTER_HOURS\|ABANDON_AFTER" …` — только строка случая 12).
+4. **`data/jobs/last-runs.json`** (история прогонов планировщика по имени задания) — в разделе 10 не было: у `remindIdleQuestionnaires` истории нет — первый прогон по интервалу (5 мин) после старта, без `runAtStart`; строка `sweepAbandonedQuestionnaires` остаётся в файле лишней и ничего не запускает. Данные людей не затронуты.
+
+**Проверки:** `bun test` — Ar (98), состояние (8), `backend/questionnaire` целиком (92), `frontend/questionnaire/logic` (77) и `chat` (12), `frontend/courses/logic` (68) и `chat` (3), `platform/ui` (2), `runners/bot` — `open-school-bot.preview` (525, снимки обновлены `-u`: 3 изменены, 1 новый, 6 удалены), `open-school-bot-questionnaire` + `test-app` (16), `runners/assembly/tests/open-school-app` (17); `tsc --noEmit` — `platform/domain`, `platform/ui`, `backend/questionnaire`, `backend/wish`, `frontend/{questionnaire,courses}/{logic,chat}`, `runners/{assembly,bot}`; `dmg-core show` — `abandonWarning`, `questionnaireWarning`, `questionnaireClosed`, `sweepAbandonedQuestionnaires` — нет узла, `remindIdleQuestionnaires` — есть; `grep "Ты начал" frontend/` — пусто; гейт фазы `flock ~/.cache/heavy-run.lock bun run scripts/agent-gate.ts` — зелёный (96 с; подсказка «затронут формат хранения → data-keeper» — раздел 10).
+
+**Все ли крайние случаи:** да для фазы — ступени до, на и после порога, повтор, пропущенная первая ступень, 30 сут, `invited`, завершённая, сброс ответом и новый отсчёт; лежащая запись с `warnedAt`; Job — 30 сут без флагов не закрывает; экран — прогресс есть, отказ чтения, не читается без анкеты.
+
+**Лишних тестов нет.** Удалённые тесты:
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| Ar «6 ч: warnedAt…, abandonWarning», «9 ч: abandoned timeout», «9 ч с warnedAt — закрывается», «повтор после предупреждения», «invited: 9 ч — закрывается» | ступени предупреждения и закрытия | поведения больше нет; «не закрывается» — случаи 6, 7 |
+| Ar `abandon` строка `timeout` в `it.each` | причина `timeout` у операции | операция её больше не принимает; словарь — разбор лежащей записи (`restore('abandoned')` с `timeout`, случай 11) |
+| Job «9 ч → abandoned, timeout» | закрытие обходом | заменён случаем 14 (30 сут — не закрыта) |
+| smoke «runJob: 9 ч, закрыта» | запись закрытия на диск | заменён случаем 16 (флаг на диске) |
+| `questionnaire-warning.ncode.test.ts`, `questionnaire-closed.ncode.test.ts` | данные и ссылки двух уведомлений | код удалён вместе с ними |
+| бот: «скоро закроется», «закрыта по простою», строка «закрыта из-за долгого перерыва» в тесте Лайкерта | доставка и тексты двух уведомлений; что отказ Лайкерта не шлёт «закрыта» | уведомлений нет в наборе — слать нечего |
+| снимки `questionnaireWarning`, `questionnaireClosed` (по 2) | тексты примеров | Def удалены |
+
+**Сомнения для ревьюера:**
+
+- **Шаг обхода 5 минут при порогах «сутки» и «неделя»** — точность избыточна, а висящие анкеты читаются каждые 5 минут (`needsSweep` отсекает без записи). Альтернатива — шаг в час; выгода — меньше чтений файла, цена — напоминание до часа позже и правка Def. Бриф оставил как есть.
+- **Лежащий `continueInvitedAt`** (получил «через 3 ч» до выпуска) — первое новое напоминание этому человеку не придёт, только второе через неделю. Альтернатива — считать флаг первой ступени, только если он не раньше `updatedAt + сутки`; выгода — у всех два напоминания, цена — правило о старых данных в Ar навсегда. План § 5 принял как есть.
+
+**Хвосты:**
+
+- Бриф Ф2 и план называли файл анкет `data/questionnaire/questionnaires.json`, на деле — `data/questionnaires/questionnaires.json` (`runners/assembly/src/data-layout.ts`).
+- Подсказка гейта «затронут формат хранения → data-keeper» сработала и здесь — на этот раз по делу (схема состояния).

@@ -14,7 +14,7 @@
 - → Читает UC: [Получить анкету для респондента](../../open-school/questionnaire/getRespondentView.md)
 - ← Включает: [Заполнение анкеты](fillQuestionnaire.md)
 - ← Ведёт на экран: [🎓 Хочу пройти курс](../courses/courseCard.md#want), [▶️ Продолжить анкету](../courses/courseWish.md#questionnaire), [🎓 Хочу пройти курс](../courses/courseWish.md#want), [▶️ Начать анкету](questionnaire.md#begin), [Отметить вариант](questionnaire.md#mark), [▶️ Продолжить анкету](../tasks/myTasks.md#continueQuestionnaire)
-- ← Ведёт на экран: [Продолжим анкету](questionnaireContinue.md), [Приглашение на анкету](questionnaireInvited.md), [Анкета скоро закроется](questionnaireWarning.md)
+- ← Ведёт на экран: [Продолжим анкету](questionnaireContinue.md), [Приглашение на анкету](questionnaireInvited.md)
 
 ## Состав
 

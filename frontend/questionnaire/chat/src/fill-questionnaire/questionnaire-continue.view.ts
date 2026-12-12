@@ -1,11 +1,13 @@
 import { QuestionnaireContinueNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
-/** «Продолжим анкету»: сколько вопросов осталось, по какому курсу; кнопка-ссылка — из `links`. */
+/**
+ * «Продолжим анкету» без рода: сколько вопросов осталось, по какому курсу,
+ * что ответы сохранены и что приглашение на набор — только после анкеты;
+ * кнопка-ссылка — из `links`.
+ */
 export const QuestionnaireContinueView = NotificationPresenter.for(
   QuestionnaireContinueNotificationDef,
   ({ remaining, course }) =>
-    course === undefined
-      ? `⏳ Ты начал анкету — осталось вопросов: ${remaining}. Продолжим?`
-      : `⏳ Ты начал анкету по курсу «${course}» — осталось вопросов: ${remaining}. Продолжим?`,
+    `⏳ ${course === undefined ? 'Анкета' : `Анкета по курсу «${course}»`} не закончена — осталось вопросов: ${remaining}. Ответы сохранены, продолжишь с того же места. Приглашение на набор приходит только тем, кто заполнил анкету.`,
 );

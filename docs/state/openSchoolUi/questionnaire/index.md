@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 1 |
 | Экран | 1 |
-| Уведомление | 4 |
+| Уведомление | 2 |
 | Действие экрана | 14 |
 
 ## Сторис
@@ -35,7 +35,5 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Анкета закрыта](questionnaireClosed.md) `questionnaireClosed` | Анкета закрыта из-за долгого перерыва: желание не записано, начать заново можно в карточке курса. | examples: course, noCourse |
-| [Продолжим анкету](questionnaireContinue.md) `questionnaireContinue` | Респондент начал анкету и перестал отвечать: напоминание вернуться к вопросам. | examples: course, noCourse |
+| [Продолжим анкету](questionnaireContinue.md) `questionnaireContinue` | Респондент начал анкету и перестал отвечать: напоминание через сутки и через неделю простоя — ответы сохранены, приглашение на набор только после анкеты. | examples: course, noCourse |
 | [Приглашение на анкету](questionnaireInvited.md) `questionnaireInvited` | Респонденту пришло приглашение пройти короткую анкету: принять или пропустить. | examples: sample |
-| [Анкета скоро закроется](questionnaireWarning.md) `questionnaireWarning` | Анкета долго без ответа: предупреждение, что без продолжения желание не закрепится. | examples: course, noCourse |

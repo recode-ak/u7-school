@@ -272,7 +272,7 @@ export const addressOf = (
 export const movedWithin = (params: Record<string, unknown>) =>
   movedTo('questionnaire', { questionnaireId: QUESTIONNAIRE_ID, ...params });
 
-/** Payload событий анкеты (`continueInvite`, `abandonWarning`, `invited`): респондент и курс владельца. */
+/** Payload событий анкеты (`continueInvite`, `invited`): респондент и курс владельца. */
 export const payloadOf = (
   ownerInfo: Record<string, unknown> = { courseId: COURSE_ID },
 ) => ({

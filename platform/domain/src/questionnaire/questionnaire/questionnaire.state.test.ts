@@ -5,8 +5,8 @@ import { likertPool, simplePool } from './questionnaire.fixture';
 import type { QuestionnaireState } from './questionnaire.state';
 
 // Контракт state по Def (DOM-11/12): числовая запись, обе ветки `kind` (variant),
-// старая запись с `draftAnswers` и `cancelWarning` в пуле читается, лишние ключи
-// в разобранном состоянии отброшены.
+// старая запись с `draftAnswers` и `cancelWarning` в пуле и с `warnedAt` снятой
+// ступени простоя читается, лишние ключи в разобранном состоянии отброшены.
 // Фолбэки `updatedAt`/`version` — `BaseEntityFields` фреймворка (TST-09), на записи
 // через репозиторий — `questionnaire.json-repo.test.ts`.
 
@@ -60,6 +60,16 @@ describe('QuestionnaireState — числовая запись и ветки kin
       value: { ...legacyStandard, awaitingClarification: true },
       valid: true,
       output: (out) => expect(out.awaitingClarification).toBe(true),
+    },
+    {
+      title:
+        'лежащая запись с warnedAt снятой ступени: читается, warnedAt отброшен, continueInvitedAt на месте',
+      value: { ...legacyStandard, warnedAt: T + 6, continueInvitedAt: T + 3 },
+      valid: true,
+      output: (out) => {
+        expect(out).not.toHaveProperty('warnedAt');
+        expect(out.continueInvitedAt).toBe(T + 3);
+      },
     },
     {
       title: 'отклоняет likert-вопросы у standard',

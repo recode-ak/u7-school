@@ -11,11 +11,10 @@
 ## Связи
 
 - → Перехватывает ошибку: [Желание уже выражено](../../open-school/wish/errors.md#wish/WISH_ALREADY_EXISTS), [Желание не найдено](../../open-school/wish/errors.md#wish/WISH_NOT_FOUND)
-- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Получить анкеты пользователя](../../open-school/questionnaire/getQuestionnairesByUser.md), [Мои желания](../../open-school/wish/listUserWishes.md)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Получить анкеты пользователя](../../open-school/questionnaire/getQuestionnairesByUser.md), [Получить анкету для респондента](../../open-school/questionnaire/getRespondentView.md), [Мои желания](../../open-school/wish/listUserWishes.md)
 - → Перечитывается по событию: [Желание подтверждено](../../open-school/wish/events.md#wish/confirmed)
 - ← Включает: [Желание пройти курс](wishCourse.md)
 - ← Ведёт на экран: [🎯 Моё желание](courseCard.md#myWish), [🎓 Хочу пройти курс](courseCard.md#want), [🎓 Хочу пройти курс](courseWish.md#want), [🗑️ Отменить желание](streamInvite.md#cancelWish)
-- ← Ведёт на экран: [Анкета закрыта](../questionnaire/questionnaireClosed.md)
 
 ## Состав
 
@@ -34,7 +33,7 @@
 ## Свойства
 
 - `hint`: Запишись на курс — напишем, когда откроется набор
-- `examples`: none, expressed, pending, confirmed
+- `examples`: none, expressed, pending, pendingNoProgress, confirmed
 
 ### `params`
 

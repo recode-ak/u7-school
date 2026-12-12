@@ -30,6 +30,8 @@ import type { AnswerVo } from './questionnaire.state';
 // метод: у каждого метода страж написан отдельно, статусы стража не ветвятся.
 
 const at = (n: number) => T0 + n * 1000;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
 
 const restore = (
   status: Parameters<typeof stored>[0],
@@ -142,11 +144,11 @@ describe('QuestionnaireAr.start (invited → in_progress)', () => {
 
   it('приглашение с флагами простоя: запуск сбрасывает оба флага', () => {
     const ar = restore('invited', {
-      warnedAt: T0 + 5 * HOUR,
+      continueReinvitedAt: T0 + 5 * HOUR,
       continueInvitedAt: T0 + 3 * HOUR,
     });
     expectOk(ar.start(T0 + 6 * HOUR));
-    expect(ar.snapshot().warnedAt).toBeUndefined();
+    expect(ar.snapshot().continueReinvitedAt).toBeUndefined();
     expect(ar.snapshot().continueInvitedAt).toBeUndefined();
   });
 
@@ -191,29 +193,27 @@ describe('QuestionnaireAr.decline (invited → abandoned)', () => {
 });
 
 describe('QuestionnaireAr.abandon', () => {
-  it.each(['by_user', 'timeout'] as const)(
-    'in_progress → abandoned, причина %s в state и в событии',
-    (reason) => {
-      const ar = restore('in_progress');
-      expectOk(ar.abandon(T1, reason));
-      expect(ar.snapshot()).toMatchObject({
-        status: 'abandoned',
-        abandonReason: reason,
-        updatedAt: T1,
-      });
-      expect(ar.pullEvents()).toEqual([
-        QuestionnaireEvents.abandoned.make({ ...refOf('standard'), reason }),
-      ]);
-    },
-  );
-
-  it('повтор на abandoned — Ok без события, состояние прежнее', () => {
+  it('in_progress → abandoned, причина by_user в state и в событии', () => {
     const ar = restore('in_progress');
-    expectOk(ar.abandon(T1, 'timeout'));
-    ar.pullEvents();
+    expectOk(ar.abandon(T1));
+    expect(ar.snapshot()).toMatchObject({
+      status: 'abandoned',
+      abandonReason: 'by_user',
+      updatedAt: T1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      QuestionnaireEvents.abandoned.make({
+        ...refOf('standard'),
+        reason: 'by_user',
+      }),
+    ]);
+  });
+
+  it('повтор на abandoned (лежащая запись, причина timeout) — Ok без события, состояние прежнее', () => {
+    const ar = restore('abandoned');
     const before = ar.snapshot();
 
-    expectOk(ar.abandon(T1 + HOUR, 'by_user'));
+    expectOk(ar.abandon(T1 + HOUR));
 
     expect(ar.pullEvents()).toEqual([]);
     expect(ar.snapshot()).toEqual(before);
@@ -223,7 +223,7 @@ describe('QuestionnaireAr.abandon', () => {
   it('на completed — QUESTIONNAIRE_NOT_ACTIVE, состояние и события не меняются', () => {
     const ar = restore('completed', { completedAt: T0 });
     const before = ar.snapshot();
-    expectErr(ar.abandon(T1, 'timeout'), 'QUESTIONNAIRE_NOT_ACTIVE');
+    expectErr(ar.abandon(T1), 'QUESTIONNAIRE_NOT_ACTIVE');
     expect(ar.pullEvents()).toEqual([]);
     expect(ar.snapshot()).toEqual(before);
   });
@@ -357,7 +357,7 @@ describe('QuestionnaireAr.answer — отказы', () => {
 
   it('код не из вариантов — QUESTIONNAIRE_INVALID_ANSWER, флаги простоя и updatedAt не меняются', () => {
     const ar = inProgress(simplePool(), {
-      warnedAt: T0 + 5 * HOUR,
+      continueReinvitedAt: T0 + 5 * HOUR,
       continueInvitedAt: T0 + 3 * HOUR,
     });
     const before = ar.snapshot();
@@ -517,22 +517,22 @@ describe('QuestionnaireAr.answer — «Другое» и шаг уточнени
 
   it('выбор варианта с withText сбрасывает флаги простоя', () => {
     const ar = inProgress(clarifyPool(), {
-      warnedAt: T0 + 1,
+      continueReinvitedAt: T0 + 1,
       continueInvitedAt: T0 + 2,
     });
     expectOk(ar.answer(at(1), { questionCode: 'q1', answer: 'other' }));
-    expect(ar.snapshot()).not.toHaveProperty('warnedAt');
+    expect(ar.snapshot()).not.toHaveProperty('continueReinvitedAt');
     expect(ar.snapshot()).not.toHaveProperty('continueInvitedAt');
   });
 
   it('принятый ответ без шага сбрасывает флаги простоя и сдвигает updatedAt', () => {
     const ar = restore('in_progress', {
-      warnedAt: T0 + 5 * HOUR,
+      continueReinvitedAt: T0 + 5 * HOUR,
       continueInvitedAt: T0 + 3 * HOUR,
     });
     expectOk(ar.answer(T0 + 6 * HOUR, { questionCode: 'q1', answer: 'yes' }));
     const state = ar.snapshot();
-    expect(state.warnedAt).toBeUndefined();
+    expect(state.continueReinvitedAt).toBeUndefined();
     expect(state.continueInvitedAt).toBeUndefined();
     expect(state.updatedAt).toBe(T0 + 6 * HOUR);
   });
@@ -690,15 +690,15 @@ describe('QuestionnaireAr.goBack', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('успех сбрасывает warnedAt и continueInvitedAt', () => {
+  it('успех сбрасывает оба флага напоминаний', () => {
     const ar = inProgress(mixedPool(), {
       currentQuestionCode: 'q2',
       answers: [yes],
-      warnedAt: T0 + 1,
+      continueReinvitedAt: T0 + 1,
       continueInvitedAt: T0 + 2,
     });
     expectOk(ar.goBack(at(1), { questionCode: 'q2' }));
-    expect(ar.snapshot()).not.toHaveProperty('warnedAt');
+    expect(ar.snapshot()).not.toHaveProperty('continueReinvitedAt');
     expect(ar.snapshot()).not.toHaveProperty('continueInvitedAt');
   });
 
@@ -764,7 +764,7 @@ describe('QuestionnaireAr.keepAnswer — оставить прежний отв�
     const ar = inProgress(mixedPool(), {
       currentQuestionCode: 'q1',
       answers,
-      warnedAt: T0 + 1,
+      continueReinvitedAt: T0 + 1,
     });
     expectOk(ar.keepAnswer(at(1), { questionCode: 'q1' }));
     const state = ar.snapshot();
@@ -774,7 +774,7 @@ describe('QuestionnaireAr.keepAnswer — оставить прежний отв�
       currentQuestionCode: 'q2',
       updatedAt: at(1),
     });
-    expect(state).not.toHaveProperty('warnedAt');
+    expect(state).not.toHaveProperty('continueReinvitedAt');
     expect(ar.pullEvents()).toEqual([]);
   });
 
@@ -1026,20 +1026,20 @@ describe('QuestionnaireAr — флаг sensitive вопроса в записи 
   });
 });
 
-describe('QuestionnaireAr.sweepIdle — ступени простоя', () => {
-  it('меньше 3 ч — ничего: Ok, состояние и события не меняются', () => {
+describe('QuestionnaireAr.sweepIdle — два напоминания, без закрытия', () => {
+  it('23 ч — ничего: Ok, состояние и события не меняются', () => {
     const ar = restore('in_progress');
-    expectOk(ar.sweepIdle(T0 + 2 * HOUR));
+    expectOk(ar.sweepIdle(T0 + 23 * HOUR));
     expect(ar.snapshot()).toEqual(stored('in_progress'));
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('3 ч: continueInvitedAt = at, updatedAt не сдвинут, событие continueInvite', () => {
+  it('24 ч: continueInvitedAt = at, второго флага нет, updatedAt не сдвинут, одно continueInvite', () => {
     const ar = restore('in_progress');
-    expectOk(ar.sweepIdle(T0 + 3 * HOUR));
+    expectOk(ar.sweepIdle(T0 + DAY));
     const state = ar.snapshot();
-    expect(state.continueInvitedAt).toBe(T0 + 3 * HOUR);
-    expect(state.warnedAt).toBeUndefined();
+    expect(state.continueInvitedAt).toBe(T0 + DAY);
+    expect(state.continueReinvitedAt).toBeUndefined();
     expect(state.updatedAt).toBe(T0);
     expect(state.status).toBe('in_progress');
     expect(ar.pullEvents()).toEqual([
@@ -1047,90 +1047,86 @@ describe('QuestionnaireAr.sweepIdle — ступени простоя', () => {
     ]);
   });
 
-  it('6 ч: warnedAt = at, updatedAt не сдвинут, событие abandonWarning; ступень 3 ч пропущена', () => {
-    const ar = restore('in_progress');
-    expectOk(ar.sweepIdle(T0 + 6 * HOUR));
-    const state = ar.snapshot();
-    expect(state.warnedAt).toBe(T0 + 6 * HOUR);
-    expect(state.continueInvitedAt).toBeUndefined();
-    expect(state.updatedAt).toBe(T0);
-    expect(ar.pullEvents()).toEqual([
-      QuestionnaireEvents.abandonWarning.make(refOf('standard')),
-    ]);
-  });
-
-  it('9 ч: abandoned, abandonReason timeout, событие abandoned { reason: timeout }', () => {
-    const ar = restore('in_progress');
-    expectOk(ar.sweepIdle(T0 + 9 * HOUR));
-    expect(ar.snapshot()).toMatchObject({
-      status: 'abandoned',
-      abandonReason: 'timeout',
-    });
-    expect(ar.pullEvents()).toEqual([
-      QuestionnaireEvents.abandoned.make({
-        ...refOf('standard'),
-        reason: 'timeout',
-      }),
-    ]);
-  });
-
-  it('9 ч с warnedAt — всё равно закрывается', () => {
-    const ar = restore('in_progress', { warnedAt: T0 + 7 * HOUR });
-    expectOk(ar.sweepIdle(T0 + 9 * HOUR));
-    expect(ar.snapshot().status).toBe('abandoned');
-  });
-
-  it('повторный вызов после приглашения продолжить — без события и без записи (идемпотентность)', () => {
-    const ar = restore('in_progress');
-    expectOk(ar.sweepIdle(T0 + 4 * HOUR));
-    ar.pullEvents();
+  it('повтор на первой ступени (25 ч) — ни события, ни правки состояния', () => {
+    const ar = restore('in_progress', { continueInvitedAt: T0 + DAY });
     const before = ar.snapshot();
-    expectOk(ar.sweepIdle(T0 + 4 * HOUR));
+    expectOk(ar.sweepIdle(T0 + 25 * HOUR));
     expect(ar.pullEvents()).toEqual([]);
     expect(ar.snapshot()).toEqual(before);
   });
 
-  it('повтор после предупреждения (warnedAt, 7 ч) — дубля нет', () => {
-    const ar = restore('in_progress', { warnedAt: T0 + 6 * HOUR });
-    expectOk(ar.sweepIdle(T0 + 7 * HOUR));
-    expect(ar.pullEvents()).toEqual([]);
+  it('7 сут после первого: continueReinvitedAt = at, первый флаг прежний, updatedAt не сдвинут, одно continueInvite', () => {
+    const ar = restore('in_progress', { continueInvitedAt: T0 + DAY });
+    expectOk(ar.sweepIdle(T0 + WEEK));
+    const state = ar.snapshot();
+    expect(state.continueReinvitedAt).toBe(T0 + WEEK);
+    expect(state.continueInvitedAt).toBe(T0 + DAY);
+    expect(state.updatedAt).toBe(T0);
+    expect(ar.pullEvents()).toEqual([
+      QuestionnaireEvents.continueInvite.make(refOf('standard')),
+    ]);
   });
 
-  it('invited: 7 ч — Ok без флагов и событий', () => {
+  it('7 сут без первого флага — одно напоминание, ставится только второй флаг', () => {
+    const ar = restore('in_progress');
+    expectOk(ar.sweepIdle(T0 + WEEK));
+    const state = ar.snapshot();
+    expect(state.continueReinvitedAt).toBe(T0 + WEEK);
+    expect(state.continueInvitedAt).toBeUndefined();
+    expect(eventNames(ar)).toEqual([QuestionnaireEvents.continueInvite.name]);
+  });
+
+  it('30 сут после обоих напоминаний — ничего: анкета в работе, причины прерывания нет', () => {
+    const ar = restore('in_progress', {
+      continueInvitedAt: T0 + DAY,
+      continueReinvitedAt: T0 + WEEK,
+    });
+    const before = ar.snapshot();
+    expectOk(ar.sweepIdle(T0 + 30 * DAY));
+    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.snapshot().status).toBe('in_progress');
+    expect(ar.snapshot().abandonReason).toBeUndefined();
+  });
+
+  it('invited: 30 сут — Ok без флагов и событий, не закрывается', () => {
     const ar = restore('invited');
-    expectOk(ar.sweepIdle(T0 + 7 * HOUR));
+    expectOk(ar.sweepIdle(T0 + 30 * DAY));
     expect(ar.snapshot()).toEqual(stored('invited'));
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('invited: 9 ч — закрывается с событием abandoned { timeout }', () => {
-    const ar = restore('invited');
-    expectOk(ar.sweepIdle(T0 + 9 * HOUR));
-    expect(ar.snapshot()).toMatchObject({
-      status: 'abandoned',
-      abandonReason: 'timeout',
+  it('после ответа напоминания идут заново с первого', () => {
+    const ar = restore('in_progress', {
+      continueInvitedAt: T0 + DAY,
+      continueReinvitedAt: T0 + WEEK,
     });
-    expect(eventNames(ar)).toEqual([QuestionnaireEvents.abandoned.name]);
+    const answered = T0 + 8 * DAY;
+    expectOk(ar.answer(answered, { questionCode: 'q1', answer: 'yes' }));
+    expectOk(ar.sweepIdle(answered + DAY));
+    expect(ar.snapshot().continueInvitedAt).toBe(answered + DAY);
+    expect(ar.snapshot().continueReinvitedAt).toBeUndefined();
+    expect(eventNames(ar)).toEqual([QuestionnaireEvents.continueInvite.name]);
   });
 });
 
 describe('QuestionnaireAr.needsSweep', () => {
-  it('false до 3 ч; true на 3 ч; false после приглашения; true на 6 ч и на 9 ч', () => {
+  it('false до суток; true на сутках; false после первого; true на неделе; false после второго', () => {
     const ar = restore('in_progress');
-    expect(ar.needsSweep(T0 + 2 * HOUR)).toBe(false);
-    expect(ar.needsSweep(T0 + 3 * HOUR)).toBe(true);
-    expectOk(ar.sweepIdle(T0 + 3 * HOUR));
-    expect(ar.needsSweep(T0 + 5 * HOUR)).toBe(false);
-    expect(ar.needsSweep(T0 + 6 * HOUR)).toBe(true);
-    expectOk(ar.sweepIdle(T0 + 6 * HOUR));
-    expect(ar.needsSweep(T0 + 8 * HOUR)).toBe(false);
-    expect(ar.needsSweep(T0 + 9 * HOUR)).toBe(true);
+    expect(ar.needsSweep(T0 + 23 * HOUR)).toBe(false);
+    expect(ar.needsSweep(T0 + DAY)).toBe(true);
+    expectOk(ar.sweepIdle(T0 + DAY));
+    expect(ar.needsSweep(T0 + 25 * HOUR)).toBe(false);
+    expect(ar.needsSweep(T0 + WEEK)).toBe(true);
+    expectOk(ar.sweepIdle(T0 + WEEK));
+    expect(ar.needsSweep(T0 + 30 * DAY)).toBe(false);
   });
 
-  it('завершённая анкета — false', () => {
-    expect(
-      restore('completed', { completedAt: T0 }).needsSweep(T0 + 20 * HOUR),
-    ).toBe(false);
+  it.each([
+    ['завершённая', () => restore('completed', { completedAt: T0 })],
+    ['приглашённая', () => restore('invited')],
+  ])('%s анкета — false', (_, ar) => {
+    expect(ar().needsSweep(T0 + 30 * DAY)).toBe(false);
   });
 });
 
