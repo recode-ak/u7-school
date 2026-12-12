@@ -20,11 +20,11 @@
 - [x] Гейт `bun run check` (зелёный, 5553 теста); коммит
 
 ### Ф2 Основа слоя UI
-- [ ] ux, ui, tester → дополнения к основе `dmg-ui`
-- [ ] Снять знание слоя UI «до навыка»: tech-lead, developer, reviewer, test-designer, security-auditor, `common.md`, `acceptance.md`
-- [ ] Оглавления: `docs/product/index.md`, `people/index.md` — «Основа» на `dmg-ui`
-- [ ] `docs/guides/channels/index.md` — снять, ссылки перевести
-- [ ] Поиск путей кодом (D-UI-163); гейт `agent-gate`; коммит
+- [x] ux, ui, tester → дополнения к основе `dmg-ui`
+- [x] Снять знание слоя UI «до навыка»: tech-lead, developer, reviewer, test-designer, security-auditor, `common.md`, `acceptance.md`
+- [x] Оглавления: `docs/product/index.md`, `people/index.md` — «Основа» на `dmg-ui`
+- [x] `docs/guides/channels/index.md` — снять, ссылки перевести
+- [x] Поиск путей кодом (D-UI-163); гейт `agent-gate` (полный check, зелёный); коммит. Остались по рамке: `.claude/settings.json`, `scripts/subagent-gate.ts` (сняты в `main` `39df86a69`); история — D-30, `tech-stack.md`, «Откуда» DISC, `roadmap/dmg-ui-form.md` (хвост)
 
 ## Приёмка
 - [ ] Ревью работы целиком → reviewer (Opus) (`reviews/acceptance.md`)
