@@ -8,7 +8,7 @@
 (наличие секции проверяет `scripts/release.sh`). Группировка:
 Added / Changed / Fixed / Migration.
 
-## [Unreleased]
+## [0.21.0] — 2026-12-12
 
 Переезд на новый бот платформы Open School `@o_scl_bot`; старый `@u7_school_bot` отвечает «бот переехал» и рассылает это всем (D-DEBT-38).
 
