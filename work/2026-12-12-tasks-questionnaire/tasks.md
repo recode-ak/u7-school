@@ -11,7 +11,7 @@
 - [x] 5. Сведения на шагах → ui
 - [x] 6. Модель → domain-modeler
 - [x] 7. Заключительный круг → все
-- [ ] 8. Утверждение по саммари → человек (`product`) через координатора — отправлено 2026-12-12; вопросы 1–3 решены Нурболатом (q_cpt4gm1t7r)
+- [x] 8. Утверждение по саммари → человек (`product`) — «Утверждаю» 2026-12-12 (q_dxig55hhg8); вопросы 1–3 — q_cpt4gm1t7r
 
 ## Проектирование — `plan.md`
 
@@ -21,11 +21,11 @@
 - [x] 4. Условные взгляды → data-keeper, security-auditor
 - [x] 5. Сверка со spec → product
 - [x] 6. Заключительный круг → все
-- [ ] 7. Утверждение по саммари → человек (`tech-lead`) через координатора
+- [x] 7. Утверждение по саммари → человек (`tech-lead`) — «Утверждаю» 2026-12-12 (q_7tvf3vmwz0)
 
 ## Ф1. Дело анкеты насквозь
 
-- [ ] Бриф Ф1 → tech-lead'ы домена и UI, test-designer — `briefs/1-questionnaire-task.md`
+- [x] Бриф Ф1 → tech-lead'ы домена и UI, test-designer — `briefs/1-questionnaire-task.md`
 - [ ] Вид `questionnaire.complete`, `dependsOn`, ER открыть/закрыть → test-designer, developer (домен) — «вниз» US-2, US-6; «вверх» US-2, US-9
 - [ ] Карточка анкеты, «Продолжить», «Прервать», пусто → test-designer, developer (UI, канал) — «вверх» US-3; «вниз» US-6
 - [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer — `reviews/1-questionnaire-task.md`
