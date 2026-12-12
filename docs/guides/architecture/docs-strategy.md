@@ -38,12 +38,13 @@
 | Что | Где |
 |---|---|
 | Вход (L0) | `llms.txt` |
-| Продукт, устройство, решения | `docs/` (`product/`, `architecture/`, `decisions.md`, `ux.md`, `vision.md`, `tech-stack.md`) |
-| Эксплуатация, исследования | `docs/guides/ops/`, `docs/research/` |
+| Продукт: определение, видение, персоны, тексты, UX, стек | `docs/product/about/` |
+| Устройство, решения | `docs/guides/architecture/`, `docs/decisions.md` |
+| Исследования | `docs/research/` |
 | Концепции модулей | `platform/domain/docs/`, `platform/ui/docs/` |
 | Состояние из графа | `docs/state/` |
 | Процесс разработки, специалисты | `docs/product/` |
-| Справочное: команды, релиз, тесты, контент курса | `docs/guides/ops/`, `docs/guides/` |
+| Как делать: команды, данные, релиз (`ops/`), тесты, каналы, контент курса | `docs/guides/` |
 | Планы, долг, открытые вопросы | `docs/roadmap/`, `docs/roadmap/debt/`, `docs/roadmap/discussion.md` |
 | Работы и треки: очередь, ход, итоги | `work/` |
 

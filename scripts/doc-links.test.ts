@@ -201,10 +201,11 @@ describe('DocLinkChecker: планы docs/roadmap/ — живые', () => {
 
   it('будущий путь — с меткой «(будет)» сразу после кавычек', () => {
     const text =
-      '`platform/new/x.ts` (будет), `docs/tech/`(будет)\n`platform/old.ts`';
+      '`platform/new/x.ts` (будет), `docs/tech/`(будет)\n`platform/old.ts`\n`platform/far.ts` и потом (будет)';
 
     expect(check(file('docs/roadmap/plan.md', text))).toEqual([
       'docs/roadmap/plan.md:2: platform/old.ts — путь не найден',
+      'docs/roadmap/plan.md:3: platform/far.ts — путь не найден',
     ]);
   });
 
