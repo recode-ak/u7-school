@@ -415,8 +415,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@o-scl/assembly": "workspace:*",
-        "@o-scl/domain": "workspace:*",
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.20.0",
         "grammy": "^1.41.1",
       },
     },

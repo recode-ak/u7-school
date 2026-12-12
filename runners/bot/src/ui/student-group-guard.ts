@@ -102,7 +102,7 @@ export class StudentGroupGuard {
       studentGroup,
       String(request.from.id),
     );
-    // Закрытому каналу (D-DEBT-39: и не открывавшим новый бот) `user_chat_id`
+    // Закрытому каналу (и не открывавшим новый бот после переезда) `user_chat_id`
     // заявки доступен; заблокировавшему не дойдёт — отказ отправки не важен.
     if (declined.ok) {
       await messenger.notify(
