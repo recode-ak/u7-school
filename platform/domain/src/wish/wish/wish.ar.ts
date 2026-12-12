@@ -132,8 +132,8 @@ export type CreateModuleWish = {
 
 /**
  * Анкета к запуску для нового желания: вход UC запуска анкеты (D-42).
- * `ownerInfo` модуль анкет не толкует и возвращает в событиях — по `courseId`
- * реакции желаний находят желание.
+ * `ownerInfo` модуль анкет возвращает в событиях как есть (сам читает только
+ * `courseId`) — по `courseId` реакции желаний находят желание.
  */
 export type WishQuestionnaire = {
   readonly pool: QuestionnairePool;
