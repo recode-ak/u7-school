@@ -21,7 +21,7 @@
   - полный гейт;
   - ручная проверка на живой группе: 39 шагов в три прогона, расхождений с spec нет.
 
-Журнал — `journal.md` работы (git, ветка `work/disc-os-38`); приёмка — `acceptance.md` там же.
+Журнал — journal.md (`work/2026-12-12-group-answer/journal.md`, git `06c5243dd`); приёмка — acceptance.md (`work/2026-12-12-group-answer/acceptance.md`, git `06c5243dd`); альбом и кейс ручной проверки — `work/2026-12-12-group-answer/album.md`, `work/2026-12-12-group-answer/album-team.md` (git `06c5243dd`).
 
 **Решено без человека** — таблица в [spec.md](./spec.md) § 6, у каждой строки — «как переиграть». Решения Нурболата:
 - срок «пару дней» и напоминание;
