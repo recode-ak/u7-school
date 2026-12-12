@@ -9,5 +9,5 @@ import { NotificationPresenter } from 'dmg-ui/chat-ui';
 export const QuestionnaireContinueView = NotificationPresenter.for(
   QuestionnaireContinueNotificationDef,
   ({ remaining, course }) =>
-    `⏳ ${course === undefined ? 'Анкета' : `Анкета по курсу «${course}»`} не закончена — осталось вопросов: ${remaining}. Ответы сохранены, продолжишь с того же места. Приглашение на набор придёт, когда анкета будет заполнена.`,
+    `⏳ ${course === undefined ? 'Анкета' : `Анкета по курсу «${course}»`} не закончена — осталось вопросов: ${remaining}. Ответы сохранены, продолжишь с того же места. Приглашение придёт на следующий набор после того, как анкета будет заполнена.`,
 );
