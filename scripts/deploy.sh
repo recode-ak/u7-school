@@ -11,7 +11,7 @@
 #      версия ещё развёрнутого кода: снимок для отката)
 #   4. git checkout vX.Y.Z — деплой по тегу, не по main
 #   5. bun install --frozen-lockfile
-#   6. Запуск по pm2.config.cjs (delete → start → save) + smoke-check
+#   6. Запуск всех app pm2.config.cjs (delete → start → save) + smoke-check
 #
 # Запуск — по конфигу, а не `pm2 restart <имя>`: restart по имени берёт
 # сохранённые в pm2 args и не видит смены пути точки входа в новом теге.
@@ -97,15 +97,17 @@ main() {
   bun install --frozen-lockfile
 
   # ── 5. Запуск по конфигу нового тега ──
-  echo "▶ pm2 delete ${APP_NAME} → start pm2.config.cjs → save"
-  pm2 delete "$APP_NAME" || true
+  # Удаляются все app конфига (бот и старый бот o-school-moved-bot, D-DEBT-38):
+  # иначе живой процесс остался бы с аргументами прошлого тега.
+  echo "▶ pm2 delete pm2.config.cjs → start pm2.config.cjs → save"
+  pm2 delete pm2.config.cjs || true
   pm2 start pm2.config.cjs --env production
   pm2 save
 
   # ── 6. Smoke-check ──
   echo "▶ Ожидание старта (5 сек)…"
   sleep 5
-  pm2 status "$APP_NAME"
+  pm2 status
   echo "▶ Хвост логов (проверь, нет ли ошибок старта):"
   pm2 logs "$APP_NAME" --lines 20 --nostream
 

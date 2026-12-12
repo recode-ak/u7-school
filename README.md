@@ -89,6 +89,7 @@ open-school — это современная LMS (Learning Management System), 
    DB_DIR=./data                  # директория JSON-хранилищ (по умолчанию)
    ADMIN_TELEGRAM_IDS=123,456     # ID админов для логов в Telegram
    LOGGER_BOT_TOKEN=...           # токен отдельного бота для логов
+   OLD_BOT_TOKEN=...              # только прод: старый бот @u7_school_bot, отвечает «переехал» (runners/moved-bot)
    DEV_TELEGRAM_ID=123456789      # только для разработки
 
    # ══ API ключи для ИИ (если используется w3school) ══
@@ -138,7 +139,8 @@ bun run runners/bot/src/main.ts
 
 #### Прод-запуск (pm2)
 
-Прод работает под pm2 (конфиг — `pm2.config.cjs`, приложение `o-school-bot`).
+Прод работает под pm2 (конфиг — `pm2.config.cjs`, приложение `o-school-bot`;
+рядом — старый бот `o-school-moved-bot`, `runners/moved-bot`, D-DEBT-38).
 Секреты берутся из `.env.production` **в корне репозитория** (те же переменные,
 что и в `.env`; `NODE_ENV=production` pm2 выставляет сам).
 

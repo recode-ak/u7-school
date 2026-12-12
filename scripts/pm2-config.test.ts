@@ -32,3 +32,26 @@ describe('pm2.config.cjs — окружение бота', () => {
     );
   });
 });
+
+/**
+ * Старый бот `@u7_school_bot` (D-DEBT-38) — второй процесс того же конфига:
+ * то же окружение, своя точка входа; деплой перезапускает все app конфига.
+ */
+describe('pm2.config.cjs — старый бот o-school-moved-bot', () => {
+  const moved = config.apps.find((app) => app.name === 'o-school-moved-bot');
+
+  test('читает .env.production и запускает раннер moved-bot', async () => {
+    expect(moved?.args).toBe(
+      'run --env-file .env.production runners/moved-bot/src/main.ts',
+    );
+    expect(
+      await Bun.file(
+        new URL('../runners/moved-bot/src/main.ts', import.meta.url),
+      ).exists(),
+    ).toBe(true);
+  });
+
+  test('запуск без --env production — тоже production', () => {
+    expect(moved?.env?.NODE_ENV).toBe('production');
+  });
+});

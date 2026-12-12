@@ -410,6 +410,13 @@
         "valibot": "^1.5.0",
       },
     },
+    "runners/moved-bot": {
+      "name": "@o-scl/moved-bot",
+      "version": "0.1.0",
+      "dependencies": {
+        "grammy": "^1.41.1",
+      },
+    },
   },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.5.13", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.5.13", "@biomejs/cli-darwin-x64": "2.5.13", "@biomejs/cli-linux-arm64": "2.5.13", "@biomejs/cli-linux-arm64-musl": "2.5.13", "@biomejs/cli-linux-x64": "2.5.13", "@biomejs/cli-linux-x64-musl": "2.5.13", "@biomejs/cli-win32-arm64": "2.5.13", "@biomejs/cli-win32-x64": "2.5.13" }, "bin": { "biome": "bin/biome" } }, "sha512-+SEC/mFk1a+5mvUANZgbZTaiZXs1nj4iMhL/PHiqDT5TPUEPFIlliEtkKKZB4N862yylHC3UI+/Sj2I0HJEqhA=="],
@@ -499,6 +506,8 @@
     "@o-scl/fe-tasks-chat": ["@o-scl/fe-tasks-chat@workspace:frontend/tasks/chat"],
 
     "@o-scl/kernel": ["@o-scl/kernel@workspace:platform/kernel"],
+
+    "@o-scl/moved-bot": ["@o-scl/moved-bot@workspace:runners/moved-bot"],
 
     "@o-scl/ui": ["@o-scl/ui@workspace:platform/ui"],
 

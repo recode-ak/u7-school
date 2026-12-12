@@ -14,6 +14,7 @@
 - На сервере: `bash scripts/deploy.sh X.Y.Z` — остановка бота, бэкап `data/backup/<…>-before-deploy/`, checkout тега, `bun install --frozen-lockfile`, запуск по `pm2.config.cjs`, smoke. Шаги — в шапке скрипта.
 - Релиз с миграцией данных — по своему документу выкатки: миграция между checkout и запуском, скрипт её не делает; перед миграцией — `bun run backup`.
 - После выкатки — логи pm2 и критичные пути бота.
+- **Два процесса pm2** (до снятия старого бота, D-DEBT-38 в [реестре долга продукта](../../roadmap/debt/product.md)): `o-school-bot` — приложение под новым ботом (`BOT_TOKEN`, вебхук), `o-school-moved-bot` — старый бот `@u7_school_bot` (`OLD_BOT_TOKEN`, long polling): на любое сообщение в личке отвечает «бот переехал», данных не трогает. `deploy.sh` перезапускает оба. Откат на версию без `runners/moved-bot` — сначала `pm2 delete o-school-moved-bot` и прежний токен в `BOT_TOKEN`: иначе два процесса на одном токене.
 
 ## Аварии
 

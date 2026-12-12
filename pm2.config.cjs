@@ -1,5 +1,7 @@
 /**
- * PM2 Ecosystem Config — production-запуск o-school-bot.
+ * PM2 Ecosystem Config — production-запуск o-school-bot и старого бота
+ * o-school-moved-bot (D-DEBT-38: на любое сообщение — «бот переехал»; снять
+ * через 6–12 месяцев после переезда — удалить app и runners/moved-bot).
  *
  * Использование:
  *   pm2 start pm2.config.cjs --env production
@@ -47,6 +49,30 @@ module.exports = {
       restart_delay: 5000,
       kill_timeout: 10_000,
       listen_timeout: 15_000,
+      watch: false,
+    },
+    {
+      // Старый бот @u7_school_bot: OLD_BOT_TOKEN, long polling, данных не трогает.
+      name: 'o-school-moved-bot',
+      script: '/home/admin/.bun/bin/bun',
+      args: 'run --env-file .env.production runners/moved-bot/src/main.ts',
+      interpreter: 'none',
+      cwd: __dirname,
+      env: {
+        NODE_ENV: 'production',
+      },
+      env_production: {
+        NODE_ENV: 'production',
+      },
+      instances: 1,
+      exec_mode: 'fork',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      error_file: './logs/o-school-moved-bot-error.log',
+      out_file: './logs/o-school-moved-bot-out.log',
+      merge_logs: true,
+      max_restarts: 10,
+      min_uptime: '10s',
+      restart_delay: 5000,
       watch: false,
     },
   ],

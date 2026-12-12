@@ -1,0 +1,16 @@
+{
+  "name": "@o-scl/moved-bot",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {},
+  "scripts": {
+    "test": "bun test",
+    "lint": "bunx biome check .",
+    "tslint": "tsc --noEmit",
+    "check": "bun run lint && bun run tslint && bun test"
+  },
+  "dependencies": {
+    "grammy": "^1.41.1"
+  }
+}
