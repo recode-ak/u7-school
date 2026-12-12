@@ -92,4 +92,36 @@
 
 ## 14. Сдача
 
-*Пишет исполнитель.*
+**Статус:** готово.
+
+**Что сделано**
+- `biome.json`: плагин DOM-19 на `platform/domain/src/**/*.ar.ts` без тестов; нарушений 0 (плагин проверен временным файлом с `static enroll` — краснит).
+- `StudentAr`: `enroll` → `createEnrolled`, `request` → `createRequested`; вызовы и тесты переименованы.
+- `StreamAr`: три помощника правки вынесены в класс `StreamEditChange` (`stream/stream/stream-edit.ts`; тип `StreamEdit` и `EditableField` — `stream-edit.types.ts`, из `stream.ar.ts` `StreamEdit` реэкспортируется, внешний импорт не менялся). Наружу из `contract` не экспортируется.
+- `scripts/call-app.ts` (+ `call-app.test.ts`), секция `call` и `gen.packageScripts` в `.dmg/config.json`; `scripts/call-uc.ts` и `docs/roadmap/dmg-cli.md` удалены; C-DEBT-42 удалён; документы из п. 3 обновлены, `docs/guides/ops/data.md` — порядок `dmg-core call`, проверка только на копии вне `data/`.
+- Отказы фабрики — через `ErrorDef` группы `CALL` (`CALL_BOT_ONLY`, `CALL_USER_NOT_FOUND`) в самой фабрике.
+
+**Отступления**
+1. C-DEBT-76 (вне брифа): признак `StudentAr\.request\(` после переименования перестал находить код, `arch:check` краснел ARC-12 («долг погашен»). Долг не погашен (две фабрики, выбор в UC остаётся), поэтому поправил заголовок и признак на `createRequested`.
+2. Тест фабрики: ритм «по одному» соблюдён для шагов 1–2 (красный: нет модуля; красный: отказ бота не наступал). Тесты resolve (известный, неизвестный, гость) написаны после реализации резолвера, красного шага для них не было — реализация писалась вместе с отказом бота.
+3. `gen.packageScripts`: по `backend/wish` (`bun test`); у одного пакета в репо `--pass-with-no-tests` — его скрипты расходятся с конфигом.
+4. Запрос неизвестного UC/модуля фабрика не отвергает сама — отдаёт пакету (`OPERATION_NOT_FOUND`).
+
+**Проверки**
+- `bun test scripts/call-app.test.ts` — 5 pass; тесты `StudentAr`, `StreamAr`, бэкенд `stream` — зелёные без смены ожиданий.
+- `bunx biome check .` — зелёный, 0 нарушений DOM-19. `git grep 'static enroll\|static request' -- '*.ar.ts'` — пусто. `git grep 'call-uc\|dmg-cli\.md'` вне архива/CHANGELOG/research — только `work/2026-12-12-platform-upgrade/`.
+- `dmg-core docs --check`, `docs:links`, `docs gen --check` — зелёные.
+- `flock … bun run check` — зелёный, 39 с; `bun test`: **5776 pass, 0 fail** (было 5771; +5 — тесты фабрики).
+- **Ручная проверка (п. 7.4)** на копии `/tmp/claude-1000/s/533600603627/scratchpad/call-fixtures`: `APP_DATA_DIR=<копия> bunx dmg-core call user.listUsers --user 44444444-…` — `ok`, код 0, 0,25 с; неизвестный `--user` — `CALL_USER_NOT_FOUND`, код 1; `stream.createStream` — `CALL_BOT_ONLY`, код 1. `APP_DATA_DIR=data` без `--live` — «каталог данных … живой (call.live)», код 1, до загрузки приложения. `--live` не использовался, `data/` не менялся.
+
+**Два вопроса**
+- Все ли крайние случаи: да — известный/неизвестный/отсутствующий пользователь, команда бота, запрос ok. Не покрыто тестом: неизвестный UC (делает пакет).
+- Лишние тесты: нет; 5 тестов, каждый — свой отказ или путь.
+
+**Удалённые тесты:** нет.
+
+**Замечания ревью Ф1:** (1) `dev-persona.test.ts` — в проверку перенаправления добавлен `deleteMessage`; (2) `frontend.md` — в перечень `fe-app` дописан `ContactNick`; (3) `contact-links.ts` — JSDoc `static of` переписан на невыводимое (правило ника). Тесты dev-persona — 20 pass.
+
+**Сомнения:** (а) `ErrorDef` в скрипте — в графе его нет, код `CALL_*` внутренний; (б) ключ `.dmg/config.json` после `format` — прежний вид (массивы в строку).
+
+**Хвосты:** C-DEBT-76 остаётся (см. отступление 1); `docs/research` и `CHANGELOG.md` с упоминаниями `call-uc` не тронуты (по брифу).

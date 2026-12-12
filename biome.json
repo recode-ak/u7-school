@@ -344,6 +344,12 @@
       "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
     },
     {
+      "includes": ["platform/domain/src/**/*.ar.ts", "!**/*.test.ts"],
+      "plugins": [
+        "./node_modules/dmg-core/biome-plugins/dom-19-ar-static-factories.grit"
+      ]
+    },
+    {
       "includes": [
         "platform/domain/src/**/*.state.ts",
         "!**/*.test.ts",

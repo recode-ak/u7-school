@@ -263,7 +263,10 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /** Зачисление: студент `enrolled`, шагов нет, текущий — первый; событие `enrolled`. */
-  static enroll(input: EnrollStudent, at: Timestamp): Result<StudentAr, never> {
+  static createEnrolled(
+    input: EnrollStudent,
+    at: Timestamp,
+  ): Result<StudentAr, never> {
     const { uuid, streamId, userId, moduleId, firstStepId } = input;
     const state: StudentState = {
       ...StudentAr.newState(uuid, at),
@@ -288,7 +291,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * подачи, событие `requested`. Первый шаг заявки не окончательный —
    * `approve` берёт первый шаг снимка на момент одобрения.
    */
-  static request(
+  static createRequested(
     input: EnrollStudent,
     at: Timestamp,
   ): Result<StudentAr, never> {

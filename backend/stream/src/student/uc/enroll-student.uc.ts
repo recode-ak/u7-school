@@ -165,12 +165,12 @@ export class EnrollStudentUc extends UseCaseFromDef<
     // Набор — зачисление, идущий поток — заявка ментору (правило streamOpen
     // другие статусы уже отсекло).
     if (stream.isEnrolling()) {
-      const enrolled = StudentAr.enroll(input, at);
+      const enrolled = StudentAr.createEnrolled(input, at);
       if (!enrolled.ok) return enrolled;
       uow.register(enrolled.value, this.resolve.students);
       return ok({ outcome: 'enrolled', studentId: enrolled.value.uuid });
     }
-    const requested = StudentAr.request(input, at);
+    const requested = StudentAr.createRequested(input, at);
     if (!requested.ok) return requested;
     uow.register(requested.value, this.resolve.students);
     return ok({ outcome: 'requested', studentId: requested.value.uuid });

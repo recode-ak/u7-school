@@ -8,15 +8,6 @@
 
 ---
 
-### C-DEBT-42: `call-uc` — ручной вход без общего устройства
-- **Место:** `scripts/call-uc.ts`; с ним (признаком не ловится) `scripts/_app.ts` — сборка `OpenSchoolApp` для скриптов с `mode: 'development'` и школой `TEST_SCHOOL` (UC скриптов школу бота не используют)
-- **Признак:** `dbDir: 'data'`
-- **Корень:** `scripts/**`
-- **Причина:** `call-uc` — разовый вызов UC DMG (лог операций), со своим разбором аргументов и актором по умолчанию; `dbDir: 'data'` захардкожен — проверка на fixtures возможна только из временного каталога (запуск на живом `data/` дописывает строку в `oplog`). Назначение и порядок безопасной работы (бот остановлен, `backup`, `DB_DIR=./data/fixtures`) описаны только в шапке скрипта. Второй ручной вход — интерактивная консоль — вынесен в нерабочую заготовку — репо `recode-ak/dmg-cli`; `call-uc` остаётся до готовности `dmg-cli`.
-- **Погашает:** `dmg-cli` (кандидат, заготовка [dmg-cli.md](../dmg-cli.md); этап 4 [docs/roadmap/stages.md](../stages.md)) — общий инструмент над `ApiApp.dispatchByName` (D-54: интерактивная консоль и разовый `call`), проект подключает его своим корнем сборки и резолвером `Caller`
-- **Критерий снятия:** один инструмент (или пара с общим ядром) вызывает любой UC по имени (D-54) через корень сборки, `Caller` — через резолвер приложения, каталог данных — из окружения; есть тесты старта и вызова; документ — что это, когда что использовать, как работать с живыми данными безопасно; `scripts/call-uc.ts` удалён или переведён на него
-- **Платформа:** работа пакета — заявкой через трек `dmg-core` (2026-12-12); в open-school до приёма заявки пакетом
-
 ### C-DEBT-46: прямое чтение `manifest.json` менторских файлов в обход API
 - **Место:** `scripts/list-lessons.ts`, `scripts/distribute-mentor.ts`
 - **Признак:** `manifest\.json`
@@ -76,9 +67,9 @@
 - **Триггер:** следующая правка прав менторинга в домене
 - **Критерий снятия:** дверь по `Availability.policy` (правило домена «доступ к менторингу»), `access` у сторис `myStreams`; признака нет
 
-### C-DEBT-76: две фабрики `StudentAr.enroll` и `StudentAr.request` — выбор в UC
+### C-DEBT-76: две фабрики `StudentAr.createEnrolled` и `StudentAr.createRequested` — выбор в UC
 - **Место:** `backend/stream/src/student/uc/enroll-student.uc.ts` — `execute` выбирает фабрику по `stream.isEnrolling()`
-- **Признак:** `StudentAr\.request\(`
+- **Признак:** `StudentAr\.createRequested\(`
 - **Корень:** `backend/stream/src/student/uc/**`
 - **Причина:** трек `stream-late-enrollment`, Ф3 (2026-12-08): фабрики отличаются только статусом и событием, вариант выбирает внешний контекст — ловушка aggregate.md §5 («одна фабрика, вариант во входе»). Чистый путь — вопрос `StreamAr` «вид входа» (набор → запись, идёт → заявка) и одна фабрика; `stream.ar.ts` вне границ Ф3. Ветвление по вопросу Ar в UC допустимо (use-case.md §6), поэтому — долг, не ошибка.
 - **Триггер:** следующая правка входа в поток (п. 20а «несколько курсов и школ» или новый вид входа)
@@ -146,7 +137,7 @@
 - **Место:** `platform/domain/src/user/user/uc/list-users.uc.ts`, `platform/domain/src/user/user/uc/get-user-by-telegram-id.uc.ts` — `callers` с `guest`, `allowAll`, выход — вся запись (`UserView`: `telegramId`, роли, зона); у `listUsers` нет потолка `limit` и есть фильтр по `telegramId`
 - **Признак:** `output: (v\.array\()?UserView`
 - **Корень:** `platform/domain/src/user/user/uc/{list-users,get-user-by-telegram-id}.uc.ts`
-- **Причина:** та же, что у снятого C-DEBT-79 (один вид на все чтения): работа `work/archive/2026-12-12-user-public-view/work.md` закрыла `getUser` и `getUsersByIds`, эти два — за её рамкой (ревью: security-auditor, находка 1). Сейчас вызывающих с канала нет: `listUsers` зовут скрипты (`call-uc`), `getUserByTelegramId` — резолвер бота от системы; гостевой вход — наследие «вход бота для незарегистрированного гостя». Открыто у product: нужен ли заместителю (`DelegateCaller`, только чтение) доступ к своей записи принципала через `getMyAccount` (`personal`), и помечать ли `telegramId` `F.sensitive`.
+- **Причина:** та же, что у снятого C-DEBT-79 (один вид на все чтения): работа `work/archive/2026-12-12-user-public-view/work.md` закрыла `getUser` и `getUsersByIds`, эти два — за её рамкой (ревью: security-auditor, находка 1). Сейчас вызывающих с канала нет: `listUsers` зовут ручной вызов (`dmg-core call`), `getUserByTelegramId` — резолвер бота от системы; гостевой вход — наследие «вход бота для незарегистрированного гостя». Открыто у product: нужен ли заместителю (`DelegateCaller`, только чтение) доступ к своей записи принципала через `getMyAccount` (`personal`), и помечать ли `telegramId` `F.sensitive`.
 - **Триггер:** web-канал, внешний API или любой транспорт с прямым вызовом UC по имени — тот же, что был у C-DEBT-79
 - **Критерий снятия:** `listUsers` и `getUserByTelegramId` гостю и пользователю недоступны (`callers: ['system']`) или отдают публичный вид; у `listUsers` есть потолок `limit`; признака в Месте нет
 

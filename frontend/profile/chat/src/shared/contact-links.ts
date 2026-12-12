@@ -32,7 +32,7 @@ export class ContactLinks {
     private readonly nick: string | undefined,
   ) {}
 
-  /** Связь с человеком `person`. */
+  /** Ник берётся по правилу `ContactNick`: недопустимый вид — как ника нет. */
   static of(person: PersonVo): ContactLinks {
     return new ContactLinks(ContactNick.of(person));
   }

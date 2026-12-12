@@ -10,7 +10,14 @@
     "assembly": "runners/assembly/src",
     "domainImport": "@o-scl/domain/{m}",
     "package": "@o-scl/be-{m}",
-    "appDef": "platform/domain/src/open-school.app.ts"
+    "appDef": "platform/domain/src/open-school.app.ts",
+    "packageScripts": {
+      "test": "bun test",
+      "lint": "bunx biome check .",
+      "tslint": "tsc --noEmit",
+      "format": "bunx biome check . --write",
+      "check": "bun run lint && bun run tslint && bun test"
+    }
   },
   "layers": {
     "ui": {
@@ -51,5 +58,9 @@
         "reason": "каркас опыта process-v2: читается целиком, расходится по документам при переносе в пакеты"
       }
     ]
+  },
+  "call": {
+    "app": "scripts/call-app.ts",
+    "live": ["data"]
   }
 }

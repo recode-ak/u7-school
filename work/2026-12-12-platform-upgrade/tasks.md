@@ -22,19 +22,19 @@
 - [x] Бриф Ф1 → tech-lead'ы UI и раннера, test-designer — `briefs/1-upgrade.md`
 - [x] Теги, `bun install`, порт бота, ссылки экранов, путь архива, `tech-stack.md` → developer (задание)
 - [x] Гейт фазы, коммит → менеджер
-- [ ] Ревью Ф1 → reviewer (отдельная комната)
+- [x] Ревью Ф1 → reviewer (отдельная комната) — «согласен», замечания 1–3 → Ф2
 
 ## Ф2. Инструменты ядра — К4, К5, К6
 
 - [x] Бриф Ф2 → tech-lead'ы домена и скриптов, test-designer, security-auditor — `briefs/2-core-tools.md`
-- [ ] DOM-19, фабрики `StudentAr`, помощники `StreamAr` → test-designer, developer
-- [ ] `dmg-core call`, фабрика, снятие `call-uc.ts`, C-DEBT-42, `dmg-cli.md`; `gen.packageScripts` → test-designer, developer
-- [ ] Гейт фазы, коммит → менеджер
+- [x] DOM-19, фабрики `StudentAr`, помощники `StreamAr` → test-designer, developer
+- [x] `dmg-core call`, фабрика, снятие `call-uc.ts`, C-DEBT-42, `dmg-cli.md`; `gen.packageScripts` → test-designer, developer
+- [x] Гейт фазы, коммит → менеджер
 - [ ] Ревью Ф2 → reviewer
 
 ## Ф3. Обходы в уведомлениях и подпись пропуска — К7
 
-- [ ] Бриф Ф3 → tech-lead UI, ui, test-designer — `briefs/3-notification-links.md`
+- [x] Бриф Ф3 → tech-lead UI, ui, test-designer — `briefs/3-notification-links.md`
 - [ ] Четыре уведомления — кнопка-ссылка → test-designer, developer
 - [ ] `fieldSkip` на трёх полях «Слово организатора», подсказки → test-designer, developer
 - [ ] Получатели `groupJoinApproved` — `NotificationRecipients` → test-designer

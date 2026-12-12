@@ -18,6 +18,8 @@ import { StreamErrors } from './stream.errors';
 import { StreamEvents } from './stream.events';
 import { StreamState } from './stream.state';
 import type { StepPlace } from './stream.types';
+import { StreamEditChange } from './stream-edit';
+import type { StreamEdit } from './stream-edit.types';
 
 const {
   NOT_ENROLLING,
@@ -147,41 +149,7 @@ export type StreamTopicPlace = {
 /** Исходы переходов темы: тот же вызов второй раз ничего не меняет. */
 type TopicChange = 'attached' | 'announced' | 'removed' | 'unchanged';
 
-/** Тексты потока и место встречи: правятся, пока поток не в архиве. */
-const TEXT_FIELDS = [
-  'title',
-  'description',
-  'venue',
-  'goal',
-  'result',
-  'rules',
-  'targetAudience',
-  'additional',
-] as const;
-
-/** Поля с замком по статусу: дата — только в наборе, слово — в наборе и пока поток идёт. */
-const ENROLLMENT_GATED_FIELDS = ['startDate', 'enrollmentKey'] as const;
-type EditableField =
-  | (typeof TEXT_FIELDS)[number]
-  | (typeof ENROLLMENT_GATED_FIELDS)[number];
-
-/**
- * Правка потока: не прислано — не менять, `null` — очистить необязательное
- * поле. Старт — моментом UTC: дату и время по зоне школы переводит экран,
- * Ar зон не знает.
- */
-export type StreamEdit = {
-  readonly title?: string;
-  readonly description?: string;
-  readonly venue?: string | null;
-  readonly goal?: string | null;
-  readonly result?: string | null;
-  readonly rules?: string | null;
-  readonly targetAudience?: string | null;
-  readonly additional?: string | null;
-  readonly startDate?: Timestamp;
-  readonly enrollmentKey?: string | null;
-};
+export type { StreamEdit } from './stream-edit.types';
 
 /** Отказ правки: архив не меняется, дата заперта после набора, слово — после завершения. */
 type EditReject =
@@ -225,81 +193,6 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   /** Восстановление из хранилища — запись разобрана `StreamArDef.state`. */
   static restore(snapshot: StreamState): StreamAr {
     return new StreamAr(snapshot);
-  }
-
-  /** Поля, которые правка затронула: прислано всё, кроме `undefined`. */
-  private static touchedFields(change: StreamEdit): EditableField[] {
-    return [...TEXT_FIELDS, ...ENROLLMENT_GATED_FIELDS].filter(
-      (field) => change[field] !== undefined,
-    );
-  }
-
-  /** Значение поля правки: `null` — поле убрать, `undefined` — не прислано. */
-  private static editValue(
-    change: StreamEdit,
-    field: EditableField,
-  ): string | Timestamp | undefined {
-    return change[field] ?? undefined;
-  }
-
-  /**
-   * Пишет поле правки в черновик; `null` у необязательного поля убирает ключ
-   * совсем, а не оставляет его пустым. По полям явно: ключ из объединения
-   * литералов в состояние не пишется без `as`.
-   */
-  private static writeField(
-    draft: StreamState,
-    field: EditableField,
-    change: StreamEdit,
-    at: Timestamp,
-  ): void {
-    switch (field) {
-      case 'title':
-        draft.title = change.title ?? draft.title;
-        return;
-      case 'description':
-        draft.description = change.description ?? draft.description;
-        return;
-      case 'startDate':
-        draft.startDate = change.startDate ?? draft.startDate;
-        return;
-      case 'venue':
-        if (change.venue === null) delete draft.venue;
-        else if (change.venue !== undefined) draft.venue = change.venue;
-        return;
-      case 'goal':
-        if (change.goal === null) delete draft.goal;
-        else if (change.goal !== undefined) draft.goal = change.goal;
-        return;
-      case 'result':
-        if (change.result === null) delete draft.result;
-        else if (change.result !== undefined) draft.result = change.result;
-        return;
-      case 'rules':
-        if (change.rules === null) delete draft.rules;
-        else if (change.rules !== undefined) draft.rules = change.rules;
-        return;
-      case 'targetAudience':
-        if (change.targetAudience === null) delete draft.targetAudience;
-        else if (change.targetAudience !== undefined) {
-          draft.targetAudience = change.targetAudience;
-        }
-        return;
-      case 'additional':
-        if (change.additional === null) delete draft.additional;
-        else if (change.additional !== undefined) {
-          draft.additional = change.additional;
-        }
-        return;
-      case 'enrollmentKey': {
-        const next = change.enrollmentKey;
-        if (next === undefined) return;
-        if (next === null) delete draft.enrollmentKey;
-        else draft.enrollmentKey = next;
-        // Момент смены — граница счёта неверных слов
-        draft.enrollmentKeyChangedAt = at;
-      }
-    }
   }
 
   // ── Вопросы ──
@@ -703,11 +596,12 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     change: StreamEdit,
     at: Timestamp,
   ): Result<'changed' | 'unchanged', EditReject> {
-    const touched = StreamAr.touchedFields(change);
+    const edit = StreamEditChange.of(change);
+    const touched = edit.touchedFields();
     if (touched.length === 0) return ok('unchanged');
     if (!this.isDescriptionEditable()) return ARCHIVED_READONLY.err();
     const changed = touched.filter(
-      (field) => StreamAr.editValue(change, field) !== this.state[field],
+      (field) => edit.value(field) !== this.state[field],
     );
     if (changed.length === 0) return ok('unchanged');
     if (changed.includes('startDate') && !this.isStartEditable()) {
@@ -718,7 +612,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     }
     return this.change(at, (draft) => {
       for (const field of changed) {
-        StreamAr.writeField(draft, field, change, at);
+        edit.writeField(draft, field, at);
       }
       return ok('changed');
     });

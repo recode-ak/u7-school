@@ -16,16 +16,16 @@
 ## Как взаимодействовать
 
 UC вызываются через корень сборки (`OpenSchoolApp`): в боте — контроллеры, руками —
-скрипт `call-uc`:
+команда пакета `dmg-core call` (порядок и защита живых данных — `docs/guides/ops/data.md`):
 
 ```bash
-bun run scripts/call-uc.ts list-users '{}'
-bun run scripts/call-uc.ts getUser '{"uuid":"<uuid>"}'
+APP_DATA_DIR=<копия каталога данных> bunx dmg-core call user.listUsers --user <uuid>
+APP_DATA_DIR=<копия каталога данных> bunx dmg-core call user.getUser --input '{"uuid":"<uuid>"}' --user <uuid>
 ```
 
-Имя UC — Def-имя (`getUser`) или kebab-case (`get-user`). Субъект — резолвер
-`Caller` приложения: в боте это `UserAr` из Telegram-профиля, в `call-uc` — Nur
-по умолчанию. Чтения открыты гостю, команды изменения ролей — администратору.
+Имя UC — `<модуль>.<uc>` (имя Def). Субъект — резолвер `Caller` приложения:
+в боте это `UserAr` из Telegram-профиля, в `dmg-core call` — пользователь из
+`--user` (неизвестный — отказ). Чтения открыты гостю, команды изменения ролей — администратору.
 
 ## Доступные действия
 
@@ -70,7 +70,7 @@ bun run scripts/call-uc.ts getUser '{"uuid":"<uuid>"}'
 - **`leaveCommunity`** — выход из сообщества: снимает роль `SUBSCRIBER`.
 
 Вызываются сигналами сообщества (`callers: ['system']`); человеку закрыты,
-`scripts/call-uc.ts` их не вызывает.
+`dmg-core call` их не вызывает.
 
 ## Ошибки
 

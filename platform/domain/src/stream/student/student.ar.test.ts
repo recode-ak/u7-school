@@ -38,7 +38,7 @@ const LEARNING = { awaitsOutcome: false };
 
 describe('StudentAr.enroll', () => {
   it('студент enrolled: шагов нет, currentStepId = первый шаг, enrolledAt = at, version 0', () => {
-    const ar = expectOk(StudentAr.enroll(input, T0));
+    const ar = expectOk(StudentAr.createEnrolled(input, T0));
     expect(ar.snapshot()).toEqual({
       uuid: STUDENT,
       streamId: STREAM,
@@ -56,7 +56,7 @@ describe('StudentAr.enroll', () => {
 
 describe('StudentAr.request (заявка в идущий поток)', () => {
   it('запись requested: шагов нет, currentStepId = первый шаг, enrolledAt = момент подачи, version 0', () => {
-    const ar = expectOk(StudentAr.request(input, T0));
+    const ar = expectOk(StudentAr.createRequested(input, T0));
     expect(ar.snapshot()).toEqual({
       uuid: STUDENT,
       streamId: STREAM,
@@ -72,7 +72,7 @@ describe('StudentAr.request (заявка в идущий поток)', () => {
   });
 
   it('единственное событие requested (не enrolled)', () => {
-    const ar = expectOk(StudentAr.request(input, T0));
+    const ar = expectOk(StudentAr.createRequested(input, T0));
     expect(ar.pullEvents()).toEqual([
       StudentEvents.requested.make({
         studentId: STUDENT,

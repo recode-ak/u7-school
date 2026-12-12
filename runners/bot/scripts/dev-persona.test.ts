@@ -246,7 +246,7 @@ describe('DevPersonaBotApi (порт dmg-ui)', () => {
     return { inner, api: new DevPersonaBotApi(inner, sw.redirects) };
   };
 
-  test('sendMessage, editMessageText, editMessageReplyMarkup персоне — в dev-чат', async () => {
+  test('sendMessage, editMessageText, editMessageReplyMarkup, deleteMessage персоне — в dev-чат', async () => {
     const { inner, api } = setup();
     await api.sendMessage({ chat_id: PERSONA_TG, text: 'один' });
     await api.editMessageText({
@@ -259,12 +259,13 @@ describe('DevPersonaBotApi (порт dmg-ui)', () => {
       message_id: 1,
       reply_markup: { inline_keyboard: [] },
     });
+    await api.deleteMessage({ chat_id: PERSONA_TG, message_id: 1 });
 
     expect(
       inner.journal.map(
         (call) => (call.params as { chat_id?: number }).chat_id,
       ),
-    ).toEqual([DEV_TG, DEV_TG, DEV_TG]);
+    ).toEqual([DEV_TG, DEV_TG, DEV_TG, DEV_TG]);
   });
 
   test('чужой chat_id и answerCallbackQuery — как есть', async () => {
