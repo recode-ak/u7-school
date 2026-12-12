@@ -2,7 +2,7 @@
 
 > **Утверждён Нурболатом по саммари 2026-12-12** (herald `q_dxig55hhg8`, «Утверждаю», через координатора).
 >
-> Процесс — `docs/product/processes/shared/modeling.md`, вид — фича, режим — новое поведение. Карта — [work/maps/tasks.md](../maps/tasks.md), трек Т2. Журнал — [journal.md](./journal.md). Задача от Нурболата — выбор следующей работы 2026-12-12 (herald `q_4kzufq0kg8`, A).
+> Процесс — `docs/product/processes/shared/modeling.md`, вид — фича, режим — новое поведение. Карта — [work/maps/tasks.md](../../maps/tasks.md), трек Т2. Журнал — journal.md (`journal.md`, git `aff17108a`). Задача от Нурболата — выбор следующей работы 2026-12-12 (herald `q_4kzufq0kg8`, A).
 
 ## 0. Саммари
 
