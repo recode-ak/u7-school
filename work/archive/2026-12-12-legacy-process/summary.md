@@ -103,4 +103,19 @@
 
 ## Архив — что куда ушло
 
-ЗАПОЛНИТСЯ при архиве.
+По правилу «знание, а не история»: в `work/archive/` — spec и итог, остальное — git `0a5fe684c` (последний коммит, где файлы лежат целиком). Знание, нужное дальше, до архива ушло к владельцам (раздел «Что изменили в системе»).
+
+| Было | Стало |
+|---|---|
+| `work/maps/legacy-process.md` — карта | [map.md](./map.md) (spec карты) |
+| `work/maps/legacy-process/` — фасилитация: `facilitation.md` (свод), `collect-u7.md`, `collect-platform.md`, `collect-coord.md`, `coord-remarks.md`, `tasks.md`, `journal.md` | этот итог; остальное — git. Коды пунктов (`u7:Р-1`, `пл:Х8`, `коорд:Х-5`, `ЧК-3`) в наблюдениях и черновиках — номера срезов `collect-*.md` |
+| `work/maps/legacy-inventory.md`, `work/maps/queue-review-2026-12-12.md` — входы карты | git |
+| `work/2026-12-11-legacy-process-removal.md` — задание Нурболата | git; суть — в шапке [map.md](./map.md) |
+| `work/2026-12-12-legacy-u7/` — трек У | [spec](../2026-12-12-legacy-u7/spec.md), [итог](../2026-12-12-legacy-u7/summary.md); plan, tasks, briefs, journal, reviews, `docs-product-delta.md`, `agora-texts.md`, `inputs-t1.md` — git |
+| `work/2026-12-12-u7-base/` — перевод на основу | [spec](../2026-12-12-u7-base/spec.md), [итог](../2026-12-12-u7-base/summary.md); остальное — git |
+| `work/2026-12-12-u7-ui030/` — подъём на `dmg-ui 0.30.0` | [spec](../2026-12-12-u7-ui030/spec.md), [итог](../2026-12-12-u7-ui030/summary.md); остальное — git |
+| поток долга `work/archive/2026-12-12-*.md` | уже в архиве (малые работы — один файл); ссылки на обзор очереди — путём в git |
+| `roadmap/dmg-ui-form.md` — заготовка закрытого трека | удалён; § 9 — в `roadmap/dmg-cli.md` |
+| работы К, UI, П — в репо `dmg-core`, `dmg-ui`, `pi-rooms` | не трогались (чужие репо); их архив — командам пакетов |
+
+Ссылки на перенесённое поправлены: `roadmap/dev-system.md`, `roadmap/debt/product.md` (D-DEBT-35), `work/observations.md`, архивы Т1 и потока долга; `work/index.md` — координатор.

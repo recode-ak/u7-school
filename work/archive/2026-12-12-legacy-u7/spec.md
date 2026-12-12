@@ -1,6 +1,6 @@
 # Spec: «Уборка старого процесса в u7» (трек У)
 
-Вид — рефакторинг (`docs/product/processes/refactoring.md`): поведение продукта не меняется. Карта — [legacy-process.md](../maps/legacy-process.md); входы — опись [legacy-inventory.md](../maps/legacy-inventory.md), [inputs-t1.md](./inputs-t1.md).
+Вид — рефакторинг (`docs/product/processes/refactoring.md`): поведение продукта не меняется. Карта — [legacy-process.md](../2026-12-12-legacy-process/map.md); входы — опись legacy-inventory.md (`work/maps/legacy-inventory.md`, git `0a5fe684c`), inputs-t1.md (`work/2026-12-12-legacy-u7/inputs-t1.md`, git `0a5fe684c`).
 
 ## 0. Саммари
 
