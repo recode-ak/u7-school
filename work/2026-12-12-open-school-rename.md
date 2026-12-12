@@ -47,4 +47,5 @@
   3. Логи pm2 — `logs/o-school-bot-*.log`; точка входа — `runners/bot/src/main.ts`; что в server-ops ссылается на `u7-school-bot` (health, ротация) — обновить.
   4. Новый `bun.lock` и scope — на сервере `bun install` (деплой делает `--frozen-lockfile`).
 - Решено без человека: каталог бота — `runners/bot` (каталог = имя пакета `@o-scl/bot`, как `runners/assembly`) → переиграть: `git mv` и замена пути. Короткое «u7» как имя проекта в живых документах процесса (`AGENTS.md`, `docs/product/`) → open-school; имена прошлых треков и `U7_SCHOOL_*` — как были. `SERVICE` бэкапа сменён вместе с pm2 (иначе имя сервиса расходится) → переиграть: вернуть `u7-school` одной строкой.
+- **Выкатка 2026-12-12:** релиз `v0.20.0` (`2118c9951`) на сервере — `/srv/open-school`, remote `recode-ak/open-school`, pm2 `o-school-bot` (сохранён), `u7-school-bot` удалён; подробности — `docs/guides/testing/release-check.md`, «Порядок».
 - Хвосты, кандидаты: нет.
