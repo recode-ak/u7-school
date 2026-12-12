@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { cpSync } from 'node:fs';
 import { Trace } from 'dmg-core/app';
 import { useTempDir } from 'dmg-core/testing';
+import { seedWorldFixtures } from '../runners/bot/tests/worlds';
 import callApp from './call-app';
 
-/** Пользователь из fixtures (мир `core-education`): ментор потоков. */
+/** Пользователь мира `core-education`: ментор потоков. */
 const MENTOR = '44444444-4444-4444-4444-444444444444';
 const STRANGER = 'deadbeef-dead-4bee-8eef-deadbeefdead';
 
 const dir = useTempDir('call-app-');
 
-/** Фабрика над временной копией fixtures: живые данные тест не трогает. */
+/** Фабрика над своим свежим миром: dev-мир `data/fixtures` меняется ручной проверкой. */
 async function open() {
-  cpSync('data/fixtures', dir().path, { recursive: true });
+  await seedWorldFixtures({ targetDir: dir().path, force: true });
   return callApp(dir().path);
 }
 
@@ -36,7 +36,7 @@ describe('фабрика ручного вызова: call-app', () => {
     expect(res.ok).toBe(true);
   });
 
-  test('команда из BotOnlyCommands — отказ, домен не пишется', async () => {
+  test('команда из BotOnlyCommands — отказ до вызова UC', async () => {
     const app = await open();
     const caller = await app.callers.resolve(MENTOR, trace());
     if (!caller.ok) throw new Error('ментор fixtures не найден');

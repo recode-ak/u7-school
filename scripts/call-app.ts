@@ -1,6 +1,6 @@
 /**
  * `call-app.ts` — фабрика приложения для `dmg-core call` (секция `call` в
- * `.dmg/config.json`, гайд — `node_modules/dmg-core/docs/guides/call.md`).
+ * `.dmg/config.json`).
  *
  * Корень сборки `OpenSchoolApp` над каталогом `dataDir` со школой
  * `TEST_SCHOOL` в режиме `development` (как `_app.ts`): школа бота вызываемым
@@ -10,6 +10,8 @@
  *
  * Поверх пакета — два отказа, которых у `dmg-core call` нет: команды «только
  * через бота» (`BotOnlyCommands`) и неизвестный `--user`.
+ *
+ * @see node_modules/dmg-core/docs/guides/call.md
  */
 import { OpenSchoolApp, TEST_SCHOOL } from '@o-scl/assembly';
 import { OpenSchoolAppDef } from '@o-scl/domain';

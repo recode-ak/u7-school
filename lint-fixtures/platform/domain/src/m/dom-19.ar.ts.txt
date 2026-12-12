@@ -1,0 +1,6 @@
+// expect: DOM-19 error
+export class SampleAr {
+  static open(): SampleAr {
+    return new SampleAr();
+  }
+}

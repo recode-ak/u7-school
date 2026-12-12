@@ -18,8 +18,8 @@ import { StreamErrors } from './stream.errors';
 import { StreamEvents } from './stream.events';
 import { StreamState } from './stream.state';
 import type { StepPlace } from './stream.types';
-import { StreamEditChange } from './stream-edit';
 import type { StreamEdit } from './stream-edit.types';
+import { StreamEditChange } from './stream-edit-change';
 
 const {
   NOT_ENROLLING,

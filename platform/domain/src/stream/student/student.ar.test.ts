@@ -36,7 +36,7 @@ const restore = (
 /** Признак для отметок бездействия: программа не пройдена — пороги действуют. */
 const LEARNING = { awaitsOutcome: false };
 
-describe('StudentAr.enroll', () => {
+describe('StudentAr.createEnrolled', () => {
   it('студент enrolled: шагов нет, currentStepId = первый шаг, enrolledAt = at, version 0', () => {
     const ar = expectOk(StudentAr.createEnrolled(input, T0));
     expect(ar.snapshot()).toEqual({
@@ -54,7 +54,7 @@ describe('StudentAr.enroll', () => {
   });
 });
 
-describe('StudentAr.request (заявка в идущий поток)', () => {
+describe('StudentAr.createRequested (заявка в идущий поток)', () => {
   it('запись requested: шагов нет, currentStepId = первый шаг, enrolledAt = момент подачи, version 0', () => {
     const ar = expectOk(StudentAr.createRequested(input, T0));
     expect(ar.snapshot()).toEqual({
