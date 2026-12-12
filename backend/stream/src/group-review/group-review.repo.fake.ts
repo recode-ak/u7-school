@@ -2,7 +2,7 @@ import {
   GroupReviewAr,
   GroupReviewArDef,
   type GroupReviewState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { GroupReviewRepo } from './group-review.repo';
 

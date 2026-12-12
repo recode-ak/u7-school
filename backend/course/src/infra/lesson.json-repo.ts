@@ -1,4 +1,4 @@
-import { LessonAr, LessonArDef, type LessonState } from '@u7-scl/domain/course';
+import { LessonAr, LessonArDef, type LessonState } from '@o-scl/domain/course';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { LessonRepo } from '../lesson/lesson.repo';

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { StudentErrors } from '@u7-scl/domain/stream/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { STREAM_NEXT_TEXTS, StreamNextScreenDef } from '@u7-scl/ui';
+import { StudentErrors } from '@o-scl/domain/stream/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { STREAM_NEXT_TEXTS, StreamNextScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

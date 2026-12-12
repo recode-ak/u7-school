@@ -1,4 +1,4 @@
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
+import { GetMyCampaignsUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   EndSessionUcDef,
   GetStudentProgressUcDef,
@@ -6,7 +6,7 @@ import {
   ReturnSessionUcDef,
   StartSessionUcDef,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

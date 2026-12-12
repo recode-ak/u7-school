@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { AlumniReviewScreenDef } from '@u7-scl/ui';
+import { AlumniReviewScreenDef } from '@o-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { AlumniReviewView } from './alumni-review.view';
 

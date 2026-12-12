@@ -1,4 +1,4 @@
-import type { GroupParticipantAr } from '@u7-scl/domain/stream';
+import type { GroupParticipantAr } from '@o-scl/domain/stream';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория участников группы студентов: принимает и возвращает Ar (API-03). */

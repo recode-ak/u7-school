@@ -10,11 +10,11 @@ const file = (path: string, text: string) => ({ path, text });
 
 /** Пакеты раннеров по каталогу (как в `ui-code-scanner.test.ts`). */
 const RUNNER_PACKAGES = {
-  'runners/u7-bot/': '@u7-scl/bot',
+  'runners/bot/': '@o-scl/bot',
 };
 
-const MAIN = 'runners/u7-bot/src/main.ts';
-const E2E = 'runners/u7-bot/tests/e2e/a.test.ts';
+const MAIN = 'runners/bot/src/main.ts';
+const E2E = 'runners/bot/tests/e2e/a.test.ts';
 const SCRIPT = 'scripts/a.ts';
 
 const scan = (...files: { path: string; text: string }[]) =>
@@ -33,7 +33,7 @@ describe('LegacyUiImportScanner: нарушения', () => {
     [
       'пакет раннера из scripts',
       SCRIPT,
-      "import { a } from '@u7-scl/bot/src/legacy-ui/bot/x';",
+      "import { a } from '@o-scl/bot/src/legacy-ui/bot/x';",
     ],
     [
       'токен bridge через дефис',
@@ -90,16 +90,16 @@ describe('LegacyUiImportScanner: без нарушений', () => {
     [
       'живой shared/markdown из scripts',
       SCRIPT,
-      "import { m } from '../runners/u7-bot/src/shared/markdown';",
+      "import { m } from '../runners/bot/src/shared/markdown';",
     ],
     [
       'markdown-validator в shared',
-      'runners/u7-bot/src/shared/x.ts',
+      'runners/bot/src/shared/x.ts',
       "import { v } from './markdown-validator';",
     ],
     [
       'update-dispatcher',
-      'runners/u7-bot/src/shared/x.ts',
+      'runners/bot/src/shared/x.ts',
       "import { d } from '../ui/update-dispatcher';",
     ],
     ['dmg-ui', MAIN, "import { a } from 'dmg-ui';"],

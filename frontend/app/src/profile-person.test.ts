@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { UserView } from '@u7-scl/domain/user/contract';
+import type { UserView } from '@o-scl/domain/user/contract';
 import { ProfilePerson } from './profile-person';
 
 // Человек для экрана: из записи идут только поля показа. В записи есть

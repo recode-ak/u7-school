@@ -1,4 +1,4 @@
-import type { ModuleAr, ModuleState } from '@u7-scl/domain/course';
+import type { ModuleAr, ModuleState } from '@o-scl/domain/course';
 import type { Repository } from 'dmg-core/app';
 
 /** Необязательные условия выборки модулей; заданные объединяются по «и». */

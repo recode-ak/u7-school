@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { LocalZone } from '@u7-scl/kernel';
+import { LocalZone } from '@o-scl/kernel';
 import { SchoolDay } from './school-day';
 import { StudyCalendar } from './study-calendar';
 

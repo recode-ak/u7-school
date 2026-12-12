@@ -1,4 +1,4 @@
-import { HomeUiModuleDef } from '@u7-scl/ui';
+import { HomeUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { HomeMenuView } from './open-menu/home-menu.view';
 // gen:imports

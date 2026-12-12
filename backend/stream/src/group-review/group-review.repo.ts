@@ -1,4 +1,4 @@
-import type { GroupReviewAr } from '@u7-scl/domain/stream';
+import type { GroupReviewAr } from '@o-scl/domain/stream';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория круга пересмотра: принимает и возвращает Ar (API-03). */

@@ -1,4 +1,4 @@
-import { TaskAr, type TaskState } from '@u7-scl/domain/task';
+import { TaskAr, type TaskState } from '@o-scl/domain/task';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { TaskRepo } from '../task/task.repo';
 import { TaskRepoFake } from '../task/task.repo.fake';

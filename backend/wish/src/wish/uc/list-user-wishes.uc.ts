@@ -1,4 +1,4 @@
-import { ListUserWishesUcDef, type WishModuleDef } from '@u7-scl/domain/wish';
+import { ListUserWishesUcDef, type WishModuleDef } from '@o-scl/domain/wish';
 import { type Caller, type Identified, ok } from 'dmg-core';
 import { type UnitOfWork, UseCaseFromDef } from 'dmg-core/app';
 import type { WishDeps } from '../../wish.module';

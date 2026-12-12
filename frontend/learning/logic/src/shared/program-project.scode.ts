@@ -1,10 +1,10 @@
-import { CardGuard, CountedNoun, ProgramTitle, Visible } from '@u7-scl/fe-app';
+import { CardGuard, CountedNoun, ProgramTitle, Visible } from '@o-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
   StreamProgramScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

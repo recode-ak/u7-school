@@ -1,5 +1,5 @@
-import { ProgressBar } from '@u7-scl/fe-app';
-import type { ProgramStepScreenDef } from '@u7-scl/ui';
+import { ProgressBar } from '@o-scl/fe-app';
+import type { ProgramStepScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgramCrumbs } from './program-crumbs';

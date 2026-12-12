@@ -1,4 +1,4 @@
-import { StreamCompletedNotificationDef } from '@u7-scl/ui';
+import { StreamCompletedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { DayText } from '../shared/day-text';
 

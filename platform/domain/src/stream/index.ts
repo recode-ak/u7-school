@@ -1,4 +1,4 @@
-// Domain слой модуля stream (@u7-scl/domain/stream)
+// Domain слой модуля stream (@o-scl/domain/stream)
 export * from './abandonment-recipients.dqs';
 export * from './alumni-review.const';
 export * from './alumni-review.dqs';

@@ -1,4 +1,4 @@
-import { WishInvitedNotificationDef } from '@u7-scl/ui';
+import { WishInvitedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**

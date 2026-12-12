@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { CreateReviewUcDef } from '@u7-scl/domain/peer-review';
+import { CreateReviewUcDef } from '@o-scl/domain/peer-review';
 import {
   GetStreamMembersUcDef,
   StreamModuleDef,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

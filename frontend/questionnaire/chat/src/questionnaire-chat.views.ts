@@ -1,4 +1,4 @@
-import { QuestionnaireUiModuleDef } from '@u7-scl/ui';
+import { QuestionnaireUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { QuestionnaireView } from './fill-questionnaire/questionnaire.view';
 import { QuestionnaireClosedView } from './fill-questionnaire/questionnaire-closed.view';

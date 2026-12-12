@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   CourseModuleDef,
   GetCourseEnrollmentUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { LocalZone } from '@u7-scl/kernel';
+import { LocalZone } from '@o-scl/kernel';
 import { SchoolDay } from './school-day';
 
 // День школы: пара «календарный день `YYYY-MM-DD` ↔ момент» в зоне школы.

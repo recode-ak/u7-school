@@ -1,4 +1,4 @@
-import { HomeMenuScreenDef, HomeUiModuleDef } from '@u7-scl/ui';
+import { HomeMenuScreenDef, HomeUiModuleDef } from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
 

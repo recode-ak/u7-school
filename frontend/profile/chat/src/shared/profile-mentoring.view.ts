@@ -1,6 +1,6 @@
-import { StreamBreakdownLines, StreamStatusMarks } from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
-import { ProfileMentoringScreenDef } from '@u7-scl/ui';
+import { StreamBreakdownLines, StreamStatusMarks } from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
+import { ProfileMentoringScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { WindowCard } from '../shared/window-card';

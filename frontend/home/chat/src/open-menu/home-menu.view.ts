@@ -1,4 +1,4 @@
-import { HomeMenuScreenDef } from '@u7-scl/ui';
+import { HomeMenuScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 const GREETING = 'Здесь — школа, курсы и учёба. Выбери раздел.';

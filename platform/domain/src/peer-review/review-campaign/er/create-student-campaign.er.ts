@@ -1,7 +1,7 @@
 import {
   GetStreamMembersUcDef,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { EventReactionDef } from 'dmg-core';
 import { ReviewCampaignArDef } from '../review-campaign.ar';
 import { ReviewCampaignEvents } from '../review-campaign.events';

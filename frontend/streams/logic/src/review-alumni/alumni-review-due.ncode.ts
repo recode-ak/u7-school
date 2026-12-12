@@ -1,8 +1,8 @@
-import type { GroupReviewEvents } from '@u7-scl/domain/stream/contract';
+import type { GroupReviewEvents } from '@o-scl/domain/stream/contract';
 import {
   type AlumniReviewDueNotificationDef,
   AlumniReviewScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

@@ -1,7 +1,7 @@
 import {
   ENROLLMENT_ATTEMPTS_LIMIT,
   ENROLLMENT_LOCK_MS,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { PersonContactVo } from '../../profile/shared/person-data';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { ProgramSessionData } from '@u7-scl/ui';
+import type { ProgramSessionData } from '@o-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StudyHubView } from './study-hub.view';
 

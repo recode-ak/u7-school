@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
+import { GetStreamUcDef, StreamErrors } from '@o-scl/domain/stream/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
 import { err, ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { StreamTopicFinishedNotificationCode } from './stream-topic-finished.ncode';

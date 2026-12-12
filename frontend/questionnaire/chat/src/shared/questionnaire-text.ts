@@ -1,4 +1,4 @@
-import type { QuestionnaireScreenDef } from '@u7-scl/ui';
+import type { QuestionnaireScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import {
   type FormattedText,

@@ -1,4 +1,4 @@
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamCatalogScreenDef } from '../../streams/browse-streams/stream-catalog.screen';

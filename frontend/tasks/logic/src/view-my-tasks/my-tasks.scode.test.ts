@@ -4,11 +4,11 @@ import {
   ExcludeOutsiderUcDef,
   GroupParticipantErrors,
   KeepOutsiderUcDef,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { MyTasksScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { MyTasksScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

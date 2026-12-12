@@ -1,9 +1,9 @@
-import { type ModuleAr, ModulePolicy } from '@u7-scl/domain/course';
+import { type ModuleAr, ModulePolicy } from '@o-scl/domain/course';
 import {
   type CourseModuleDef,
   GetModuleUcDef,
   ModuleErrors,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { type Caller, CoreErrors, err, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

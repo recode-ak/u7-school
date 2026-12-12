@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import type { ProgramSessionData, ProgramSessionSummaryData } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import type { ProgramSessionData, ProgramSessionSummaryData } from '@o-scl/ui';
 import { SessionPlural } from './session-plural';
 
 /** Строка группы занятия в хабе: подпись жирным и значение. */

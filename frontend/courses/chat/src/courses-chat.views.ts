@@ -1,4 +1,4 @@
-import { CoursesUiModuleDef } from '@u7-scl/ui';
+import { CoursesUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { StreamInviteView } from './answer-invite/stream-invite.view';
 import { WishInvitedView } from './answer-invite/wish-invited.view';

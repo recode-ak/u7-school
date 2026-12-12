@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { StreamState } from '@u7-scl/domain/stream';
+import type { StreamState } from '@o-scl/domain/stream';
 import {
   type ListStreamsUcDef,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import type { ParsedInputOf } from 'dmg-core/app';
 import { expectErr, expectOk } from 'dmg-core/testing';

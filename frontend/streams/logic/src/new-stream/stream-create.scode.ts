@@ -1,11 +1,11 @@
-import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { GetNextStreamNumberUcDef } from '@u7-scl/domain/stream/contract';
+import { GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { GetNextStreamNumberUcDef } from '@o-scl/domain/stream/contract';
 import {
   MentorStreamsScreenDef,
   StreamCardScreenDef,
   type StreamCreateScreenDef,
   StreamModulePickScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import { AlumniReviewScreenDef, STREAM_NEXT_TEXTS } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import { AlumniReviewScreenDef, STREAM_NEXT_TEXTS } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 const HEAD = '🎓 Пересмотр выпускников';

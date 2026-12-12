@@ -1,10 +1,10 @@
-import { CardGuard, Visible } from '@u7-scl/fe-app';
+import { CardGuard, Visible } from '@o-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramStepScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { DomainError, Result } from 'dmg-core';
 import {
   type ActionSteps,

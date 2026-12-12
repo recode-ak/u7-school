@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   DeclineJoinRequestUcDef,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';

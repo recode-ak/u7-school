@@ -1,9 +1,9 @@
-import { ListModulesUcDef } from '@u7-scl/domain/course/contract';
+import { ListModulesUcDef } from '@o-scl/domain/course/contract';
 import {
   MentorStreamsScreenDef,
   StreamCreateScreenDef,
   StreamModulePickScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

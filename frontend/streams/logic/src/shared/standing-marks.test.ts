@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Standing } from '@u7-scl/domain/stream/contract';
+import type { Standing } from '@o-scl/domain/stream/contract';
 import { StandingMarks } from './standing-marks';
 
 // Значок положения студента в списке потока и легенда к показанным значкам.

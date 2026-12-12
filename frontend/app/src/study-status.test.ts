@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { StudyRecordStateName } from '@u7-scl/ui';
+import type { StudyRecordStateName } from '@o-scl/ui';
 import { StudyStatus } from './study-status';
 
 // Положение учёбы живой записи по её состоянию и карточке прогресса: «ждёт

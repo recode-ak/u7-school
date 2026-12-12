@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetStudentInactivityUc } from './get-student-inactivity.uc';
 import {

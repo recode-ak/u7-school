@@ -1,4 +1,4 @@
-import { SessionTimedOutNotificationDef } from '@u7-scl/ui';
+import { SessionTimedOutNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { SessionTexts } from '../shared/session-texts';
 

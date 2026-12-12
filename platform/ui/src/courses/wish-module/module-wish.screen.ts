@@ -1,10 +1,10 @@
-import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetModuleUcDef } from '@o-scl/domain/course/contract';
 import {
   CancelWishUcDef,
   CreateModuleWishUcDef,
   ListUserWishesUcDef,
   WishErrors,
-} from '@u7-scl/domain/wish/contract';
+} from '@o-scl/domain/wish/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { WishScreenFields, WishTargetId } from '../shared/wish-data';

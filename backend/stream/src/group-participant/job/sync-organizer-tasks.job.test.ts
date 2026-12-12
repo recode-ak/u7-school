@@ -3,8 +3,8 @@ import {
   STREAM_TASK_KINDS,
   StreamModuleDef,
   SyncOrganizerTasksJobDef,
-} from '@u7-scl/domain/stream';
-import { SyncTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/stream';
+import { SyncTasksUcDef, TaskModuleDef } from '@o-scl/domain/task/contract';
 import { CoreErrors, type InputOf, ok } from 'dmg-core';
 import { ModuleFacades, Trace } from 'dmg-core/app';
 import { expectOk, StubFacade } from 'dmg-core/testing';

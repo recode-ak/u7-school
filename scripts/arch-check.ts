@@ -50,7 +50,7 @@ const DEBT_CHECKER = new DebtChecker({
   registryPaths: DEBT_LAYOUT.registries,
 });
 
-/** Сборка: её вход `@u7-scl/assembly` каналу UI открыт (D-OS-7). */
+/** Сборка: её вход `@o-scl/assembly` каналу UI открыт (D-OS-7). */
 const ASSEMBLY_DIR = 'runners/assembly/';
 
 /** Имя пакета раннера по каталогу `runners/<r>/`, без сборки — каналу UI закрыты по имени (D-OS-7). */

@@ -1,6 +1,6 @@
-import { ROW_LABEL_LIMIT } from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
-import { EnrollmentRequestsScreenDef } from '@u7-scl/ui';
+import { ROW_LABEL_LIMIT } from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
+import { EnrollmentRequestsScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 /** Подпись строки: имя, обрезанное так, чтобы день подачи уместился в предел кнопки. */

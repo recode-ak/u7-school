@@ -1,7 +1,7 @@
 import type {
   Standing,
   StreamProgressRow,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { StudentSortName } from './student-sort.types';
 
 /** Положения, у которых учёба закончена: в «по последнему занятию» идут в конце. */

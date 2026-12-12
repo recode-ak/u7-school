@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
+import { TEST_SCHOOL } from '@o-scl/assembly';
+import { HomeMenuScreenDef, OpenSchoolUiSetDef } from '@o-scl/ui';
+import type { RenderContext } from 'dmg-ui';
+import { DialogRenderer } from 'dmg-ui/chat-ui';
+import { ExamplePreview } from 'dmg-ui/testing';
+import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
+import { UiChatWorld } from '../../tests/helpers/ui-chat-world';
+import { OpenSchoolBotCodes } from './open-school-bot-codes';
+import { OpenSchoolBotViews } from './open-school-bot-views';
+
+// Главное меню в беседе. Снимки примеров по составам людей: роль задаёт
+// `context.subject` (доступность «Менторинга» читается с субъекта). Мир
+// `core-education` на боевой сборке: что видит гость, студент и ментор
+// после `/start`, правка сообщения при «❓ Помощь», сбой чтения записей
+// скрывает только «Моя учёба». Дверь «👤 Профиль» — у
+// всех, перед «❓ Помощь»; состав дверей по ролям (в том числе админа) —
+// `home-menu.scode.test.ts`, здесь — боевой путь прав.
+
+/** Люди мира `core-education`: у Андрея записи студента есть, у ментора — нет. */
+const GUEST_TG = 1001;
+const STUDENT_TG = 1003;
+const MENTOR_TG = 1004;
+
+const baseContext: RenderContext = {
+  locale: 'ru-RU',
+  timeZone: TEST_SCHOOL.timeZone,
+  delegate: false,
+  readOnly: false,
+};
+
+/** Поддельный субъект: то, что меню читает у человека; настоящий — боевой путь мирового теста. */
+const subjectOf = (mentor: boolean) => ({
+  isSchoolMentor: () => mentor,
+  isAdmin: () => false,
+  view: () => ({ name: 'Алия' }),
+});
+
+const preview = (subject: ReturnType<typeof subjectOf> | undefined) =>
+  new ExamplePreview({
+    set: OpenSchoolUiSetDef,
+    codes: OpenSchoolBotCodes.ofSet(TEST_SCHOOL),
+    renderer: new DialogRenderer(
+      OpenSchoolBotViews.ofSet(),
+      TELEGRAM_CAPABILITIES,
+    ),
+    context: { ...baseContext, subject },
+  });
+
+describe('снимки примеров «Главного меню» по составам', () => {
+  test('гость', async () => {
+    expect(
+      await preview(subjectOf(false)).screen(HomeMenuScreenDef, 'guest'),
+    ).toMatchSnapshot();
+  });
+
+  test('студент', async () => {
+    expect(
+      await preview(subjectOf(false)).screen(HomeMenuScreenDef, 'student'),
+    ).toMatchSnapshot();
+  });
+
+  test('ментор школы', async () => {
+    expect(
+      await preview(subjectOf(true)).screen(HomeMenuScreenDef, 'guest'),
+    ).toMatchSnapshot();
+  });
+
+  test('студент-ментор', async () => {
+    expect(
+      await preview(subjectOf(true)).screen(HomeMenuScreenDef, 'student'),
+    ).toMatchSnapshot();
+  });
+
+  // В превью подсказок дверей нет (превью не разрешает двери сторис); живую справку с подсказками держит тест «❓ Помощь».
+  test('справка открыта', async () => {
+    expect(
+      await preview(subjectOf(true)).screen(HomeMenuScreenDef, 'helpOpen'),
+    ).toMatchSnapshot();
+  });
+
+  test('субъекта нет', async () => {
+    expect(
+      await preview(undefined).screen(HomeMenuScreenDef, 'anonymous'),
+    ).toMatchSnapshot();
+  });
+
+  test('организатор с делами — «📋 Мои задачи (3)»', async () => {
+    expect(
+      await preview(subjectOf(true)).screen(HomeMenuScreenDef, 'organizer'),
+    ).toMatchSnapshot();
+  });
+
+  test('имя не указано', async () => {
+    expect(
+      await preview(subjectOf(false)).screen(HomeMenuScreenDef, 'nameMissing'),
+    ).toMatchSnapshot();
+  });
+});
+
+describe('«Главное меню» на Telegram', () => {
+  let world: UiChatWorld;
+
+  beforeEach(async () => {
+    world = await UiChatWorld.create('home-menu-story');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test.each([
+    [
+      'студент',
+      STUDENT_TG,
+      ['🏫 Школа', '📖 Курсы', '🎓 Моя учёба', '👤 Профиль', '❓ Помощь'],
+    ],
+    [
+      'ментор школы',
+      MENTOR_TG,
+      ['🏫 Школа', '📖 Курсы', '🛠️ Менторинг', '👤 Профиль', '❓ Помощь'],
+    ],
+  ])(
+    '/start — меню: %s видит свои кнопки по порядку',
+    async (_title, telegramId, labels) => {
+      const person = world.person(telegramId);
+
+      await person.say('/start');
+
+      expect(person.labels()).toEqual(labels);
+    },
+  );
+
+  test('«❓ Помощь» правит то же сообщение — «Как со мной работать:»; повторное нажатие блок скрывает', async () => {
+    const person = world.person(STUDENT_TG);
+    await person.say('/start');
+    const menu = person.place();
+    expect(menu.text).not.toContain('Как со мной работать:');
+
+    await person.press('❓ Помощь');
+
+    expect(person.calls().at(-1)).toEqual(
+      expect.objectContaining({
+        method: 'editMessageText',
+        params: expect.objectContaining({
+          chat_id: STUDENT_TG,
+          message_id: menu.message_id,
+        }),
+      }),
+    );
+    expect(person.place().text).toContain('Как со мной работать:');
+    expect(person.place().text).toContain('/cancel — прервать');
+    expect(person.place().text).not.toContain('Что здесь есть:');
+
+    await person.press('❓ Помощь');
+
+    expect(person.place().message_id).toBe(menu.message_id);
+    expect(person.place().text).not.toContain('Как со мной работать:');
+  });
+
+  test('сбой порта чтения записей: «Моя учёба» скрыта, остальное на месте; дефекта нет', async () => {
+    const api = world.app.apiApp;
+    const original = api.dispatchByName.bind(api);
+    spyOn(api, 'dispatchByName').mockImplementation(
+      (module, command, ...rest) => {
+        if (command.uc === 'listOwnStudents')
+          throw new Error('порт недоступен');
+        return original(module, command, ...rest);
+      },
+    );
+    const person = world.person(STUDENT_TG);
+
+    await person.say('/start');
+
+    expect(person.labels()).toEqual([
+      '🏫 Школа',
+      '📖 Курсы',
+      '👤 Профиль',
+      '❓ Помощь',
+    ]);
+    expect(world.observer.kinds()).not.toContain('defect');
+  });
+});

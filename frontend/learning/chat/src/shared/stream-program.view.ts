@@ -1,4 +1,4 @@
-import { StreamProgramScreenDef } from '@u7-scl/ui';
+import { StreamProgramScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgramMarks } from './program-marks';
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { InactivitySweepJobDef } from '@u7-scl/domain/stream';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { InactivitySweepJobDef } from '@o-scl/domain/stream';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';
 import {

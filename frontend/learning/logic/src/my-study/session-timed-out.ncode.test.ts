@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StudyHubScreenDef } from '@u7-scl/ui';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { StudyHubScreenDef } from '@o-scl/ui';
 import { SessionTimedOutNotificationCode } from './session-timed-out.ncode';
 
 // Код уведомления студенту «Занятие закрыто»: итог, таймер и срок возврата — из

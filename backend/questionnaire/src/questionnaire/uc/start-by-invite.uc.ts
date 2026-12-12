@@ -3,7 +3,7 @@ import {
   QuestionnaireErrors,
   type QuestionnaireModuleDef,
   StartByInviteUcDef,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import { ok } from 'dmg-core';
 import {
   type ParsedInputOf,

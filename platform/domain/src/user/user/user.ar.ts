@@ -1,4 +1,4 @@
-import type { TimeZoneVo } from '@u7-scl/kernel';
+import type { TimeZoneVo } from '@o-scl/kernel';
 import {
   Aggregate,
   AggregateDef,

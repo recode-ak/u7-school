@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { GetGroupInviteUcDef } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
+import { GetGroupInviteUcDef } from '@o-scl/domain/stream/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
 import { CoreErrors, err, ok } from 'dmg-core';
 import { APPLICANT, PARTICIPANT } from '../streams-group-world.test-kit';
 import { GroupJoinApprovedNotificationCode } from './group-join-approved.ncode';

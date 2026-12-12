@@ -1,4 +1,4 @@
-import type { StreamCompareScreenDef } from '@u7-scl/ui';
+import type { StreamCompareScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 
 type Legend = DataOf<typeof StreamCompareScreenDef>['legend'];

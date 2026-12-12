@@ -1,6 +1,6 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { Visible } from '@u7-scl/fe-app';
-import { ModuleCardScreenDef, StageCardScreenDef } from '@u7-scl/ui';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { Visible } from '@o-scl/fe-app';
+import { ModuleCardScreenDef, StageCardScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

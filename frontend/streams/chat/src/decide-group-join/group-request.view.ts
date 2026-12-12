@@ -1,5 +1,5 @@
-import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
-import { GroupRequestScreenDef } from '@u7-scl/ui';
+import { ContactLinks } from '@o-scl/fe-profile-chat/public';
+import { GroupRequestScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { GroupMoment } from '../student-group/group-moment';
 

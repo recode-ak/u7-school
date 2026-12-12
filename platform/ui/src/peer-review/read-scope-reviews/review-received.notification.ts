@@ -1,5 +1,5 @@
-import { ReviewEvents } from '@u7-scl/domain/peer-review/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ReviewEvents } from '@o-scl/domain/peer-review/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from './scope-reviews.screen';

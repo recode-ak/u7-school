@@ -1,4 +1,4 @@
-import type { ReviewCampaignState } from '@u7-scl/domain/peer-review';
+import type { ReviewCampaignState } from '@o-scl/domain/peer-review';
 
 /** Общие идентификаторы и сборка записей кампаний для тестов среза review-campaign. */
 export const IDS = {

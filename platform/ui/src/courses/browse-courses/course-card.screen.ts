@@ -2,12 +2,12 @@ import {
   GetCourseUcDef,
   GetModuleUcDef,
   ListCoursesUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   CreateCourseWishUcDef,
   ListUserWishesUcDef,
   WishErrors,
-} from '@u7-scl/domain/wish/contract';
+} from '@o-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { QuestionnaireScreenDef } from '../../questionnaire/fill-questionnaire/questionnaire.screen';

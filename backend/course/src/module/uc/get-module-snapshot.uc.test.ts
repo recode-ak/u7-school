@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { userSubject } from '@u7-scl/domain/user/testing';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { SystemCaller, UserCaller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import {

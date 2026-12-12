@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
 import { expectOk } from 'dmg-core/testing';
 import { M1, M2, makeCourseEnv, REQ, system } from './course-uc.fixture';
 import { GetSameModulesUc } from './get-same-modules.uc';

@@ -1,10 +1,10 @@
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
+import { ListStreamsUcDef } from '@o-scl/domain/stream/contract';
 import {
   RowLabel,
   StreamStatusMarks,
   type StreamStatusName,
-} from '@u7-scl/fe-app';
-import { StreamCardScreenDef, StreamCatalogScreenDef } from '@u7-scl/ui';
+} from '@o-scl/fe-app';
+import { StreamCardScreenDef, StreamCatalogScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

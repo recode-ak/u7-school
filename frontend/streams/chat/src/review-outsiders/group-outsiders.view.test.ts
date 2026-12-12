@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { GroupOutsidersScreenDef } from '@u7-scl/ui';
+import { GroupOutsidersScreenDef } from '@o-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { GroupOutsidersView } from './group-outsiders.view';
 

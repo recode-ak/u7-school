@@ -1,11 +1,11 @@
 import {
   GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-} from '@u7-scl/domain/peer-review/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { PageWindow, ReviewCardOf, ReviewFeed } from '@u7-scl/fe-app';
-import { SchoolReviewsScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import { ListStreamsUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { PageWindow, ReviewCardOf, ReviewFeed } from '@o-scl/fe-app';
+import { SchoolReviewsScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

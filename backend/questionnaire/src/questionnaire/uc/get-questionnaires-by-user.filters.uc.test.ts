@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
 import { expectOk } from 'dmg-core/testing';
 import { GetQuestionnairesByUserUc } from './get-questionnaires-by-user.uc';
 import {

@@ -1,4 +1,4 @@
-// Domain слой модуля wish (@u7-scl/domain/wish)
+// Domain слой модуля wish (@o-scl/domain/wish)
 export * from './contract';
 export * from './state';
 export { AbandonWishErDef } from './wish/er/abandon-wish.er';

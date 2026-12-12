@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { UserAr } from '@u7-scl/domain/user';
-import { RegisterGuestUcDef } from '@u7-scl/domain/user/contract';
+import { UserAr } from '@o-scl/domain/user';
+import { RegisterGuestUcDef } from '@o-scl/domain/user/contract';
 import { UserCaller } from 'dmg-core';
 import { type AppContext, ModuleFacades } from 'dmg-core/app';
 import {

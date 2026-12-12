@@ -1,6 +1,6 @@
 // DMG-модуль курсов: UC чтения курсов и срезов `module`, `lesson`, `step`.
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import type { UserAr } from '@o-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CourseRepo } from './course/course.repo';

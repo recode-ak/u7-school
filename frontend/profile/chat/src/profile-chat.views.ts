@@ -1,4 +1,4 @@
-import { ProfileUiModuleDef } from '@u7-scl/ui';
+import { ProfileUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { TimeZoneView } from './edit-profile/time-zone.view';
 import { ProfileAuthoringView } from './shared/profile-authoring.view';

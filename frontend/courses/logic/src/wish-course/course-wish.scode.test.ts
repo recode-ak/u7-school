@@ -2,14 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetQuestionnairesByUserUcDef,
   type QuestionnaireView,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
   WishErrors,
-} from '@u7-scl/domain/wish/contract';
-import type { WishState, WishStatus } from '@u7-scl/domain/wish/testing';
-import { CourseWishScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/wish/contract';
+import type { WishState, WishStatus } from '@o-scl/domain/wish/testing';
+import { CourseWishScreenDef } from '@o-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { CoursesTestSet } from '../courses-test-set.test-kit';

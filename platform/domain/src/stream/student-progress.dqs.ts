@@ -1,7 +1,7 @@
 import {
   type ContentSnapshot,
   ContentSnapshotTree,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { SchoolDay } from './school-day';
 import type { Standing } from './stream-progress.types';

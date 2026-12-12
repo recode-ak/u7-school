@@ -5,7 +5,7 @@ import {
   type GroupPersonFacts,
   type StreamModuleDef,
   type StudentAr,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Identified, ok, type Result } from 'dmg-core';
 import {
   type ParsedInputOf,

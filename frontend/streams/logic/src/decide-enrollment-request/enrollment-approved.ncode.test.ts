@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StreamEnrolledScreenDef } from '@u7-scl/ui';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { StreamEnrolledScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,

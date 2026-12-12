@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ReviewHubScreenDef } from '@u7-scl/ui';
+import { ReviewHubScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

@@ -6,7 +6,7 @@ import {
   SchoolDay,
   type StreamModuleDef,
   type StudentView,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import type { Timestamp } from 'dmg-core';
 import { ok } from 'dmg-core';
 import {

@@ -1,4 +1,4 @@
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, ViewRows } from 'dmg-ui/chat-ui';
 import { QuestionnaireText } from '../shared/questionnaire-text';
 

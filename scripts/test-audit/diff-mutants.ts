@@ -10,7 +10,7 @@
 //
 // Копии дерева head и базы — `git worktree` в --work (по паре на поток); рабочее дерево репозитория не меняется.
 // Прогон мутанта — `bun test` по каталогам слоёв модуля и --tests; на базе — плюс тесты, удалённые в фазе вне этих каталогов.
-// Фронт (Ф6): --layers frontend/{m}/logic/src,frontend/{m}/chat/src,platform/ui/src/{m} --tests runners/u7-bot/src/ui
+// Фронт (Ф6): --layers frontend/{m}/logic/src,frontend/{m}/chat/src,platform/ui/src/{m} --tests runners/bot/src/ui
 // Итог — <work>/diff-mutants.jsonl (каждый выживший на HEAD) и сводка в stdout.
 import {
   appendFileSync,

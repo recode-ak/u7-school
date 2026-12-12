@@ -1,5 +1,5 @@
-import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
-import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
+import { ListOwnStudentsUcDef } from '@o-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { CourseCardScreenDef } from '../../courses/browse-courses/course-card.screen';

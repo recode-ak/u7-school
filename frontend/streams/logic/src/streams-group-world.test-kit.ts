@@ -6,11 +6,8 @@ import {
   GroupParticipantErrors,
   KeepOutsiderUcDef,
   ListGroupOutsidersUcDef,
-} from '@u7-scl/domain/stream/contract';
-import {
-  GetUsersByIdsUcDef,
-  type UserView,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
 import { ok } from 'dmg-core';
 import type { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { refuse, StreamsWorld } from './streams-world.test-kit';

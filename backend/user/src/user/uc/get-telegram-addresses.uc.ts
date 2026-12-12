@@ -1,7 +1,7 @@
 import {
   GetTelegramAddressesUcDef,
   type UserModuleDef,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/user/contract';
 import { type Identified, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { UserDeps } from '../../user.module';

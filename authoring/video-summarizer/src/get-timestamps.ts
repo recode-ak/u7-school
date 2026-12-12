@@ -6,8 +6,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const YOUTUBE_OUT =
-  '/home/nur/dev/kalki/u7-school/authoring/video-summarizer/output/youtube';
+const YOUTUBE_OUT = path.resolve(
+  import.meta.dirname,
+  '..',
+  'output',
+  'youtube',
+);
 const apiKey = Bun.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 
 if (!apiKey) throw new Error('GEMINI_API_KEY не установлен');

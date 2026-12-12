@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
 import { ok } from 'dmg-core';
 import { userOf } from '../courses-invites.test-kit';
 import { COURSE_ID, COURSE_TITLE, USER } from '../courses-wishes.test-kit';

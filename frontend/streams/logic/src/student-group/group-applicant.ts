@@ -1,4 +1,4 @@
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { ok } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 

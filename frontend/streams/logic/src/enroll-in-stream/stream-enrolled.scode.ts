@@ -2,9 +2,9 @@ import {
   GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
-} from '@u7-scl/domain/stream/contract';
-import { Visible } from '@u7-scl/fe-app';
-import { StreamCardScreenDef, StreamEnrolledScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { Visible } from '@o-scl/fe-app';
+import { StreamCardScreenDef, StreamEnrolledScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -1,5 +1,5 @@
-import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
+import { GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { ListScopeFactsUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   ActivateStreamUcDef,
   ArchiveStreamUcDef,
@@ -12,8 +12,8 @@ import {
   GetStudentInStreamUcDef,
   ListEnrollmentRequestsUcDef,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

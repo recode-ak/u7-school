@@ -1,4 +1,4 @@
-import { GroupJoinRequestStatus } from '@u7-scl/domain/stream/contract';
+import { GroupJoinRequestStatus } from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { PersonVo } from '../../profile/shared/person-data';

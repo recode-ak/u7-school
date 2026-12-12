@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { ReviewCampaignState } from '@u7-scl/domain/peer-review';
-import { ReviewCampaignAr } from '@u7-scl/domain/peer-review';
+import type { ReviewCampaignState } from '@o-scl/domain/peer-review';
+import { ReviewCampaignAr } from '@o-scl/domain/peer-review';
 import { VersionConflict } from 'dmg-core/app';
 import { expectOk, RepoContract, testUuid, useTempDir } from 'dmg-core/testing';
 import type { ReviewCampaignRepo } from '../review-campaign/review-campaign.repo';

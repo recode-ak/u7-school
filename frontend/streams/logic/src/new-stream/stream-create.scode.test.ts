@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetModuleUcDef,
-  type ModuleView,
-} from '@u7-scl/domain/course/contract';
+import { GetModuleUcDef, type ModuleView } from '@o-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
   GetNextStreamNumberUcDef,
   StreamErrors,
-} from '@u7-scl/domain/stream/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { StreamCreateScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { StreamCreateScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { ReviewState } from '@u7-scl/domain/peer-review';
-import { ReviewAr } from '@u7-scl/domain/peer-review';
+import type { ReviewState } from '@o-scl/domain/peer-review';
+import { ReviewAr } from '@o-scl/domain/peer-review';
 import { VersionConflict } from 'dmg-core/app';
 import { expectOk, RepoContract, testUuid, useTempDir } from 'dmg-core/testing';
 import type { ReviewRepo } from '../review/review.repo';

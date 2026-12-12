@@ -1,6 +1,6 @@
 # Моделирование фичи
 
-**Назначение:** как от описания функциональности прийти к доменной модели и карте треков — уровень постановки **над** spec трека (spec трека — [моделирование основы процесса](../node_modules/dmg-core/docs/product/processes/shared/modeling.md)). Методика не зависит от моделей, агентов и инструмента ведения задач; привязка к u7-school — §8. Формат результата — [feature-model.md](./feature-model.md).
+**Назначение:** как от описания функциональности прийти к доменной модели и карте треков — уровень постановки **над** spec трека (spec трека — [моделирование основы процесса](../node_modules/dmg-core/docs/product/processes/shared/modeling.md)). Методика не зависит от моделей, агентов и инструмента ведения задач; привязка к open-school — §8. Формат результата — [feature-model.md](./feature-model.md).
 
 > Статус: **черновик на обсуждение** (2026-11-14). Пилот — первая новая функциональность из roadmap (волна 3, [feature.md](../node_modules/dmg-core/docs/product/processes/feature.md)). Развилки — §9.
 
@@ -78,7 +78,7 @@
 
 Роли постановки трека модель не повторяют, а уточняют срез: `ux` — экраны, `architect` — устройство. `tech-lead` режет spec на срезы; расхождение с кодом возвращается в spec **и** в модель. После трека сверяется diff графа «задумано ↔ сделано», отклонения — в итог трека и в модель.
 
-## 8. Привязка к u7-school
+## 8. Привязка к open-school
 
 - Ведущий — менеджер ([manager.md](../docs/product/manager.md)); специалисты — [people/index.md](../docs/product/people/index.md), роли людей — [«Кто решает»](../node_modules/dmg-core/docs/product/people/common.md#кто-решает), персоны — `docs/product/about/personas/`.
 - Модель — `roadmap/<фича>.md`, строка в [roadmap/stages.md](stages.md); треки карты — кандидаты — в [roadmap/index.md](./index.md), spec — по [feature.md](../node_modules/dmg-core/docs/product/processes/feature.md).

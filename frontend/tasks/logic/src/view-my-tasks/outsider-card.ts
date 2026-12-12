@@ -2,7 +2,7 @@ import {
   GetGroupOutsiderUcDef,
   STREAM_TASK_KINDS,
   StreamTaskRefs,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import * as v from 'valibot';
 import type {
   CardDraft,

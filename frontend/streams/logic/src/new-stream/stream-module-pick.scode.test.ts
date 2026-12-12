@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   ListModulesUcDef,
   type ModuleSummary,
-} from '@u7-scl/domain/course/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { StreamModulePickScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/course/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { StreamModulePickScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

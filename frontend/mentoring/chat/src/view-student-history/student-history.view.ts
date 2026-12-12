@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import { StudentHistoryScreenDef } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import { StudentHistoryScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { CalendarDayText } from './calendar-day-text';

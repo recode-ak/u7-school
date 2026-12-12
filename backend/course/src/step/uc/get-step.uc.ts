@@ -1,14 +1,10 @@
-import {
-  type ModuleAr,
-  ModulePolicy,
-  type StepAr,
-} from '@u7-scl/domain/course';
+import { type ModuleAr, ModulePolicy, type StepAr } from '@o-scl/domain/course';
 import {
   type CourseModuleDef,
   GetStepUcDef,
   ModuleErrors,
   StepErrors,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { type Caller, CoreErrors, err, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

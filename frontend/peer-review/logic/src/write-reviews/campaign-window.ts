@@ -2,7 +2,7 @@ import {
   type MyCampaignCard,
   type MyRecipientsView,
   ReviewCampaignErrors,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import { CoreErrors, type DomainError } from 'dmg-core';
 import type { RecipientRole } from './campaign-window.types';
 

@@ -1,4 +1,4 @@
-// Domain слой @u7-scl/user
+// Domain слой @o-scl/user
 export { AddRoleToUserUcDef } from './user/uc/add-role-to-user.uc';
 export { GetUserUcDef } from './user/uc/get-user.uc';
 export { GetUserByTelegramIdUcDef } from './user/uc/get-user-by-telegram-id.uc';

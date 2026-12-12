@@ -3,8 +3,8 @@ import {
   RECIPIENT_ROLE,
   type RecipientReviewsGroup,
   type ReviewOccasions,
-} from '@u7-scl/domain/peer-review/contract';
-import type { ReviewCard, ReviewPersonStatus } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import type { ReviewCard, ReviewPersonStatus } from '@o-scl/ui';
 import type {
   OccasionStream,
   PlacedReview,

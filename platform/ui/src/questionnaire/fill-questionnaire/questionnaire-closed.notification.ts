@@ -1,5 +1,5 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { QuestionnaireEvents } from '@o-scl/domain/questionnaire/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { CourseWishScreenDef } from '../../courses/wish-course/course-wish.screen';

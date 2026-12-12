@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@o-scl/domain/course/contract';
 import {
   GetUserStudyUcDef,
   ListStreamsUcDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { CoreErrors, err, ok } from 'dmg-core';
 import { ProfileAchievements } from './profile-achievements';
 import { ReadStub } from './read-stub.test-kit';

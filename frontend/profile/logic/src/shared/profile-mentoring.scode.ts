@@ -1,23 +1,23 @@
-import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
+import { ListReviewsAboutUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamUcDef,
   GetUserMentoringUcDef,
   type UserMentoringRow,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import {
   CardGuard,
   PageWindow,
   ProfileAchievements,
   ProfileWindows,
   Visible,
-} from '@u7-scl/fe-app';
+} from '@o-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
   ProfileReviewsScreenDef,
   StreamCardScreenDef,
   StudentCardScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

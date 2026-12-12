@@ -1,4 +1,4 @@
-import { StreamCompareScreenDef } from '@u7-scl/ui';
+import { StreamCompareScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { StandingLegend } from './standing-legend';

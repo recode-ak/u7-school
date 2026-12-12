@@ -3,9 +3,9 @@ import {
   StreamBreakdownLines,
   StudyDuration,
   StudyStatusLines,
-} from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
-import { StudentCardScreenDef } from '@u7-scl/ui';
+} from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
+import { StudentCardScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 

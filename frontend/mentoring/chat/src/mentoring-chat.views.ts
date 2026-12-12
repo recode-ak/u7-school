@@ -1,4 +1,4 @@
-import { MentoringUiModuleDef } from '@u7-scl/ui';
+import { MentoringUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { MentorStreamsView } from './my-streams/mentor-streams.view';
 import { StudentOutcomeView } from './set-student-outcome/student-outcome.view';

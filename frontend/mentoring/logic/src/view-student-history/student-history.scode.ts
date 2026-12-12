@@ -3,16 +3,16 @@ import {
   GetStudentHistoryUcDef,
   GetStudentProgressUcDef,
   type StepHistoryEntry,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { CardGuard, PageWindow, ProfilePerson, Visible } from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { CardGuard, PageWindow, ProfilePerson, Visible } from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
 import {
   type PersonVo,
   ProfileScreenDef,
   StudentHistoryScreenDef,
   StudyProgressScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

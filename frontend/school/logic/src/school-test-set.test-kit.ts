@@ -1,9 +1,9 @@
-import { ForeignCodes } from '@u7-scl/fe-app/testing';
+import { ForeignCodes } from '@o-scl/fe-app/testing';
 import {
   OpenSchoolUiSetDef,
   SchoolUiModuleDef,
   StreamsUiModuleDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
 import { SchoolCodes } from './school-codes';
 import type { SchoolFacts } from './school-facts.types';

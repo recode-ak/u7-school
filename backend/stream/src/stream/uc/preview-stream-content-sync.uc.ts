@@ -1,7 +1,7 @@
 import {
   type ContentSnapshot,
   GetModuleSnapshotUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   PreviewStreamContentSyncUcDef,
   type StreamAr,
@@ -9,7 +9,7 @@ import {
   StreamErrors,
   type StreamModuleDef,
   type StudentAr,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Caller, err, ok } from 'dmg-core';
 import { type ParsedInputOf, type Trace, UseCaseFromDef } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';

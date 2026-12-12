@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { TimeZoneVo } from '@u7-scl/kernel';
+import { TimeZoneVo } from '@o-scl/kernel';
 import * as v from 'valibot';
 import { TimeZoneChoices } from './time-zone-choices';
 

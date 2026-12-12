@@ -1,4 +1,4 @@
-import { ContentSnapshotVo } from '@u7-scl/domain/course/contract';
+import { ContentSnapshotVo } from '@o-scl/domain/course/contract';
 import { BaseEntityFields, F, type FieldMeaningJson } from 'dmg-core';
 import * as v from 'valibot';
 import {

@@ -12,7 +12,7 @@
 Пустой модуль на Def: `DossierModuleDef` (`platform/domain/src/dossier/dossier.module.ts`)
 без `external`, `dependsOn: []`; агрегатов, UC, ER, Job и событий нет.
 Пакет — только сборка модуля (`createDossierModule`, пустые карты); корень
-приложения подключает его в `U7App`.
+приложения подключает его в `OpenSchoolApp`.
 
 В домене (`platform/domain/src/dossier`) лежат перенесённые из `peer-review` схемы
 оценки навыков:

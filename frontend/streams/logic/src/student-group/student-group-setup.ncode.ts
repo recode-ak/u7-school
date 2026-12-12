@@ -1,5 +1,5 @@
-import type { GroupSetupEvents } from '@u7-scl/domain/stream/contract';
-import type { StudentGroupSetupNotificationDef } from '@u7-scl/ui';
+import type { GroupSetupEvents } from '@o-scl/domain/stream/contract';
+import type { StudentGroupSetupNotificationDef } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

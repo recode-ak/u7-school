@@ -1,5 +1,5 @@
-import { GetGroupInviteUcDef } from '@u7-scl/domain/stream/contract';
-import type { GroupJoinApprovedNotificationDef } from '@u7-scl/ui';
+import { GetGroupInviteUcDef } from '@o-scl/domain/stream/contract';
+import type { GroupJoinApprovedNotificationDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import {
   type Address,

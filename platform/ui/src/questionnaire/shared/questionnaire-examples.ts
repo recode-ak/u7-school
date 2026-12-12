@@ -1,4 +1,4 @@
-import type { RespondentQuestion } from '@u7-scl/domain/questionnaire/contract';
+import type { RespondentQuestion } from '@o-scl/domain/questionnaire/contract';
 
 /** Идентификаторы и тексты примеров экрана и уведомлений анкеты (вымышленные). */
 export const QUESTIONNAIRE_EXAMPLE_ID = '00000000-0000-4000-8000-0000000e0001';

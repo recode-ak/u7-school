@@ -1,4 +1,4 @@
-import { TimeZoneVo } from '@u7-scl/kernel';
+import { TimeZoneVo } from '@o-scl/kernel';
 import { BaseEntityFields, F } from 'dmg-core';
 import * as v from 'valibot';
 

@@ -1,4 +1,4 @@
-import { UserAr, UserArDef, type UserState } from '@u7-scl/domain/user';
+import { UserAr, UserArDef, type UserState } from '@o-scl/domain/user';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { UserFilter, UserRepo } from './user.repo';
 

@@ -3,7 +3,7 @@ import {
   GroupParticipantAr,
   StudentAr,
   type StudentState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import {
   OTHER_STREAM,
   streamOf,

@@ -1,5 +1,5 @@
-import type { StudentCard } from '@u7-scl/domain/stream/contract';
-import type { StudyRecordStateName } from '@u7-scl/ui';
+import type { StudentCard } from '@o-scl/domain/stream/contract';
+import type { StudyRecordStateName } from '@o-scl/ui';
 
 /** Положение учёбы живой записи: что сказать человеку строкой статуса. */
 export type StudyStatusLine = {

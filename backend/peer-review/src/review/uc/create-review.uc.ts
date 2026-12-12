@@ -5,7 +5,7 @@ import {
   type ReviewCampaignAr,
   ReviewCampaignErrors,
   ReviewDraftDqs,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { type Caller, err, type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

@@ -1,4 +1,4 @@
-import { StreamEditScreenDef } from '@u7-scl/ui';
+import { StreamEditScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Что правит каждая форма — строки «подпись: значение». */

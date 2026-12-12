@@ -4,7 +4,7 @@ import {
   type StreamEdit,
   StreamErrors,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { err, ok, type Timestamp } from 'dmg-core';
 import {
   type ParsedInputOf,

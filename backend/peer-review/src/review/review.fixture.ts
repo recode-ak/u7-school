@@ -1,4 +1,4 @@
-import type { ReviewState } from '@u7-scl/domain/peer-review';
+import type { ReviewState } from '@o-scl/domain/peer-review';
 import { DAY, IDS, T0 } from '../review-campaign/review-campaign.fixture';
 
 export { DAY, IDS, T0 };

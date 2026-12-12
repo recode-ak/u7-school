@@ -1,4 +1,4 @@
-import { StepAr, StepArDef, type StepState } from '@u7-scl/domain/course';
+import { StepAr, StepArDef, type StepState } from '@o-scl/domain/course';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { StepRepo } from './step.repo';
 

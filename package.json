@@ -1,5 +1,5 @@
 {
-  "name": "u7-school",
+  "name": "open-school",
   "version": "0.19.0",
   "module": "index.ts",
   "dependencies": {
@@ -18,7 +18,7 @@
   "private": true,
   "scripts": {
     "test": "bun test",
-    "test:bot": "bun test runners/u7-bot/",
+    "test:bot": "bun test runners/bot/",
     "gen:e2e": "bun test ./scripts/gen-e2e.e2e.ts",
     "backup": "bash scripts/backup.sh",
     "trails": "bun run scripts/agent-trails.ts",
@@ -33,10 +33,10 @@
     "oplog": "bun run scripts/oplog.ts",
     "data:audit": "bun run scripts/data-audit.ts",
     "deploy": "bash scripts/deploy.sh",
-    "seed:fixtures": "bun run runners/u7-bot/scripts/seed-fixtures.ts",
-    "world:check": "bun run runners/u7-bot/scripts/world-check.ts",
-    "world:list": "bun run runners/u7-bot/scripts/world-list.ts",
-    "dev:fixtures": "bun run seed:fixtures && DB_DIR=./data/fixtures NODE_ENV=development bun run runners/u7-bot/src/main.ts",
+    "seed:fixtures": "bun run runners/bot/scripts/seed-fixtures.ts",
+    "world:check": "bun run runners/bot/scripts/world-check.ts",
+    "world:list": "bun run runners/bot/scripts/world-list.ts",
+    "dev:fixtures": "bun run seed:fixtures && DB_DIR=./data/fixtures NODE_ENV=development bun run runners/bot/src/main.ts",
     "test:w": "bash -c 'bun run --cwd \"${0}\" test'",
     "lint": "bunx biome check .",
     "lint:w": "bash -c 'bun run --cwd \"${0}\" lint'",

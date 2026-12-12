@@ -1,4 +1,4 @@
-import { ReviewInputScreenDef } from '@u7-scl/ui';
+import { ReviewInputScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, TextTrimmer } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
 import { ReviewOptions } from '../shared/review-options';

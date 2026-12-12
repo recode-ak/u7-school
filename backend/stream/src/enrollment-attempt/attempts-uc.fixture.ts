@@ -1,4 +1,4 @@
-import type { EnrollmentAttemptState } from '@u7-scl/domain/stream';
+import type { EnrollmentAttemptState } from '@o-scl/domain/stream';
 import { STREAM, T0, USER } from '../student/uc/student-uc.fixture';
 
 /**

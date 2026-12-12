@@ -1,4 +1,4 @@
-import { GroupOutsiderExcludedNotificationDef } from '@u7-scl/ui';
+import { GroupOutsiderExcludedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**

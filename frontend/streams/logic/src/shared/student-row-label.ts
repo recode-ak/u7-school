@@ -1,4 +1,4 @@
-import { ROW_LABEL_LIMIT } from '@u7-scl/fe-app';
+import { ROW_LABEL_LIMIT } from '@o-scl/fe-app';
 
 /** Имя в подписи, когда профиля нет. */
 const NO_NAME = 'Студент';

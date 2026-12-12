@@ -25,16 +25,16 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
     const gen = await Bun.file(join(ROOT, '.dmg/config.json')).text();
     mono = Monorepo.create();
     mono
-      .root({ name: 'u7-school', workspaces })
+      .root({ name: 'open-school', workspaces })
       .file('.dmg/config.json', gen)
       .file('roadmap/debt/code.md', '# Долг кода\n')
       .unit('platform/kernel', {
-        name: '@u7-scl/kernel',
+        name: '@o-scl/kernel',
         exports: { '.': './src/index.ts' },
       })
       .unit('platform/domain', {
-        name: '@u7-scl/domain',
-        dependencies: ['@u7-scl/kernel'],
+        name: '@o-scl/domain',
+        dependencies: ['@o-scl/kernel'],
         exports: {
           '.': './src/index.ts',
           './*/contract': './src/*/contract.ts',
@@ -42,41 +42,37 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
         },
       })
       .unit('backend/wish', {
-        name: '@u7-scl/be-wish',
-        dependencies: ['@u7-scl/domain'],
+        name: '@o-scl/be-wish',
+        dependencies: ['@o-scl/domain'],
         exports: { '.': './src/index.ts' },
       })
       .unit('runners/assembly', {
-        name: '@u7-scl/assembly',
-        dependencies: ['@u7-scl/be-wish', '@u7-scl/kernel'],
+        name: '@o-scl/assembly',
+        dependencies: ['@o-scl/be-wish', '@o-scl/kernel'],
         exports: { '.': './src/index.ts' },
       })
       .unit('platform/ui', {
-        name: '@u7-scl/ui',
+        name: '@o-scl/ui',
         exports: { '.': './src/index.ts' },
       })
-      .unit('runners/u7-bot', {
-        name: '@u7-scl/bot',
-        dependencies: ['@u7-scl/assembly', '@u7-scl/ui'],
-        devDependencies: ['@u7-scl/be-wish'],
+      .unit('runners/bot', {
+        name: '@o-scl/bot',
+        dependencies: ['@o-scl/assembly', '@o-scl/ui'],
+        devDependencies: ['@o-scl/be-wish'],
         exports: {},
       })
-      .unit('authoring/tool', { name: '@u7-scl/tool' })
-      .unit('frontend/app', { name: '@u7-scl/fe-app' })
+      .unit('authoring/tool', { name: '@o-scl/tool' })
+      .unit('frontend/app', { name: '@o-scl/fe-app' })
       .write('platform/kernel/src/index.ts')
       .write('platform/domain/src/index.ts')
       .write('platform/domain/src/wish/index.ts')
       .write('platform/domain/src/wish/wish/wish.ar.ts')
       .write('backend/wish/src/index.ts')
       .write('platform/ui/src/index.ts')
-      .write('runners/assembly/src/index.ts', '@u7-scl/be-wish')
-      .write('runners/u7-bot/tests/helper.ts', '@u7-scl/be-wish')
-      .write(
-        'runners/u7-bot/src/ui/g.graph.ts',
-        '@u7-scl/assembly',
-        '@u7-scl/ui',
-      )
-      .write('scripts/open-school.graph.ts', '../runners/u7-bot/src/ui/g.graph')
+      .write('runners/assembly/src/index.ts', '@o-scl/be-wish')
+      .write('runners/bot/tests/helper.ts', '@o-scl/be-wish')
+      .write('runners/bot/src/ui/g.graph.ts', '@o-scl/assembly', '@o-scl/ui')
+      .write('scripts/open-school.graph.ts', '../runners/bot/src/ui/g.graph')
       .install();
     app = await OpenSchoolArch.at(mono.proj);
     lines = ArchChecker.of(app)
@@ -91,20 +87,20 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
   it('раннеры — единицы workspaces под runners/ и authoring/, сборка и описание — слои', () => {
     expect([...app.runners].sort()).toEqual([
       join(mono.proj, 'authoring/tool'),
-      join(mono.proj, 'runners/u7-bot'),
+      join(mono.proj, 'runners/bot'),
     ]);
   });
 
-  it('ARC-16: вход графа доходит до реализации через вход сборки, но не через описание @u7-scl/ui', () => {
+  it('ARC-16: вход графа доходит до реализации через вход сборки, но не через описание @o-scl/ui', () => {
     expect(only('ARC-16')).toEqual([
-      'ARC-16: вход графа scripts/open-school.graph.ts доходит до реализации: runners/assembly/src/index.ts импортирует backend wish: @u7-scl/be-wish',
+      'ARC-16: вход графа scripts/open-school.graph.ts доходит до реализации: runners/assembly/src/index.ts импортирует backend wish: @o-scl/be-wish',
     ]);
   });
 
   it('ARC-08: тест раннера бота (вне src) импортирует реализацию — раннер проверяется целиком', () => {
     const found = only('ARC-08');
     expect(found).toHaveLength(1);
-    expect(found[0]).toStartWith('ARC-08: runners/u7-bot/tests/helper.ts');
+    expect(found[0]).toStartWith('ARC-08: runners/bot/tests/helper.ts');
   });
 });
 
@@ -118,14 +114,14 @@ describe('OpenSchoolArch: единица без оси', () => {
     const gen = await Bun.file(join(ROOT, '.dmg/config.json')).text();
     mono = Monorepo.create();
     mono
-      .root({ name: 'u7-school', workspaces })
+      .root({ name: 'open-school', workspaces })
       .file('.dmg/config.json', gen)
       .unit('platform/kernel', {
-        name: '@u7-scl/kernel',
+        name: '@o-scl/kernel',
         exports: { '.': './src/index.ts' },
       })
       .unit('platform/zz', {
-        name: '@u7-scl/zz',
+        name: '@o-scl/zz',
         exports: { '.': './src/index.ts' },
       })
       .write('platform/kernel/src/index.ts')

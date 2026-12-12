@@ -1,8 +1,8 @@
-import type { GroupParticipantEvents } from '@u7-scl/domain/stream/contract';
+import type { GroupParticipantEvents } from '@o-scl/domain/stream/contract';
 import {
   type GroupJoinRequestNotificationDef,
   GroupRequestScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { EventOf } from 'dmg-core';
 import {
   type Address,

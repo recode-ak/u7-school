@@ -2,7 +2,7 @@ import {
   StudentAr,
   StudentArDef,
   type StudentState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { StudentRepo } from './student.repo';
 

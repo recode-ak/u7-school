@@ -2,17 +2,17 @@ import {
   type CourseView,
   GetCourseUcDef,
   GetModuleUcDef,
-} from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
+} from '@o-scl/domain/course/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
 import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
   StreamEnrollScreenDef,
   StreamInviteScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

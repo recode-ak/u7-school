@@ -1,11 +1,11 @@
 import {
   QuestionnaireErrors,
   type QuestionnaireEvents,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import {
   CourseWishScreenDef,
   type QuestionnaireClosedNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type EventOf, err, ok } from 'dmg-core';
 import {
   type Address,

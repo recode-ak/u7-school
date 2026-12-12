@@ -1,6 +1,6 @@
-import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
-import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
-import { Visible } from '@u7-scl/fe-app';
+import { ListOwnStudentsUcDef } from '@o-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
+import { Visible } from '@o-scl/fe-app';
 import {
   CourseCardScreenDef,
   type HomeMenuScreenDef,
@@ -9,7 +9,7 @@ import {
   ProfileScreenDef,
   SchoolHubScreenDef,
   StudyHubScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

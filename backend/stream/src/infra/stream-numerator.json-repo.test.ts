@@ -1,7 +1,7 @@
 import {
   StreamNumeratorAr,
   type StreamNumeratorState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { expectOk, RepoContract } from 'dmg-core/testing';
 import type { StreamNumeratorRepo } from '../stream-numerator/stream-numerator.repo';
 import { StreamNumeratorRepoFake } from '../stream-numerator/stream-numerator.repo.fake';

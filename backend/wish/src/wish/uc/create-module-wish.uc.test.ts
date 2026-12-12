@@ -3,13 +3,13 @@ import {
   CourseModuleDef,
   GetModuleEnrollmentUcDef,
   type ModuleEnrollment,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   CreateModuleWishUcDef,
   WishModuleDef,
   type WishState,
   type WishStatus,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

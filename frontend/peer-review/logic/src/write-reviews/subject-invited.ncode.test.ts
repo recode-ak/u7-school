@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { ReviewCampaignScreenDef } from '@u7-scl/ui';
+import type { StudentOutcome } from '@o-scl/domain/peer-review/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { ReviewCampaignScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import {
   campaignId,

@@ -1,4 +1,4 @@
-import { STREAM_NEXT_TEXTS } from '@u7-scl/ui';
+import { STREAM_NEXT_TEXTS } from '@o-scl/ui';
 import { DayText } from '../shared/day-text';
 
 /** Выбор выпускника после потока. */

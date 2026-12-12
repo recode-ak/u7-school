@@ -1,5 +1,5 @@
-import type { StepPosition } from '@u7-scl/domain/stream/contract';
-import { ProgramTitle } from '@u7-scl/fe-app';
+import type { StepPosition } from '@o-scl/domain/stream/contract';
+import { ProgramTitle } from '@o-scl/fe-app';
 
 /** Место шага в программе: «Проект · Урок — шаг k/M» с очищенными названиями. */
 export class StepPlace {

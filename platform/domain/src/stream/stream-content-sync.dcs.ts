@@ -1,4 +1,4 @@
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
+import type { ContentSnapshot } from '@o-scl/domain/course/contract';
 import { type ErrorOf, ok, type Result, type Timestamp } from 'dmg-core';
 import type {
   ContentSyncPlan,

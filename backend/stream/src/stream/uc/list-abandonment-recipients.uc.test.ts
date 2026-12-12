@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import { ListAbandonmentRecipientsUc } from './list-abandonment-recipients.uc';
 import { MENTOR_ID, makeEnv, REQ, state, system } from './stream-uc.fixture';

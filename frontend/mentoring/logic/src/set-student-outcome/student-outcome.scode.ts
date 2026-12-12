@@ -3,9 +3,9 @@ import {
   GetStudentProgressUcDef,
   type ModuleOutcome,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { StudentCardScreenDef, StudentOutcomeScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { StudentCardScreenDef, StudentOutcomeScreenDef } from '@o-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

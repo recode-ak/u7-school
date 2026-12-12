@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ═══ Деплой u7-school-bot (запускается НА ПРОД-СЕРВЕРЕ) ═══
+# ═══ Деплой o-school-bot (запускается НА ПРОД-СЕРВЕРЕ) ═══
 #
 # Использование (из корня рабочей копии):
 #   bash scripts/deploy.sh 0.1.0
@@ -33,7 +33,7 @@
 
 set -euo pipefail
 
-APP_NAME="u7-school-bot" # имя приложения из pm2.config.cjs
+APP_NAME="o-school-bot" # имя приложения из pm2.config.cjs
 
 main() {
   local version="${1:-}"

@@ -1,5 +1,5 @@
 // Описание фронта платформы (D-UI-117): Def набора, UI-модулей, сторис и
-// экранов. Код экранов и представления — пакеты фронта `@u7-scl/fe-*`.
+// экранов. Код экранов и представления — пакеты фронта `@o-scl/fe-*`.
 
 export { AnswerInviteStoryDef } from './courses/answer-invite/answer-invite.story';
 export { StreamInviteScreenDef } from './courses/answer-invite/stream-invite.screen';

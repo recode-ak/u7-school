@@ -1,4 +1,4 @@
-import type { StreamView } from '@u7-scl/domain/stream/contract';
+import type { StreamView } from '@o-scl/domain/stream/contract';
 
 /** Статус потока, как он приходит в ответе чтения. */
 export type StreamStatusName = StreamView['status'];

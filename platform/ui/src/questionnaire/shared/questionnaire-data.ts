@@ -1,4 +1,4 @@
-import { RespondentViewSchema } from '@u7-scl/domain/questionnaire/contract';
+import { RespondentViewSchema } from '@o-scl/domain/questionnaire/contract';
 import * as v from 'valibot';
 
 /**

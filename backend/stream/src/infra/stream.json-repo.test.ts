@@ -1,4 +1,4 @@
-import { StreamAr, type StreamState } from '@u7-scl/domain/stream';
+import { StreamAr, type StreamState } from '@o-scl/domain/stream';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { StreamRepo } from '../stream/stream.repo';
 import { StreamRepoFake } from '../stream/stream.repo.fake';

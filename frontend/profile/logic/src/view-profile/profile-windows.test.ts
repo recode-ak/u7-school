@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   mentoringRow,

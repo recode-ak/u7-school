@@ -1,5 +1,5 @@
-import type { StudentStatus } from '@u7-scl/domain/stream/contract';
-import { ProgramTitle } from '@u7-scl/fe-app';
+import type { StudentStatus } from '@o-scl/domain/stream/contract';
+import { ProgramTitle } from '@o-scl/fe-app';
 
 /** Предел подписи кнопки беседы в знаках — тот же, что у названий уровней программы. */
 const LABEL_LIMIT = 44;

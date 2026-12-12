@@ -1,9 +1,9 @@
-import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetModuleUcDef } from '@o-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
   GetNextStreamNumberUcDef,
   StreamErrors,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

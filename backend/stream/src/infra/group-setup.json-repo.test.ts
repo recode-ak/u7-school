@@ -1,4 +1,4 @@
-import { GroupSetupAr, type GroupSetupState } from '@u7-scl/domain/stream';
+import { GroupSetupAr, type GroupSetupState } from '@o-scl/domain/stream';
 import { expectOk, RepoContract } from 'dmg-core/testing';
 import type { GroupSetupRepo } from '../group-setup/group-setup.repo';
 import { GroupSetupRepoFake } from '../group-setup/group-setup.repo.fake';

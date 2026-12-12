@@ -1,4 +1,4 @@
-import { GetModuleEnrollmentUcDef } from '@u7-scl/domain/course/contract';
+import { GetModuleEnrollmentUcDef } from '@o-scl/domain/course/contract';
 import { allowAll, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { WishArDef } from '../wish.ar';

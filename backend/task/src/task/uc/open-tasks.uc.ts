@@ -2,7 +2,7 @@ import {
   OpenTasksUcDef,
   type TaskModuleDef,
   TaskOpeningDcs,
-} from '@u7-scl/domain/task';
+} from '@o-scl/domain/task';
 import { type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

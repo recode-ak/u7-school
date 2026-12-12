@@ -7,8 +7,8 @@ import { ImportTargets } from './import-targets';
 
 /** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
 const RUNNER_PACKAGES = {
-  'runners/u7-bot/': '@u7-scl/bot',
-  'runners/wa-bot/': '@u7-scl/wa-bot',
+  'runners/bot/': '@o-scl/bot',
+  'runners/wa-bot/': '@o-scl/wa-bot',
 };
 
 const targets = new ImportTargets(RUNNER_PACKAGES);
@@ -49,29 +49,29 @@ describe('ImportTargets.importsOf: формы импорта', () => {
 });
 
 describe('ImportTargets: путь в репозитории по спецификатору', () => {
-  const FILE = 'runners/u7-bot/src/ui/school/a.view.ts';
+  const FILE = 'runners/bot/src/ui/school/a.view.ts';
 
   it('относительный — от каталога файла, нормализованный', () => {
     expect(targets.target(FILE, './b.view')).toBe(
-      'runners/u7-bot/src/ui/school/b.view',
+      'runners/bot/src/ui/school/b.view',
     );
     expect(targets.target(FILE, '../../infra/x')).toBe(
-      'runners/u7-bot/src/infra/x',
+      'runners/bot/src/infra/x',
     );
   });
 
   it('пакет раннера — каталог раннера, подпуть приложен к нему', () => {
-    expect(targets.target(FILE, '@u7-scl/bot')).toBe('runners/u7-bot/');
-    expect(targets.target(FILE, '@u7-scl/bot/src/infra/z')).toBe(
-      'runners/u7-bot/src/infra/z',
+    expect(targets.target(FILE, '@o-scl/bot')).toBe('runners/bot/');
+    expect(targets.target(FILE, '@o-scl/bot/src/infra/z')).toBe(
+      'runners/bot/src/infra/z',
     );
-    expect(targets.byName('@u7-scl/wa-bot/src/a')).toBe('runners/wa-bot/src/a');
+    expect(targets.byName('@o-scl/wa-bot/src/a')).toBe('runners/wa-bot/src/a');
   });
 
   it('npm-пакет и пакет с общим началом имени — не раннер, цели нет', () => {
     expect(targets.target(FILE, 'dmg-ui/tg-bot')).toBeNull();
     expect(targets.target(FILE, 'some-bridge')).toBeNull();
-    expect(targets.target(FILE, '@u7-scl/bot-extra')).toBeNull();
+    expect(targets.target(FILE, '@o-scl/bot-extra')).toBeNull();
     expect(targets.byName('./x')).toBeNull();
   });
 });

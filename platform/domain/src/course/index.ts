@@ -1,4 +1,4 @@
-// Domain слой @u7-scl/course
+// Domain слой @o-scl/course
 
 // Снимок контента модуля
 export type {

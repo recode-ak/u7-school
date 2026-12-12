@@ -1,5 +1,5 @@
-import { GetModulePlaceUcDef } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef, StudentEvents } from '@u7-scl/domain/stream/contract';
+import { GetModulePlaceUcDef } from '@o-scl/domain/course/contract';
+import { GetStreamUcDef, StudentEvents } from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';

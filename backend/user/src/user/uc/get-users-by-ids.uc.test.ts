@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { UserState } from '@u7-scl/domain/user';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import type { UserState } from '@o-scl/domain/user';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUsersByIdsUc } from './get-users-by-ids.uc';
 import {

@@ -1,4 +1,4 @@
-import { StreamsUiModuleDef } from '@u7-scl/ui';
+import { StreamsUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { StreamCatalogView } from './browse-streams/stream-catalog.view';
 import { StreamNextView } from './choose-next/stream-next.view';

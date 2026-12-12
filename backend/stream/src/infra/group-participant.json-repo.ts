@@ -2,7 +2,7 @@ import {
   GroupParticipantAr,
   GroupParticipantArDef,
   type GroupParticipantState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { GroupParticipantRepo } from '../group-participant/group-participant.repo';

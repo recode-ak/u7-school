@@ -2,7 +2,7 @@ import {
   EnrollmentAttemptAr,
   EnrollmentAttemptArDef,
   type EnrollmentAttemptState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt.repo';
 

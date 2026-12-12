@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { GroupReviewAr } from '@u7-scl/domain/stream';
+import { GroupReviewAr } from '@o-scl/domain/stream';
 import { expectOk } from 'dmg-core/testing';
 import { GroupReviewId } from './group-review-id';
 

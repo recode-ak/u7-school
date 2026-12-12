@@ -1,14 +1,14 @@
 import {
   type CourseEnrollment,
   GetCourseEnrollmentUcDef,
-} from '@u7-scl/domain/course/contract';
-import { StartQuestionnaireUcDef } from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/course/contract';
+import { StartQuestionnaireUcDef } from '@o-scl/domain/questionnaire/contract';
 import {
   CreateCourseWishUcDef,
   WishAr,
   type WishModuleDef,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type Caller, type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

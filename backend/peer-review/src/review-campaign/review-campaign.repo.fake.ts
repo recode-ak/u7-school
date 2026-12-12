@@ -3,7 +3,7 @@ import {
   ReviewCampaignAr,
   ReviewCampaignArDef,
   type ReviewCampaignState,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { ReviewCampaignRepo } from './review-campaign.repo';
 

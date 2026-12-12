@@ -1,4 +1,4 @@
-import type { QuestionnairePool } from '@u7-scl/domain/questionnaire/contract';
+import type { QuestionnairePool } from '@o-scl/domain/questionnaire/contract';
 import {
   Aggregate,
   AggregateDef,

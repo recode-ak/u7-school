@@ -4,15 +4,15 @@ import {
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
 import {
   STREAM_ENROLL_TEXTS,
   StreamCardScreenDef,
   StreamEnrolledScreenDef,
   StreamEnrollScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

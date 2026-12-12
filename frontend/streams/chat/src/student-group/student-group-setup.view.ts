@@ -1,4 +1,4 @@
-import { StudentGroupSetupNotificationDef } from '@u7-scl/ui';
+import { StudentGroupSetupNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** Пункт сообщения на проблему настройки группы: что включить и зачем. */

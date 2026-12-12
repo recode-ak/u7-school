@@ -1,5 +1,5 @@
-import type { MyTasksPage } from '@u7-scl/domain/task/contract';
-import type { MyTasksScreenDef, PersonVo } from '@u7-scl/ui';
+import type { MyTasksPage } from '@o-scl/domain/task/contract';
+import type { MyTasksScreenDef, PersonVo } from '@o-scl/ui';
 import type { DataOf, LoadContext, ParamsOf } from 'dmg-ui';
 
 type Screen = typeof MyTasksScreenDef;

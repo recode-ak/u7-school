@@ -1,4 +1,4 @@
-import { OpenTasksUcDef } from '@u7-scl/domain/task/contract';
+import { OpenTasksUcDef } from '@o-scl/domain/task/contract';
 import { EventReactionDef } from 'dmg-core';
 import { GroupParticipantEvents } from '../group-participant.events';
 

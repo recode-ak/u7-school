@@ -1,4 +1,4 @@
-import { StreamAr, StreamArDef, type StreamState } from '@u7-scl/domain/stream';
+import { StreamAr, StreamArDef, type StreamState } from '@o-scl/domain/stream';
 import type { Timestamp } from 'dmg-core';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { StreamFilter, StreamRepo } from './stream.repo';

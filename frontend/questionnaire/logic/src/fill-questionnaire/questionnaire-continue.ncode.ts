@@ -1,8 +1,8 @@
-import type { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
+import type { QuestionnaireEvents } from '@o-scl/domain/questionnaire/contract';
 import {
   type QuestionnaireContinueNotificationDef,
   QuestionnaireScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { EventOf } from 'dmg-core';
 import {
   type Address,

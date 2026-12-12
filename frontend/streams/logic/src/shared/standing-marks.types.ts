@@ -1,4 +1,4 @@
-import type { Standing } from '@u7-scl/domain/stream/contract';
+import type { Standing } from '@o-scl/domain/stream/contract';
 
 /** Значок легенды и положение, которое он обозначает. */
 export type LegendItem = {

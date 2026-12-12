@@ -3,12 +3,12 @@ import {
   RECIPIENT_ROLE,
   type ReviewDirection,
   type ReviewEvents,
-} from '@u7-scl/domain/peer-review/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/peer-review/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import {
   type ReviewReceivedNotificationDef,
   ScopeReviewsScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

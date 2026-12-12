@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/fe-questionnaire-chat",
+  "name": "@o-scl/fe-questionnaire-chat",
   "private": true,
   "type": "module",
   "exports": {
@@ -13,7 +13,7 @@
     "check": "bun run lint && bun run tslint && bun test --pass-with-no-tests"
   },
   "dependencies": {
-    "@u7-scl/ui": "workspace:*",
+    "@o-scl/ui": "workspace:*",
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.30.0"
   }
 }

@@ -1,4 +1,4 @@
-import type { Standing } from '@u7-scl/domain/stream/contract';
+import type { Standing } from '@o-scl/domain/stream/contract';
 import type { LegendItem } from './standing-marks.types';
 
 /** Значки положений в порядке легенды: от внимания к выбывшим. */

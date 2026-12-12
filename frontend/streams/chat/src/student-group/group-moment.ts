@@ -1,4 +1,4 @@
-import { LocalZone } from '@u7-scl/kernel';
+import { LocalZone } from '@o-scl/kernel';
 
 /** Момент для сообщений группы студентов: `дд.мм.гггг, чч:мм` по зоне школы, без подписи зоны. */
 export class GroupMoment {

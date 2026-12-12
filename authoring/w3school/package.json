@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/w3school",
+  "name": "@o-scl/w3school",
   "version": "0.1.0",
   "bin": {
     "w3s": "./src/cli/index.ts"

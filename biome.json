@@ -53,7 +53,7 @@
       }
     },
     {
-      "includes": ["runners/u7-bot/src/**"],
+      "includes": ["runners/bot/src/**"],
       "linter": {
         "rules": {
           "style": {
@@ -134,7 +134,7 @@
                       "!dmg-ui",
                       "!dmg-core",
                       "!valibot",
-                      "!@u7-scl/**",
+                      "!@o-scl/**",
                       "!.",
                       "!./**",
                       "!../**"
@@ -167,7 +167,7 @@
                       "!dmg-ui",
                       "!dmg-core",
                       "!valibot",
-                      "!@u7-scl/**",
+                      "!@o-scl/**",
                       "!.",
                       "!./**",
                       "!../**",
@@ -204,7 +204,7 @@
                       "!dmg-ui",
                       "!dmg-core",
                       "!valibot",
-                      "!@u7-scl/**",
+                      "!@o-scl/**",
                       "!.",
                       "!./**",
                       "!../**",
@@ -280,8 +280,8 @@
                       "!..",
                       "!./**",
                       "!../**",
-                      "!@u7-scl/kernel",
-                      "!@u7-scl/domain/**"
+                      "!@o-scl/kernel",
+                      "!@o-scl/domain/**"
                     ],
                     "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot и kernel приложения"
                   }
@@ -317,8 +317,8 @@
                       "!..",
                       "!./**",
                       "!../**",
-                      "!@u7-scl/kernel",
-                      "!@u7-scl/domain/**"
+                      "!@o-scl/kernel",
+                      "!@o-scl/domain/**"
                     ],
                     "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot и kernel приложения"
                   },
@@ -490,7 +490,7 @@
         "frontend/app/src/**",
         "authoring/*/src/**",
         "scripts/**",
-        "runners/u7-bot/scripts/**",
+        "runners/bot/scripts/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",
         "!**/*.test-kit.ts"
@@ -582,7 +582,7 @@
         "runners/*/src/**",
         "frontend/*/*/src/**",
         "frontend/app/src/**",
-        "runners/u7-bot/scripts/**",
+        "runners/bot/scripts/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",
         "!**/*.test-kit.ts"

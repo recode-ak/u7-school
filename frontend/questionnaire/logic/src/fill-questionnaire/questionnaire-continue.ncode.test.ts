@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { QuestionnaireErrors } from '@u7-scl/domain/questionnaire/contract';
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+import { QuestionnaireErrors } from '@o-scl/domain/questionnaire/contract';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   COURSE_ID,

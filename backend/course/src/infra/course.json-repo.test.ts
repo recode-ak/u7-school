@@ -2,7 +2,7 @@ import {
   CourseAr,
   type CourseArDef,
   type CourseState,
-} from '@u7-scl/domain/course';
+} from '@o-scl/domain/course';
 import { Aggregate } from 'dmg-core';
 import { RepoContract, testUuid } from 'dmg-core/testing';
 import type { CourseRepo } from '../course/course.repo';

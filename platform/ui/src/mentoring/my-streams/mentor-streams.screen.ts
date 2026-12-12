@@ -1,5 +1,5 @@
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
+import { GetMyCampaignsUcDef } from '@o-scl/domain/peer-review/contract';
+import { ListStreamsUcDef } from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

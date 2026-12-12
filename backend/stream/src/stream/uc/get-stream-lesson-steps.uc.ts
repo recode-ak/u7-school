@@ -1,7 +1,7 @@
 import {
   GetSnapshotStepsUcDef,
   type StepView,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   GetStreamLessonStepsUcDef,
   OwnStudentDqs,
@@ -10,7 +10,7 @@ import {
   StreamLessonStepsDqs,
   type StreamModuleDef,
   type StudentAr,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Caller, err, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

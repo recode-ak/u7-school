@@ -2,7 +2,7 @@ import type {
   UserAr,
   UserRole,
   UserSort as UserSortSchema,
-} from '@u7-scl/domain/user';
+} from '@o-scl/domain/user';
 import type { Repository } from 'dmg-core/app';
 import type { InferOutput } from 'valibot';
 

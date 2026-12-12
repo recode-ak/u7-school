@@ -1,4 +1,4 @@
-import { TaskModuleDef } from '@u7-scl/domain/task';
+import { TaskModuleDef } from '@o-scl/domain/task';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { TaskRepo } from './task/task.repo';

@@ -1,5 +1,5 @@
-import { ModuleAr, type ModuleState } from '@u7-scl/domain/course';
-import { userSubject } from '@u7-scl/domain/user/testing';
+import { ModuleAr, type ModuleState } from '@o-scl/domain/course';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { GuestCaller, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { TEST_TRACE, testAppContext } from 'dmg-core/testing';

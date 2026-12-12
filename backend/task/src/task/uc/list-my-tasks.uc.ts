@@ -2,7 +2,7 @@ import {
   ListMyTasksUcDef,
   MyTasksDqs,
   type TaskModuleDef,
-} from '@u7-scl/domain/task';
+} from '@o-scl/domain/task';
 import { type Caller, type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

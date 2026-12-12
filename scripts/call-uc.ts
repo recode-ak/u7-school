@@ -2,8 +2,8 @@
  * call-uc — утилита для вызова UseCase из командной строки.
  * Ручной вход до готовности `dmg-cli` (долг — `roadmap/debt/code.md`).
  *
- * Собирает то же приложение, что и бот — корень сборки `U7App`
- * (`@u7-scl/assembly`, D-50) над `data/`, — но без Telegram-интерфейса.
+ * Собирает то же приложение, что и бот — корень сборки `OpenSchoolApp`
+ * (`@o-scl/assembly`, D-50) над `data/`, — но без Telegram-интерфейса.
  *
  * Использование:
  *   bun run scripts/call-uc.ts <usecase> '<json-params>' [actorId]
@@ -21,13 +21,13 @@
  *   bun run scripts/call-uc.ts create-course-wish '{"courseId":"<uuid>"}'
  *
  * UC модулей user, course, wish, questionnaire и stream — DMG: команда через
- * `ApiApp.dispatch` (D-49) над той же сборкой, что и в боте (`U7App`),
+ * `ApiApp.dispatch` (D-49) над той же сборкой, что и в боте (`OpenSchoolApp`),
  * субъект — резолвер `app.callers`; имя — kebab-case (`create-course-wish`)
  * или имя Def (`createCourseWish`). Отказ — `Err` с кодом в stderr и выход
  * с кодом 1. Лог операций DMG пишется в `data/oplog/`, как у бота.
  *
  * ⚠️ Команды (не query) пишут в боевые JSON-файлы: перед изменяющими
- * вызовами убедись, что бот остановлен (pm2 stop u7-school-bot).
+ * вызовами убедись, что бот остановлен (pm2 stop o-school-bot).
  * Реакции модулей подписаны, как в боте: событие команды запускает их
  * побочные эффекты (например, смена судьбы студента в `stream` создаёт
  * кампанию в `data/peer-review/`, ER `wish` — свои записи).
@@ -36,12 +36,12 @@
  * actorId можно переопределить третьим аргументом.
  */
 
-import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
-import { WishModuleDef } from '@u7-scl/domain/wish/contract';
+import { ConsoleLogger, OpenSchoolApp, TEST_SCHOOL } from '@o-scl/assembly';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
+import { WishModuleDef } from '@o-scl/domain/wish/contract';
 import {
   type AnyModuleDef,
   type AnyUseCaseDef,
@@ -153,9 +153,9 @@ async function main() {
 
   // ─── Инициализация: корень сборки, как у бота ─────────
   // Данные — `data/`; школа — поля TEST_SCHOOL (вызываемым UC школа бота не
-  // нужна). U7App выполняет init() (карты UC, подписки ER); start() НЕ
+  // нужна). OpenSchoolApp выполняет init() (карты UC, подписки ER); start() НЕ
   // вызываем — таймеры job'ов в одноразовом скрипте не нужны.
-  const app = new U7App(
+  const app = new OpenSchoolApp(
     {
       mode: 'development',
       dbDir: 'data',

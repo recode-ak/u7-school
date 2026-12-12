@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { ProfileReviewsScreenDef } from '@u7-scl/ui';
+import type { ProfileReviewsScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { action, messageOf } from '../profile-view.test-kit';
 import { ProfileReviewsView } from './profile-reviews.view';

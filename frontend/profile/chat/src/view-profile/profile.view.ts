@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import { ProfileScreenDef } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import { ProfileScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ContactLinks } from '../shared/contact-links';
 import { ParticipationText } from '../shared/participation-text';

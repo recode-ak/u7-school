@@ -1,4 +1,4 @@
-import { QuestionnaireWarningNotificationDef } from '@u7-scl/ui';
+import { QuestionnaireWarningNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** «Анкета скоро закроется»: без продолжения желание не закрепится; кнопка-ссылка — из `links`. */

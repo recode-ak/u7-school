@@ -1,4 +1,4 @@
-// Infra слой @u7-scl/be-course
+// Infra слой @o-scl/be-course
 
 export { CourseJsonRepo } from './course.json-repo';
 export { LessonJsonRepo } from './lesson.json-repo';

@@ -4,7 +4,7 @@ import {
   type StreamModuleDef,
   type StudentAr,
   StudentErrors,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { ok } from 'dmg-core';
 import {
   type ParsedInputOf,

@@ -1,4 +1,4 @@
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import type { UserAr } from '@o-scl/domain/user/contract';
 import { PolicyDef, type ReadonlyAr, Rule } from 'dmg-core';
 
 /** Субъект прав по группе студентов: вопросы ролей — у `UserAr` (D-69). */

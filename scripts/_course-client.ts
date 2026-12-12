@@ -1,7 +1,7 @@
 /**
  * `_course-client.ts` — клиент курса для скриптов распространения.
  *
- * Собирает корень сборки `U7App` (D-50) над каталогом данных скрипта и вызывает
+ * Собирает корень сборки `OpenSchoolApp` (D-50) над каталогом данных скрипта и вызывает
  * query-UC модуля `course` через `dispatch` (D-49) от имени администратора:
  * `listModules`, `getModuleSnapshot`, `getLesson`, `getStep`. Отказ UC —
  * исключение скрипта (ERR-01).
@@ -11,7 +11,7 @@
  * const modules = await course.listModules();
  * ```
  */
-import { type Logger, LogLevel } from '@u7-scl/assembly';
+import { type Logger, LogLevel } from '@o-scl/assembly';
 import {
   type ContentSnapshot,
   CourseModuleDef,
@@ -22,7 +22,7 @@ import {
   ListModulesUcDef,
   type ModuleSummary,
   type StepView,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import type { InputOf, OutputOf } from 'dmg-core';
 import { ScriptApp } from './_app';
 

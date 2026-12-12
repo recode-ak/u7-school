@@ -1,10 +1,10 @@
-import type { StepView } from '@u7-scl/domain/course/contract';
+import type { StepView } from '@o-scl/domain/course/contract';
 import {
   type GetStreamStepUcDef as GetStreamStepUc,
   GetStreamStepUcDef,
-} from '@u7-scl/domain/stream/contract';
-import { CardGuard, ProgramTitle } from '@u7-scl/fe-app';
-import type { ProgramPlaceData, ProgramStepScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { CardGuard, ProgramTitle } from '@o-scl/fe-app';
+import type { ProgramPlaceData, ProgramStepScreenDef } from '@o-scl/ui';
 import {
   type DomainError,
   type InputOf,

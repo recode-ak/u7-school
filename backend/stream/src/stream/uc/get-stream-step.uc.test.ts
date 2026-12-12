@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { StepView } from '@u7-scl/domain/course/contract';
-import { GetSnapshotStepsUcDef } from '@u7-scl/domain/course/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import type { StepView } from '@o-scl/domain/course/contract';
+import { GetSnapshotStepsUcDef } from '@o-scl/domain/course/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { type Caller, ok } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';

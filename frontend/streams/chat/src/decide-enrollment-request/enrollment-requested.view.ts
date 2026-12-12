@@ -1,4 +1,4 @@
-import { EnrollmentRequestedNotificationDef } from '@u7-scl/ui';
+import { EnrollmentRequestedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** Имя в тексте, когда профиля подавшего нет (ERR-07). */

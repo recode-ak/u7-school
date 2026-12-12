@@ -1,7 +1,7 @@
 import type {
   ModuleOutcome,
   StreamMembersView,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { StudentOutcome } from '../shared/campaign-fields';
 
 /** Состав потока (ответ `GetStreamMembersUcDef`, поток найден). */

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   PeerReviewModuleDef,
   type ReviewCampaignState,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

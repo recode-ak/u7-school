@@ -2,14 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetStreamUcDef,
   type StreamWithRights,
-} from '@u7-scl/domain/stream/contract';
-import {
-  GetUsersByIdsUcDef,
-  type UserView,
-} from '@u7-scl/domain/user/contract';
-import type { WishState } from '@u7-scl/domain/wish/testing';
-import { ProfilePerson } from '@u7-scl/fe-app';
-import { StreamInviteScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
+import type { WishState } from '@o-scl/domain/wish/testing';
+import { ProfilePerson } from '@o-scl/fe-app';
+import { StreamInviteScreenDef } from '@o-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

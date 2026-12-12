@@ -60,8 +60,8 @@
  *   не с mentorStepIds. Когда менторские шаги будут интегрированы,
  *   добавится флаг `--mentor` для их рассылки.
  */
-import type { StepView } from '@u7-scl/domain/course/contract';
-import { safeConvert } from '../runners/u7-bot/src/shared/markdown.ts';
+import type { StepView } from '@o-scl/domain/course/contract';
+import { safeConvert } from '../runners/bot/src/shared/markdown.ts';
 import { CourseClient } from './_course-client';
 
 // Токен и получатели — из окружения, чтобы не хардкодить секреты

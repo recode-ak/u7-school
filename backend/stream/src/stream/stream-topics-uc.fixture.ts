@@ -1,4 +1,4 @@
-import { StreamEvents } from '@u7-scl/domain/stream/contract';
+import { StreamEvents } from '@o-scl/domain/stream/contract';
 import { ok } from 'dmg-core';
 import type { EnvelopeOf } from 'dmg-core/app';
 import { StreamTopicsFake } from '../topics/stream-topics.fake';

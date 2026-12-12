@@ -1,4 +1,4 @@
-import { StreamDetailsScreenDef } from '@u7-scl/ui';
+import { StreamDetailsScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Ни одного заполненного поля — одна строка вместо деталей. */

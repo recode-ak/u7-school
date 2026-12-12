@@ -15,7 +15,7 @@ type Pm2App = {
 
 const require = createRequire(import.meta.url);
 const config: { apps: Pm2App[] } = require('../pm2.config.cjs');
-const bot = config.apps.find((app) => app.name === 'u7-school-bot');
+const bot = config.apps.find((app) => app.name === 'o-school-bot');
 
 describe('pm2.config.cjs — окружение бота', () => {
   test('бот читает .env.production', () => {

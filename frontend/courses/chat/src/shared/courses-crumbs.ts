@@ -1,5 +1,5 @@
-import { CatalogTitle } from '@u7-scl/fe-courses';
-import type { PositionData } from '@u7-scl/ui';
+import { CatalogTitle } from '@o-scl/fe-courses';
+import type { PositionData } from '@o-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Уровень каталога: как он называется в крошках. */

@@ -1,4 +1,4 @@
-import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review';
+import { PeerReviewModuleDef } from '@o-scl/domain/peer-review';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { ReviewRepo } from './review/review.repo';

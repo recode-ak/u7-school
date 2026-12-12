@@ -1,7 +1,7 @@
 import {
   CloseLeftCampaignErDef,
   type PeerReviewModuleDef,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { ok } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

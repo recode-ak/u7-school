@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   StartQuestionnaireUcDef,
   SweepAbandonedQuestionnairesJobDef,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import { ModuleFacades, Trace } from 'dmg-core/app';
 import {
   expectOk,

@@ -1,4 +1,4 @@
-import { ACHIEVEMENT_KINDS, type AchievementKind } from '@u7-scl/ui';
+import { ACHIEVEMENT_KINDS, type AchievementKind } from '@o-scl/ui';
 import type {
   SwitchAvailability,
   WindowAction,

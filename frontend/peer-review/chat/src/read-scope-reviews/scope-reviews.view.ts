@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import { ScopeReviewsScreenDef } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import { ScopeReviewsScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ReviewCardText } from '../shared/review-card-text';
 

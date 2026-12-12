@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { type UserAr, UserModuleDef } from '@u7-scl/domain/user/contract';
+import { type UserAr, UserModuleDef } from '@o-scl/domain/user/contract';
 import { type ReadonlyAr, SystemCaller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import { GetTelegramAddressesUc } from './get-telegram-addresses.uc';

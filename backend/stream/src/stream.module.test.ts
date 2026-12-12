@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   ListStreamsUcDef,
   RemoveStreamTopicsJobDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { ok } from 'dmg-core';
 import { ModuleFacades, Trace } from 'dmg-core/app';
 import {

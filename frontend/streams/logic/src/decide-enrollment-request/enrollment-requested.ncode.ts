@@ -1,8 +1,8 @@
-import type { StudentEvents } from '@u7-scl/domain/stream/contract';
+import type { StudentEvents } from '@o-scl/domain/stream/contract';
 import {
   type EnrollmentRequestedNotificationDef,
   EnrollmentRequestScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { EventOf } from 'dmg-core';
 import {
   type Address,

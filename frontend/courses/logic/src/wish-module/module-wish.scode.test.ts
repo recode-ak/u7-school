@@ -3,9 +3,9 @@ import {
   CancelWishUcDef,
   CreateModuleWishUcDef,
   WishErrors,
-} from '@u7-scl/domain/wish/contract';
-import type { WishState, WishStatus } from '@u7-scl/domain/wish/testing';
-import { ModuleWishScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/wish/contract';
+import type { WishState, WishStatus } from '@o-scl/domain/wish/testing';
+import { ModuleWishScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { CoursesTestSet } from '../courses-test-set.test-kit';

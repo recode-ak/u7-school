@@ -4,7 +4,7 @@ import {
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
   SchoolUiModuleDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { SchoolFacts } from './school-facts.types';
 

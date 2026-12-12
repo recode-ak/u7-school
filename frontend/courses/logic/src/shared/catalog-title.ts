@@ -1,4 +1,4 @@
-import { LevelTitle } from '@u7-scl/fe-app';
+import { LevelTitle } from '@o-scl/fe-app';
 
 /** Служебный префикс уровня в названии контента курсов. */
 const LEVEL_PREFIX = /^(?:Курс|Этап|Модуль|Проект|Урок|Шаг(?:\s*\d+)?):\s*/iu;

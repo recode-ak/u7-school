@@ -4,7 +4,7 @@ import {
   RequestGroupReviewJobDef,
   SchoolDay,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type DomainError, ok, type Result, type Timestamp } from 'dmg-core';
 import {
   JobFromDef,

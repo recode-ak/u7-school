@@ -1,5 +1,5 @@
-import { ProgressBar } from '@u7-scl/fe-app';
-import { StepDoneScreenDef } from '@u7-scl/ui';
+import { ProgressBar } from '@o-scl/fe-app';
+import { StepDoneScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { SessionTexts } from '../shared/session-texts';
 

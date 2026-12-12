@@ -1,4 +1,4 @@
-import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
+import type { ModulePrerequisite } from '@o-scl/domain/course/contract';
 import {
   DomainRuleDef,
   ok,

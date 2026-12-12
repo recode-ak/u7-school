@@ -1,5 +1,5 @@
-import { ProgressBar } from '@u7-scl/fe-app';
-import { StudyHubScreenDef, type StudyRecordStateName } from '@u7-scl/ui';
+import { ProgressBar } from '@o-scl/fe-app';
+import { StudyHubScreenDef, type StudyRecordStateName } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { SessionTexts } from '../shared/session-texts';
 

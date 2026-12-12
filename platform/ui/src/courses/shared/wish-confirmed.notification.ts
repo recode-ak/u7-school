@@ -1,7 +1,7 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { ListCourseMentorsUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { WishEvents } from '@u7-scl/domain/wish/contract';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { ListCourseMentorsUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { WishEvents } from '@o-scl/domain/wish/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 

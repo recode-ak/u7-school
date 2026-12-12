@@ -1,4 +1,4 @@
-import { StreamNumeratorAr } from '@u7-scl/domain/stream';
+import { StreamNumeratorAr } from '@o-scl/domain/stream';
 import { ok, type Result, type Timestamp } from 'dmg-core';
 import type { StreamDeps } from '../stream.module';
 import { StreamNumeratorId } from './stream-numerator-id';

@@ -1,5 +1,5 @@
-import { GetModulePlaceUcDef } from '@u7-scl/domain/course/contract';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
+import { GetModulePlaceUcDef } from '@o-scl/domain/course/contract';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
 import { EventReactionDef } from 'dmg-core';
 import { WishArDef } from '../wish.ar';
 

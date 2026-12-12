@@ -1,5 +1,5 @@
-import type { StreamWithRights } from '@u7-scl/domain/stream/contract';
-import type { UserView } from '@u7-scl/domain/user/contract';
+import type { StreamWithRights } from '@o-scl/domain/stream/contract';
+import type { UserView } from '@o-scl/domain/user/contract';
 import { MODULE_ID } from './courses-wishes.test-kit';
 
 /** Поток, его ментор и старт потока приглашения. */

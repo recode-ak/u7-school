@@ -1,5 +1,5 @@
-import type { StepHistoryEntry } from '@u7-scl/domain/stream/contract';
-import type { LocalZone } from '@u7-scl/kernel';
+import type { StepHistoryEntry } from '@o-scl/domain/stream/contract';
+import type { LocalZone } from '@o-scl/kernel';
 
 const DAY_MS = 86_400_000;
 

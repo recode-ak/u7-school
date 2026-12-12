@@ -3,19 +3,19 @@ import {
   type CourseEnrollment,
   CourseModuleDef,
   GetCourseEnrollmentUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   QuestionnaireModuleDef,
   StartQuestionnaireUcDef,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import {
   CreateCourseWishUcDef,
   findCoursePool,
   WishModuleDef,
   type WishState,
   type WishStatus,
-} from '@u7-scl/domain/wish';
-import { coursePools } from '@u7-scl/domain/wish/testing';
+} from '@o-scl/domain/wish';
+import { coursePools } from '@o-scl/domain/wish/testing';
 import { CoreErrors, type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

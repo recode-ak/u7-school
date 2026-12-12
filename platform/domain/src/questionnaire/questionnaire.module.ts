@@ -1,4 +1,4 @@
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { SweepAbandonedQuestionnairesJobDef } from './questionnaire/job/sweep-abandoned-questionnaires.job';
 import { QuestionnaireArDef } from './questionnaire/questionnaire.ar';

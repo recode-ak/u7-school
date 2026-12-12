@@ -1,7 +1,7 @@
 import {
   GetMyCampaignsUcDef,
   type MyCampaignCard,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import {
   CompleteStudentUcDef,
   GetStreamUcDef,
@@ -15,11 +15,8 @@ import {
   type StreamWithRights,
   StudentErrors,
   type StudentStatus,
-} from '@u7-scl/domain/stream/contract';
-import {
-  GetUsersByIdsUcDef,
-  type UserView,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { MentoringTestSet } from './mentoring-test-set.test-kit';

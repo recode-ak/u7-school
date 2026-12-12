@@ -7,7 +7,7 @@ import {
   KeepAnswerUcDef,
   SkipClarificationUcDef,
   StartByInviteUcDef,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

@@ -4,8 +4,8 @@ import {
   STREAM_TASK_KINDS,
   type StreamModuleDef,
   SyncOrganizerTasksJobDef,
-} from '@u7-scl/domain/stream';
-import { SyncTasksUcDef } from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/stream';
+import { SyncTasksUcDef } from '@o-scl/domain/task/contract';
 import { ok, type Timestamp } from 'dmg-core';
 import { JobFromDef, type JobReport, type JobRun } from 'dmg-core/app';
 import type { StreamDeps } from '../../stream.module';

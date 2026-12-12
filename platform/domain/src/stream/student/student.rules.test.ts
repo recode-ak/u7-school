@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
+import type { ModulePrerequisite } from '@o-scl/domain/course/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { EnrollmentAttemptAr } from '../enrollment-attempt/enrollment-attempt.ar';
 import {

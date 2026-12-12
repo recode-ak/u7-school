@@ -1,4 +1,4 @@
-import type { GroupSetupProblem } from '@u7-scl/domain/stream';
+import type { GroupSetupProblem } from '@o-scl/domain/stream';
 import type { Result } from 'dmg-core';
 
 /** Порт не ответил: мессенджер недоступен или порт ещё не привязан. */

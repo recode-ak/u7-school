@@ -1,5 +1,5 @@
-import type { QuestionnaireState } from '@u7-scl/domain/questionnaire';
-import { QuestionnaireAr } from '@u7-scl/domain/questionnaire';
+import type { QuestionnaireState } from '@o-scl/domain/questionnaire';
+import { QuestionnaireAr } from '@o-scl/domain/questionnaire';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { QuestionnaireRepo } from '../questionnaire/questionnaire.repo';
 import { QuestionnaireRepoFake } from '../questionnaire/questionnaire.repo.fake';

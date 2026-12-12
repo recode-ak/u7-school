@@ -1,14 +1,14 @@
 import {
   GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamMembersUcDef,
   GetStreamUcDef,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ReviewCardOf, ReviewFeed, type StreamMember } from '@u7-scl/fe-app';
-import { ScopeReviewsScreenDef, StreamCardScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ReviewCardOf, ReviewFeed, type StreamMember } from '@o-scl/fe-app';
+import { ScopeReviewsScreenDef, StreamCardScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

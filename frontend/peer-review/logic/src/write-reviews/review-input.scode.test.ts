@@ -4,9 +4,9 @@ import {
   REVIEW_TEXT_MAX_LENGTH,
   REVIEW_TEXT_MIN_LENGTH,
   ReviewErrors,
-} from '@u7-scl/domain/peer-review/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { ReviewInputScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { ReviewInputScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

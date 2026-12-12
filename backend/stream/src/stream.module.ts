@@ -1,6 +1,6 @@
-import { StreamModuleDef } from '@u7-scl/domain/stream';
-import type { SchoolRole, UserAr } from '@u7-scl/domain/user/contract';
-import type { LocalZone } from '@u7-scl/kernel';
+import { StreamModuleDef } from '@o-scl/domain/stream';
+import type { SchoolRole, UserAr } from '@o-scl/domain/user/contract';
+import type { LocalZone } from '@o-scl/kernel';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';

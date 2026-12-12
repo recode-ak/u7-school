@@ -1,4 +1,4 @@
-import { QuestionnaireContinueNotificationDef } from '@u7-scl/ui';
+import { QuestionnaireContinueNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** «Продолжим анкету»: сколько вопросов осталось, по какому курсу; кнопка-ссылка — из `links`. */

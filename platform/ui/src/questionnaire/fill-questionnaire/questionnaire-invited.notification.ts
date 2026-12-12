@@ -1,4 +1,4 @@
-import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
+import { QuestionnaireEvents } from '@o-scl/domain/questionnaire/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { QuestionnaireScreenDef } from './questionnaire.screen';

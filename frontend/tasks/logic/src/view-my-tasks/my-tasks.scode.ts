@@ -1,14 +1,14 @@
 import {
   ListMyTasksUcDef,
   type MyTasksPage,
-} from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/task/contract';
 import {
   GetUsersByIdsUcDef,
   type UserPublicView,
-} from '@u7-scl/domain/user/contract';
-import { CardGuard, ProfilePerson, Visible } from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
-import { MyTasksScreenDef, type PersonVo, ProfileScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/user/contract';
+import { CardGuard, ProfilePerson, Visible } from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
+import { MyTasksScreenDef, type PersonVo, ProfileScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

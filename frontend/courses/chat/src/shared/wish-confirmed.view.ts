@@ -1,4 +1,4 @@
-import { WishConfirmedNotificationDef } from '@u7-scl/ui';
+import { WishConfirmedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** «Желание подтверждено» менторам: без имени автора текст идёт без префикса. */

@@ -1,6 +1,6 @@
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { TaskModuleDef } from '@u7-scl/domain/task/contract';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { TaskModuleDef } from '@o-scl/domain/task/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';

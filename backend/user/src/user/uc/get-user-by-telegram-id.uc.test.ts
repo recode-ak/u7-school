@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUserByTelegramIdUc } from './get-user-by-telegram-id.uc';
 import { asMember, makeEnv, REQ, userState } from './user-uc.fixture';

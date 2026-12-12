@@ -1,7 +1,7 @@
 import type {
   QuestionnaireAr,
   QuestionnaireState,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import type { Timestamp } from 'dmg-core';
 import type { Repository } from 'dmg-core/app';
 

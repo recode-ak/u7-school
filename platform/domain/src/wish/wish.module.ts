@@ -1,7 +1,7 @@
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { AbandonWishErDef } from './wish/er/abandon-wish.er';
 import { ConfirmWishErDef } from './wish/er/confirm-wish.er';

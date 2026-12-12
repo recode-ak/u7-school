@@ -1,4 +1,4 @@
-import { MentorInvitedNotificationDef } from '@u7-scl/ui';
+import { MentorInvitedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
 

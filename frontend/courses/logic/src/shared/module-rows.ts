@@ -1,5 +1,5 @@
-import { GetModuleUcDef, ModuleAr } from '@u7-scl/domain/course/contract';
-import type { ModuleRowData } from '@u7-scl/ui';
+import { GetModuleUcDef, ModuleAr } from '@o-scl/domain/course/contract';
+import type { ModuleRowData } from '@o-scl/ui';
 import type { ReadPort } from 'dmg-ui';
 import { CatalogTitle } from './catalog-title';
 

@@ -1,6 +1,6 @@
-import { ReviewCardText } from '@u7-scl/fe-peer-review-chat/public';
-import { LocalZone } from '@u7-scl/kernel';
-import { ProfileReviewsScreenDef } from '@u7-scl/ui';
+import { ReviewCardText } from '@o-scl/fe-peer-review-chat/public';
+import { LocalZone } from '@o-scl/kernel';
+import { ProfileReviewsScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 /** Пусто: нейтрально, пол неизвестен. */

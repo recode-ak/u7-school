@@ -1,4 +1,4 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
 import type { ReadPort } from 'dmg-ui';
 
 /** Чтение названия курса: уведомление объявляет `getCourse` в `reads`. */

@@ -1,4 +1,4 @@
-import { TopicRemovalSoonNotificationDef } from '@u7-scl/ui';
+import { TopicRemovalSoonNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { DayText } from '../shared/day-text';
 

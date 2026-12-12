@@ -5,11 +5,11 @@ import {
   ReviewCampaignAr,
   ReviewCampaignRules,
   StudentFateDqs,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import {
   GetStreamMembersUcDef,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { ok, type SystemCaller } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

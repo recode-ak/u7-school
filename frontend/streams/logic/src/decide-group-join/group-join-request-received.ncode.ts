@@ -1,4 +1,4 @@
-import type { GroupJoinRequestReceivedNotificationDef } from '@u7-scl/ui';
+import type { GroupJoinRequestReceivedNotificationDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { type Address, NotificationCode } from 'dmg-ui';
 

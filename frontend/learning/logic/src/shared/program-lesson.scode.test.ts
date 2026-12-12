@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { NavigationTree } from '@u7-scl/domain/stream/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { ProgramLessonScreenDef } from '@u7-scl/ui';
+import type { NavigationTree } from '@o-scl/domain/stream/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { ProgramLessonScreenDef } from '@o-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   FINISHED_TREE,

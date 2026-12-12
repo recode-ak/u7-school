@@ -1,5 +1,5 @@
-import { REVIEW_WINDOW_DAYS } from '@u7-scl/domain/peer-review/contract';
-import { ReviewHubScreenDef } from '@u7-scl/ui';
+import { REVIEW_WINDOW_DAYS } from '@o-scl/domain/peer-review/contract';
+import { ReviewHubScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
 

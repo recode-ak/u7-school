@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StudentCardScreenDef } from '@u7-scl/ui';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { StudentCardScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { StreamStudentCard } from '../shared/stream-student-card';
 import {

@@ -4,13 +4,13 @@ import {
   type ModuleOutcome,
   StudentErrors,
   type StudentStatus,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import {
   STREAM_NEXT_TEXTS,
   StreamCardScreenDef,
   StreamNextChosenScreenDef,
   StreamNextScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

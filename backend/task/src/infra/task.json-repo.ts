@@ -1,4 +1,4 @@
-import { TaskAr, TaskArDef, type TaskState } from '@u7-scl/domain/task';
+import { TaskAr, TaskArDef, type TaskState } from '@o-scl/domain/task';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { TaskRepo } from '../task/task.repo';

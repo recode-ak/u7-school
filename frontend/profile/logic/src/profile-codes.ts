@@ -5,7 +5,7 @@ import {
   ProfileScreenDef,
   ProfileUiModuleDef,
   TimeZoneScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProfileFacts } from './profile-facts.types';
 // gen:imports

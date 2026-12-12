@@ -2,7 +2,7 @@ import {
   QuestionnaireAr,
   QuestionnaireArDef,
   type QuestionnaireState,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import { MemoryRepo } from 'dmg-core/testing';
 import type {
   QuestionnaireFilter,

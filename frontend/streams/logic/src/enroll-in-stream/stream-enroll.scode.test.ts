@@ -3,11 +3,11 @@ import {
   ENROLLMENT_ATTEMPTS_LIMIT,
   GetStudentInStreamUcDef,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { STREAM_ENROLL_TEXTS, StreamEnrollScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { STREAM_ENROLL_TEXTS, StreamEnrollScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { EnrollWorld } from '../streams-enroll-world.test-kit';

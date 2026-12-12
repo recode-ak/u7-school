@@ -1,4 +1,4 @@
-import { StreamLeftScreenDef } from '@u7-scl/ui';
+import { StreamLeftScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Прощание хаба учёбы: тот же текст, что человек видел при уходе там. */

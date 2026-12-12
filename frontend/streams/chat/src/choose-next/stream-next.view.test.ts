@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { STREAM_NEXT_TEXTS } from '@u7-scl/ui';
+import { STREAM_NEXT_TEXTS } from '@o-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamNextView } from './stream-next.view';
 

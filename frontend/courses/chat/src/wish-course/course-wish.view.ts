@@ -1,4 +1,4 @@
-import { CourseWishScreenDef } from '@u7-scl/ui';
+import { CourseWishScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**

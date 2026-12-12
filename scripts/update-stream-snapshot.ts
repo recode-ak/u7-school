@@ -16,18 +16,18 @@
  * подтверждается целиком. Версия потока из предпросмотра защищает от записи
  * бота между отчётом и применением (отказ — повторите запуск).
  *
- * ⚠️ Перед запуском на живых данных: остановить бота (`pm2 stop u7-school-bot`)
+ * ⚠️ Перед запуском на живых данных: остановить бота (`pm2 stop o-school-bot`)
  * и сделать `bun run backup`; реакции модулей на событие обновления
  * запускаются, как в боте.
  */
-import type { StreamView } from '@u7-scl/domain/stream/contract';
+import type { StreamView } from '@o-scl/domain/stream/contract';
 import {
   type ContentSyncPlan,
   ListStreamsUcDef,
   PreviewStreamContentSyncUcDef,
   StreamModuleDef,
   SyncStreamContentUcDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { ScriptApp, type UcRejection } from './_app';
 import { warnOnlyLogger } from './_course-client';
 

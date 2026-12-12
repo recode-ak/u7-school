@@ -1,4 +1,4 @@
-import type { LessonAr } from '@u7-scl/domain/course';
+import type { LessonAr } from '@o-scl/domain/course';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория уроков: принимает и возвращает Ar (API-03). */

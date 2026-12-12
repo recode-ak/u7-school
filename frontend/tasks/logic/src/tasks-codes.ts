@@ -1,4 +1,4 @@
-import { MyTasksScreenDef, TasksUiModuleDef } from '@u7-scl/ui';
+import { MyTasksScreenDef, TasksUiModuleDef } from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { TasksFacts } from './tasks-facts.types';
 // gen:imports

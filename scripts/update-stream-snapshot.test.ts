@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { seedWorldFixtures } from '../runners/u7-bot/tests/worlds';
+import { seedWorldFixtures } from '../runners/bot/tests/worlds';
 import { NUR_UUID } from './_app';
 import { run, type SyncIo } from './update-stream-snapshot';
 

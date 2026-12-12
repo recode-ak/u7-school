@@ -1,10 +1,10 @@
-import type { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import type { ListCoursesUcDef } from '@o-scl/domain/course/contract';
 import type {
   GetUserStudyUcDef,
   ListStreamsUcDef,
   UserStudy,
-} from '@u7-scl/domain/stream/contract';
-import type { AchievementKind, ParticipationVo } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import type { AchievementKind, ParticipationVo } from '@o-scl/ui';
 import type { AnyUseCaseDef } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 

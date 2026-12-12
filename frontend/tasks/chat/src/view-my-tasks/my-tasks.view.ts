@@ -1,6 +1,6 @@
-import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
-import { LocalZone } from '@u7-scl/kernel';
-import { MyTasksScreenDef, type PersonVo } from '@u7-scl/ui';
+import { ContactLinks } from '@o-scl/fe-profile-chat/public';
+import { LocalZone } from '@o-scl/kernel';
+import { MyTasksScreenDef, type PersonVo } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 

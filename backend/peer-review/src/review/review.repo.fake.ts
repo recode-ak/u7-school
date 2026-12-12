@@ -3,7 +3,7 @@ import {
   ReviewArDef,
   type ReviewFilter,
   type ReviewState,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { ReviewRepo } from './review.repo';
 

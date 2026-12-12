@@ -3,7 +3,7 @@ import {
   GroupOutsiderStatusDqs,
   GroupParticipantErrors,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { err, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';

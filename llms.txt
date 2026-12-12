@@ -1,4 +1,4 @@
-# Open School (u7-school)
+# Open School (open-school)
 
 > Платформа запуска школ и курсов на `dmg-core` и `dmg-ui`: домен, прикладной слой, UI на манифестах, бот Telegram. Документация на русском.
 

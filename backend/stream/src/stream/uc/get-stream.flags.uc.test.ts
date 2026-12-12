@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamAr } from '@u7-scl/domain/stream';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { userSubject } from '@u7-scl/domain/user/testing';
+import { StreamAr } from '@o-scl/domain/stream';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { UserCaller } from 'dmg-core';
 import { expectOk } from 'dmg-core/testing';
 import { GetStreamUc } from './get-stream.uc';

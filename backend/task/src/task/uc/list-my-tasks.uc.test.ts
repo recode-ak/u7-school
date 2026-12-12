@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { TaskModuleDef, type TaskState } from '@u7-scl/domain/task';
+import { TaskModuleDef, type TaskState } from '@o-scl/domain/task';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

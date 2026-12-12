@@ -1,4 +1,4 @@
-import { GroupOutsidersScreenDef } from '@u7-scl/ui';
+import { GroupOutsidersScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { GroupMoment } from '../student-group/group-moment';
 import { GroupPerson } from '../student-group/group-person';

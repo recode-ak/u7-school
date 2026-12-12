@@ -1,13 +1,13 @@
 import {
   type ContentSnapshot,
   GetModuleSnapshotUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
   StreamAr,
   type StreamModuleDef,
   type StreamNumeratorAr,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Caller, ok, type Timestamp } from 'dmg-core';
 import {
   type ParsedInputOf,

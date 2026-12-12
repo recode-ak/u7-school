@@ -3,7 +3,7 @@ import {
   type CourseState,
   ModuleAr,
   type ModuleState,
-} from '@u7-scl/domain/course';
+} from '@o-scl/domain/course';
 import { ModuleFacades } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
 import type { CourseModuleDeps } from '../../course.module';

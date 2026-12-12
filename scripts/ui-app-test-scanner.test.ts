@@ -8,7 +8,7 @@ import { UiAppTestScanner } from './ui-app-test-scanner';
 
 const file = (path: string, text: string) => ({ path, text });
 
-const TEST = 'runners/u7-bot/src/ui/open-school-bot.ui-app.test.ts';
+const TEST = 'runners/bot/src/ui/open-school-bot.ui-app.test.ts';
 
 const scan = (...files: { path: string; text: string }[]) =>
   new UiAppTestScanner().check(files);
@@ -79,13 +79,13 @@ describe('UiAppTestScanner: без нарушений', () => {
 
     expect(
       scan(
-        file('runners/u7-bot/src/infra/ui-app.test.ts', text),
-        file('runners/u7-bot/src/infra/create-ui-app.test.ts', text),
-        file('runners/u7-bot/src/ui/open-school-bot.ui-app.ts', text),
-        file('runners/u7-bot/src/ui/ui-app.test.ts', text),
-        file('runners/u7-bot/src/infra/infra.const.test.ts', text),
-        file('runners/u7-bot/src/ui/school-hub.scode.ts', text),
-        file('runners/u7-bot/src/ui/school-hub.ncode.ts', text),
+        file('runners/bot/src/infra/ui-app.test.ts', text),
+        file('runners/bot/src/infra/create-ui-app.test.ts', text),
+        file('runners/bot/src/ui/open-school-bot.ui-app.ts', text),
+        file('runners/bot/src/ui/ui-app.test.ts', text),
+        file('runners/bot/src/infra/infra.const.test.ts', text),
+        file('runners/bot/src/ui/school-hub.scode.ts', text),
+        file('runners/bot/src/ui/school-hub.ncode.ts', text),
       ),
     ).toEqual([]);
   });

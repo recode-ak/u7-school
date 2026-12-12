@@ -1,4 +1,4 @@
-import type { AchievementKind, ParticipationVo } from '@u7-scl/ui';
+import type { AchievementKind, ParticipationVo } from '@o-scl/ui';
 import type { Availability } from 'dmg-ui';
 
 /** Действие карточки, которое открывает окно достижения. */

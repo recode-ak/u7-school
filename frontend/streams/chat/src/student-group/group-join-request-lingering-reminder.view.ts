@@ -1,4 +1,4 @@
-import { GroupJoinRequestLingeringReminderNotificationDef } from '@u7-scl/ui';
+import { GroupJoinRequestLingeringReminderNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { GroupPerson } from './group-person';
 

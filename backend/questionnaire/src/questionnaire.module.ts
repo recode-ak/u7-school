@@ -1,5 +1,5 @@
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire';
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire';
+import type { UserAr } from '@o-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { SweepAbandonedQuestionnairesJob } from './questionnaire/job/sweep-abandoned-questionnaires.job';

@@ -1,6 +1,6 @@
-import { ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
-import { LocalZone } from '@u7-scl/kernel';
-import { StudyProgressScreenDef } from '@u7-scl/ui';
+import { ProgressBar, StudyStatusLines } from '@o-scl/fe-app';
+import { LocalZone } from '@o-scl/kernel';
+import { StudyProgressScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 

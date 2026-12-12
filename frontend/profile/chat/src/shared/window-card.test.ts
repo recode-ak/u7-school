@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { ViewOption } from 'dmg-ui/chat-ui';
 import { action, messageOf } from '../profile-view.test-kit';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { WishModuleDef, type WishState } from '@u7-scl/domain/wish';
+import { WishModuleDef, type WishState } from '@o-scl/domain/wish';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectOk, TEST_TRACE, testAppContext } from 'dmg-core/testing';

@@ -1,14 +1,14 @@
 import {
   GetCoursesIncludingModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   type FulfillmentAnswer,
   type FulfillmentQuestion,
   FulfillWishErDef,
   WishFulfillmentDcs,
   type WishModuleDef,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type CoreError, ok, type Result, type SystemCaller } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

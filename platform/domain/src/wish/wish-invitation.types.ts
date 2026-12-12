@@ -1,9 +1,9 @@
 import type {
   GetCoursesStartingWithModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import type { GetStreamPresenceUcDef } from '@u7-scl/domain/stream/contract';
-import type { GetTelegramAddressesUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/course/contract';
+import type { GetStreamPresenceUcDef } from '@o-scl/domain/stream/contract';
+import type { GetTelegramAddressesUcDef } from '@o-scl/domain/user/contract';
 import type { InputOf, OutputOf } from 'dmg-core';
 import type { WishAr } from './wish/wish.ar';
 
