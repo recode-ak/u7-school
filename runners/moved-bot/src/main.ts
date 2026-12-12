@@ -1,5 +1,6 @@
-import { Api, Bot, GrammyError, InlineKeyboard } from 'grammy';
+import { Api, Bot, InlineKeyboard } from 'grammy';
 import { MovedBot } from './moved-bot';
+import { MovedBotStart } from './moved-bot-start';
 
 /**
  * Процесс старого бота `@u7_school_bot` (D-DEBT-38): на любое действие в
@@ -8,28 +9,21 @@ import { MovedBot } from './moved-bot';
  * берётся из `getMe`). Приём апдейтов — long polling: `bot.start` снимает
  * вебхук старого токена сам. Снять — `pm2 delete o-school-moved-bot`,
  * удалить каталог и строку `pm2.config.cjs`.
+ *
+ * Ошибки старта наружу — только `MovedBotStart.failure`: исходная ошибка
+ * сети несёт адрес с токеном и попала бы в лог pm2.
  */
-const oldToken = process.env.OLD_BOT_TOKEN;
-const newToken = process.env.BOT_TOKEN;
-if (!oldToken || !newToken) {
-  throw new Error('OLD_BOT_TOKEN и BOT_TOKEN обязательны');
-}
-// Polling на токене нового бота снял бы его вебхук — основной бот оглох бы.
-if (oldToken === newToken) {
-  throw new Error(
-    'OLD_BOT_TOKEN совпадает с BOT_TOKEN — нужен токен старого бота',
-  );
-}
+const start = new MovedBotStart(process.env);
+const tokens = start.tokens();
+const startFailure = (step: string) => (error: unknown) => {
+  throw new Error(`moved-bot: ${step} — ${start.failure(error)}`);
+};
 
-/** Причина отказа без данных человека: код и описание Telegram. */
-const failure = (error: unknown): string =>
-  error instanceof GrammyError
-    ? `${error.error_code} ${error.description}`
-    : 'ошибка транспорта';
-
-const target = await new Api(newToken).getMe();
+const target = await new Api(tokens.next)
+  .getMe()
+  .catch(startFailure('getMe нового бота'));
 const moved = new MovedBot({ username: target.username });
-const bot = new Bot(oldToken);
+const bot = new Bot(tokens.old);
 
 bot.use(async (ctx) => {
   const reply = moved.reply(ctx.update);
@@ -37,20 +31,26 @@ bot.use(async (ctx) => {
   if (reply.press !== undefined) {
     await ctx.api
       .answerCallbackQuery(reply.press.id, { text: reply.press.notice })
-      .catch((error) => console.warn(`moved-bot: нажатие — ${failure(error)}`));
+      .catch((error) =>
+        console.warn(`moved-bot: нажатие — ${start.failure(error)}`),
+      );
   }
   await ctx.api.sendMessage(reply.chatId, reply.text, {
     reply_markup: new InlineKeyboard().url(reply.button.text, reply.button.url),
   });
 });
 // Человек заблокировал старый бот и т. п. — строка в лог, процесс живёт.
-bot.catch((err) => console.warn(`moved-bot: ответ — ${failure(err.error)}`));
+bot.catch((err) =>
+  console.warn(`moved-bot: ответ — ${start.failure(err.error)}`),
+);
 
 process.once('SIGINT', () => void bot.stop());
 process.once('SIGTERM', () => void bot.stop());
 
-await bot.start({
-  allowed_updates: ['message', 'edited_message', 'callback_query'],
-  onStart: (me) =>
-    console.info(`moved-bot: @${me.username} → @${target.username}, polling`),
-});
+await bot
+  .start({
+    allowed_updates: ['message', 'edited_message', 'callback_query'],
+    onStart: (me) =>
+      console.info(`moved-bot: @${me.username} → @${target.username}, polling`),
+  })
+  .catch(startFailure('polling старого бота'));
