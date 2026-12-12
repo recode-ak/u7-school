@@ -16,6 +16,8 @@ import type {
  * (второго правила открытия нет), в том числе с `since` дела. Решает Ar
  * (`close`, `refresh`), DCS собирает. Вход — открытые задачи вида; id новых
  * задач даёт вызывающий.
+ *
+ * @see ./task-sync.dcs.test.ts
  */
 export class TaskSyncDcs {
   constructor(private readonly openTasks: readonly TaskAr[]) {}

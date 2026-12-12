@@ -140,8 +140,8 @@ export const likertState = (
 /**
  * Стенд UC и Job: часы на `at`, фейк репозитория. Выборки отвечают по текущей
  * базе фейка в порядке записи: `findByRespondent`; `findIdle` — как настоящий
- * (незавершённые, простой от `updatedAt` на момент `at`, фильтр `kinds`);
- * `findInProgress` — в работе, фильтр `kinds`.
+ * (незавершённые, простой от `updatedAt` на момент `at`, фильтр `kinds`).
+ * `findInProgress` — выборка фейка как есть (порядок записи держит `MemoryRepo`).
  */
 export function makeEnv(at = T0) {
   const ctx = testAppContext({ at });
@@ -177,14 +177,6 @@ export function makeEnv(at = T0) {
         if (kinds && !kinds.includes(s.kind)) return false;
         if (s.status !== 'invited' && s.status !== 'in_progress') return false;
         return q.idleFor(now) >= idleMs;
-      });
-    questionnaires.findInProgress = async (kinds) =>
-      rows().filter((q) => {
-        const s = q.view();
-        return (
-          s.status === 'in_progress' &&
-          (kinds === undefined || kinds.includes(s.kind))
-        );
       });
   };
   const stored = (id = QUESTIONNAIRE) =>

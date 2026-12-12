@@ -17,7 +17,10 @@ export {
   WARN_AFTER_HOURS,
   WARN_AFTER_IDLE_MS,
 } from './questionnaire/job/sweep-abandoned-questionnaires.job';
-export { SyncQuestionnaireTasksJobDef } from './questionnaire/job/sync-questionnaire-tasks.job';
+export {
+  SYNC_INTERVAL_MS,
+  SyncQuestionnaireTasksJobDef,
+} from './questionnaire/job/sync-questionnaire-tasks.job';
 export {
   type LikertQuestionPool,
   LikertQuestionPoolSchema,
@@ -51,9 +54,9 @@ export { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 export { QuestionnaireModuleDef } from './questionnaire.module';
+export { QuestionnaireCompleteTask } from './questionnaire-complete-task';
 export {
   QUESTIONNAIRE_TASK_KINDS,
-  QuestionnaireCompleteTask,
   QuestionnaireTaskRefs,
 } from './questionnaire-tasks.const';
 export type {

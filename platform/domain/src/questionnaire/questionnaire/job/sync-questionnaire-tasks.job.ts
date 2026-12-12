@@ -3,7 +3,7 @@ import { JobDef } from 'dmg-core';
 import { QuestionnaireArDef } from '../questionnaire.ar';
 
 /** Сверка — при старте и раз в сутки. */
-const SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
+export const SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Сверка дел «Завершить анкету»: при старте и раз в сутки приводит их к
