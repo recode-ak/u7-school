@@ -208,7 +208,9 @@ describe('StudentGroupGuard', () => {
       expect(sentChats()).toEqual([]);
     });
 
-    test('человек заблокировал бота — заявка отклонена, сообщений нет', async () => {
+    // D-DEBT-39: «закрыт» — и заблокировал бота, и не открывал новый бот после
+    // переезда; второму `user_chat_id` заявки доступен, первому сообщение не дойдёт.
+    test('личный канал закрыт — заявка отклонена, одно сообщение в user_chat_id: открыть бот и подать заново', async () => {
       await blockedBefore(BLOCKED);
 
       const admitted = await guard().admits(requestedBy(BLOCKED));
@@ -217,7 +219,21 @@ describe('StudentGroupGuard', () => {
       expect(decisions('declineChatJoinRequest')).toEqual([
         { chat_id: STUDENTS, user_id: BLOCKED },
       ]);
-      expect(sentChats()).toEqual([]);
+      expect(sentChats()).toEqual([REQUEST_CHAT]);
+      const [notice] = textsOf(REQUEST_CHAT);
+      expect(notice).not.toMatch(/аккаунт/);
+      expect(notice).toContain('/start');
+      expect(notice).toMatch(/заявк/);
+    });
+
+    test('личный канал закрыт и сообщение не дошло (403) — заявка всё равно отклонена, без броска', async () => {
+      await blockedBefore(BLOCKED);
+      api.failOn('sendMessage', FORBIDDEN);
+
+      const admitted = await guard().admits(requestedBy(BLOCKED));
+
+      expect(admitted).toBe(false);
+      expect(decisions('declineChatJoinRequest')).toHaveLength(1);
     });
 
     test('зарегистрированный (признак не задан) — апдейт идёт дальше, Bot API не тронут', async () => {
