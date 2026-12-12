@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { DocLinkChecker } from './doc-links';
 
-// Проверка ссылок документов на файлах в памяти: относительные ссылки Markdown
-// и пути репо в обратных кавычках; существование — множество путей.
+// Проверка ссылок на файлах в памяти: относительные ссылки Markdown, пути репо
+// в обратных кавычках, пути в комментариях кода, раздел после пути;
+// существование — множество путей.
 
 const file = (path: string, text: string) => ({ path, text });
 
@@ -215,7 +216,7 @@ describe('DocLinkChecker.isChecked', () => {
   });
 });
 
-// Комментарии кода и раздел после пути (D-DEBT-36): тексты листов — словарь.
+// Комментарии кода и раздел после пути: тексты листов — словарь.
 const TEXTS = new Map([
   [
     'docs/a.md',
@@ -297,6 +298,12 @@ describe('DocLinkChecker: пути в комментариях кода', () => 
     expect(check(file('scripts/x.ts', text))).toEqual([]);
   });
 
+  it('? и ! после пути — пунктуация, а не часть пути', () => {
+    const text = '// см. docs/a.md? или docs/guides/b.md!';
+
+    expect(check(file('scripts/x.ts', text))).toEqual([]);
+  });
+
   it('шаблоны и заглушки в комментарии пропускаются', () => {
     const text = '// docs/<имя>.md, docs/*.md, docs/NN-x.md';
 
@@ -374,6 +381,8 @@ describe('DocLinkChecker.isCode', () => {
     'data/x.js',
     'authoring/w3school/a.ts',
     'docs/a.md',
+    'work/maps/ab/case-x.js',
+    'docs/research/r/transcript-cost.ts',
   ])('%s — не проверяется', (path) => {
     expect(DocLinkChecker.isCode(path)).toBe(false);
   });

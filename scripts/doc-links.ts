@@ -44,8 +44,8 @@ const ROOT_FILES = new Set([
 const TEMPLATE = /[*<>{}…]|(?<![A-Za-z0-9])(?:NN|XXX)(?![A-Za-z0-9])/;
 /** Суффикс `:строка`, `:строка-строка`, `:строка:колонка`. */
 const LINE_SUFFIX = /(?::\d+(?:[-,]\d+)*)+$/;
-/** Символы пути в комментарии кода: до пробела, кавычки, скобки, запятой. */
-const PATH_CHARS = `[^\\s\`'"()[\\],;«»]`;
+/** Символы пути в комментарии кода: до пробела, кавычки, скобки, запятой, `?`, `!`. */
+const PATH_CHARS = `[^\\s\`'"()[\\],;«»?!]`;
 /**
  * Путь в комментарии кода: от корня репо (не продолжение чужого пути —
  * `node_modules/…/docs/`, `~/.claude/`, `DB_DIR=./data` — и не часть слова)
@@ -90,11 +90,16 @@ export class DocLinkChecker {
     );
   }
 
-  /** Код, комментарии которого проверяются: `.ts`, `.tsx`, `.js`, `.mjs` вне тех же исключений. */
+  /**
+   * Код, комментарии которого проверяются: `.ts`, `.tsx`, `.js`, `.mjs` вне
+   * тех же исключений и вне истории (`work/`, `docs/research/`).
+   */
   static isCode(path: string): boolean {
     return (
       /\.(?:ts|tsx|js|mjs)$/.test(path) &&
-      !/^(node_modules\/|data\/|authoring\/w3school\/|docs\/state\/)/.test(path)
+      !/^(node_modules\/|data\/|authoring\/w3school\/|docs\/state\/|work\/|docs\/research\/)/.test(
+        path,
+      )
     );
   }
 
