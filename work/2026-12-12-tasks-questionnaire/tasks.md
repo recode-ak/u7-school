@@ -28,7 +28,7 @@
 - [x] Бриф Ф1 → tech-lead'ы домена и UI, test-designer — `briefs/1-questionnaire-task.md`
 - [x] Вид `questionnaire.complete`, `dependsOn`, ER открыть/закрыть → test-designer, developer (домен) — «вниз» US-2, US-6; «вверх» US-2, US-9
 - [x] Карточка анкеты, «Продолжить», «Прервать», пусто → test-designer, developer (UI, канал) — «вверх» US-3; «вниз» US-6
-- [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer — `reviews/1-questionnaire-task.md`
+- [x] Гейт фазы, ревью Ф1 → менеджер, reviewer — `reviews/1-questionnaire-task.md` (принять после правок; правки `66a09456f`)
 
 ## Ф2. Сверка с исполнителем у дела
 
@@ -36,7 +36,7 @@
 - [x] `syncTasks` / `TaskSyncDcs` — `items[].executorIds`; перевод `SyncOrganizerTasksJob` → test-designer, developer — служебная (поведение сохраняется)
 - [x] Job `syncQuestionnaireTasks`, порт `findInProgress` → test-designer, developer — К-8
 - [x] C-DEBT-91: запись «решено в Т2» → менеджер — служебная
-- [ ] Гейт фазы, ревью Ф2 — `reviews/2-sync.md`
+- [x] Гейт фазы, ревью Ф2 — `reviews/2-sync.md` (принять; заметки 1, 3–5 — первым шагом Ф3)
 
 ## Ф3. Без закрытия по простою
 
