@@ -16,7 +16,7 @@ import {
 import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
 import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { PersonVo } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
@@ -25,9 +25,11 @@ import { QUESTIONNAIRE_ABANDON_CONFIRM } from '../../questionnaire/shared/questi
 import { LONG_STUDENT_NAME } from '../../streams/shared/inactivity-data';
 import {
   GROUP_DECLINE_NOTE,
+  GROUP_DECLINE_SKIP,
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
   GROUP_EXCLUDE_NOTE,
+  GROUP_EXCLUDE_SKIP,
   GROUP_OUTSIDER_CONFIRM,
   LONG_NICK,
 } from '../../streams/shared/student-group-data';
@@ -340,18 +342,30 @@ export const MyTasksScreenDef = ScreenDef.define({
     decline: {
       label: '❌ Отклонить заявку',
       description:
-        'Отклоняет заявку карточки: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» отклоняет без слова; на месте карточки — следующая со строкой итога.',
+        'Отклоняет заявку карточки: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, кнопка «Отклонить без слова» пропускает слово и отклоняет; на месте карточки — следующая со строкой итога.',
       hint: 'Отказать — бот напишет ему причину',
       uc: DeclineJoinRequestUcDef,
-      fields: [{ name: 'note', meaning: GROUP_DECLINE_NOTE }],
+      fields: [
+        {
+          name: 'note',
+          meaning: GROUP_DECLINE_NOTE,
+          show: [fieldSkip(GROUP_DECLINE_SKIP)],
+        },
+      ],
     },
     exclude: {
       label: '🚪 Исключить',
       description:
-        'Исключает участника карточки из группы студентов: бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» исключает без слова; на месте карточки — следующая со строкой итога.',
+        'Исключает участника карточки из группы студентов: бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, кнопка «Исключить без слова» пропускает слово и исключает; на месте карточки — следующая со строкой итога.',
       hint: 'Вывести из группы — бот напишет ему почему',
       uc: ExcludeOutsiderUcDef,
-      fields: [{ name: 'note', meaning: GROUP_EXCLUDE_NOTE }],
+      fields: [
+        {
+          name: 'note',
+          meaning: GROUP_EXCLUDE_NOTE,
+          show: [fieldSkip(GROUP_EXCLUDE_SKIP)],
+        },
+      ],
     },
     keep: {
       label: '✅ Оставить',

@@ -4,7 +4,7 @@
 
 Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studentReinstated`
 
-Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); ссылка на «Вы записаны» с группой и учёбой.
+Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.
 
 Код: `platform/ui/src/streams/reinstate-student/student-reinstated.notification.ts`, `frontend/streams/logic/src/reinstate-student/student-reinstated.ncode.ts`, `frontend/streams/chat/src/reinstate-student/student-reinstated.view.ts`
 
@@ -16,12 +16,24 @@
 
 - → Ведёт на экран: [✅ Запись прошла](streamEnrolled.md)
 - → Уведомляется событием: [Студент возвращён в поток](../../open-school/stream/events.md#student/reinstated)
-- → Читает UC: [Поток](../../open-school/stream/getStream.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md)
+- → Читает UC: [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md), [Поток](../../open-school/stream/getStream.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие уведомления | 1 |
+
+## Действие уведомления
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="joinGroup"></a>👥 Войти в группу `openSchoolUi/streams/studentReinstated/joinGroup` | Ссылка школы в группу студентов с заявкой; адреса нет — кнопки нет. | link: inviteUrl |  |
 
 ## Свойства
 
-- `examples`: reinstated, noProgress, long, markdown
+- `examples`: reinstated, noLink, noProgress, long, markdown
 
 ### `data`
 
@@ -29,3 +41,4 @@
 |---|---|---|---|
 | `streamTitle` | string | да | Название потока |
 | `progress` | object (поля — в Def) | нет | Сохранённый прогресс по модулю; нет — не прочитан |
+| `inviteUrl` | string | нет | Ссылка школы в группу студентов с заявкой; домен её не отдал — поля нет |

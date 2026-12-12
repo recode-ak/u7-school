@@ -13,8 +13,8 @@ type Note = typeof GroupJoinApprovedNotificationDef;
  * Код `groupJoinApproved`: ссылку школы на группу читает `getGroupInvite` от
  * имени получателя — отдаст только тому, у кого есть основание (одобренная
  * организатором заявка — основание). Пусто или отказ чтения — данных без
- * ссылки: уведомление «приняли» уходит в любом случае. Ссылок-кнопок нет —
- * платформа не умеет URL-кнопку в уведомлении, ссылка идёт текстом.
+ * ссылки: уведомление «приняли» уходит в любом случае. Ссылка идёт кнопкой
+ * «Войти в группу» (действие `joinGroup`, адрес — `inviteUrl`).
  */
 export class GroupJoinApprovedNotificationCode extends NotificationCode<Note> {
   override async load({ read }: NotificationLoadContext<Note>) {

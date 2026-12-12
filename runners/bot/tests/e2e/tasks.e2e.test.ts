@@ -250,6 +250,8 @@ describe('«Мои задачи»: исключение с карточки со
     expect(step).toContain('Слово организатора');
     expect(step).toContain('необязательно');
     expect(labelsOf(organizerA().last())).not.toContain('Да');
+    expect(labelsOf(organizerA().last())).toContain('Исключить без слова');
+    expect(labelsOf(organizerA().last())).not.toContain('След. ▶️');
     expect(bansOf(world)).toEqual([]);
 
     await organizerA().say('Поток закончился в мае');
@@ -263,7 +265,10 @@ describe('«Мои задачи»: исключение с карточки со
     expect(lines).toHaveLength(1);
     expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
     expect(lines[0]?.text).toContain('Поток закончился в мае');
-    expect(lines[0]?.text).toContain(TEST_SCHOOL.studentGroup.inviteUrl);
+    expect(lines[0]?.text).not.toContain(TEST_SCHOOL.studentGroup.inviteUrl);
+    expect(labelsOf(lines[0] as BotChatLine)).toContain(
+      '🙋 Попроситься обратно',
+    );
   });
 });
 

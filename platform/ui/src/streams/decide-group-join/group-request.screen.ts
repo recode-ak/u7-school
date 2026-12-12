@@ -6,12 +6,13 @@ import {
 } from '@o-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
   GROUP_DECLINE_NOTE,
+  GROUP_DECLINE_SKIP,
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
   GROUP_REQUEST_TEXTS,
@@ -58,10 +59,16 @@ export const GroupRequestScreenDef = ScreenDef.define({
     decline: {
       label: '❌ Отклонить',
       description:
-        'Отклоняет заявку: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» отклоняет без слова.',
+        'Отклоняет заявку: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, кнопка «Отклонить без слова» пропускает слово и отклоняет.',
       hint: 'Отказать — бот напишет ему причину',
       uc: DeclineJoinRequestUcDef,
-      fields: [{ name: 'note', meaning: GROUP_DECLINE_NOTE }],
+      fields: [
+        {
+          name: 'note',
+          meaning: GROUP_DECLINE_NOTE,
+          show: [fieldSkip(GROUP_DECLINE_SKIP)],
+        },
+      ],
     },
     profile: {
       label: '👤 Профиль',

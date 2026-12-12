@@ -4,7 +4,7 @@
 
 Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/enrollmentApproved`
 
-Студенту сообщают, что ментор принял его заявку в идущий поток: название потока; ссылка на «Вы записаны» с группой и учёбой.
+Студенту сообщают, что ментор принял его заявку в идущий поток: название потока; кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.
 
 Код: `platform/ui/src/streams/decide-enrollment-request/enrollment-approved.notification.ts`, `frontend/streams/logic/src/decide-enrollment-request/enrollment-approved.ncode.ts`, `frontend/streams/chat/src/decide-enrollment-request/enrollment-approved.view.ts`
 
@@ -16,15 +16,28 @@
 
 - → Ведёт на экран: [✅ Запись прошла](streamEnrolled.md)
 - → Уведомляется событием: [Заявка в идущий поток принята](../../open-school/stream/events.md#student/requestApproved)
-- → Читает UC: [Поток](../../open-school/stream/getStream.md)
+- → Читает UC: [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md), [Поток](../../open-school/stream/getStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие уведомления | 1 |
+
+## Действие уведомления
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="joinGroup"></a>👥 Войти в группу `openSchoolUi/streams/enrollmentApproved/joinGroup` | Ссылка школы в группу студентов с заявкой; адреса нет — кнопки нет. | link: inviteUrl |  |
 
 ## Свойства
 
-- `examples`: approved, long, markdown
+- `examples`: approved, noLink, long, markdown
 
 ### `data`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `streamTitle` | string | да | Название потока |
+| `inviteUrl` | string | нет | Ссылка школы в группу студентов с заявкой; домен её не отдал — поля нет |

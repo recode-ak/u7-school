@@ -12,6 +12,7 @@ import {
   WishModuleDef,
 } from '@o-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
+import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
@@ -84,6 +85,14 @@ const labelsOfLast = (person: BotPerson) =>
     .map((button) => button.text);
 
 /** Адрес кнопки-ссылки `label` последнего сообщения человека; кнопки-ссылки нет — `undefined`. */
+/** Кнопка-ссылка сообщения (не последнего): адрес по подписи. */
+const urlOfLine = (line: BotChatLine, label: string): string | undefined => {
+  const button = line.keyboard
+    .flat()
+    .find((b) => b.text === label && 'url' in b);
+  return button !== undefined && 'url' in button ? button.url : undefined;
+};
+
 const urlOf = (person: BotPerson, label: string): string | undefined => {
   const button = person
     .last()
@@ -436,6 +445,10 @@ describe('E2E: вход в идущий поток заявкой', () => {
       .lines()
       .findLast((line) => line.text.includes('Ментор принял тебя'));
     expect(approved?.text).toContain(ACTIVE_TITLE);
+    expect(approved?.text).not.toContain(SCHOOL_INVITE);
+    expect(
+      approved === undefined ? undefined : urlOfLine(approved, GROUP_BUTTON),
+    ).toBe(SCHOOL_INVITE);
     const open = approved?.keyboard.flat().find((b) => 'callback_data' in b);
     expect(open).toBeDefined();
     if (approved === undefined || open === undefined) {
@@ -547,6 +560,10 @@ describe('E2E: возврат выбывшего в идущий поток', ()
       .lines()
       .findLast((line) => line.text.includes('Ментор вернул тебя'));
     expect(returned?.text).toContain(ACTIVE_TITLE);
+    expect(returned?.text).not.toContain(SCHOOL_INVITE);
+    expect(
+      returned === undefined ? undefined : urlOfLine(returned, GROUP_BUTTON),
+    ).toBe(SCHOOL_INVITE);
     expect(returned?.text).toMatch(
       /Прогресс сохранён: пройдено \d+ из \d+ шагов/,
     );

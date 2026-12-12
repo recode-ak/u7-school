@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { GetGroupInviteUcDef } from '@o-scl/domain/stream/contract';
 import { ReadStub } from '@o-scl/fe-app/testing';
+import {
+  GroupJoinApprovedNotificationDef,
+  OpenSchoolUiSetDef,
+} from '@o-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
+import { NotificationRecipients } from 'dmg-ui/testing';
 import { APPLICANT, PARTICIPANT } from '../streams-group-world.test-kit';
 import { GroupJoinApprovedNotificationCode } from './group-join-approved.ncode';
 
@@ -9,11 +14,11 @@ import { GroupJoinApprovedNotificationCode } from './group-join-approved.ncode';
 // `joinApproved`, в котором есть `userId`): ссылка школы на группу — из
 // `getGroupInvite` от имени получателя (ссылку отдаёт только тому, у кого есть
 // основание; одобренная организатором заявка — основание). Пусто или отказ
-// чтения — данные без `inviteUrl`, уведомление уходит. Ссылок-кнопок нет:
-// ссылка — текстом. Тексты — снимки примеров. Кому уведомление не уходит
-// (одобренному по основанию, в том числе повторной заявкой после решения
-// организатора) — доставка по `userId` события, а не по `by`; не код:
-// `streams-group.e2e.test.ts`.
+// чтения — данные без `inviteUrl`, уведомление уходит. Ссылка —
+// кнопкой «Войти в группу» (действие-ссылка по `inviteUrl`). Тексты —
+// снимки примеров. Кому уведомление не уходит (одобренному по основанию, в том
+// числе повторной заявкой после решения организатора) — доставка по `userId`
+// события, а не по `by`: проверяет `NotificationRecipients` ниже.
 
 const payload = {
   participantId: PARTICIPANT,
@@ -57,5 +62,28 @@ describe('groupJoinApproved — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect(result).toStrictEqual(ok({}));
+  });
+});
+
+describe('groupJoinApproved — получатели', () => {
+  const recipients = new NotificationRecipients({ set: OpenSchoolUiSetDef });
+  const withoutUser = { participantId: PARTICIPANT, by: 'basis' } as const;
+
+  test('решение организатора (в событии есть userId) — «приняли» уходит подавшему', async () => {
+    const result = await recipients.of(
+      GroupJoinApprovedNotificationDef,
+      payload,
+    );
+
+    expect(result).toStrictEqual(ok([APPLICANT]));
+  });
+
+  test('заявка с основанием (userId в событии нет) — «приняли» не уходит никому', async () => {
+    const result = await recipients.of(
+      GroupJoinApprovedNotificationDef,
+      withoutUser,
+    );
+
+    expect(result).toStrictEqual(ok([]));
   });
 });

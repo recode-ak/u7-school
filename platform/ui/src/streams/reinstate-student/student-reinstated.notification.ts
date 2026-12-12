@@ -1,4 +1,5 @@
 import {
+  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentProgressUcDef,
   StudentEvents,
@@ -7,6 +8,11 @@ import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamEnrolledScreenDef } from '../enroll-in-stream/stream-enrolled.screen';
 import { ENROLLMENT_REQUEST_EXAMPLE } from '../shared/enrollment-request-data';
+import {
+  GROUP_INVITE_EXAMPLE_URL,
+  GROUP_INVITE_TEXTS,
+  GroupInviteUrlField,
+} from '../shared/group-invite-data';
 import { LONG_STREAM_TITLE, StreamTitle } from '../shared/inactivity-data';
 import { MARKDOWN_STREAM_TITLE } from '../shared/stream-topic-data';
 
@@ -17,17 +23,19 @@ const count = (about: string) =>
 /**
  * Студент узнаёт, что ментор вернул его в идущий поток. Получатель — сам
  * студент из события. Прогресс — число домена («пройдено из всего»);
- * не прочитался — поля нет, уведомление всё равно уходит. Ссылка ведёт на
- * «Вы записаны»: там «Войти в группу» и «Моя учёба».
+ * не прочитался — поля нет, уведомление всё равно уходит. Ссылка в группу
+ * читает `GetGroupInviteUcDef` от имени студента: есть — кнопка «Войти в
+ * группу», нет или отказ — без неё. Ссылка на экран ведёт на «Вы записаны»:
+ * там тоже «Войти в группу» и «Моя учёба».
  */
 export const StudentReinstatedNotificationDef = NotificationDef.define({
   name: 'studentReinstated',
   label: 'Возврат в поток',
   description:
-    'Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); ссылка на «Вы записаны» с группой и учёбой.',
+    'Студенту сообщают, что ментор вернул его в идущий поток: название потока и сохранённый прогресс «пройдено N из M шагов» (если прогресс не прочитан — без него); кнопка «Войти в группу» (если школа задала ссылку); ссылка на «Вы записаны» с группой и учёбой.',
   event: StudentEvents.reinstated,
   recipients: { from: 'payload', fields: ['userId'] },
-  reads: [GetStreamUcDef, GetStudentProgressUcDef],
+  reads: [GetStreamUcDef, GetStudentProgressUcDef, GetGroupInviteUcDef],
   data: v.object({
     streamTitle: StreamTitle,
     progress: v.optional(
@@ -39,12 +47,32 @@ export const StudentReinstatedNotificationDef = NotificationDef.define({
         v.description('Сохранённый прогресс по модулю; нет — не прочитан'),
       ),
     ),
+    inviteUrl: v.optional(GroupInviteUrlField),
   }),
+  actions: {
+    joinGroup: {
+      label: GROUP_INVITE_TEXTS.button,
+      description:
+        'Ссылка школы в группу студентов с заявкой; адреса нет — кнопки нет.',
+      link: 'inviteUrl',
+    },
+  },
   links: () => [StreamEnrolledScreenDef],
   examples: {
     reinstated: {
       label: 'Возвращён в поток',
-      description: 'Ментор вернул студента: прогресс сохранён.',
+      description:
+        'Ментор вернул студента: прогресс сохранён, ссылка на группу есть — кнопкой.',
+      data: {
+        streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
+        progress: { completed: 7, total: 20 },
+        inviteUrl: GROUP_INVITE_EXAMPLE_URL,
+      },
+    },
+    noLink: {
+      label: 'Без ссылки на группу',
+      description:
+        'Ссылки на группу нет: кнопки «Войти в группу» нет, хвост текста прежний.',
       data: {
         streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
         progress: { completed: 7, total: 20 },
@@ -58,10 +86,11 @@ export const StudentReinstatedNotificationDef = NotificationDef.define({
     long: {
       label: 'Длинное название',
       description:
-        'Длинное название потока — проверка лимитов сообщения мессенджера.',
+        'Длинное название потока и ссылка на группу — проверка лимитов сообщения мессенджера.',
       data: {
         streamTitle: LONG_STREAM_TITLE,
         progress: { completed: 7, total: 20 },
+        inviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     markdown: {

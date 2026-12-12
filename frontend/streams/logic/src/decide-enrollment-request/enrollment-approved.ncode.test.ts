@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import {
+  GetGroupInviteUcDef,
+  GetStreamUcDef,
+} from '@o-scl/domain/stream/contract';
 import { ReadStub } from '@o-scl/fe-app/testing';
 import { StreamEnrolledScreenDef } from '@o-scl/ui';
-import { ok } from 'dmg-core';
+import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
@@ -14,8 +17,8 @@ import { EnrollmentApprovedNotificationCode } from './enrollment-approved.ncode'
 // Код уведомления студенту «Заявка принята» (событие `requestApproved`):
 // название потока — из `getStream` от имени студента. Получатель — сам
 // студент из payload (`userId`). Ссылка — `streamEnrolled` этого потока: там
-// «Войти в группу» и «Моя учёба» (ссылка в группу URL-кнопкой не бывает).
-// Действий нет. Тексты — `enrollment-approved.view.test.ts`.
+// «Войти в группу» и «Моя учёба». Ссылка в группу — из `getGroupInvite` от
+// имени студента, пусто или отказ — без неё (кнопки нет). Тексты — `enrollment-approved.view.test.ts`.
 
 const STREAM = streamId(1);
 
@@ -28,21 +31,46 @@ const payload = {
 
 const code = new EnrollmentApprovedNotificationCode();
 
+const URL = 'https://t.me/+schoolStudentsInvite';
+
 describe('enrollmentApproved — данные', () => {
-  test('название потока — из getStream по streamId из payload', async () => {
-    const stub = new ReadStub().answer(
-      GetStreamUcDef,
-      ok(streamOf(1, { status: 'active' })),
-    );
+  test('название потока — из getStream по streamId из payload; ссылка в группу — из getGroupInvite пустым входом', async () => {
+    const stub = new ReadStub()
+      .answer(GetStreamUcDef, ok(streamOf(1, { status: 'active' })))
+      .answer(GetGroupInviteUcDef, ok({ inviteUrl: URL }));
 
     const result = await code.load({ payload, read: stub.read });
 
-    expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
+    expect(result).toStrictEqual(
+      ok({ streamTitle: 'Поток 1', inviteUrl: URL }),
+    );
     expect(stub.calls).toContainEqual({
       uc: 'getStream',
       input: { streamId: STREAM },
     });
+    expect(stub.calls).toContainEqual({ uc: 'getGroupInvite', input: {} });
   });
+
+  test.each([
+    ['ответ без ссылки', ok({})],
+    [
+      'отказ чтения',
+      err(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    ],
+  ] as const)(
+    '%s — данные без inviteUrl, уведомление уходит',
+    async (_, answer) => {
+      const stub = new ReadStub()
+        .answer(GetStreamUcDef, ok(streamOf(1, { status: 'active' })))
+        .answer(GetGroupInviteUcDef, answer);
+
+      const result = await code.load({ payload, read: stub.read });
+
+      expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
+    },
+  );
 });
 
 describe('enrollmentApproved — ссылка', () => {
