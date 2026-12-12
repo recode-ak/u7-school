@@ -16,12 +16,12 @@
 
 ## Переходы
 
-- [📋 Мои задачи](myTasks.md) → [👤 Профиль](../profile/profile.md) (👤 Профиль), [📋 Мои задачи](myTasks.md) (След. ▶️, ◀️ Пред.)
+- [📋 Мои задачи](myTasks.md) → [👤 Профиль](../profile/profile.md) (👤 Профиль), [Анкета](../questionnaire/questionnaire.md) (▶️ Продолжить анкету), [📋 Мои задачи](myTasks.md) (След. ▶️, ◀️ Пред.)
 
 ## Связи
 
 - → Включает: [📋 Мои задачи](myTasks.md)
-- → Ведёт в сторис: [Профиль](../profile/viewProfile.md)
+- → Ведёт в сторис: [Профиль](../profile/viewProfile.md), [Заполнение анкеты](../questionnaire/fillQuestionnaire.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Главное меню](../home/openMenu.md)
 

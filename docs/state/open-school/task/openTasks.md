@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Задача](task.md)
-- ← Вызывает UC: [Открыть задачи по заявке в группу](../stream/index.md#openJoinRequestTasks), [Открыть задачи по участнику без основания](../stream/index.md#openOutsiderTasks)
+- ← Вызывает UC: [Открыть задачу «Завершить анкету»](../questionnaire/index.md#openQuestionnaireTask), [Открыть задачи по заявке в группу](../stream/index.md#openJoinRequestTasks), [Открыть задачи по участнику без основания](../stream/index.md#openOutsiderTasks)
 
 ## Свойства
 

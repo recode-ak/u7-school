@@ -1,5 +1,8 @@
+import { TaskModuleDef } from '@o-scl/domain/task/contract';
 import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
+import { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
+import { OpenQuestionnaireTaskErDef } from './questionnaire/er/open-questionnaire-task.er';
 import { SweepAbandonedQuestionnairesJobDef } from './questionnaire/job/sweep-abandoned-questionnaires.job';
 import { QuestionnaireArDef } from './questionnaire/questionnaire.ar';
 import { AbandonUcDef } from './questionnaire/uc/abandon.uc';
@@ -15,12 +18,15 @@ import { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 import { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 import { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 
-/** Паспорт модуля анкет: агрегат, 12 UC, обход брошенных анкет. */
+/**
+ * Паспорт модуля анкет: агрегат, 12 UC, обход брошенных анкет и две реакции
+ * дела «Завершить анкету» в модуле задач (владелец вида, D-OS-19).
+ */
 export const QuestionnaireModuleDef = ModuleDef.define({
   name: 'questionnaire',
   label: 'Анкеты',
   description: 'Анкеты респондентов: запуск, заполнение, завершение.',
-  dependsOn: [UserModuleDef],
+  dependsOn: [UserModuleDef, TaskModuleDef],
   aggregates: [QuestionnaireArDef],
   useCases: [
     StartQuestionnaireUcDef,
@@ -36,6 +42,6 @@ export const QuestionnaireModuleDef = ModuleDef.define({
     SkipClarificationUcDef,
     KeepAnswerUcDef,
   ],
-  reactions: [],
+  reactions: [OpenQuestionnaireTaskErDef, CloseQuestionnaireTaskErDef],
   jobs: [SweepAbandonedQuestionnairesJobDef],
 });

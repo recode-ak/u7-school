@@ -1,3 +1,9 @@
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import {
+  AbandonUcDef,
+  GetRespondentViewUcDef,
+  QuestionnaireErrors,
+} from '@o-scl/domain/questionnaire/contract';
 import {
   ApproveJoinRequestUcDef,
   DeclineJoinRequestUcDef,
@@ -14,6 +20,8 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { PersonVo } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
+import { QuestionnaireScreenDef } from '../../questionnaire/fill-questionnaire/questionnaire.screen';
+import { QUESTIONNAIRE_ABANDON_CONFIRM } from '../../questionnaire/shared/questionnaire-data';
 import { LONG_STUDENT_NAME } from '../../streams/shared/inactivity-data';
 import {
   GROUP_DECLINE_NOTE,
@@ -79,6 +87,24 @@ const GroupOutsiderCard = v.object({
       'Личный чат участника с ботом закрыт — бот не сможет ему написать; профиля нет или чтение отказало — false',
     ),
   ),
+});
+
+/**
+ * Карточка начатой анкеты: дело респондента — завершить её. «Ждёт N дн.» нет:
+ * дело своё, а не чужое решение; решить, садиться ли сейчас, помогает число
+ * оставшихся вопросов.
+ */
+const QuestionnaireCompleteCard = v.object({
+  kind: v.literal('questionnaireComplete'),
+  questionnaireId: F.uuid('анкеты — адрес «Продолжить» и «Прервать»'),
+  course: v.pipe(
+    v.optional(v.string()),
+    v.description(
+      'Название курса анкеты; курса нет в деле или чтение отказало — поля нет',
+    ),
+  ),
+  remaining: count('Сколько вопросов анкеты осталось, считая текущий'),
+  total: count('Сколько вопросов на маршруте анкеты'),
 });
 
 /**
@@ -153,6 +179,22 @@ const BAUYRZHAN = {
   nameSource: 'given',
 } as const;
 
+/** Анкета примеров: курс «JavaScript с нуля», осталось 3 вопроса из 10. */
+const QUESTIONNAIRE_CARD = {
+  kind: 'questionnaireComplete',
+  questionnaireId: '00000000-0000-4000-8000-0000000e0001',
+  course: 'JavaScript с нуля',
+  remaining: 3,
+  total: 10,
+} as const;
+
+/**
+ * Худший случай длины названия курса: предел названия домен не задаёт,
+ * поэтому представление обязано уложить текст в лимит сообщения (CH-01).
+ */
+const LONG_COURSE_TITLE =
+  'Fullstack JavaScript с нуля до первой работы: вёрстка, браузер, Node.js, базы данных, тестирование и командная разработка с ментором';
+
 /** Подача заявки примеров: 08.12.2026 09:35 UTC — 14:35 по Уральску. */
 const REQUESTED_AT = Date.UTC(2026, 11, 8, 9, 35);
 
@@ -211,13 +253,16 @@ const DECIDED_DAMIR = {
 } as const;
 
 /**
- * «Мои задачи»: дела, которые ждут решения вызывающего, — по одной карточке,
+ * «Мои задачи»: дела, которые ждут вызывающего, — по одной карточке,
  * давние первыми. Задачи и страницу отдаёт `ListMyTasksUcDef`; карточку вида
  * дочитывает код экрана у владельца дела: заявка в группу —
  * `GetGroupJoinRequestUcDef`, участник без основания — `GetGroupOutsiderUcDef`,
- * имя и ник — `GetUsersByIdsUcDef`. Решение —
- * UC потоков; право и статус проверяет домен потоков, гонку организаторов
- * ловят `catches` — экран перечитывается с признаком «уже решено». Строка
+ * имя и ник — `GetUsersByIdsUcDef`, начатая анкета — `GetRespondentViewUcDef`
+ * и курс `GetCourseUcDef`. Решение — UC потоков; право и статус проверяет
+ * домен потоков, гонку организаторов ловят `catches` — экран перечитывается
+ * с признаком «уже решено». Анкету продолжают на её экране (переход без UC)
+ * или прерывают `AbandonUcDef`; дело, чья анкета уже не в работе, экран не
+ * показывает и не считает, строки итога у анкеты нет. Строка
  * итога прошлого нажатия приходит параметрами адреса — вид и ключ дела — и
  * сверяется чтением у владельца по виду; задачу решённого дела экран не
  * показывает и не считает, даже если реакция её ещё не закрыла. Параметры
@@ -227,7 +272,7 @@ export const MyTasksScreenDef = ScreenDef.define({
   name: 'myTasks',
   label: '📋 Мои задачи',
   description:
-    'Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Карточка начинается видом дела и пояснением: что за дело, о какой группе и чего ждут от организатора. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» (шаг необязательного слова организатора вместо подтверждения), строка о закрытом личном чате, если бот не сможет написать подавшему, и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка) и сколько ждёт — с момента входа, «Исключить» (шаг необязательного слова организатора вместо подтверждения), «Оставить» с подтверждением, строка о закрытом личном чате, если бот не сможет написать участнику, и «Профиль» участника. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
+    'Дела, которые ждут меня, по одному: «k из N», карточка дела и кнопки решения. Карточка начинается видом дела и пояснением: что за дело и чего от меня ждут. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» (шаг необязательного слова организатора вместо подтверждения), строка о закрытом личном чате, если бот не сможет написать подавшему, и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка) и сколько ждёт — с момента входа, «Исключить» (шаг необязательного слова организатора вместо подтверждения), «Оставить» с подтверждением, строка о закрытом личном чате, если бот не сможет написать участнику, и «Профиль» участника. Начатая анкета — курс, сколько вопросов осталось и что желание пройти курс не учтено, пока анкета не завершена; «Продолжить анкету» открывает её на текущем вопросе, «Прервать анкету» — с подтверждением, как в самой анкете, без строки итога; дело, чья анкета уже завершена или прервана, не показывается и не считается. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
   hint: 'Дела, которые ждут твоего решения',
   params: v.strictObject({
     page: v.optional(
@@ -258,13 +303,20 @@ export const MyTasksScreenDef = ScreenDef.define({
     GetGroupJoinRequestUcDef,
     GetGroupOutsiderUcDef,
     GetUsersByIdsUcDef,
+    GetRespondentViewUcDef,
+    GetCourseUcDef,
   ],
   data: v.object({
     total: count('Сколько дел ждёт моего решения'),
     page: count('Фактический номер карточки с нуля; дел нет — 0'),
     card: v.pipe(
       v.optional(
-        v.variant('kind', [GroupJoinRequestCard, GroupOutsiderCard, OtherCard]),
+        v.variant('kind', [
+          GroupJoinRequestCard,
+          GroupOutsiderCard,
+          QuestionnaireCompleteCard,
+          OtherCard,
+        ]),
       ),
       v.description('Карточка дела страницы; дел нет — поля нет'),
     ),
@@ -309,6 +361,21 @@ export const MyTasksScreenDef = ScreenDef.define({
       uc: KeepOutsiderUcDef,
       confirm: GROUP_OUTSIDER_CONFIRM.keep,
     },
+    continueQuestionnaire: {
+      label: '▶️ Продолжить анкету',
+      description:
+        'Открывает анкету карточки на текущем вопросе с прежними ответами.',
+      hint: 'Заверши анкету — и желание будет учтено',
+      to: (): readonly AnyScreenDef[] => [QuestionnaireScreenDef],
+    },
+    abandonQuestionnaire: {
+      label: '⏹ Прервать анкету',
+      description:
+        'Прерывает анкету карточки: желание пройти курс не закрепится; подтверждение — как в самой анкете; на месте карточки — следующая, строки итога нет.',
+      hint: 'Прервать анкету: желание не закрепится',
+      uc: AbandonUcDef,
+      confirm: QUESTIONNAIRE_ABANDON_CONFIRM,
+    },
     profile: {
       label: '👤 Профиль',
       description:
@@ -339,6 +406,7 @@ export const MyTasksScreenDef = ScreenDef.define({
     GroupParticipantErrors.NOT_FOUND,
     GroupParticipantErrors.NOT_OUTSIDER,
     GroupParticipantErrors.HAS_BASIS,
+    QuestionnaireErrors.NOT_ACTIVE,
   ],
   exits: {
     mainMenu: {
@@ -476,7 +544,7 @@ export const MyTasksScreenDef = ScreenDef.define({
     },
     empty: {
       label: 'Дел нет',
-      description: 'Ничего не ждёт решения: только «Главное меню».',
+      description: 'Ничего не ждёт: только «Главное меню».',
       params: {},
       data: { total: 0, page: 0 },
     },
@@ -646,6 +714,40 @@ export const MyTasksScreenDef = ScreenDef.define({
           person: { ...DAMIR, name: LONG_STUDENT_NAME, nick: LONG_NICK },
           already: false,
         },
+      },
+    },
+    questionnaire: {
+      label: 'Начатая анкета',
+      description:
+        'Первое из двух дел — начатая анкета по курсу: пояснение, курс, «Осталось вопросов: 3 из 10», «Продолжить анкету», «Прервать анкету» и «След.».',
+      params: {},
+      data: { total: 2, page: 0, card: QUESTIONNAIRE_CARD },
+    },
+    questionnaireNoCourse: {
+      label: 'Анкета без курса',
+      description:
+        'Курса у анкеты нет или он не прочитан: пояснение без курса, строки «Курс» нет.',
+      params: {},
+      data: {
+        total: 1,
+        page: 0,
+        card: {
+          kind: 'questionnaireComplete',
+          questionnaireId: QUESTIONNAIRE_CARD.questionnaireId,
+          remaining: 1,
+          total: 10,
+        },
+      },
+    },
+    questionnaireLong: {
+      label: 'Анкета: длинное название курса',
+      description:
+        'Длинное название курса в пояснении и строке «Курс» — проверка лимитов сообщения мессенджера.',
+      params: {},
+      data: {
+        total: 12,
+        page: 11,
+        card: { ...QUESTIONNAIRE_CARD, course: LONG_COURSE_TITLE },
       },
     },
   },

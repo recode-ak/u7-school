@@ -1,12 +1,13 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
+import { FillQuestionnaireStoryDef } from '../../questionnaire/fill-questionnaire/fill-questionnaire.story';
 import { MyTasksScreenDef } from './my-tasks.screen';
 // gen:imports
 
 /**
  * Сторис «Мои задачи»: один экран — дела, которые ждут решения, по одному.
- * С карточки человек уходит в профиль подавшего — связь `leads`; исход —
- * главное меню.
+ * С карточки человек уходит в профиль подавшего или в начатую анкету — связи
+ * `leads`; исход — главное меню.
  */
 export const ViewMyTasksStoryDef = StoryDef.define({
   name: 'viewMyTasks',
@@ -29,5 +30,8 @@ export const ViewMyTasksStoryDef = StoryDef.define({
       after: 'home',
     },
   },
-  leads: (): readonly AnyStoryDef[] => [ViewProfileStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    ViewProfileStoryDef,
+    FillQuestionnaireStoryDef,
+  ],
 });

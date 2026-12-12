@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireEvents,
   StartQuestionnaireUcDef,
   SweepAbandonedQuestionnairesJobDef,
 } from '@o-scl/domain/questionnaire/contract';
+import { OpenTasksUcDef, TaskModuleDef } from '@o-scl/domain/task/contract';
+import { ok } from 'dmg-core';
 import { ModuleFacades, Trace } from 'dmg-core/app';
 import {
+  AwaitingBus,
   expectOk,
+  StubFacade,
+  TEST_NOW,
   testAppContext,
   testTrace,
   useTempDir,
@@ -15,6 +22,7 @@ import {
   HOUR,
   OWNER_INFO,
   pool,
+  QUESTIONNAIRE,
   RESPONDENT,
   state,
   systemFor,
@@ -23,21 +31,26 @@ import {
 import { createQuestionnaireModule } from './questionnaire.module';
 
 // Smoke модуля (D-127): модуль собран на настоящем json-репозитории во
-// временном каталоге и пишет на диск — одна команда через `dispatch`, один
-// `runJob`. Реакций у модуля нет, `subscribe` проверять нечего. Сценарии UC —
-// в их тестах.
+// временном каталоге и пишет на диск — одна команда через `dispatch`, одна
+// доставка события через `subscribe` (реакции дела «Завершить анкету» —
+// модуль задач за стабом фасада), один `runJob`. Сценарии UC и ER — в их
+// тестах, связь с настоящим модулем задач — в тесте сборки.
 
 const dir = useTempDir('questionnaire-module-');
 const file = () => dir().file('questionnaires.json');
 
 function makeModule() {
   const ctx = testAppContext({ at: T0 });
+  const bus = new AwaitingBus();
+  const tasks = new StubFacade(TaskModuleDef).answer(OpenTasksUcDef, () =>
+    ok({}),
+  );
   const module = createQuestionnaireModule({
-    app: ctx.app,
-    facades: new ModuleFacades(),
+    app: { ...ctx.app, bus },
+    facades: new ModuleFacades([tasks]),
     questionnaires: new QuestionnaireJsonRepo(file()),
   });
-  return { module, ctx };
+  return { module, ctx, bus, tasks };
 }
 
 /** Анкеты респондента с диска — новым экземпляром репозитория, а не тем, что у модуля. */
@@ -64,6 +77,37 @@ describe('createQuestionnaireModule', () => {
       uuid: started.questionnaireId,
       status: 'in_progress',
     });
+  });
+
+  it('subscribe: questionnaire.started на шине — фасад задач получил openTasks', async () => {
+    const { module, bus, tasks } = makeModule();
+    const off = module.subscribe();
+
+    bus.publish({
+      ...QuestionnaireEvents.started.make({
+        questionnaireId: QUESTIONNAIRE,
+        respondentId: RESPONDENT,
+        kind: 'standard',
+        ownerInfo: OWNER_INFO,
+      }),
+      eventId: crypto.randomUUID(),
+      occurredAt: TEST_NOW,
+      aggregateId: QUESTIONNAIRE,
+      cause: { kind: 'request', requestId: 'r-1' },
+      correlationId: 'c-1',
+    });
+    await bus.delivered();
+    off();
+
+    expect(tasks.received.map(({ def, input }) => [def.name, input])).toEqual([
+      [
+        'openTasks',
+        expect.objectContaining({
+          kind: QUESTIONNAIRE_TASK_KINDS.complete,
+          key: QUESTIONNAIRE,
+        }),
+      ],
+    ]);
   });
 
   it('runJob: анкета, простаивающая 9 ч, закрыта — статус записан на диск', async () => {

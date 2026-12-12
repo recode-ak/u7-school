@@ -12,7 +12,7 @@
 
 ## Связи
 
-- ← Зависит от: [Потоки](../stream/index.md)
+- ← Зависит от: [Анкеты](../questionnaire/index.md), [Потоки](../stream/index.md)
 
 ## Состав
 

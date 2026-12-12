@@ -12,7 +12,10 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { QuestionnaireData } from '../shared/questionnaire-data';
+import {
+  QUESTIONNAIRE_ABANDON_CONFIRM,
+  QuestionnaireData,
+} from '../shared/questionnaire-data';
 import {
   EXPERIENCE_OPTIONS,
   HEARD_OTHER_OPTIONS,
@@ -180,10 +183,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
       description: 'Прерывает анкету: желание пройти курс не закрепится.',
       hint: 'Прервать анкету: желание не закрепится',
       uc: AbandonUcDef,
-      confirm: {
-        label: 'Прервать анкету?',
-        description: 'Желание пройти курс не закрепится.',
-      },
+      confirm: QUESTIONNAIRE_ABANDON_CONFIRM,
     },
     finish: {
       label: '🎓 К курсу',

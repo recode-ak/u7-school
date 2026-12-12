@@ -16,6 +16,7 @@ import {
   AbandonUcDef,
   AnswerUcDef,
   GetQuestionnairesByUserUcDef,
+  QUESTIONNAIRE_TASK_KINDS,
   QuestionnaireModuleDef,
   type QuestionnairePool,
   StartQuestionnaireUcDef,
@@ -466,14 +467,23 @@ describe('OpenSchoolApp: события потока и анкет доходя�
 // ══ Тема потока: слот порта тем и ER createStreamTopic ══
 
 /** Ждёт запись реакции `op` модуля stream в логе операций (не дольше 3 с). */
-async function waitStreamReaction(
+function waitStreamReaction(
   dbDir: string,
+  op: string,
+): Promise<OperationRecord | undefined> {
+  return waitModuleReaction(dbDir, 'stream', op);
+}
+
+/** Ждёт запись реакции `op` модуля `module` в логе операций (не дольше 3 с). */
+async function waitModuleReaction(
+  dbDir: string,
+  module: string,
   op: string,
 ): Promise<OperationRecord | undefined> {
   const deadline = Date.now() + 3000;
   while (Date.now() < deadline) {
     const found = (await oplogRecords(dbDir)).find(
-      (r) => r.module === 'stream' && r.kind === 'eventReaction' && r.op === op,
+      (r) => r.module === module && r.kind === 'eventReaction' && r.op === op,
     );
     if (found) return found;
     await new Promise((r) => setTimeout(r, 20));
@@ -544,6 +554,64 @@ describe('OpenSchoolApp: заявка в группу открывает и за
     ).toBeDefined();
 
     expect((await myTasks(ORGANIZER_B)).total).toBe(0);
+  });
+});
+
+describe('OpenSchoolApp: начатая анкета — дело «Завершить анкету» респондента', () => {
+  // Связь questionnaire → task: события анкеты доходят до ER анкет, те зовут
+  // фасад задач. Анкета запущена — дело у респондента; прервана — дело ушло.
+  let tmp: TempDir;
+  let dir: string;
+  let bundle: OpenSchoolApp;
+
+  const respondent = new UserCaller({ ...ACTOR, uuid: QUITTER });
+
+  const myTasks = async () => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      respondent,
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  beforeAll(() => {
+    tmp = TempDir.create('open-school-app-questionnaire-tasks-');
+    dir = tmp.path;
+    bundle = new OpenSchoolApp(makeEnv(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('startQuestionnaire → одна задача вида questionnaire.complete у респондента; abandon → задач нет', async () => {
+    const questionnaireId = await startQuestionnaire(bundle, QUITTER);
+    expect(
+      await waitModuleReaction(dir, 'questionnaire', 'openQuestionnaireTask'),
+    ).toBeDefined();
+
+    const opened = await myTasks();
+    expect([opened.total, opened.task?.kind, opened.task?.refs]).toEqual([
+      1,
+      QUESTIONNAIRE_TASK_KINDS.complete,
+      { questionnaireId, courseId: COURSE },
+    ]);
+
+    const abandoned = await bundle.apiApp.dispatch(
+      QuestionnaireModuleDef,
+      AbandonUcDef.command({ questionnaireId }),
+      respondent,
+      testTrace(),
+    );
+    expect(abandoned.ok).toBe(true);
+    expect(
+      await waitModuleReaction(dir, 'questionnaire', 'closeQuestionnaireTask'),
+    ).toBeDefined();
+
+    expect((await myTasks()).total).toBe(0);
   });
 });
 

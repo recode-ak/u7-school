@@ -26,8 +26,8 @@
 ## Ф1. Дело анкеты насквозь
 
 - [x] Бриф Ф1 → tech-lead'ы домена и UI, test-designer — `briefs/1-questionnaire-task.md`
-- [ ] Вид `questionnaire.complete`, `dependsOn`, ER открыть/закрыть → test-designer, developer (домен) — «вниз» US-2, US-6; «вверх» US-2, US-9
-- [ ] Карточка анкеты, «Продолжить», «Прервать», пусто → test-designer, developer (UI, канал) — «вверх» US-3; «вниз» US-6
+- [x] Вид `questionnaire.complete`, `dependsOn`, ER открыть/закрыть → test-designer, developer (домен) — «вниз» US-2, US-6; «вверх» US-2, US-9
+- [x] Карточка анкеты, «Продолжить», «Прервать», пусто → test-designer, developer (UI, канал) — «вверх» US-3; «вниз» US-6
 - [ ] Гейт фазы, ревью Ф1 → менеджер, reviewer — `reviews/1-questionnaire-task.md`
 
 ## Ф2. Сверка с исполнителем у дела

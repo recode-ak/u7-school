@@ -12,7 +12,7 @@
 
 ## Связи
 
-- → Зависит от: [Пользователи](../user/index.md)
+- → Зависит от: [Задачи](../task/index.md), [Пользователи](../user/index.md)
 - ← Зависит от: [Желания](../wish/index.md)
 
 ## Состав
@@ -21,6 +21,7 @@
 |---|---|
 | Агрегат | 1 |
 | UC | 12 |
+| Реакция на событие | 2 |
 | Задание | 1 |
 | [Событие](events.md) | 6 |
 | [Ошибка](errors.md) | 9 |
@@ -47,6 +48,13 @@
 | [Пропустить уточнение к ответу](skipClarification.md) `skipClarification` | Снимает шаг уточнения без текста и переходит к следующему вопросу; на последнем завершает анкету событием completed. Чужую анкету трогать нельзя, администратору тоже. | type: command; callers: user |
 | [Запустить анкету по приглашению](startByInvite.md) `startByInvite` | Запускает приглашённую анкету; вопрос читается через getRespondentView. События не публикует: started — только при создании. | type: command; callers: user |
 | [Запустить анкету](startQuestionnaire.md) `startQuestionnaire` | Создаёт обычную анкету сразу в работе, публикует started и возвращает её идентификатор. Вызывается владельцем анкеты (wish, peer-review) за респондента. | type: command; callers: system |
+
+## Реакция на событие
+
+| Узел | Описание | Свойства | Связи | Код |
+|---|---|---|---|---|
+| <a id="closeQuestionnaireTask"></a>Закрыть задачу «Завершить анкету» `open-school/questionnaire/closeQuestionnaireTask` | Когда анкету завершили или прервали — где угодно: на карточке дела, в самой анкете, по ссылке напоминания, — дело «Завершить анкету» уходит из «Моих задач» её респондента: завершённая — с исходом «решено», прерванная — «отменено». |  | → Вызывает UC: [Закрыть задачи](../task/closeTasks.md)<br>→ Подписана на: [Анкета прервана](events.md#questionnaire/abandoned), [Анкета завершена](events.md#questionnaire/completed) | `platform/domain/src/questionnaire/questionnaire/er/close-questionnaire-task.er.ts`, `backend/questionnaire/src/questionnaire/er/close-questionnaire-task.er.ts` |
+| <a id="openQuestionnaireTask"></a>Открыть задачу «Завершить анкету» `open-school/questionnaire/openQuestionnaireTask` | Когда человек начал обычную анкету (например, по курсу, который хочет пройти), у него в «Моих задачах» появляется дело «Завершить анкету». Приглашения в likert-анкету делом не становятся. |  | → Вызывает UC: [Открыть задачи](../task/openTasks.md)<br>→ Подписана на: [Анкета запущена](events.md#questionnaire/started) | `platform/domain/src/questionnaire/questionnaire/er/open-questionnaire-task.er.ts`, `backend/questionnaire/src/questionnaire/er/open-questionnaire-task.er.ts` |
 
 ## Задание
 

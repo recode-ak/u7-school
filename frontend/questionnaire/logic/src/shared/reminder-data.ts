@@ -3,6 +3,7 @@ import {
   GetRespondentViewUcDef,
   QuestionnaireErrors,
 } from '@o-scl/domain/questionnaire/contract';
+import { QuestionnaireProgress } from '@o-scl/fe-app';
 import type { QuestionnaireContinueNotificationDef } from '@o-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import type { NotificationDataOf, ReadPort } from 'dmg-ui';
@@ -42,7 +43,7 @@ export class ReminderData {
     }
     const course = await OwnerCourse.titleOf(payload.ownerInfo, read);
     return ok({
-      remaining: question.total - question.index + 1,
+      remaining: QuestionnaireProgress.remaining(question),
       ...(course === undefined ? {} : { course }),
     });
   }

@@ -1,7 +1,11 @@
 /**
  * Контракт модуля questionnaire для других модулей и входных адаптеров
- * (D-42, D-45): паспорт модуля, 12 UC, Job, события, ошибки и ответ респондента.
+ * (D-42, D-45): паспорт модуля, 12 UC, Job, две реакции, события, ошибки,
+ * ответ респондента и вид задачи «Завершить анкету» со схемой `refs`.
  */
+
+export { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
+export { OpenQuestionnaireTaskErDef } from './questionnaire/er/open-questionnaire-task.er';
 export {
   ABANDON_AFTER_HOURS,
   ABANDON_AFTER_IDLE_MS,
@@ -45,3 +49,7 @@ export { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 export { QuestionnaireModuleDef } from './questionnaire.module';
+export {
+  QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireTaskRefs,
+} from './questionnaire-tasks.const';

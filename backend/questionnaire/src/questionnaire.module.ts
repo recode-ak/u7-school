@@ -2,6 +2,8 @@ import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire';
 import type { UserAr } from '@o-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
+import { CloseQuestionnaireTaskEr } from './questionnaire/er/close-questionnaire-task.er';
+import { OpenQuestionnaireTaskEr } from './questionnaire/er/open-questionnaire-task.er';
 import { SweepAbandonedQuestionnairesJob } from './questionnaire/job/sweep-abandoned-questionnaires.job';
 import type { QuestionnaireRepo } from './questionnaire/questionnaire.repo';
 import { AbandonUc } from './questionnaire/uc/abandon.uc';
@@ -25,7 +27,10 @@ export type QuestionnaireDeps = ModuleDeps & {
   readonly questionnaires: QuestionnaireRepo;
 };
 
-/** Карта «Def → класс» модуля анкет (API-05); реакций нет, Job — обход брошенных. */
+/**
+ * Карта «Def → класс» модуля анкет (API-05); реакции — дело «Завершить
+ * анкету» в модуле задач, Job — обход брошенных.
+ */
 export const questionnaireMap = {
   useCases: {
     startQuestionnaire: StartQuestionnaireUc,
@@ -41,7 +46,10 @@ export const questionnaireMap = {
     getRespondentView: GetRespondentViewUc,
     getQuestionnairesByUser: GetQuestionnairesByUserUc,
   },
-  reactions: {},
+  reactions: {
+    openQuestionnaireTask: OpenQuestionnaireTaskEr,
+    closeQuestionnaireTask: CloseQuestionnaireTaskEr,
+  },
   jobs: { sweepAbandonedQuestionnaires: SweepAbandonedQuestionnairesJob },
 } satisfies ModuleMap<
   typeof QuestionnaireModuleDef,
