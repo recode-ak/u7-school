@@ -43,12 +43,12 @@
 - [x] Бриф Ф3 → tech-lead'ы домена и UI, test-designer, data-keeper — `briefs/3-no-timeout.md`
 - [x] Агрегат анкеты: две ступени напоминания, без закрытия; Job `remindIdleQuestionnaires`; уход `abandonWarning` → test-designer, developer — «вниз» US-1, US-3, US-4; «вверх» US-1, US-4–US-6
 - [x] UI: текст напоминания, уход `questionnaireWarning` и `questionnaireClosed`, текст экрана желания → test-designer, developer — «вниз» US-7; «вверх» US-7, US-8
-- [ ] Гейт работы (`bun run check`), ревью Ф3 — `reviews/3-no-timeout.md`
+- [x] Гейт работы (`bun run check`), ревью Ф3 — `reviews/3-no-timeout.md` (принять после правок; правки `c2a6d4841`, check зелёный 78 с)
 
 ## Приёмка
 
 - [x] Глазами пользователя → персоны «вниз», «вверх», ux, ui, product — `reviews/acceptance.md`; тексты `4450542b3`
-- [ ] Итог против плана → architect (триггер: новая связь модулей)
+- [x] Итог против плана → architect — `reviews/architecture.md` (согласен с замечаниями; 3–4 — `c2a6d4841`, 1–2 — documentalist)
 - [x] Ручная проверка (путь человека менялся) → автопилот: checkpoint сам — сквозные тесты бота, `world:check`, снимки
 - [ ] Хвосты
 
