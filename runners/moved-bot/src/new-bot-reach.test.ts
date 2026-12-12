@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { NewBotReach } from './new-bot-reach';
 
-const SINCE = Date.parse('2026-12-12T12:24:51Z');
+const SINCE = Date.parse('2026-12-12T12:24:59Z');
 
 const user = (uuid: string, directChannel?: string) => ({
   uuid,
@@ -62,6 +62,16 @@ describe('NewBotReach — кому «написать не сможет» пос
       'by-event',
       'by-script',
     ]);
+  });
+
+  test('граница: вызов ровно в момент выкатки — след, на миллисекунду раньше — нет', () => {
+    const reach = new NewBotReach({
+      users: [user('at-start'), user('before')],
+      operations: [actedAs('at-start', SINCE), actedAs('before', SINCE - 1)],
+      since: SINCE,
+    });
+
+    expect(reach.unreached()).toEqual(['before']);
   });
 
   test('уже «написать не сможет» — не трогаем', () => {

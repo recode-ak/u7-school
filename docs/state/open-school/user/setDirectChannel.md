@@ -4,7 +4,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/user/setDirectChannel`
 
-Записывает, можно ли писать человеку в личку бота: open — написал боту, blocked — заблокировал бота; тот же признак состояние не меняет.
+Записывает, можно ли писать человеку в личку бота: open — написал боту, blocked — заблокировал бота или не открыл его (разовая миграция переезда, D-DEBT-39); тот же признак состояние не меняет.
 
 Код: `platform/domain/src/user/user/uc/set-direct-channel.uc.ts`, `backend/user/src/user/uc/set-direct-channel.uc.ts`
 

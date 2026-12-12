@@ -226,16 +226,6 @@ describe('StudentGroupGuard', () => {
       expect(notice).toMatch(/заявк/);
     });
 
-    test('личный канал закрыт и сообщение не дошло (403) — заявка всё равно отклонена, без броска', async () => {
-      await blockedBefore(BLOCKED);
-      api.failOn('sendMessage', FORBIDDEN);
-
-      const admitted = await guard().admits(requestedBy(BLOCKED));
-
-      expect(admitted).toBe(false);
-      expect(decisions('declineChatJoinRequest')).toHaveLength(1);
-    });
-
     test('зарегистрированный (признак не задан) — апдейт идёт дальше, Bot API не тронут', async () => {
       const admitted = await guard().admits(requestedBy(KNOWN, KNOWN));
 

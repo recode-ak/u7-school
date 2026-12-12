@@ -7,11 +7,12 @@
  *
  * Без `--apply` — сухой прогон: только чтение, числа. С `--apply` — запись UC
  * `setDirectChannel` от имени каждого человека через приложение (след в логе
- * операций, канал `cli`). Повторный запуск безопасен: отмеченных не трогает.
+ * операций, канал `cli`, один `requestId` на запуск — по нему откат). Повторный
+ * запуск безопасен: отмеченных не трогает. Откат — CHANGELOG `[Unreleased]`.
  *
  * Использование (на сервере, из корня рабочей копии):
  *   bun runners/moved-bot/scripts/mark-unreached.ts
- *   pm2 stop o-school-bot && bun run backup d-debt-39 \
+ *   pm2 stop o-school-bot && bash scripts/backup.sh --name=before-d-debt-39 \
  *     && bun runners/moved-bot/scripts/mark-unreached.ts --apply; pm2 start o-school-bot
  *
  * Бот на время записи остановлен: один писатель `users.json`. Окружение:
@@ -28,14 +29,17 @@ import { OperationLogReader, Trace } from 'dmg-core/app';
 import { NewBotReach } from '../src/new-bot-reach';
 import type { ReachUser } from '../src/new-bot-reach.types';
 
-/** Выкатка `0.21.0` — новый бот `@o_scl_bot` принимает апдейты. */
-const DEPLOYED = '2026-12-12T12:24:51Z';
+/**
+ * Выкатка `0.21.0`: процесс под новым токеном поставил вебхук `@o_scl_bot`
+ * (лог `o-school-bot`); раньше в лог операций писал прежний код со старым ботом.
+ */
+const DEPLOYED = '2026-12-12T12:24:59Z';
 
 const apply = process.argv.includes('--apply');
 const sinceAt = process.argv.indexOf('--since');
 const since = sinceAt === -1 ? DEPLOYED : process.argv[sinceAt + 1];
 if (since === undefined || Number.isNaN(Date.parse(since))) {
-  throw new Error('--since: ISO-время, например 2026-12-12T12:24:51Z');
+  throw new Error('--since: ISO-время, например 2026-12-12T12:24:59Z');
 }
 const dbDir = resolve(process.env.DB_DIR || './data');
 
