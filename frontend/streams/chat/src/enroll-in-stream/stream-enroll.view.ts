@@ -7,7 +7,7 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
  * Запись на поток в беседе: название, своя запись или состояние слова,
  * причина «записаться нельзя», пояснение про заявку в идущем потоке,
  * причина прошлого отказа и строка про ментора: ник ссылкой, без ника —
- * подсказка и кнопка группы сообщества. Что можно подать (`canApply`) решает код экрана, вид только читает.
+ * подсказка (кнопка группы сообщества — действие экрана). Что можно подать (`canApply`) решает код экрана, вид только читает.
  */
 export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
   render: ({ data, context }, kit) => {
@@ -58,7 +58,7 @@ export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
     const contact =
       data.mentor === undefined
         ? undefined
-        : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
+        : ContactLinks.of(data.mentor.person);
     if (data.mentor !== undefined && contact !== undefined) {
       text
         .paragraph()
@@ -74,10 +74,6 @@ export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
     const options = kit.options.filter(
       (option) => option.kind !== 'action' || option.name !== 'enterKey',
     );
-    return kit.message(
-      text.build(),
-      options,
-      contact === undefined ? [] : contact.links(kit),
-    );
+    return kit.message(text.build(), options);
   },
 });

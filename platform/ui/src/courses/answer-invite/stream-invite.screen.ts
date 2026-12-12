@@ -5,6 +5,7 @@ import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
+  COMMUNITY_LINK_LABEL,
   PersonContactExample,
   PersonContactVo,
 } from '../../profile/shared/person-data';
@@ -80,6 +81,12 @@ export const StreamInviteScreenDef = ScreenDef.define({
     canCancel: WishScreenFields.canCancel,
   }),
   actions: {
+    community: {
+      label: COMMUNITY_LINK_LABEL,
+      description:
+        'Ссылка на группу сообщества школы: связь с ментором без ника в Telegram; у ментора с ником кнопки нет.',
+      link: 'mentor.communityUrl',
+    },
     enroll: {
       label: '📝 Записаться',
       description:

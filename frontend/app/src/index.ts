@@ -1,4 +1,5 @@
 export { CardGuard } from './card-guard';
+export { ContactNick } from './contact-nick';
 export { CountedNoun, type CountedNounForms } from './counted-noun';
 export { LevelTitle } from './level-title';
 export type { TitleStyle } from './level-title.types';

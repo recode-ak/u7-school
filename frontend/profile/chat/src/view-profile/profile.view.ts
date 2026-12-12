@@ -8,7 +8,7 @@ import { ParticipationText } from '../shared/participation-text';
  * Карточка профиля в беседе: имя (временное — как есть), ник,
  * дата регистрации, школа и сводка участия (`ParticipationText`); пустые строки скрыты.
  * Строки одинаковы для владельца и чужого; чужому —
- * связь (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы). Кнопки
+ * связь (`ContactLinks`: ник строкой, без ника подсказка; кнопка группы — действие экрана). Кнопки
  * рядами: правки рядом, окна рядом. Дата — по зоне места
  * беседы.
  *
@@ -17,7 +17,7 @@ import { ParticipationText } from '../shared/participation-text';
 export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(ProfileScreenDef.label);
-    const contact = ContactLinks.of(data.person, data.communityUrl);
+    const contact = ContactLinks.of(data.person);
     const zone = LocalZone.of(context.timeZone);
 
     const text = new TextBuilder().bold(`👤 ${data.person.name}`);
@@ -39,11 +39,10 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     const options = ViewRows.of(kit.options)
       .join('me', ['rename', 'timeZone'])
       .join('windows', ['study', 'mentoring', 'authoring']).options;
-    if (data.owner) return kit.message(text.build(), options);
-    if (!contact.hasNick) {
+    if (!data.owner && !contact.hasNick) {
       text.paragraph();
       contact.appendHint(text);
     }
-    return kit.message(text.build(), options, contact.links(kit));
+    return kit.message(text.build(), options);
   },
 });

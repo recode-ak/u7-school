@@ -279,24 +279,24 @@ describe('запись на поток — данные', () => {
 
     expect(screen.view().status).toBe('ready');
     expect('ownCategory' in (screen.view().data as object)).toBe(false);
-    expect(actionNames(screen)).toEqual(['join', 'toStream']);
+    expect(actionNames(screen)).toEqual(['join', 'community', 'toStream']);
   });
 });
 
 describe('запись на поток — действия и доступность', () => {
-  test('поток без слова: «Записаться» и «К потоку»; поля слова нет', async () => {
+  test('поток без слова: «Записаться», «Группа сообщества» (ментор без ника) и «К потоку»; поля слова нет', async () => {
     const screen = await open(plain().kit());
 
-    expect(actionNames(screen)).toEqual(['join', 'toStream']);
+    expect(actionNames(screen)).toEqual(['join', 'community', 'toStream']);
     expect(actionOf(screen, 'join')?.availability).toEqual({
       kind: 'available',
     });
   });
 
-  test('поток со словом: поле слова основное и «К потоку»; «Записаться» без слова скрыта', async () => {
+  test('поток со словом: поле слова основное, «Группа сообщества» (ментор без ника) и «К потоку»; «Записаться» без слова скрыта', async () => {
     const screen = await open(keyed().kit());
 
-    expect(actionNames(screen)).toEqual(['enterKey', 'toStream']);
+    expect(actionNames(screen)).toEqual(['enterKey', 'community', 'toStream']);
     expect(actionOf(screen, 'enterKey')?.availability).toEqual({
       kind: 'available',
     });
@@ -368,13 +368,13 @@ describe('запись на поток — действия и доступно�
     });
   });
 
-  test('запись active в этом потоке — своё состояние: запись скрыта (со словом и без), «К потоку» доступна', async () => {
+  test('запись active в этом потоке — своё состояние: запись скрыта (со словом и без), «К потоку» и «Группа сообщества» (ментор без ника) доступны', async () => {
     const keyScreen = await open(keyed().withRecord(STREAM, 'active').kit());
     const joinScreen = await open(plain().withRecord(STREAM, 'active').kit());
 
     for (const screen of [keyScreen, joinScreen]) {
       expect(screen.view().data).toMatchObject({ enrolledHere: true });
-      expect(actionNames(screen)).toEqual(['toStream']);
+      expect(actionNames(screen)).toEqual(['community', 'toStream']);
       expect(actionOf(screen, 'toStream')?.availability).toEqual({
         kind: 'available',
       });
@@ -496,6 +496,21 @@ describe('запись на поток — ментор для вопросов 
       { userIds: [MENTOR] },
     ]);
   });
+
+  test.each([
+    ['ника нет', undefined, true],
+    ['ник недопустимого вида', 'aliya mentor', true],
+    ['ник допустимого вида', NICK, false],
+  ] as const)(
+    'кнопка «Группа сообщества» — %s: доступна=%p',
+    async (_title, nick, shown) => {
+      const world = nick === undefined ? plain() : plain().withMentorNick(nick);
+
+      const screen = await open(world.kit());
+
+      expect(actionNames(screen).includes('community')).toBe(shown);
+    },
+  );
 
   test('профиль ментора не прочитан (отказ чтения или пустой ответ) — mentor в данных нет, экран открыт и работает как прежде', async () => {
     const refused = plain().withMentorNick(NICK).kit();

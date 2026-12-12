@@ -15,8 +15,8 @@ const STARTS = '📅 Обучение начнётся:';
 /**
  * «Вы записаны» в беседе: запись в учёбе — название, дата старта (`enrolled`
  * «Обучение начнётся», `active` «Поток идёт с»), место и кнопка «Войти в
- * группу»; заявка — только «Заявка отправлена» и название. Чужой адрес —
- * «запись не найдена».
+ * группу» (действие-ссылка экрана); заявка — только «Заявка отправлена» и
+ * название. Чужой адрес — «запись не найдена».
  */
 export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
   render: ({ data, context }, kit) => {
@@ -44,11 +44,10 @@ export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
     if (enrolled.venue !== undefined) {
       text.line().bold('📍 Место:').text(` ${enrolled.venue}`);
     }
-    const url = enrolled.groupInviteUrl;
-    if (url === undefined) return kit.message(text.build());
+    if (data?.groupInviteUrl === undefined) {
+      return kit.message(text.build());
+    }
     text.paragraph().text(GROUP_INVITE_TEXTS.note);
-    return kit.message(text.build(), kit.options, [
-      kit.link(GROUP_INVITE_TEXTS.button, url),
-    ]);
+    return kit.message(text.build(), kit.options);
   },
 });

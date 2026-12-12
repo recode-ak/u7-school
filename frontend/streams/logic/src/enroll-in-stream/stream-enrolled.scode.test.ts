@@ -57,8 +57,8 @@ describe('«Вы записаны» — данные', () => {
         state: 'enrolled',
         title: 'Поток 1',
         startDate: START,
-        groupInviteUrl: INVITE,
       },
+      groupInviteUrl: INVITE,
     });
     expect(callsOf(kit, 'getGroupInvite').map((call) => call.input)).toEqual([
       {},
@@ -78,8 +78,8 @@ describe('«Вы записаны» — данные', () => {
         state: 'active',
         title: 'Поток 1',
         startDate: START,
-        groupInviteUrl: INVITE,
       },
+      groupInviteUrl: INVITE,
     });
   });
 
@@ -151,10 +151,15 @@ describe('«Вы записаны» — данные', () => {
 describe('«Вы записаны» — после записи', () => {});
 
 describe('«Вы записаны» — действия', () => {
-  test('своя запись: «🎓 Моя учёба», «К потоку», «Главное меню» — в этом порядке', async () => {
+  test('своя запись: «🎓 Моя учёба», «Войти в группу» (ссылка школы пришла), «К потоку», «Главное меню» — в этом порядке', async () => {
     const own = await open(world().withRecord(STREAM, 'enrolled').kit());
 
-    expect(actionNames(own)).toEqual(['toStudy', 'toStream', 'mainMenu']);
+    expect(actionNames(own)).toEqual([
+      'toStudy',
+      'joinGroup',
+      'toStream',
+      'mainMenu',
+    ]);
   });
 
   test('заявка: «🎓 Моя учёба» скрыта, «К потоку» и «Главное меню» остаются', async () => {

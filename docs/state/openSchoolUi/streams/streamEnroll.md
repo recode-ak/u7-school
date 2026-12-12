@@ -20,12 +20,13 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 3 |
+| Действие экрана | 4 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="community"></a>👥 Группа сообщества `openSchoolUi/streams/streamEnroll/community` | Ссылка на группу сообщества школы: связь с ментором без ника в Telegram; у ментора с ником кнопки нет. | link: mentor.communityUrl |  |
 | <a id="enterKey"></a>🔑 Ввести слово `openSchoolUi/streams/streamEnroll/enterKey` | Зачисляет на поток с кодовым словом (в идущем потоке подаёт заявку); ответ поля уходит входом `enrollStudent`. | hint: Отправь слово сообщением — как его выдал ментор; input: { enrollmentKey: string } | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
 | <a id="join"></a>📝 Записаться `openSchoolUi/streams/streamEnroll/join` | Зачисляет на поток без кодового слова (в идущем потоке подаёт заявку). | hint: Записаться на этот поток | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
 | <a id="toStream"></a>К потоку `openSchoolUi/streams/streamEnroll/toStream` | Возврат в карточку потока — для входа по ссылке, когда пути назад нет. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |

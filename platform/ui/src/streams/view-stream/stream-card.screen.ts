@@ -24,7 +24,10 @@ import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enrollment-requests.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
-import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
+import {
+  GROUP_INVITE_EXAMPLE_URL,
+  GROUP_INVITE_TEXTS,
+} from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
 import { StudentCardScreenDef } from '../view-stream-students/student-card.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
@@ -134,6 +137,12 @@ export const StreamCardScreenDef = ScreenDef.define({
         'Профиль ментора потока: имя, достижения, связь с ним; видна, когда профиль ментора прочитан.',
       hint: 'Посмотреть профиль',
       to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
+    },
+    joinGroup: {
+      label: GROUP_INVITE_TEXTS.button,
+      description:
+        'Ссылка школы в группу студентов с заявкой — у своей живой записи; адреса нет — кнопки нет.',
+      link: 'groupInviteUrl',
     },
     reviews: {
       label: '💬 Отзывы',

@@ -9,7 +9,10 @@ import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { PersonContactExample } from '../../profile/shared/person-data';
+import {
+  COMMUNITY_LINK_LABEL,
+  PersonContactExample,
+} from '../../profile/shared/person-data';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
 import {
   ENROLLMENT_REQUEST_EXAMPLE,
@@ -110,6 +113,12 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       hint: 'Записаться на этот поток',
       uc: EnrollStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
+    },
+    community: {
+      label: COMMUNITY_LINK_LABEL,
+      description:
+        'Ссылка на группу сообщества школы: связь с ментором без ника в Telegram; у ментора с ником кнопки нет.',
+      link: 'mentor.communityUrl',
     },
     toStream: {
       label: 'К потоку',

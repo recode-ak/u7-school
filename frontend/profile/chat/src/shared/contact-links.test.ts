@@ -1,16 +1,15 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import type { PersonVo } from '@o-scl/ui';
-import { PlainText, TextBuilder, type ViewKit } from 'dmg-ui/chat-ui';
+import { PlainText, TextBuilder } from 'dmg-ui/chat-ui';
 import { ContactLinks } from './contact-links';
 
 // Связаться с человеком: ник — строка со ссылкой (кнопки-ссылки нет); без
-// ника — подсказка и кнопка группы сообщества. Адрес строится только здесь и
+// ника — подсказка (кнопка группы сообщества — действие экрана). Адрес строится только здесь и
 // только на `t.me` из ника допустимого вида (латиница, цифры, «_»): ник
 // приходит из Telegram, и чужой текст не должен стать адресом. Методы
 // дописывают в построитель одну строку без переводов строки по краям — места
 // строк решает вид.
 
-const COMMUNITY = 'https://t.me/+communityInvite';
 const NOTE =
   'Ника в Telegram нет, напрямую не написать. Можно связаться в группе сообщества школы (кнопка ниже) или, если вы учитесь в одном потоке, — в группе потока.';
 
@@ -21,27 +20,21 @@ const personOf = (nick?: string): PersonVo => ({
   ...(nick === undefined ? {} : { nick }),
 });
 
-/** Кнопки-ссылки: набор показа — подставной, строит только подпись и адрес. */
-const linksOf = (person: PersonVo) => {
-  const link = mock<ViewKit['link']>((label, url) => ({ label, url }));
-  return ContactLinks.of(person, COMMUNITY).links({ link });
-};
-
 const nickLineOf = (person: PersonVo) => {
   const text = new TextBuilder();
-  ContactLinks.of(person, COMMUNITY).appendNick(text);
+  ContactLinks.of(person).appendNick(text);
   return text.build();
 };
 
 const inlineNickOf = (person: PersonVo) => {
   const text = new TextBuilder();
-  ContactLinks.of(person, COMMUNITY).appendNickInline(text);
+  ContactLinks.of(person).appendNickInline(text);
   return text.build();
 };
 
 const hintOf = (person: PersonVo) => {
   const text = new TextBuilder();
-  ContactLinks.of(person, COMMUNITY).appendHint(text);
+  ContactLinks.of(person).appendHint(text);
   return text.build();
 };
 
@@ -58,19 +51,17 @@ const closedOf = (contact: ContactLinks) => {
 
 describe('ContactLinks — личный чат закрыт: строка «✉️»', () => {
   test('есть ник — «…Напиши ему сам — ник в профиле.»', () => {
-    expect(closedOf(ContactLinks.of(personOf('marina_u7'), COMMUNITY))).toBe(
+    expect(closedOf(ContactLinks.of(personOf('marina_u7')))).toBe(
       CLOSED_WITH_NICK,
     );
   });
 
   test('ника нет — «…Напиши ему сам, как найдёшь в профиле.»', () => {
-    expect(closedOf(ContactLinks.of(personOf(), COMMUNITY))).toBe(
-      CLOSED_NO_NICK,
-    );
+    expect(closedOf(ContactLinks.of(personOf()))).toBe(CLOSED_NO_NICK);
   });
 
   test('ник недопустимого вида — как без ника', () => {
-    expect(closedOf(ContactLinks.of(personOf('marina u7'), COMMUNITY))).toBe(
+    expect(closedOf(ContactLinks.of(personOf('marina u7')))).toBe(
       CLOSED_NO_NICK,
     );
   });
@@ -101,10 +92,6 @@ describe('ContactLinks — есть ник', () => {
       [{ text: '@marina_u7', styles: [], link: 'https://t.me/marina_u7' }],
     );
   });
-
-  test('кнопок-ссылок нет: в Telegram ведёт ник в тексте; группы сообщества нет', () => {
-    expect(linksOf(personOf('marina_u7'))).toEqual([]);
-  });
 });
 
 describe('ContactLinks — ника нет', () => {
@@ -113,12 +100,6 @@ describe('ContactLinks — ника нет', () => {
 
     expect(nickLineOf(person)).toEqual([]);
     expect(PlainText.of(hintOf(person))).toBe(NOTE);
-  });
-
-  test('кнопка одна — «👥 Группа сообщества» на адрес сообщества', () => {
-    expect(linksOf(personOf())).toEqual([
-      { label: '👥 Группа сообщества', url: COMMUNITY },
-    ]);
   });
 });
 
@@ -134,8 +115,5 @@ describe('ContactLinks — ник недопустимого вида: как б
     expect(nickLineOf(person)).toEqual([]);
     expect(inlineNickOf(person)).toEqual([]);
     expect(PlainText.of(hintOf(person))).toBe(NOTE);
-    expect(linksOf(person)).toEqual([
-      { label: '👥 Группа сообщества', url: COMMUNITY },
-    ]);
   });
 });

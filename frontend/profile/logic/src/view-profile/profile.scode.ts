@@ -1,5 +1,6 @@
 import { GetUserUcDef } from '@o-scl/domain/user/contract';
 import {
+  ContactNick,
   ProfileAchievements,
   ProfilePerson,
   ProfileWindows,
@@ -55,6 +56,8 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
   > = {
     rename: ({ data }) => Visible.when(data.owner),
     timeZone: ({ data }) => Visible.when(data.owner),
+    community: ({ data }) =>
+      Visible.when(!data.owner && !ContactNick.has(data.person)),
     ...ProfileWindows.availability(),
   };
 

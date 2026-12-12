@@ -6,8 +6,8 @@ import { linesOf as lines, messageOf } from '../profile-view.test-kit';
 import { ProfileView } from './profile.view';
 
 // Карточка профиля в беседе: пустые строки скрыты; сводка участия — `ParticipationText` (свой тест); у владельца нет
-// ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
-// `contact-links.test.ts`). Остальные тексты карточки — снимки примеров
+// подсказки связи, у чужого она идёт из кирпича `ContactLinks` (его правила —
+// `contact-links.test.ts`); кнопка группы сообщества — действие экрана (код — `profile.scode.test.ts`). Остальные тексты карточки — снимки примеров
 // оболочки (`open-school-bot.preview.test.ts`). Кнопки собираются рядами:
 // правки рядом, окна рядом.
 
@@ -54,10 +54,9 @@ describe('профиль — связь', () => {
   test.each([
     ['с ником', FULL],
     ['без ника', withoutNick(FULL)],
-  ])('владельцу %s — ни одной ссылки и никакой подсказки', (_title, data) => {
+  ])('владельцу %s — никакой подсказки', (_title, data) => {
     const own = { ...data, owner: true };
 
-    expect(render(own).links).toBeUndefined();
     expect(linesOf(own).join('\n')).not.toContain('Ника в Telegram нет');
   });
 });

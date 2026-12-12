@@ -7,6 +7,7 @@ import type {
   CreateForumTopicParams,
   DeclineChatJoinRequestParams,
   DeleteForumTopicParams,
+  DeleteMessageParams,
   EditForumTopicParams,
   EditMessageReplyMarkupParams,
   EditMessageTextParams,
@@ -200,6 +201,10 @@ export class DevPersonaBotApi implements BotApi {
     params: DeleteForumTopicParams,
   ): Promise<BotApiResult<unknown>> {
     return this.api.deleteForumTopic(params);
+  }
+
+  deleteMessage(params: DeleteMessageParams): Promise<BotApiResult<unknown>> {
+    return this.api.deleteMessage(this.redirected(params));
   }
 
   private redirected<P extends { chat_id?: unknown }>(params: P): P {

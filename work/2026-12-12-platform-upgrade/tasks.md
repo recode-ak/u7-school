@@ -20,13 +20,13 @@
 ## Ф1. Подъём и сборка — К1, К2, К3, К9
 
 - [x] Бриф Ф1 → tech-lead'ы UI и раннера, test-designer — `briefs/1-upgrade.md`
-- [ ] Теги, `bun install`, порт бота, ссылки экранов, путь архива, `tech-stack.md` → developer (задание)
-- [ ] Гейт фазы, коммит → менеджер
+- [x] Теги, `bun install`, порт бота, ссылки экранов, путь архива, `tech-stack.md` → developer (задание)
+- [x] Гейт фазы, коммит → менеджер
 - [ ] Ревью Ф1 → reviewer (отдельная комната)
 
 ## Ф2. Инструменты ядра — К4, К5, К6
 
-- [ ] Бриф Ф2 → tech-lead'ы домена и скриптов, test-designer, security-auditor — `briefs/2-core-tools.md`
+- [x] Бриф Ф2 → tech-lead'ы домена и скриптов, test-designer, security-auditor — `briefs/2-core-tools.md`
 - [ ] DOM-19, фабрики `StudentAr`, помощники `StreamAr` → test-designer, developer
 - [ ] `dmg-core call`, фабрика, снятие `call-uc.ts`, C-DEBT-42, `dmg-cli.md`; `gen.packageScripts` → test-designer, developer
 - [ ] Гейт фазы, коммит → менеджер

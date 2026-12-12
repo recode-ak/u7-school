@@ -167,6 +167,25 @@ describe('приглашение — данные', () => {
   });
 });
 
+describe('приглашение — «Группа сообщества»', () => {
+  const communityShown = async (users: readonly UserView[]) =>
+    (await open(kitOf({ users })))
+      .view()
+      .actions.some((action) => action.name === 'community');
+
+  test.each([
+    ['ника нет', userOf({ nick: undefined }), true],
+    ['ник недопустимого вида', userOf({ nick: 'aliya mentor' }), true],
+    ['ник допустимого вида', userOf(), false],
+  ] as const)('%s: кнопка доступна=%p', async (_title, mentor, shown) => {
+    expect(await communityShown([mentor])).toBe(shown);
+  });
+
+  test('профиля ментора нет — кнопки нет', async () => {
+    expect(await communityShown([])).toBe(false);
+  });
+});
+
 describe('приглашение — «Записаться»', () => {
   test('набор идёт — доступно; нажатие — переход на экран записи с одним потоком в адресе', async () => {
     const screen = await open(kitOf());

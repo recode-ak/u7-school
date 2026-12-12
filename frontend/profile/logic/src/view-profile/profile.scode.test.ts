@@ -251,6 +251,35 @@ describe('профиль — форма имени', () => {
   });
 });
 
+describe('профиль — кнопка группы сообщества', () => {
+  const communityShown = async (
+    subject: string,
+    userId: string | undefined,
+    nick: string | undefined,
+  ) => {
+    const world = new ProfileWorld().withPerson({ nick });
+    return actionNames(await open(world.kit(), subject, userId)).includes(
+      'community',
+    );
+  };
+
+  test('чужой без ника — кнопка есть', async () => {
+    expect(await communityShown(VIEWER, OWNER, undefined)).toBe(true);
+  });
+
+  test('чужой с ником недопустимого вида — как без ника, кнопка есть', async () => {
+    expect(await communityShown(VIEWER, OWNER, 'marina u7')).toBe(true);
+  });
+
+  test('чужой с ником допустимого вида — кнопки нет', async () => {
+    expect(await communityShown(VIEWER, OWNER, 'marina_u7')).toBe(false);
+  });
+
+  test('владельцу без ника — кнопки нет', async () => {
+    expect(await communityShown(OWNER, undefined, undefined)).toBe(false);
+  });
+});
+
 describe('профиль — переход к часовому поясу', () => {
   test('«Часовой пояс» — переход на экран timeZone', async () => {
     const screen = await open(new ProfileWorld().kit(), OWNER);

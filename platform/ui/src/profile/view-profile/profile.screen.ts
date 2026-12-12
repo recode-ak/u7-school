@@ -14,7 +14,7 @@ import * as v from 'valibot';
 import { StudentCardScreenDef } from '../../streams/view-stream-students/student-card.screen';
 import { TimeZoneScreenDef } from '../edit-profile/time-zone.screen';
 import { ParticipationVo } from '../shared/participation-data';
-import { PersonVo } from '../shared/person-data';
+import { COMMUNITY_LINK_LABEL, PersonVo } from '../shared/person-data';
 import { ProfileAuthoringScreenDef } from '../shared/profile-authoring.screen';
 import { ProfileMentoringScreenDef } from '../shared/profile-mentoring.screen';
 
@@ -106,6 +106,12 @@ export const ProfileScreenDef = ScreenDef.define({
         'Владелец открывает экран своего часового пояса: выбор города и зона текстом.',
       hint: 'Настрой, по какому времени показывать тебе даты',
       to: (): readonly AnyScreenDef[] => [TimeZoneScreenDef],
+    },
+    community: {
+      label: COMMUNITY_LINK_LABEL,
+      description:
+        'Ссылка на группу сообщества школы: связь с человеком без ника в Telegram; у владельца и у человека с ником кнопки нет.',
+      link: 'communityUrl',
     },
     study: {
       label: '🎓 Студенчество',

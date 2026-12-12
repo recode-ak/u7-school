@@ -31,6 +31,12 @@ export const PersonVo = v.object({
   ),
 });
 
+/**
+ * Подпись кнопки-ссылки «Группа сообщества» — действие экрана, где у человека
+ * без ника допустимого вида есть связь через сообщество школы.
+ */
+export const COMMUNITY_LINK_LABEL = '👥 Группа сообщества';
+
 /** Группа сообщества школы в примерах входов: адрес связи без ника. */
 export const PERSON_EXAMPLE_COMMUNITY = 'https://t.me/+communityInvite';
 

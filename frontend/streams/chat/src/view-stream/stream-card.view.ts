@@ -23,8 +23,8 @@ const cut = (text: string): string => {
  * с подписью зоны, место, студенты, статус и модуль. Строки ментора, места и
  * модуля — только когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
  * — только признак «запись по слову». Действия и «Назад» — вид и
- * автокнопка беседы. У своей живой записи — строка про заявку и кнопка-ссылка
- * «Войти в группу».
+ * автокнопка беседы. У своей живой записи — строка про заявку; кнопка-ссылка
+ * «Войти в группу» — действие экрана.
  */
 export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
   render: ({ data, context }, kit) => {
@@ -85,11 +85,9 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
     } else if (!mayEdit && data.requiresEnrollmentKey) {
       text.line().text('🔑 Запись по кодовому слову');
     }
-    const url = data.groupInviteUrl;
-    if (url === undefined) return kit.message(text.build(), options);
-    text.paragraph().text(GROUP_INVITE_TEXTS.note);
-    return kit.message(text.build(), options, [
-      kit.link(GROUP_INVITE_TEXTS.button, url),
-    ]);
+    if (data.groupInviteUrl !== undefined) {
+      text.paragraph().text(GROUP_INVITE_TEXTS.note);
+    }
+    return kit.message(text.build(), options);
   },
 });

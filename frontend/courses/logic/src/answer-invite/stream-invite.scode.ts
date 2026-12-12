@@ -6,7 +6,7 @@ import {
 import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
-import { ProfilePerson } from '@o-scl/fe-app';
+import { ContactNick, ProfilePerson, Visible } from '@o-scl/fe-app';
 import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
@@ -58,6 +58,10 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Invite, CoursesSubject>
   > = {
+    community: ({ data }) =>
+      Visible.when(
+        data.mentor !== undefined && !ContactNick.has(data.mentor.person),
+      ),
     enroll: ({ data }) =>
       data.acceptsEntry
         ? Availability.yes()

@@ -26,16 +26,14 @@ export const messageOf = (
   data: unknown,
   options: readonly ViewOption[] = [],
 ): ViewMessage => {
-  const link = mock<ViewKit['link']>((label, url) => ({ label, url }));
-  const message = mock<ViewKit['message']>((text, shown = [], links = []) => ({
+  const message = mock<ViewKit['message']>((text, shown = []) => ({
     kind: 'text',
     text: typeof text === 'string' ? TextBuilder.of(text) : text,
     options: shown,
-    ...(links.length === 0 ? {} : { links }),
   }));
   return view.render(
     { data, actions: [], context: { timeZone: 'Asia/Oral' } } as never,
-    { link, message, options } as never,
+    { message, options } as never,
   ) as ViewMessage;
 };
 

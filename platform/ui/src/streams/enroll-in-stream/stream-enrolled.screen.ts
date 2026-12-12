@@ -7,7 +7,10 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLL_EXAMPLE, StreamEnrolledFields } from '../shared/enroll-data';
-import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
+import {
+  GROUP_INVITE_EXAMPLE_URL,
+  GROUP_INVITE_TEXTS,
+} from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 
 /**
@@ -34,6 +37,12 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
       description:
         'Хаб учёбы — только когда запись своя и учится или зачислена: уводит в учёбу кнопкой меню «🎓 Моя учёба».',
       hint: 'Открыть учёбу: первый шаг и программа модуля',
+    },
+    joinGroup: {
+      label: GROUP_INVITE_TEXTS.button,
+      description:
+        'Ссылка школы в группу студентов с заявкой — у записи в учёбе; адреса нет (заявка в идущий поток) — кнопки нет.',
+      link: 'groupInviteUrl',
     },
     toStream: {
       label: 'К потоку',
@@ -71,8 +80,8 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
           venue: ENROLL_EXAMPLE.venue,
-          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
+        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     withoutGroup: {
@@ -98,8 +107,8 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
           state: 'active',
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
-          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
+        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     requested: {

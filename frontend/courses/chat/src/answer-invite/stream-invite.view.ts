@@ -23,7 +23,7 @@ const conditionOf = (data: {
 /**
  * Приглашение на поток в беседе: цель, поток, старт в зоне места собеседника
  * (D-90), ментор — строкой только с профилем (ник ссылкой, без ника —
- * подсказка и кнопка группы сообщества), условие записи (набор, заявка в
+ * подсказка; кнопка группы сообщества — действие экрана), условие записи (набор, заявка в
  * идущий поток или закрыто). Действия и
  * «Назад» — вид и автокнопка беседы (D-UI-108).
  */
@@ -43,7 +43,7 @@ export const StreamInviteView = ScreenPresenter.of(StreamInviteScreenDef, {
     const contact =
       data.mentor === undefined
         ? undefined
-        : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
+        : ContactLinks.of(data.mentor.person);
     if (data.mentor !== undefined && contact !== undefined) {
       text.line().bold('👤 Ментор:').text(` ${data.mentor.person.name}`);
       if (contact.hasNick) {
@@ -55,10 +55,6 @@ export const StreamInviteView = ScreenPresenter.of(StreamInviteScreenDef, {
       }
     }
     text.paragraph().text(conditionOf(data));
-    return kit.message(
-      text.build(),
-      kit.options,
-      contact === undefined ? [] : contact.links(kit),
-    );
+    return kit.message(text.build(), kit.options);
   },
 });

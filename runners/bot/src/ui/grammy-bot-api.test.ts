@@ -12,16 +12,26 @@ type Reply = { readonly status: number; readonly body: unknown };
 
 let server: ReturnType<typeof Bun.serve> | undefined;
 
+/** Последний запрос к поддельному Bot API: метод из пути и тело. */
+let lastRequest: { method: string; body: unknown } | undefined;
+
 afterEach(async () => {
   await server?.stop(true);
   server = undefined;
+  lastRequest = undefined;
 });
 
 const connect = (reply: Reply): GrammyBotApi => {
   server = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
-    fetch: () => Response.json(reply.body, { status: reply.status }),
+    fetch: async (request) => {
+      lastRequest = {
+        method: new URL(request.url).pathname.split('/').pop() ?? '',
+        body: await request.json(),
+      };
+      return Response.json(reply.body, { status: reply.status });
+    },
   });
   return new GrammyBotApi(
     new Api(TOKEN, { apiRoot: `http://127.0.0.1:${server.port}` }),
@@ -99,5 +109,39 @@ describe('GrammyBotApi', () => {
     expect(message).toBe('сбой транспорта Bot API');
     expect(message).not.toContain(TOKEN);
     expect(message).not.toContain('127.0.0.1');
+  });
+
+  test('deleteMessage — параметры уходят как есть, успех — { ok: true, result }', async () => {
+    const api = connect({ status: 200, body: { ok: true, result: true } });
+
+    expect(
+      await api.deleteMessage({ chat_id: 7350001234, message_id: 9 }),
+    ).toEqual({
+      ok: true,
+      result: true,
+    });
+    expect(lastRequest).toEqual({
+      method: 'deleteMessage',
+      body: { chat_id: 7350001234, message_id: 9 },
+    });
+  });
+
+  test('deleteMessage — отказ Telegram отдаётся значением, не броском', async () => {
+    const api = connect({
+      status: 400,
+      body: {
+        ok: false,
+        error_code: 400,
+        description: 'Bad Request: message to delete not found',
+      },
+    });
+
+    expect(
+      await api.deleteMessage({ chat_id: 7350001234, message_id: 9 }),
+    ).toEqual({
+      ok: false,
+      error_code: 400,
+      description: 'Bad Request: message to delete not found',
+    });
   });
 });

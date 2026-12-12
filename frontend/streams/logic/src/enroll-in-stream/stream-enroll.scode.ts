@@ -6,7 +6,7 @@ import {
   StudentErrors,
 } from '@o-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
-import { ProfilePerson } from '@o-scl/fe-app';
+import { ContactNick, ProfilePerson, Visible } from '@o-scl/fe-app';
 import {
   STREAM_ENROLL_TEXTS,
   StreamCardScreenDef,
@@ -118,6 +118,10 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Enroll, StreamsSubject>
   > = {
+    community: ({ data }) =>
+      Visible.when(
+        data.mentor !== undefined && !ContactNick.has(data.mentor.person),
+      ),
     enterKey: ({ data }) => {
       if (!data.requiresEnrollmentKey) return Availability.hidden();
       if (data.enrolledHere) return Availability.hidden();
