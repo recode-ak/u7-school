@@ -4,8 +4,8 @@
 
 ## Знания проекта
 
-- Проверка ссылок проекта — `bun run docs:links` (`scripts/doc-links.ts`): пути в тексте и кавычках; проверка документов — `bun run docs:check`
-- Каталоги истории u7 — `work/archive/`, `docs/research/`, закрытые работы в `work/`, `CHANGELOG.md`: не правятся
+- Проверка ссылок проекта — переносишь или удаляешь лист: `bun run docs:links` (пути в тексте и кавычках, `scripts/doc-links.ts`) и `bun run docs:check`
+- Каталоги истории u7 — правишь ссылки: `work/archive/`, `docs/research/`, закрытые работы в `work/`, `CHANGELOG.md` не трогаешь
 
 ## Дополнительно к [«Что правишь сам»](../../../node_modules/dmg-core/docs/product/people/documentalist.md#что-правишь-сам)
 

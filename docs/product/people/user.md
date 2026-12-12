@@ -4,8 +4,8 @@
 
 ## Знания проекта
 
-- [Персоны](../about/personas/index.md) — файлы персон школы и «Как выбирать»
-- [Склад](../about/personas/traits.md) — склад, который называет product
+- [Персоны](../about/personas/index.md) — надеваешь шляпу персоны: её файл
+- [Склад](../about/personas/traits.md) — product назвал склад: как он меняет твой взгляд
 
 ## Дополнительно к [«Что правишь сам»](../../../node_modules/dmg-core/docs/product/people/user.md#что-правишь-сам)
 

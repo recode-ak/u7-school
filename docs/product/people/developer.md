@@ -4,10 +4,10 @@
 
 ## Знания проекта
 
-- [Раскладка](../../architecture/layout.md) и [именование](../../architecture/naming.md) — куда и как класть код
-- [Команды и гейт](../../ops/commands.md) — команды проверки, коммит, ветка работы
-- [Каналы](../../guides/channels/index.md) — как экран выглядит в канале
-- [Фронт проекта](../../architecture/frontend.md) — слой UI: эталон UI-модуля `school`, оболочка бота и её запреты
+- [Раскладка](../../architecture/layout.md) и [именование](../../architecture/naming.md) — создаёшь файл, модуль или пакет
+- [Команды и гейт](../../ops/commands.md) — гоняешь проверки своих файлов
+- [Каналы](../../guides/channels/index.md) — до навыка слоя UI от `dmg-ui`: пишешь экран и смотришь, как его покажет канал
+- [Фронт проекта](../../architecture/frontend.md) — до навыка слоя UI от `dmg-ui`: пишешь UI-модуль или оболочку бота; эталон — `school`
 
 ## Дополнительно к [«На что смотришь»](../../../node_modules/dmg-core/docs/product/people/developer.md#на-что-смотришь)
 
