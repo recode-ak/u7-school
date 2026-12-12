@@ -11,7 +11,7 @@
 ## Связи
 
 - → Перехватывает ошибку: [Желание уже выражено](../../open-school/wish/errors.md#wish/WISH_ALREADY_EXISTS)
-- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md), [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md), [Курсы](../../open-school/course/listCourses.md), [Мои желания](../../open-school/wish/listUserWishes.md)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md), [Курсы](../../open-school/course/listCourses.md), [Мои желания](../../open-school/wish/listUserWishes.md)
 - ← Открывает экран: [Курсы](../../index.md#openSchoolBot/enter-courses)
 - ← Вход: [Бот платформы](../../index.md#openSchoolBot)
 - ← Включает: [Каталог курсов](browseCourses.md)

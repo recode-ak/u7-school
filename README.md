@@ -13,9 +13,9 @@ u7-school — это современная LMS (Learning Management System), п
 1.  **README.md (этот файл)**: Обзор проекта, инструкции по установке и быстрому старту.
 2.  **[llms.txt](./llms.txt)** — вход документации:
     -   [docs/](./docs/index.md) — концепция и устройство: продукт, UX, модули, архитектура, решения, эксплуатация; состояние из графа — [docs/state/](./docs/state/index.md).
-    -   [process/](./process/index.md) — процесс разработки: агенты, правила, команды, релиз, контент курса.
+    -   [AGENTS.md](./AGENTS.md) — вход для агента и [процесс разработки](./docs/product/processes/development.md); справочное — [docs/ops/](./docs/ops/commands.md) и [docs/guides/](./docs/guides/content/index.md).
     -   [roadmap/](./roadmap/index.md) — планы, долг, открытые вопросы.
-    -   [conductor/](./conductor/index.md) — треки: очередь, [рабочий процесс](./conductor/workflow.md), архив.
+    -   [work/](./work/index.md) — работы и треки: очередь, ход, итоги.
 3.  **Платформа** — гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
 
 ## Модули проекта
@@ -243,6 +243,6 @@ bun test           # Запуск всех тестов
 bun test:bot       # Тесты бота
 bun run lint       # Проверка линтером (Biome)
 bun run tslint     # Проверка типов (TSC)
-bun run check      # Полная проверка: копии ролей, документация (docs:check, docs:links, docs:gen --check), lint, tslint, arch:check, gen:e2e, test
+bun run check      # Полная проверка: документация (docs:check, docs:links, docs:gen --check), lint, tslint, arch:check, gen:e2e, test
 bun run graph      # Граф приложения (домен и UI бота) → .dmg/graph.json; файл в git не попадает
 ```

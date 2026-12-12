@@ -19,6 +19,7 @@ import {
   type UserStudySummary,
 } from '@u7-scl/domain/stream/contract';
 import {
+  GetMyAccountUcDef,
   GetUsersByIdsUcDef,
   GetUserUcDef,
   RenameUserUcDef,
@@ -32,7 +33,8 @@ import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { ProfileTestSet } from './profile-test-set.test-kit';
 
 // Мир тестов кода профиля: что отвечают чтения и команды человека. Карточка
-// и настройки читают одну запись человека (`getUser`) и не пересчитывают её;
+// и настройки читают одну запись человека (`getUser` — публичный вид, `getMyAccount` —
+// своя запись) и не пересчитывают её;
 // сводка учёбы и списки «веду потоки» и «писал курсы» мир отдаёт как есть: что из них показать, решает код экрана.
 // Кто смотрит, определяет субъект контекста. В записи человека есть
 // `telegramId` и роли: на экран они попадать не должны. Имена вымышленные.
@@ -283,6 +285,7 @@ export class ProfileWorld {
   kit(): RuntimeKit {
     const kit = new RuntimeKit(ProfileTestSet.codes());
     kit.ucs.answer(GetUserUcDef, () => ok(this.person));
+    kit.ucs.answer(GetMyAccountUcDef, () => ok(this.person));
     kit.ucs.answer(RenameUserUcDef, () => ok(this.person));
     kit.ucs.answer(SetTimeZoneUcDef, (call) => {
       const { timeZone } = call.input as { timeZone?: string };

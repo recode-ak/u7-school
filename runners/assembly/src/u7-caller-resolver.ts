@@ -1,6 +1,6 @@
 import {
+  GetUserAccountUcDef,
   GetUserByTelegramIdUcDef,
-  GetUserUcDef,
   UserAr,
   UserErrors,
   UserModuleDef,
@@ -20,8 +20,8 @@ import type { ApiApp, Trace } from 'dmg-core/app';
 import type { SchoolRoster } from './school/school-roster';
 
 /**
- * Откуда вызов `user.getUser` при разборе вызывающего (D-51): `getUser`
- * допускает системного вызывающего, резолвер — вход корня сборки.
+ * Откуда вызов `user.getUserAccount` при разборе вызывающего (D-51): UC
+ * только для системы, резолвер — вход корня сборки.
  */
 const RESOLVER: OperationRef = {
   kind: 'app',
@@ -31,7 +31,7 @@ const RESOLVER: OperationRef = {
 
 /**
  * Резолвер `Caller` приложения: идентичность из транспорта →
- * человек на входе. Пользователя читает UC `user.getUser` от системы;
+ * человек на входе. Пользователя читает UC `user.getUserAccount` от системы;
  * субъект — `UserAr` (D-69), восстановленный вне модуля. Нет идентичности
  * или пользователя нет — гость; прочий отказ UC — исключение (ERR-01):
  * тихий гость спрятал бы дефект транспорта или конфигурации за отказом в
@@ -52,11 +52,11 @@ export class U7CallerResolver {
     if (uuid === undefined) return new GuestCaller();
     const res = await this.api.dispatch(
       UserModuleDef,
-      GetUserUcDef.command({ uuid }),
+      GetUserAccountUcDef.command({ uuid }),
       this.system,
       trace,
     );
-    return this.personOf(res, 'user.getUser');
+    return this.personOf(res, 'user.getUserAccount');
   }
 
   /**

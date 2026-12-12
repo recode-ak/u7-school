@@ -1,4 +1,4 @@
-import { GetUserUcDef } from '@u7-scl/domain/user/contract';
+import { GetMyAccountUcDef } from '@u7-scl/domain/user/contract';
 import { TimeZoneScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -44,7 +44,7 @@ export class TimeZoneScreenCode extends ScreenCode<Screen, ProfileSubject> {
     if (context.subject === undefined) {
       throw new Error('timeZone без субъекта');
     }
-    const user = await read(GetUserUcDef, { uuid: context.subject.uuid });
+    const user = await read(GetMyAccountUcDef, {});
     if (!user.ok) return user;
     const at = this.now();
     const zone = user.value.timeZone;

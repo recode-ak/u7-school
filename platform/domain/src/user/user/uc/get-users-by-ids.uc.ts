@@ -1,6 +1,6 @@
 import { allowAll, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
-import { UserArDef, UserView } from '../user.ar';
+import { UserArDef, UserPublicView } from '../user.ar';
 import { UserState } from '../user.state';
 
 /** Максимум идентификаторов в одном пакетном запросе. */
@@ -9,13 +9,14 @@ const GET_USERS_BY_IDS_MAX = 100;
 /**
  * Пакет профилей по списку uuid — для карточек UI и системных проактивов
  * (приглашения peer-review резолвят профили без актора, поэтому `system` и
- * `guest` в `callers`). Порог входа — 100 идентификаторов.
+ * `guest` в `callers`). Открыт всем — только публичный вид.
+ * Порог входа — 100 идентификаторов.
  */
 export const GetUsersByIdsUcDef = UseCaseDef.define({
   name: 'getUsersByIds',
   label: 'Пользователи по списку UUID',
   description:
-    'Профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе.',
+    'Публичные профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе.',
   type: 'query',
   aggregate: UserArDef,
   callers: ['guest', 'user', 'system'],
@@ -28,6 +29,6 @@ export const GetUsersByIdsUcDef = UseCaseDef.define({
       v.description('Пользователи, чьи профили нужны'),
     ),
   }),
-  output: v.array(UserView),
+  output: v.array(UserPublicView),
   errors: [],
 });

@@ -77,12 +77,14 @@ describe('карточка модуля', () => {
         nextId: moduleId(5),
         projects: [
           {
+            number: 1,
             title: 'П1',
             label: '1. П1',
             childCount: 1,
             projectId: projectId(1),
           },
           {
+            number: 2,
             title: 'П2',
             label: '2. П2',
             childCount: 2,

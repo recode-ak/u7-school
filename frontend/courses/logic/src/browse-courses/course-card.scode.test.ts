@@ -113,6 +113,8 @@ describe('карточка курса — без этапов', () => {
     ]);
     expect(callsOf(kit, 'listUserWishes')).toHaveLength(1);
     expect(callsOf(kit, 'getCourse')).toEqual([]);
+    expect(callsOf(kit, 'getModule')).toHaveLength(2);
+    expect(callsOf(kit, 'getModuleSnapshot')).toEqual([]);
     expect(
       await screen.act({
         action: 'next',
@@ -147,12 +149,19 @@ describe('карточка курса — этапы', () => {
         prevId: courseId(1),
         stageRows: [
           {
+            number: 1,
             title: 'Сортировки',
             label: '1. Сортировки',
             childCount: 1,
             stage: 0,
           },
-          { title: 'Графы', label: '2. Графы', childCount: 2, stage: 1 },
+          {
+            number: 2,
+            title: 'Графы',
+            label: '2. Графы',
+            childCount: 2,
+            stage: 1,
+          },
         ],
         moduleRows: [],
       },

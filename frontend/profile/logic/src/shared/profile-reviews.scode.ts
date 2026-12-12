@@ -4,7 +4,7 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { PageWindow, Visible } from '@u7-scl/fe-app';
+import { PageWindow, ReviewCardOf, Visible } from '@u7-scl/fe-app';
 import { ProfileReviewsScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -15,7 +15,6 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { ProfileSubject } from '../profile-subject.types';
-import { ProfileReviewCard } from './profile-review-card';
 
 type Screen = typeof ProfileReviewsScreenDef;
 type Data = DataOf<Screen>;
@@ -79,7 +78,7 @@ export class ProfileReviewsScreenCode extends ScreenCode<
       read(GetStreamUcDef, { streamId: review.scopeId }),
     ]);
     if (!occasions.ok) return occasions;
-    const card = ProfileReviewCard.of(
+    const card = new ReviewCardOf(
       { recipientId: params.userId, review },
       occasions.value.occasions[0],
     );
@@ -90,6 +89,7 @@ export class ProfileReviewsScreenCode extends ScreenCode<
     return ok({
       review: card.build(
         names,
+        [],
         stream.ok
           ? { title: stream.value.title, startDate: stream.value.startDate }
           : undefined,

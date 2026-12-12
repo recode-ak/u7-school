@@ -25,6 +25,12 @@ export type {
 } from './profile-windows.types';
 export { ProgramTitle } from './program-title';
 export { ProgressBar } from './progress-bar';
+export { ReviewCardOf, ReviewFeed } from './review-card';
+export type {
+  OccasionStream,
+  PlacedReview,
+  StreamMember,
+} from './review-card.types';
 export { ROW_LABEL_LIMIT, RowLabel } from './row-label';
 export { StreamBreakdownLines } from './stream-breakdown-lines';
 export { StreamStatusMarks, type StreamStatusName } from './stream-status';

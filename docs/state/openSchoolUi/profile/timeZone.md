@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Получить пользователя](../../open-school/user/getUser.md)
+- → Читает UC: [Моя учётная запись](../../open-school/user/getMyAccount.md)
 - ← Включает: [Часовой пояс](editProfile.md)
 - ← Ведёт на экран: [🕐 Часовой пояс](profile.md#timeZone)
 

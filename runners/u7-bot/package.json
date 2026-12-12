@@ -37,8 +37,8 @@
     "@u7-scl/fe-tasks-chat": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "@u7-scl/ui": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.19.1",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.27.1",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.20.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.30.0",
     "grammy": "^1.41.1",
     "markdown-to-telegram": "^0.0.7",
     "valibot": "^1.5.0"

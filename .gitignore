@@ -32,7 +32,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # w3school downloaded course files (generated, should not be committed)
 authoring/w3school/www.w3schools.com/
 authoring/w3school/w3schools.com/
-conductor/archive/
 
 # data — whitelist: по умолчанию всё игнорируется, явно разрешены только папки ниже.
 # Рантайм-состояние (data/users, data/bot, data/backup, data/migrations, data/oplog,

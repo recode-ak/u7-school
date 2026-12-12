@@ -44,7 +44,16 @@ export { CourseModuleDef } from './course.module';
 export type { LessonView } from './lesson/lesson.ar';
 export { LessonErrors } from './lesson/lesson.errors';
 export { GetLessonUcDef } from './lesson/uc/get-lesson.uc';
-export type { ModuleSummary, ModuleView } from './module/module.ar';
+/**
+ * Агрегат модуля для клиента: `ModuleAr.readonly(view)` — вопросы к выходу
+ * `getModule` без мутаций. Потребитель — строки модулей каталога (`ModuleRows`
+ * во `frontend/courses/logic`): число опубликованных проектов без снимка.
+ */
+export {
+  ModuleAr,
+  type ModuleSummary,
+  type ModuleView,
+} from './module/module.ar';
 export { ModuleErrors } from './module/module.errors';
 export { GetModuleUcDef } from './module/uc/get-module.uc';
 export { GetModuleSnapshotUcDef } from './module/uc/get-module-snapshot.uc';

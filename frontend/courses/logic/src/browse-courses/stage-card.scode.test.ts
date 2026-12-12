@@ -101,4 +101,31 @@ describe('карточка этапа', () => {
     expect(screen.view().data).toEqual({});
     expect(actionNames(screen)).toEqual([]);
   });
+
+  test('число проектов строки модуля — только опубликованные: черновик, видный автору, не считается', async () => {
+    const screen = await world()
+      .withModule(2, 'Обход', snapshotOf([[2, 'П2', []]]), ['Черновик'])
+      .kit()
+      .runtime.open(
+        StageCardScreenDef.at({ courseId: courseId(1), stage: 1 }),
+        RuntimeKit.options(),
+      );
+
+    const modules = (
+      screen.view().data as { stage: { modules: { childCount: number }[] } }
+    ).stage.modules;
+    expect(modules.map((row) => row.childCount)).toEqual([1, 1]);
+  });
+
+  test('строки модулей — без снимка контента на каждый модуль: одно чтение модуля', async () => {
+    const kit = world().kit();
+    await kit.runtime.open(
+      StageCardScreenDef.at({ courseId: courseId(1), stage: 1 }),
+      RuntimeKit.options(),
+    );
+
+    const names = kit.ucs.calls.map((call) => call.uc);
+    expect(names.filter((name) => name === 'getModuleSnapshot')).toEqual([]);
+    expect(names.filter((name) => name === 'getModule')).toHaveLength(2);
+  });
 });

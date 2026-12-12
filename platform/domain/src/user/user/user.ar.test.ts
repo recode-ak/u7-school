@@ -288,3 +288,34 @@ describe('UserAr.removeRole', () => {
     expect(ar.snapshot()).toEqual(stored({ roles: ['ADMIN'] }));
   });
 });
+
+describe('UserAr.publicView', () => {
+  it('чужим — только поля показа: telegramId, ролей, зоны и версии нет', () => {
+    const user = UserAr.restore(
+      stored({
+        roles: ['MENTOR', 'ADMIN'],
+        nick: 'ivan',
+        timeZone: 'Asia/Oral',
+        nameSource: 'given',
+        directChannel: 'blocked',
+      }),
+    );
+
+    expect(user.publicView()).toEqual({
+      uuid: USER,
+      name: 'Иван',
+      nick: 'ivan',
+      nameSource: 'given',
+      directChannel: 'blocked',
+      createdAt: T0,
+    });
+  });
+
+  it('нет ника, источника имени и канала — нет и ключей', () => {
+    expect(Object.keys(UserAr.restore(stored()).publicView()).sort()).toEqual([
+      'createdAt',
+      'name',
+      'uuid',
+    ]);
+  });
+});

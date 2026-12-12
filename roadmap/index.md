@@ -34,8 +34,6 @@
 - [dmg-cli.md](./dmg-cli.md) — вход трека `dmg-cli`: ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42)
 - [deferred-features.md](./deferred-features.md) — журнал отложенных фич
 - [test-modes.md](./test-modes.md) — вход трека: виды проверки бота (сквозной тест, стенограмма, живой прогон) — в пакеты
-- [agent-step-journal.md](./agent-step-journal.md) — вход трека: журнал шагов агентов — модель, усилие, токены, исход (`trails`)
-- [model-effort-ab.md](./model-effort-ab.md) — сравниваешь модели и усилие на частых шагах: что прогнать, какие числа, куда закрепить
 
 ## Долг и обсуждение
 

@@ -38,12 +38,16 @@ export class ModuleSnapshot {
 
   /** Строки проектов модуля: детей считают по урокам. */
   get projectRows(): ProjectRowData[] {
-    return this.projects.map((project, index) => ({
-      title: project.projectTitle,
-      label: CatalogTitle.numbered(index + 1, project.projectTitle),
-      childCount: project.lessons.length,
-      projectId: project.projectId,
-    }));
+    return this.projects.map((project, index) => {
+      const number = index + 1;
+      return {
+        number,
+        title: project.projectTitle,
+        label: CatalogTitle.numbered(number, project.projectTitle),
+        childCount: project.lessons.length,
+        projectId: project.projectId,
+      };
+    });
   }
 
   /** Проект снимка; проекта в модуле нет — `undefined`. */
@@ -65,12 +69,16 @@ export class ModuleSnapshot {
 
   /** Уроки проекта с числом шагов из ответа `getStepsByLessons`. */
   lessonsOf(project: SnapshotProject, steps: StepsByLesson): LessonRowData[] {
-    return project.lessons.map((lesson, index) => ({
-      title: lesson.lessonTitle,
-      label: CatalogTitle.numbered(index + 1, lesson.lessonTitle),
-      childCount: steps[lesson.lessonId]?.length ?? 0,
-      lessonId: lesson.lessonId,
-    }));
+    return project.lessons.map((lesson, index) => {
+      const number = index + 1;
+      return {
+        number,
+        title: lesson.lessonTitle,
+        label: CatalogTitle.numbered(number, lesson.lessonTitle),
+        childCount: steps[lesson.lessonId]?.length ?? 0,
+        lessonId: lesson.lessonId,
+      };
+    });
   }
 
   /** Урок проекта; урока в проекте нет — `undefined`. */

@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md), [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md)
 - ← Включает: [Каталог курсов](browseCourses.md)
 - ← Ведёт на экран: [Открыть этап](courseCard.md#openStage), [След. этап ▶️](stageCard.md#next), [◀️ Пред. этап](stageCard.md#prev)
 

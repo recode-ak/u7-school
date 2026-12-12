@@ -1,13 +1,13 @@
 # Фронт на `dmg-ui` в u7-school
 
-**Назначение:** как устроен фронт на `dmg-ui` именно в этом проекте — эталон, оболочка бота, приём апдейтов, понятия и запреты кода. Модель `dmg-ui` (сторис, экран, канал) — в пакете: `node_modules/dmg-ui/llms.txt`; слои фронта и пакеты — D-OS-7 ([decisions.md](../decisions.md)); раскладка, генератор и новый канал — [naming.md](../../process/naming.md), «Фронт».
+**Назначение:** как устроен фронт на `dmg-ui` именно в этом проекте — эталон, оболочка бота, приём апдейтов, понятия и запреты кода. Модель `dmg-ui` (сторис, экран, канал) — в пакете: `node_modules/dmg-ui/llms.txt`; слои фронта и пакеты — D-OS-7 ([decisions.md](../decisions.md)); раскладка, генератор и новый канал — [naming.md](./naming.md), «Фронт».
 
 ---
 
 ## 1. Слои и входы
 
 - Описание — `@u7-scl/ui`, код модуля — `@u7-scl/fe-<m>`, канал — `@u7-scl/fe-<m>-<канал>`; ядро платформы для описания — `@u7-scl/kernel`. `@u7-scl/assembly` в пакетах фронта не импортируется.
-- Общий код над доменом двух и более фронт-модулей — `@u7-scl/fe-app` (`frontend/app`, слой `fe-app`, D-OS-8): `CardGuard`, `ListPlace`, `Visible`, `LevelTitle`, `CountedNoun`, `ProgramTitle`, `StreamStatusMarks`, `RowLabel`, `PageWindow`, `StudyRecordStates`, `StudyStatus`, `StudyStatusLines`, `ProgressBar`, `ProfilePerson`, `StudyDuration`, `StreamBreakdownLines`, `ProfileAchievements`, `ProfileWindows`; помощники тестов — только вход `@u7-scl/fe-app/testing` (`ReadStub`, ARC-15). Обратного импорта нет: `fe-app` не знает модулей и каналов (UI-29…31); исключение — слова чата `RowLabel`, `StudyStatusLines`, `ProgressBar` и `StudyDuration` (время на шагах словами — история студента и карточка студента); общие для двух модулей, D-OS-8.
+- Общий код над доменом двух и более фронт-модулей — `@u7-scl/fe-app` (`frontend/app`, слой `fe-app`, D-OS-8): `CardGuard`, `ListPlace`, `Visible`, `LevelTitle`, `CountedNoun`, `ProgramTitle`, `StreamStatusMarks`, `RowLabel`, `PageWindow`, `StudyRecordStates`, `StudyStatus`, `StudyStatusLines`, `ProgressBar`, `ProfilePerson`, `StudyDuration`, `StreamBreakdownLines`, `ProfileAchievements`, `ProfileWindows`, `ReviewCardOf` и `ReviewFeed` (одна сборка карточки отзыва и лента отзывов — профиль, школа, отзывы потока); помощники тестов — только вход `@u7-scl/fe-app/testing` (`ReadStub`, ARC-15). Обратного импорта нет: `fe-app` не знает модулей и каналов (UI-29…31); исключение — слова чата `RowLabel`, `StudyStatusLines`, `ProgressBar` и `StudyDuration` (время на шагах словами — история студента и карточка студента); общие для двух модулей, D-OS-8.
 - Домен фронт видит только через входы пакета `@u7-scl/domain`: корень, `<m>/contract`; в тестах — ещё `<m>/testing` (`exports` в `platform/domain/package.json`).
 - Разрешённые npm-пакеты по слоям — `overrides` в `biome.json`; места слоёв — секция `layers` `.dmg/config.json`.
 
@@ -35,11 +35,9 @@
 ## 5. Понятия и запреты кода
 
 - Дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; примеры вместо спеки — D-80.
-- Данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)`; тип данных сборки — в `logic` ([naming.md](../../process/naming.md), «Фронт»).
+- Данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)`; тип данных сборки — в `logic` ([naming.md](./naming.md), «Фронт»).
 - Запреты кода фронта (`UiCodeScanner`, `scripts/ui-code-scanner.ts`, в `arch:check`): `MdText`, `init(resolve)`, поля с `!:`, `AsyncLocalStorage` — данные и контекст идут в конструктор и параметром.
 
 ## 6. Ревью среза UI
 
-- Машина: правила `UI`, `CH`, `TG` исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа проекта), `NM-01` — тест; вручную их не перепроверяй. Состав гейта среза — `node_modules/dmg-ui/docs/process.md` § 4.
-- Читаемость решения в графе (входы, общий экран, что граф не покажет) — `node_modules/dmg-ui/docs/process.md` § 3; ревью сверяет по рёбрам графа среза.
-- Глазами — то, чего машина не видит: чеклист `node_modules/dmg-ui/docs/guides/frontend-tasks-status.md` § 5 и принципы [docs/ux.md](../ux.md).
+Ревью и гейт среза UI — навык слоя `node_modules/dmg-ui/docs/guides/layer-review.md` § 5–6. В u7 «глазами» — ещё принципы пути [docs/ux.md](../ux.md); вход графа проекта — `scripts/open-school.graph.ts`.

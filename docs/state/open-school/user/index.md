@@ -19,7 +19,7 @@
 | Вид | Узлов |
 |---|---|
 | Агрегат | 1 |
-| UC | 14 |
+| UC | 16 |
 | Доменное правило | 1 |
 | [Ошибка](errors.md) | 2 |
 
@@ -34,10 +34,12 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Добавить роль пользователю](addRoleToUser.md) `addRoleToUser` | Добавляет роль пользователю; роль уже есть — состояние не меняется. | type: command; callers: user |
+| [Моя учётная запись](getMyAccount.md) `getMyAccount` | Человек читает свою запись целиком: часовую зону, роли, telegramId. | type: query; callers: user |
 | [Адреса Telegram пользователей](getTelegramAddresses.md) `getTelegramAddresses` | У каких из переданных пользователей известен telegramId, и каков он, — для других модулей. | type: query; callers: system |
-| [Получить пользователя](getUser.md) `getUser` | Профиль пользователя по UUID; нет пользователя — USER_NOT_FOUND. | type: query; callers: guest, user, system |
+| [Получить пользователя](getUser.md) `getUser` | Публичный профиль пользователя по UUID — без telegramId, ролей и зоны; нет пользователя — USER_NOT_FOUND. | type: query; callers: guest, user, system |
+| [Учётная запись пользователя](getUserAccount.md) `getUserAccount` | Вся запись пользователя по UUID — для системы; нет пользователя — USER_NOT_FOUND. | type: query; callers: system |
 | [Найти пользователя по Telegram ID](getUserByTelegramId.md) `getUserByTelegramId` | Профиль пользователя по telegramId; нет пользователя — USER_NOT_FOUND. | type: query; callers: guest, user, system |
-| [Пользователи по списку UUID](getUsersByIds.md) `getUsersByIds` | Профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе. | type: query; callers: guest, user, system |
+| [Пользователи по списку UUID](getUsersByIds.md) `getUsersByIds` | Публичные профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе. | type: query; callers: guest, user, system |
 | [Войти в сообщество](joinCommunity.md) `joinCommunity` | Выдаёт роль сообщества (вход из канала сообщества); повтор состояние не меняет. | type: command; callers: system |
 | [Выйти из сообщества](leaveCommunity.md) `leaveCommunity` | Снимает роль сообщества (выход из канала); нет роли — состояние не меняется. | type: command; callers: system |
 | [Список пользователей](listUsers.md) `listUsers` | Пользователи с фильтрами по роли, имени и telegramId, сортировкой и лимитом; по умолчанию — 20 последних созданных. | type: query; callers: guest, user, system |
