@@ -1,6 +1,6 @@
 /**
  * call-uc — утилита для вызова UseCase из командной строки.
- * Ручной вход до готовности `dmg-cli` (долг — `roadmap/debt/code.md`).
+ * Ручной вход до готовности `dmg-cli` (долг — `docs/roadmap/debt/code.md`).
  *
  * Собирает то же приложение, что и бот — корень сборки `OpenSchoolApp`
  * (`@o-scl/assembly`, D-50) над `data/`, — но без Telegram-интерфейса.

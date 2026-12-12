@@ -4,8 +4,8 @@
 
 ## Знания проекта
 
-- [Раскладка](../../architecture/layout.md) и [именование](../../architecture/naming.md) — создаёшь файл, модуль или пакет
-- [Команды и гейт](../../ops/commands.md) — гоняешь проверки своих файлов
+- [Раскладка](../../guides/architecture/layout.md) и [именование](../../guides/architecture/naming.md) — создаёшь файл, модуль или пакет
+- [Команды и гейт](../../guides/ops/commands.md) — гоняешь проверки своих файлов
 
 ## Дополнительно к [«На что смотришь»](../../../node_modules/dmg-core/docs/product/people/developer.md#на-что-смотришь)
 
@@ -13,4 +13,4 @@
 
 ## Дополнительно к [«Что правишь сам»](../../../node_modules/dmg-core/docs/product/people/developer.md#что-правишь-сам)
 
-- `docs/ops/commands.md`, `docs/ops/release.md`.
+- `docs/guides/ops/commands.md`, `docs/guides/ops/release.md`.

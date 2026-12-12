@@ -33,7 +33,7 @@
 
 - **Ручной прогон бота:** `WORLD=<имя> bun run dev:fixtures` (посев — `runners/bot/scripts/seed-fixtures.ts`) (без `WORLD` — дефолтный мир). В `data/fixtures/` кладётся манифест `world.json` (имя, хеш исходников) — бот при старте пишет, какой мир заряжен.
 - **Часы мира:** dev-команда переводит часы бота вперёд прямо в чате, без перезапуска: сдвигом (`/clock +46m`, `+3h`, `+1d`) или на время школы (`/clock 00:00` — ближайшие, `/clock 10.12 09:00`, `/clock 10.12.2026 09:00`); назад нельзя, ответ — текущее время школы. После перевода бот перевзводит задания (`OpenSchoolApp.rescheduleJobs`): у каждого задания, чей срок прошёл по новым часам, — один догоняющий прогон через 5 секунд (суточное за `/clock +7d` выполнится один раз, а не семь); срок не наступил — задание ждёт его по-прежнему. Сдвиг хранится в `world.json`: переживает перезапуск с `KEEP_WORLD=1`, пересев его обнуляет; `/clock` без аргумента показывает сдвиг и подсказку. Так проверяют таймеры и суточные задания без ожидания.
-- **Автотесты (integration/E2E):** мир материализуется один раз в кеш и копируется во временный каталог теста (`loadFixtures(tag, world)` в `runners/bot/tests/helpers/fixture-loader.ts`, по умолчанию `core-education`; см. `docs/architecture/ui-module.md` § 3 «Тестирование»).
+- **Автотесты (integration/E2E):** мир материализуется один раз в кеш и копируется во временный каталог теста (`loadFixtures(tag, world)` в `runners/bot/tests/helpers/fixture-loader.ts`, по умолчанию `core-education`; см. `docs/guides/architecture/ui-module.md` § 3 «Тестирование»).
 
 Граница: юнит-тестам домена миры не нужны — там in-memory стабы дешевле.
 
@@ -60,6 +60,6 @@
 - `runners/bot/tests/worlds/` — world-kit и миры (`core-education`, `organizer-tasks`, `minimal`), `world-check.ts` — проверка мира
 - `runners/bot/scripts/seed-fixtures.ts` — посев мира в `data/fixtures/`
 - `runners/bot/scripts/dev-persona.ts` — персоны dev-режима из реестра мира (`tests/worlds/dev-persona-loader.ts`)
-- [roadmap/test-modes.md](../../../roadmap/test-modes.md) — перенос мира в пакеты, два мира тестов бота
-- [ui-module.md](../../architecture/ui-module.md) § 3 — тестирование UI-модуля
+- [docs/roadmap/test-modes.md](../../roadmap/test-modes.md) — перенос мира в пакеты, два мира тестов бота
+- [ui-module.md](../architecture/ui-module.md) § 3 — тестирование UI-модуля
 - [lesson-design](../content/lesson-design/index.md) — правила наполнения уроков

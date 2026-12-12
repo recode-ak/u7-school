@@ -23,10 +23,12 @@ const ROOT_NAMES =
   '(?:docs|roadmap|scripts|platform|runners|frontend|backend|\\.dmg|conductor|process|\\.agents-core|\\.claude|\\.pi)';
 const REPO_ROOTS = new RegExp(`^${ROOT_NAMES}/`);
 /**
- * Каталоги старого процесса, удалённые 2026-12-12 (тег `v0.17.2`): имя каталога
+ * Корней больше нет: каталоги старого процесса удалены 2026-12-12 (тег `v0.17.2`),
+ * `roadmap` перенесён в `docs/roadmap/` (раскладка § 9, 2026-12-12). Имя каталога
  * в тексте — описание перехода, путь внутрь — битая ссылка.
  */
 const REMOVED_ROOTS = new Set([
+  'roadmap',
   'conductor',
   'process',
   '.agents-core',
@@ -40,8 +42,11 @@ const ROOT_FILES = new Set([
   'CHANGELOG.md',
   'package.json',
 ]);
-/** Шаблоны и заглушки вместо реального пути; NN и XXX — отдельным токеном. */
-const TEMPLATE = /[*<>{}…]|(?<![A-Za-z0-9])(?:NN|XXX)(?![A-Za-z0-9])/;
+/**
+ * Шаблоны и заглушки вместо реального пути; NN и XXX — отдельным токеном;
+ * `\` — регулярка-признак (`scripts/x\.ts`), а не путь.
+ */
+const TEMPLATE = /[*<>{}…\\]|(?<![A-Za-z0-9])(?:NN|XXX)(?![A-Za-z0-9])/;
 /** Суффикс `:строка`, `:строка-строка`, `:строка:колонка`. */
 const LINE_SUFFIX = /(?::\d+(?:[-,]\d+)*)+$/;
 /** Символы пути в комментарии кода: до пробела, кавычки, скобки, запятой, `?`, `!`. */
@@ -64,10 +69,14 @@ const SECTION = /^,?\s*«((?:[^«»]|«[^«»]*»)+)»/;
 /** Ограда блока кода; отступ любой — блоки бывают внутри пунктов списка. */
 const FENCE = /^\s*(`{3,}|~{3,})/;
 /**
- * История и планы: пути в кавычках — состояние на момент записи (треки, работы `work/`, реестр
- * решений, разовые отчёты) или будущее (`roadmap/`); проверяются только ссылки.
+ * История: пути в кавычках — состояние на момент записи (треки, работы `work/`, реестр
+ * решений, разовые отчёты); проверяются только ссылки. Планы `docs/roadmap/` — живые:
+ * будущий путь помечается `(будет)` сразу после кавычек (`FUTURE`), путь другого
+ * репо пишется формой `node_modules/<пакет>/…`.
  */
-const HISTORY = /^(work\/|docs\/decisions\.md$|docs\/research\/|roadmap\/)/;
+const HISTORY = /^(work\/|docs\/decisions\.md$|docs\/research\/)/;
+/** Метка будущего пути сразу после закрывающей кавычки. */
+const FUTURE = /^\s*\(будет\)/;
 
 export class DocLinkChecker {
   /** Пути, которые репо не содержит; префикс → причина. */
@@ -223,7 +232,9 @@ export class DocLinkChecker {
         return;
       }
       if (fence !== null) return;
-      const spans = [...text.matchAll(CODE_SPAN)].map((m) => m[1] ?? '');
+      const spans = [...text.matchAll(CODE_SPAN)]
+        .filter((m) => !FUTURE.test(text.slice((m.index ?? 0) + m[0].length)))
+        .map((m) => m[1] ?? '');
       const prose = text.replace(CODE_SPAN, (m) => ' '.repeat(m.length));
       const found = [
         ...this.links(file.path, prose),

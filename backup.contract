@@ -1,5 +1,5 @@
 # Контракт бэкапа open-school (v1). Читается backup-orchestrator из server-ops.
-# Описание: docs/ops/backup.md. Общая система: ~/server-ops/docs/plans/backup-system.md
+# Описание: docs/guides/ops/backup.md. Общая система: ~/server-ops/docs/plans/backup-system.md
 
 BACKUP_CONTRACT_VERSION=1
 BACKUP_ENABLED=1

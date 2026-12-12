@@ -11,7 +11,7 @@ import type { GraphApp } from 'dmg-core/graph';
 import { OpenSchoolGraph } from './open-school.graph';
 
 /** Реестр долга кода от корня проекта (ARC-12, `DebtChecker` и `ArchApp.debt`). */
-export const DEBT_MD = 'roadmap/debt/code.md';
+export const DEBT_MD = 'docs/roadmap/debt/code.md';
 
 /** Каталоги единиц-раннеров: процессы и инструменты авторов (CLI). */
 const RUNNER_DIRS = ['runners/', 'authoring/'];

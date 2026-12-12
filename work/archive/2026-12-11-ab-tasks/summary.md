@@ -10,5 +10,5 @@
 |---|---|
 | `work/maps/2026-12-11-ab-tasks.md` | [map.md](./map.md) |
 | `work/maps/ab-tasks-mode.md`, `ab-tasks-prompt-a.md`, `ab-tasks-prompt-b.md` — режим и первые сообщения вариантов | удалены; формат приглашения — лист менеджера основы, «Другая комната» |
-| `work/maps/ab-tasks/transcript-cost.ts` — цена сессии по транскриптам | удалён; замер — `bun run trails` (`docs/ops/commands.md`, «Тропинки») |
-| `work/maps/ab-tasks/case-{x,y}.js` — кейсы живого прогона панелью | удалены; панель — `roadmap/test-modes/` |
+| `work/maps/ab-tasks/transcript-cost.ts` — цена сессии по транскриптам | удалён; замер — `bun run trails` (`docs/guides/ops/commands.md`, «Тропинки») |
+| `work/maps/ab-tasks/case-{x,y}.js` — кейсы живого прогона панелью | удалены; панель — `docs/roadmap/test-modes/` |

@@ -29,14 +29,14 @@
 ## Хвосты и кандидаты — координатору
 
 - **D-DEBT-29**: применить `note: false` к выходам `mainMenu` — малая работа после слияния DISC-OS-38 (запись обновлена).
-- **Треку UI**: при основе ux, ui, tester — снять пометки «до навыка слоя UI от `dmg-ui`» (tech-lead, developer, test-designer, reviewer, security-auditor, `common.md`, `acceptance.md`) и перевести ux, ui, tester в дополнения; `docs/architecture/ui-module.md:9` — роль `dmg-ui-author`, которой нет.
+- **Треку UI**: при основе ux, ui, tester — снять пометки «до навыка слоя UI от `dmg-ui`» (tech-lead, developer, test-designer, reviewer, security-auditor, `common.md`, `acceptance.md`) и перевести ux, ui, tester в дополнения; `docs/guides/architecture/ui-module.md:9` — роль `dmg-ui-author`, которой нет.
 - **Кандидаты в заявку `dmg-core`**: «Спайк» в основе — абзац, не шаг таблицы: дополнить по имени нельзя. Проверка ссылок «путь u7 + раздел, которого в дополнении нет» (`commands.md` вёл на «Гейт по уровням» дополнения) — кандидат в `doc-links` u7.
 - **После трека П** (из трека У): хук `SubagentStop` в `.claude/settings.json` — на снятые роли.
 - **Хвосты нашей работы** — `journal.md`, «Хвосты» (для фасилитации карты).
 
 ## Осталось за Нурболатом
 
-Утверждение spec и plan по саммари (через координатора); слияние `work/u7-base` в `main` — координатор (пересечений с DISC-OS-38 по файлам не было на `b8eb22f5f`; `roadmap/debt/product.md` — DISC его не трогает). Фасилитация и архив — один раз на карту.
+Утверждение spec и plan по саммари (через координатора); слияние `work/u7-base` в `main` — координатор (пересечений с DISC-OS-38 по файлам не было на `b8eb22f5f`; `docs/roadmap/debt/product.md` — DISC его не трогает). Фасилитация и архив — один раз на карту.
 
 ## Модели и расход
 
