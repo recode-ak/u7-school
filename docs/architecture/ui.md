@@ -16,7 +16,7 @@
 | сторис | `StoryDef.define` | цель (`goal`), экраны, исходы, связи (`leads`), подсказка (`hint`) |
 | экран | `ScreenDef.define` | адрес, чтения (ссылки на Def UC), действия и переходы, примеры |
 
-Образцы: набор — `platform/ui/src/open-school-ui.set.ts`, UI-модуль — `platform/ui/src/school/` (`school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`), код экранов — `frontend/school/logic/src/explore-school/school-*.scode.ts`, представления — `frontend/school/chat/src/explore-school/school-*.view.ts`; оболочка канала — `runners/u7-bot/src/ui/open-school-bot.ui-app.ts`, вход графа — `runners/u7-bot/src/ui/open-school-bot.graph.ts`.
+Образцы: набор — `platform/ui/src/open-school-ui.set.ts`, UI-модуль — `platform/ui/src/school/` (`school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`), код экранов — `frontend/school/logic/src/explore-school/school-*.scode.ts`, представления — `frontend/school/chat/src/explore-school/school-*.view.ts`; оболочка канала — `runners/bot/src/ui/open-school-bot.ui-app.ts`, вход графа — `runners/bot/src/ui/open-school-bot.graph.ts`.
 
 - **Манифест статичен, код ленив:** граф и документация строятся без загрузки реализаций.
 - **UI-модуль ≠ доменный модуль.** UI режется по целям и ролям (learning, mentor, school); связь с доменом — только через ссылки на UC.

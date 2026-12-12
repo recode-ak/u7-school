@@ -2,8 +2,8 @@ import {
   CloseJoinRequestTasksErDef,
   STREAM_TASK_KINDS,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
-import { CloseTasksUcDef } from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/stream';
+import { CloseTasksUcDef } from '@o-scl/domain/task/contract';
 import { ok, type SystemCaller } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

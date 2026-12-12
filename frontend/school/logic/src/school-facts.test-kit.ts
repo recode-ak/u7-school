@@ -8,7 +8,7 @@ export const MENTOR_2 = 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d';
 
 /**
  * Сведения о школе для тестов пакета: пакет не импортирует
- * `@u7-scl/assembly`, поэтому `TEST_SCHOOL` здесь недоступен. Сайта нет —
+ * `@o-scl/assembly`, поэтому `TEST_SCHOOL` здесь недоступен. Сайта нет —
  * вариант с сайтом тест собирает поверх.
  */
 export const SCHOOL_FACTS: SchoolFacts = {

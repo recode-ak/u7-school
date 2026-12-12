@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
   LESSON_1,

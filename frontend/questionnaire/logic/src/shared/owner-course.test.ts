@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { CourseErrors, GetCourseUcDef } from '@o-scl/domain/course/contract';
 import { err } from 'dmg-core';
 import {
   COURSE_ID,

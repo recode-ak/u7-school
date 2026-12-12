@@ -1,4 +1,4 @@
-import type { WishAr, WishTargetVo } from '@u7-scl/domain/wish';
+import type { WishAr, WishTargetVo } from '@o-scl/domain/wish';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория желаний: принимает и возвращает Ar (API-03). */

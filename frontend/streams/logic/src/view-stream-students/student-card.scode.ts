@@ -1,4 +1,4 @@
-import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
+import { ListReviewsAboutUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamProgressUcDef,
   GetStreamUcDef,
@@ -8,8 +8,8 @@ import {
   type StreamProgressRow,
   StudentErrors,
   type UserStudyRow,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import {
   CardGuard,
   ListPlace,
@@ -21,7 +21,7 @@ import {
   StudyRecordStates,
   StudyStatus,
   Visible,
-} from '@u7-scl/fe-app';
+} from '@o-scl/fe-app';
 import {
   type PersonVo,
   ProfileAuthoringScreenDef,
@@ -33,7 +33,7 @@ import {
   StudentCardScreenDef,
   StudentOutcomeScreenDef,
   StudyProgressScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -2,11 +2,11 @@ import {
   type ModuleAr,
   ModulePolicy,
   type ModuleSummary,
-} from '@u7-scl/domain/course';
+} from '@o-scl/domain/course';
 import {
   type CourseModuleDef,
   ListModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { type Caller, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

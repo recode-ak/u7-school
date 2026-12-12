@@ -1,5 +1,5 @@
-import type { ReviewSnapshot } from '@u7-scl/domain/peer-review/contract';
-import type { GetStreamMembersUcDef } from '@u7-scl/domain/stream/contract';
+import type { ReviewSnapshot } from '@o-scl/domain/peer-review/contract';
+import type { GetStreamMembersUcDef } from '@o-scl/domain/stream/contract';
 import type { OutputOf } from 'dmg-core';
 
 /** Студент потока из `getStreamMembers` — для статуса одногруппника. */

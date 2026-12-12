@@ -1,4 +1,4 @@
-import { SchoolUiModuleDef } from '@u7-scl/ui';
+import { SchoolUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { SchoolCommunityView } from './explore-school/school-community.view';
 import { SchoolHubView } from './explore-school/school-hub.view';

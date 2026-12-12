@@ -4,8 +4,8 @@ import {
   STREAM_TASK_KINDS,
   StreamModuleDef,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
-import { CloseTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/stream/contract';
+import { CloseTasksUcDef, TaskModuleDef } from '@o-scl/domain/task/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade, TEST_NOW } from 'dmg-core/testing';

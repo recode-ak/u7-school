@@ -1,4 +1,4 @@
-import type { LocalZone } from '@u7-scl/kernel';
+import type { LocalZone } from '@o-scl/kernel';
 import type { Timestamp } from 'dmg-core';
 
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;

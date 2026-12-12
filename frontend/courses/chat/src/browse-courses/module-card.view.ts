@@ -1,4 +1,4 @@
-import { ModuleCardScreenDef } from '@u7-scl/ui';
+import { ModuleCardScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ChildRows } from '../shared/child-rows';
 import { CoursesCrumbs } from '../shared/courses-crumbs';

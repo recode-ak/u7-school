@@ -4,7 +4,7 @@ import {
   ReviewAr,
   type ReviewRole,
   type ReviewState,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectOk, TEST_TRACE, testAppContext } from 'dmg-core/testing';

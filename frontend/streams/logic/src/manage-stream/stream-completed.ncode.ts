@@ -1,6 +1,6 @@
-import type { StreamEvents } from '@u7-scl/domain/stream/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import type { StreamCompletedNotificationDef } from '@u7-scl/ui';
+import type { StreamEvents } from '@o-scl/domain/stream/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import type { StreamCompletedNotificationDef } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import { NotificationCode, type NotificationLoadContext } from 'dmg-ui';
 

@@ -4,7 +4,7 @@ import {
   type WishModuleDef,
   WishPairErrors,
   WishSelectionDqs,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type Caller, err, type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

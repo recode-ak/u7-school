@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
-import { GetCourseUsageUcDef } from '@u7-scl/domain/stream/contract';
-import { ProfileAuthoringScreenDef } from '@u7-scl/ui';
+import { ListCoursesUcDef } from '@o-scl/domain/course/contract';
+import { GetCourseUsageUcDef } from '@o-scl/domain/stream/contract';
+import { ProfileAuthoringScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

@@ -1,4 +1,4 @@
-import { StudentReinstatedNotificationDef } from '@u7-scl/ui';
+import { StudentReinstatedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**

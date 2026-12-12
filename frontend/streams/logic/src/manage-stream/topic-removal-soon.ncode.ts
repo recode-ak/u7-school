@@ -1,8 +1,8 @@
-import type { StreamEvents } from '@u7-scl/domain/stream/contract';
+import type { StreamEvents } from '@o-scl/domain/stream/contract';
 import {
   StreamNextScreenDef,
   type TopicRemovalSoonNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { EventOf } from 'dmg-core';
 import {
   type Address,

@@ -3,8 +3,8 @@ import {
   GetModuleUcDef,
   ModuleErrors,
   type ModuleView,
-} from '@u7-scl/domain/course/contract';
-import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/course/contract';
+import { ListScopeFactsUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   ActivateStreamUcDef,
   ApproveEnrollmentRequestUcDef,
@@ -26,11 +26,8 @@ import {
   StreamErrors,
   type StreamWithRights,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import {
-  GetUsersByIdsUcDef,
-  type UserView,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
 import {
   type AnyUseCaseDef,
   CoreErrors,

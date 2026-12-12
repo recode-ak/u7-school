@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { LessonCardScreenDef } from '@u7-scl/ui';
+import { LessonCardScreenDef } from '@o-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import {
   CatalogWorld,

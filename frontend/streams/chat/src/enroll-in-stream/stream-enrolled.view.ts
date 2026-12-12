@@ -1,9 +1,9 @@
-import { LocalZone } from '@u7-scl/kernel';
+import { LocalZone } from '@o-scl/kernel';
 import {
   GROUP_INVITE_TEXTS,
   STREAM_ENROLL_TEXTS,
   StreamEnrolledScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Своей живой записи в этом потоке нет: ни названия, ни кнопки входа в группу. */

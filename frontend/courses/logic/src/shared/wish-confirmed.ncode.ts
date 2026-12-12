@@ -1,7 +1,7 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import type { WishEvents } from '@u7-scl/domain/wish/contract';
-import type { WishConfirmedNotificationDef } from '@u7-scl/ui';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import type { WishEvents } from '@o-scl/domain/wish/contract';
+import type { WishConfirmedNotificationDef } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import { NotificationCode, type NotificationLoadContext } from 'dmg-ui';
 

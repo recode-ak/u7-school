@@ -8,7 +8,7 @@ import {
   QuestionnaireErrors,
   SkipClarificationUcDef,
   StartByInviteUcDef,
-} from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

@@ -1,4 +1,4 @@
-import { UserAr, UserArDef } from '@u7-scl/domain/user';
+import { UserAr, UserArDef } from '@o-scl/domain/user';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { UserFilter, UserRepo, UserSort } from '../user/user.repo';

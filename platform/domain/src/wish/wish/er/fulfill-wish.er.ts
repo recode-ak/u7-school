@@ -1,8 +1,8 @@
 import {
   GetCoursesIncludingModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/course/contract';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
 import { EventReactionDef } from 'dmg-core';
 import { WishArDef } from '../wish.ar';
 

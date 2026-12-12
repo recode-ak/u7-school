@@ -1,7 +1,7 @@
 import {
   GroupParticipantAr,
   type GroupParticipantState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { GroupParticipantRepo } from '../group-participant/group-participant.repo';
 import { GroupParticipantRepoFake } from '../group-participant/group-participant.repo.fake';

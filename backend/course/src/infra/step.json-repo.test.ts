@@ -1,4 +1,4 @@
-import { StepAr, type StepArDef, type StepState } from '@u7-scl/domain/course';
+import { StepAr, type StepArDef, type StepState } from '@o-scl/domain/course';
 import { Aggregate } from 'dmg-core';
 import { RepoContract, testUuid } from 'dmg-core/testing';
 import type { StepRepo } from '../step/step.repo';

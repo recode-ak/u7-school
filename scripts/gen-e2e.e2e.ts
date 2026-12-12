@@ -87,7 +87,7 @@ function copyProject(): void {
   mkdirSync(join(project, 'scripts'), { recursive: true });
   writeFileSync(join(project, 'scripts/open-school.graph.ts'), 'export {};\n');
   const modules = join(project, 'node_modules');
-  mkdirSync(join(modules, '@u7-scl'), { recursive: true });
+  mkdirSync(join(modules, '@o-scl'), { recursive: true });
   mkdirSync(join(modules, '@types'), { recursive: true });
   mkdirSync(join(modules, '@valibot'), { recursive: true });
   for (const dep of VENDORS) {
@@ -127,7 +127,7 @@ beforeAll(async () => {
   // Как после `bun install`: пакет среза — ссылка в node_modules.
   symlinkSync(
     join(project, PACKAGE),
-    join(project, 'node_modules/@u7-scl/be-genprobe'),
+    join(project, 'node_modules/@o-scl/be-genprobe'),
   );
 }, 60_000);
 afterAll(() => tmp.dispose());
@@ -176,5 +176,5 @@ test('gen module: Def — в AppDef, пакет среза — в зависим
   const assembly = JSON.parse(
     readFileSync(join(project, 'runners/assembly/package.json'), 'utf8'),
   );
-  expect(assembly.dependencies['@u7-scl/be-genprobe']).toBe('workspace:*');
+  expect(assembly.dependencies['@o-scl/be-genprobe']).toBe('workspace:*');
 });

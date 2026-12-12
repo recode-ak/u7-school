@@ -1,4 +1,4 @@
-import { UserAr, type UserState } from '@u7-scl/domain/user';
+import { UserAr, type UserState } from '@o-scl/domain/user';
 import { UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { TEST_TRACE, testAppContext } from 'dmg-core/testing';

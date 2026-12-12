@@ -2,11 +2,11 @@ import {
   type CourseAr,
   type ModuleAr,
   ModulePrerequisiteDqs,
-} from '@u7-scl/domain/course';
+} from '@o-scl/domain/course';
 import {
   type CourseModuleDef,
   GetModulePrerequisiteUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { CourseModuleDeps } from '../../course.module';

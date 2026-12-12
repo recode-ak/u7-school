@@ -1,4 +1,4 @@
-import type { StreamNumeratorAr } from '@u7-scl/domain/stream';
+import type { StreamNumeratorAr } from '@o-scl/domain/stream';
 import type { Repository } from 'dmg-core/app';
 
 /**

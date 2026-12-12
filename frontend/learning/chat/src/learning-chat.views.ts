@@ -1,4 +1,4 @@
-import { LearningUiModuleDef } from '@u7-scl/ui';
+import { LearningUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { SessionReminderView } from './my-study/session-reminder.view';
 import { SessionTimedOutView } from './my-study/session-timed-out.view';

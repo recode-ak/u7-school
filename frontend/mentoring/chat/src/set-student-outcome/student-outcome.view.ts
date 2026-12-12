@@ -1,4 +1,4 @@
-import { StudentOutcomeScreenDef } from '@u7-scl/ui';
+import { StudentOutcomeScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Заголовок экрана, когда итог уже поставлен: его можно сменить. */

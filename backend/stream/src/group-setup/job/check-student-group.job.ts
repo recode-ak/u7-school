@@ -2,7 +2,7 @@ import {
   CheckStudentGroupJobDef,
   GroupSetupAr,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { ok } from 'dmg-core';
 import { JobFromDef, type JobReport, type JobRun } from 'dmg-core/app';
 import type { StreamDeps } from '../../stream.module';

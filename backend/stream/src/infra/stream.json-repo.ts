@@ -1,4 +1,4 @@
-import { StreamAr, StreamArDef, type StreamState } from '@u7-scl/domain/stream';
+import { StreamAr, StreamArDef, type StreamState } from '@o-scl/domain/stream';
 import type { Timestamp } from 'dmg-core';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';

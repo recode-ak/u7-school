@@ -1,5 +1,5 @@
-import { GetMyAccountUcDef } from '@u7-scl/domain/user/contract';
-import { TimeZoneScreenDef } from '@u7-scl/ui';
+import { GetMyAccountUcDef } from '@o-scl/domain/user/contract';
+import { TimeZoneScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

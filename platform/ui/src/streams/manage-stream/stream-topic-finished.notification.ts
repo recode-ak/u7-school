@@ -2,7 +2,7 @@ import {
   GetStreamUcDef,
   ListStreamTopicPlacesUcDef,
   StreamEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { LONG_STREAM_TITLE, StreamTitle } from '../shared/inactivity-data';

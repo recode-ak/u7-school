@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { StudentOutcomeScreenDef } from '@u7-scl/ui';
+import { StudentOutcomeScreenDef } from '@o-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StudentOutcomeView } from './student-outcome.view';
 

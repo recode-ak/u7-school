@@ -1,4 +1,4 @@
-import { SessionReminderNotificationDef } from '@u7-scl/ui';
+import { SessionReminderNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { SessionTexts } from '../shared/session-texts';
 

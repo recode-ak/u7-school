@@ -1,7 +1,7 @@
 import type {
   CourseEnrollment,
   ModuleEnrollment,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { DomainRuleDef, err, ok, type ReadonlyAr, RulesDef } from 'dmg-core';
 import { WishSelectionDqs } from '../wish-selection.dqs';
 import type { CreateWish, WishAr } from './wish.ar';

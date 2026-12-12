@@ -1,11 +1,11 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import type { RespondentView } from '@u7-scl/domain/questionnaire/contract';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import type { RespondentView } from '@o-scl/domain/questionnaire/contract';
 import {
   GetRespondentViewUcDef,
   QuestionnaireErrors,
-} from '@u7-scl/domain/questionnaire/contract';
-import { movedTo, ReadStub } from '@u7-scl/fe-app/testing';
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/questionnaire/contract';
+import { movedTo, ReadStub } from '@o-scl/fe-app/testing';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { QuestionnaireTestSet } from './questionnaire-test-set.test-kit';

@@ -3,7 +3,7 @@ import {
   type UserAr,
   UserErrors,
   type UserModuleDef,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/user/contract';
 import { type Caller, ok, type ReadonlyAr } from 'dmg-core';
 import {
   type ParsedInputOf,

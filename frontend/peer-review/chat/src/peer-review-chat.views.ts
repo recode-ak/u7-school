@@ -1,4 +1,4 @@
-import { PeerReviewUiModuleDef } from '@u7-scl/ui';
+import { PeerReviewUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { ReviewReceivedView } from './read-scope-reviews/review-received.view';
 import { ScopeReviewsView } from './read-scope-reviews/scope-reviews.view';

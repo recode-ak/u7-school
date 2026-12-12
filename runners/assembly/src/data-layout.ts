@@ -1,11 +1,11 @@
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
-import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { TaskModuleDef } from '@u7-scl/domain/task/contract';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
-import { WishModuleDef } from '@u7-scl/domain/wish/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { DossierModuleDef } from '@o-scl/domain/dossier/contract';
+import { PeerReviewModuleDef } from '@o-scl/domain/peer-review/contract';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
+import { TaskModuleDef } from '@o-scl/domain/task/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
+import { WishModuleDef } from '@o-scl/domain/wish/contract';
 
 /** Модули приложения, чьи агрегаты хранятся в `DB_DIR` (у `dossier` агрегатов нет). */
 export const DATA_MODULES = [
@@ -21,7 +21,7 @@ export const DATA_MODULES = [
 
 /**
  * Раскладка каталога данных `DB_DIR`: где лежит каждый файл относительно него.
- * Единый источник путей для `U7App` (репозитории) и `DataDirAudit` (контрольное
+ * Единый источник путей для `OpenSchoolApp` (репозитории) и `DataDirAudit` (контрольное
  * чтение); ключи `DATA_FILES` — имена агрегатов из `*ModuleDef.aggregates`.
  */
 export const DATA_FILES = {

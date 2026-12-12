@@ -1,7 +1,7 @@
 import type {
   CampaignAuthorRole,
   StudentOutcome,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import type {
   AskPromptInput,

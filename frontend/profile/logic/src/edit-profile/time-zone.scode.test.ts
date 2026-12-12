@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { TimeZoneScreenDef } from '@u7-scl/ui';
+import { TimeZoneScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { SCHOOL_TIME_ZONE } from '../profile-test-set.test-kit';

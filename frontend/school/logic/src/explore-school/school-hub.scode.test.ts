@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { SchoolHubScreenDef } from '@u7-scl/ui';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { SchoolHubScreenDef } from '@o-scl/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from '../school-facts.test-kit';

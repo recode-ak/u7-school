@@ -1,5 +1,5 @@
-import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
-import { GetModulePrerequisiteUcDef } from '@u7-scl/domain/course/contract';
+import type { ModulePrerequisite } from '@o-scl/domain/course/contract';
+import { GetModulePrerequisiteUcDef } from '@o-scl/domain/course/contract';
 import {
   EnrollmentAttemptAr,
   type EnrollmentAttemptPair,
@@ -9,7 +9,7 @@ import {
   StreamErrors,
   type StreamModuleDef,
   StudentAr,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import {
   type Caller,
   err,

@@ -1,4 +1,4 @@
-import { QuestionnaireClosedNotificationDef } from '@u7-scl/ui';
+import { QuestionnaireClosedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** «Анкета закрыта» по простою: желание не записано; с курсом — ещё как начать заново. */

@@ -1,5 +1,5 @@
-import type { WishState } from '@u7-scl/domain/wish';
-import { WishAr } from '@u7-scl/domain/wish';
+import type { WishState } from '@o-scl/domain/wish';
+import { WishAr } from '@o-scl/domain/wish';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { WishRepo } from '../wish/wish.repo';
 import { WishRepoFake } from '../wish/wish.repo.fake';

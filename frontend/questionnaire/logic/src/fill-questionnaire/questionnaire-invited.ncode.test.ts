@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { payloadOf, QUESTIONNAIRE_ID } from '../questionnaire-world.test-kit';
 import { QuestionnaireInvitedNotificationCode } from './questionnaire-invited.ncode';
 

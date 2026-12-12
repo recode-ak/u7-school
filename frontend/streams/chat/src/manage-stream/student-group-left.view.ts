@@ -1,4 +1,4 @@
-import { StudentGroupLeftNotificationDef } from '@u7-scl/ui';
+import { StudentGroupLeftNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { InactivityTexts } from './inactivity-texts';
 

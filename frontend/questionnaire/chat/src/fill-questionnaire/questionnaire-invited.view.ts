@@ -1,4 +1,4 @@
-import { QuestionnaireInvitedNotificationDef } from '@u7-scl/ui';
+import { QuestionnaireInvitedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** Приглашение на анкету: текст приглашения — на экране, по ссылке из `links`. */

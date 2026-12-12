@@ -1,11 +1,11 @@
 /**
  * `_app.ts` — сборка приложения для скриптов, вызывающих UC от имени администратора.
  *
- * Корень сборки `U7App` (D-50) над каталогом данных, субъект — администратор
+ * Корень сборки `OpenSchoolApp` (D-50) над каталогом данных, субъект — администратор
  * Nur из резолвера приложения (гость недопустим: он видел бы не то, что
  * администратор), вызов — `dispatch` (D-49). Таймеры job'ов не запускаются.
  */
-import { type Logger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
+import { type Logger, OpenSchoolApp, TEST_SCHOOL } from '@o-scl/assembly';
 import {
   type AnyModuleDef,
   type AnyUseCaseDef,
@@ -21,7 +21,7 @@ export const NUR_UUID = '8d9a56f6-51e7-49f0-ba58-2832b157e718';
 
 /** Субъект запросов: администратор из резолвера приложения. */
 type AdminCaller = Extract<
-  Awaited<ReturnType<U7App['callers']['resolve']>>,
+  Awaited<ReturnType<OpenSchoolApp['callers']['resolve']>>,
   { kind: 'user' }
 >;
 
@@ -31,7 +31,7 @@ export type UcRejection = { code: string; label: string; payload?: unknown };
 /** Приложение и субъект администратора: один экземпляр на запуск скрипта. */
 export class ScriptApp {
   private constructor(
-    private readonly app: U7App,
+    private readonly app: OpenSchoolApp,
     private readonly caller: AdminCaller,
     private readonly trace: Trace,
   ) {}
@@ -44,7 +44,7 @@ export class ScriptApp {
     options: { dbDir?: string; logger?: Logger } = {},
   ): Promise<ScriptApp> {
     const dbDir = options.dbDir ?? process.env.DB_DIR ?? 'data';
-    const app = new U7App(
+    const app = new OpenSchoolApp(
       {
         mode: 'development',
         dbDir,

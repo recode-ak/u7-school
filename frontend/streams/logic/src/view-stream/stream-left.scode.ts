@@ -1,4 +1,4 @@
-import { StreamCardScreenDef, StreamLeftScreenDef } from '@u7-scl/ui';
+import { StreamCardScreenDef, StreamLeftScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import { type ActionSteps, type DataOf, ScreenCode } from 'dmg-ui';
 

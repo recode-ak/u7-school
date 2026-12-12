@@ -8,12 +8,9 @@ import {
   GroupParticipantErrors,
   KeepOutsiderUcDef,
   STREAM_TASK_KINDS,
-} from '@u7-scl/domain/stream/contract';
-import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
-import {
-  GetUsersByIdsUcDef,
-  type UserView,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
+import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { TasksTestSet } from './tasks-test-set.test-kit';

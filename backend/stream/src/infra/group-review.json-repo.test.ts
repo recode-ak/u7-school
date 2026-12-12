@@ -1,4 +1,4 @@
-import { GroupReviewAr, type GroupReviewState } from '@u7-scl/domain/stream';
+import { GroupReviewAr, type GroupReviewState } from '@o-scl/domain/stream';
 import { expectOk, RepoContract } from 'dmg-core/testing';
 import type { GroupReviewRepo } from '../group-review/group-review.repo';
 import { GroupReviewRepoFake } from '../group-review/group-review.repo.fake';

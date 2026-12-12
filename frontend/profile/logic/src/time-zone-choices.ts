@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/kernel';
-import { TIME_ZONE_DATA } from '@u7-scl/ui';
+import { LocalZone } from '@o-scl/kernel';
+import { TIME_ZONE_DATA } from '@o-scl/ui';
 import type { SchoolZone, TimeZoneRow } from './time-zone-choices.types';
 
 /**

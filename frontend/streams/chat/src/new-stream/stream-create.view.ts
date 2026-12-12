@@ -1,4 +1,4 @@
-import { StreamCreateScreenDef } from '@u7-scl/ui';
+import { StreamCreateScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**

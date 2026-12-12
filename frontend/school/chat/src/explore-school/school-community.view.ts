@@ -1,4 +1,4 @@
-import { SchoolCommunityScreenDef } from '@u7-scl/ui';
+import { SchoolCommunityScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**

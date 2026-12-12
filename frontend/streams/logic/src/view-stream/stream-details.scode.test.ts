@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { StreamDetailsScreenDef } from '@u7-scl/ui';
+import { StreamDetailsScreenDef } from '@o-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import {
   StreamsWorld,

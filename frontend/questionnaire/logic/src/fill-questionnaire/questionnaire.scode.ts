@@ -1,8 +1,8 @@
 import {
   GetRespondentViewUcDef,
   type RespondentView,
-} from '@u7-scl/domain/questionnaire/contract';
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/questionnaire/contract';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

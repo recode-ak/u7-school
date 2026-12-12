@@ -1,4 +1,4 @@
-import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
+import { QuestionnaireEvents } from '@o-scl/domain/questionnaire/contract';
 import { EventReactionDef } from 'dmg-core';
 import { WishArDef } from '../wish.ar';
 

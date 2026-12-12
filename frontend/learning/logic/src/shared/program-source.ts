@@ -1,19 +1,19 @@
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
+import type { ContentSnapshot } from '@o-scl/domain/course/contract';
 import {
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   StreamErrors,
   type StudentCard,
-} from '@u7-scl/domain/stream/contract';
-import { ListPlace } from '@u7-scl/fe-app';
+} from '@o-scl/domain/stream/contract';
+import { ListPlace } from '@o-scl/fe-app';
 import type {
   ProgramCurrentStepData,
   ProgramNodeStatusData,
   ProgramPlaceData,
   ProgramSessionData,
   ProgramStepProgressData,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import {
   type DomainError,
   err,

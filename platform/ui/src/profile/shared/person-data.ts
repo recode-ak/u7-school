@@ -1,4 +1,4 @@
-import type { UserView } from '@u7-scl/domain/user/contract';
+import type { UserView } from '@o-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 

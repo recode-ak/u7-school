@@ -6,8 +6,8 @@ import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   ModuleErrors,
-} from '@u7-scl/domain/course/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/course/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { type Caller, CoreErrors, ok } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade } from 'dmg-core/testing';

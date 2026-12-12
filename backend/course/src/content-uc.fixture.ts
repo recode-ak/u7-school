@@ -1,4 +1,4 @@
-import type { LessonState, StepState } from '@u7-scl/domain/course';
+import type { LessonState, StepState } from '@o-scl/domain/course';
 import { ModuleFacades } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
 import { CourseRepoFake } from './course/course.repo.fake';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { TaskModuleDef } from '@u7-scl/domain/task';
+import { TaskModuleDef } from '@o-scl/domain/task';
 import { SystemCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

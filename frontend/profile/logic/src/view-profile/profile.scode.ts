@@ -1,17 +1,17 @@
-import { GetUserUcDef } from '@u7-scl/domain/user/contract';
+import { GetUserUcDef } from '@o-scl/domain/user/contract';
 import {
   ProfileAchievements,
   ProfilePerson,
   ProfileWindows,
   Visible,
-} from '@u7-scl/fe-app';
+} from '@o-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
   ProfileScreenDef,
   StudentCardScreenDef,
   TimeZoneScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

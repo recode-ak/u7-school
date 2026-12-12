@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
+import { ListReviewsAboutUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamUcDef,
   GetUserStudyUcDef,
   ListStreamsUcDef,
   type Standing,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { type PersonVo, StudentCardScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { type PersonVo, StudentCardScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

@@ -2,7 +2,7 @@ import {
   ReturnSessionUcDef,
   StudentErrors,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';

@@ -1,6 +1,6 @@
-import type { StudentEvents } from '@u7-scl/domain/stream/contract';
-import type { SessionReminderNotificationDef } from '@u7-scl/ui';
-import { StudyHubScreenDef } from '@u7-scl/ui';
+import type { StudentEvents } from '@o-scl/domain/stream/contract';
+import type { SessionReminderNotificationDef } from '@o-scl/ui';
+import { StudyHubScreenDef } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

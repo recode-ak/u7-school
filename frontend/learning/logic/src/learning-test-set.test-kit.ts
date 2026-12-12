@@ -1,11 +1,11 @@
-import { ForeignCodes } from '@u7-scl/fe-app/testing';
+import { ForeignCodes } from '@o-scl/fe-app/testing';
 import {
   LearningUiModuleDef,
   MentoringUiModuleDef,
   OpenSchoolUiSetDef,
   PeerReviewUiModuleDef,
   StreamsUiModuleDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
 import { learningCodes } from './learning-codes';
 

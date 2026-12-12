@@ -1,4 +1,4 @@
-import { ReviewReceivedNotificationDef } from '@u7-scl/ui';
+import { ReviewReceivedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** Кем автор приходится адресату — в тексте уведомления. */

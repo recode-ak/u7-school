@@ -1,4 +1,4 @@
-import type { SchoolRole } from '@u7-scl/domain/user/contract';
+import type { SchoolRole } from '@o-scl/domain/user/contract';
 import type { STUDENT_GROUP_KEY } from './student-group.const';
 
 /** Ключ сообщества группы студентов школы. */

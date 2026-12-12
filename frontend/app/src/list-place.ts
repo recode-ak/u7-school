@@ -1,4 +1,4 @@
-import type { PlaceData, PositionData } from '@u7-scl/ui';
+import type { PlaceData, PositionData } from '@o-scl/ui';
 
 /**
  * Место уровня в списке родителя: позиция «i/N» и соседи — адрес листания

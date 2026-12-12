@@ -1,4 +1,4 @@
-import type { CampaignContext } from '@u7-scl/domain/peer-review/contract';
+import type { CampaignContext } from '@o-scl/domain/peer-review/contract';
 import type { CampaignProfile } from './campaign-profiles.types';
 import { StreamFateProfile } from './stream-fate-profile';
 

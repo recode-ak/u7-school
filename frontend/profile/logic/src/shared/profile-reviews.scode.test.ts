@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetReviewOccasionsUcDef,
   ListReviewsAboutUcDef,
-} from '@u7-scl/domain/peer-review/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfileReviewsScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfileReviewsScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { DataOf, ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

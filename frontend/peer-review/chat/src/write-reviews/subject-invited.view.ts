@@ -1,4 +1,4 @@
-import { SubjectInvitedNotificationDef } from '@u7-scl/ui';
+import { SubjectInvitedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
 

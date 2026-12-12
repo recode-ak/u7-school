@@ -6,7 +6,7 @@
  * для отладки — `LOG_LEVEL=debug bun test …`.
  */
 
-import { ConsoleLogger, LogLevel, parseLogLevel } from '@u7-scl/assembly';
+import { ConsoleLogger, LogLevel, parseLogLevel } from '@o-scl/assembly';
 
 ConsoleLogger.defaultLevel =
   parseLogLevel(process.env.LOG_LEVEL ?? '') ?? LogLevel.WARN;

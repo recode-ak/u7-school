@@ -1,4 +1,4 @@
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import type { UserAr } from '@o-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 
 /**

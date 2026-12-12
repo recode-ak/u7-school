@@ -1,7 +1,7 @@
 import {
   GetMyAccountUcDef,
   SetTimeZoneUcDef,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/user/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { TIME_ZONES } from '../shared/time-zone-data';

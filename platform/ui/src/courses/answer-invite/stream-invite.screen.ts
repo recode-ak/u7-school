@@ -1,7 +1,7 @@
-import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
+import { GetCourseUcDef, GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {

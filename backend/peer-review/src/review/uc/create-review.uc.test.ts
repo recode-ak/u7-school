@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { PeerReviewModuleDef, ReviewEvents } from '@u7-scl/domain/peer-review';
+import { PeerReviewModuleDef, ReviewEvents } from '@o-scl/domain/peer-review';
 import {
   REVIEW_TEXT_MAX_LENGTH,
   REVIEW_TEXT_MIN_LENGTH,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

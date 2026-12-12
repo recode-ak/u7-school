@@ -2,8 +2,8 @@ import {
   GetStreamEnrollmentKeyUcDef,
   GetStreamUcDef,
   StreamErrors,
-} from '@u7-scl/domain/stream/contract';
-import { StreamCardScreenDef, StreamEditScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { StreamCardScreenDef, StreamEditScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionEditing,

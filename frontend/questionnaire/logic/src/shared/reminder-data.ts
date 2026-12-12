@@ -1,9 +1,9 @@
-import type { GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import type { GetCourseUcDef } from '@o-scl/domain/course/contract';
 import {
   GetRespondentViewUcDef,
   QuestionnaireErrors,
-} from '@u7-scl/domain/questionnaire/contract';
-import type { QuestionnaireContinueNotificationDef } from '@u7-scl/ui';
+} from '@o-scl/domain/questionnaire/contract';
+import type { QuestionnaireContinueNotificationDef } from '@o-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import type { NotificationDataOf, ReadPort } from 'dmg-ui';
 import { OwnerCourse } from './owner-course';

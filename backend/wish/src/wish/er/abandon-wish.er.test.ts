@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
+import { QuestionnaireEvents } from '@o-scl/domain/questionnaire/contract';
 import {
   WishModuleDef,
   type WishState,
   type WishStatus,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {
   expectIdempotentReaction,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { SchoolInfoScreenDef } from '@u7-scl/ui';
+import { SchoolInfoScreenDef } from '@o-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { SCHOOL_FACTS } from '../school-facts.test-kit';
 import type { SchoolFacts } from '../school-facts.types';

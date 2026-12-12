@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { USER_NAME_DEFAULT, UserModuleDef } from '@u7-scl/domain/user/contract';
+import { USER_NAME_DEFAULT, UserModuleDef } from '@o-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { RenameUserUc } from './rename-user.uc';
 import { MEMBER_ID, makeEnv, REQ, selfCaller, T1 } from './user-uc.fixture';

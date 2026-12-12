@@ -1,4 +1,4 @@
-import type { CourseAr, CourseState } from '@u7-scl/domain/course';
+import type { CourseAr, CourseState } from '@o-scl/domain/course';
 import type { Repository } from 'dmg-core/app';
 
 /** Необязательные условия выборки курсов; заданные объединяются по «и». */

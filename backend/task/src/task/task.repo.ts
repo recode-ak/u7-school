@@ -1,4 +1,4 @@
-import type { TaskAr } from '@u7-scl/domain/task';
+import type { TaskAr } from '@o-scl/domain/task';
 import type { Repository } from 'dmg-core/app';
 
 /**

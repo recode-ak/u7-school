@@ -1,8 +1,8 @@
 import {
   GetStreamUcDef,
   type StreamEvents,
-} from '@u7-scl/domain/stream/contract';
-import type { StreamTopicWelcomeNotificationDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import type { StreamTopicWelcomeNotificationDef } from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

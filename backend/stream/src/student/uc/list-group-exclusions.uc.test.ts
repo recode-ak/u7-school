@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   STUDENT_GROUP_KEY,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
-import type { SchoolRole } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import type { SchoolRole } from '@o-scl/domain/user/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
   approvedBy,

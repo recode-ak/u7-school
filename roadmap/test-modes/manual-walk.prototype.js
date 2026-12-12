@@ -1,7 +1,7 @@
 // Прототип «живого прогона» (2026-12-08, трек stream-late-enrollment):
 // скрипт для вкладки web.telegram.org (версия /k/) с открытым чатом тестового
 // бота. Встраивается агентом через Claude in Chrome (javascript_tool) — целиком,
-// затем кейс (`stream-late-enrollment.case.js`). Не рабочий код u7-school:
+// затем кейс (`stream-late-enrollment.case.js`). Не рабочий код open-school:
 // материал для трека `roadmap/test-modes.md` (перенос в dmg-ui).
 //
 // Устройство:

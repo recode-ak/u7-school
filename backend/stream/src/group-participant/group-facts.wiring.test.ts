@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { ListGroupExclusionsUc } from '../student/uc/list-group-exclusions.uc';
 import {

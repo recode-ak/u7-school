@@ -3,12 +3,12 @@ import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   ModuleErrors,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   CourseUsageDqs,
   GetCourseUsageUcDef,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Caller, type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

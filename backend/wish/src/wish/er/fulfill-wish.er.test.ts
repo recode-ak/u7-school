@@ -3,14 +3,14 @@ import {
   CourseModuleDef,
   GetCoursesIncludingModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/course/contract';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
 import {
   WishModuleDef,
   type WishState,
   type WishStatus,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {

@@ -2,14 +2,14 @@ import {
   GetCampaignRecipientsUcDef,
   GetMyCampaignsUcDef,
   GetMyReviewUcDef,
-} from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/peer-review/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import {
   ReviewGuideScreenDef,
   ReviewHubScreenDef,
   ReviewInputScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

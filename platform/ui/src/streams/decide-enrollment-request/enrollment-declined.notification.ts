@@ -1,4 +1,4 @@
-import { GetStreamUcDef, StudentEvents } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef, StudentEvents } from '@o-scl/domain/stream/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';

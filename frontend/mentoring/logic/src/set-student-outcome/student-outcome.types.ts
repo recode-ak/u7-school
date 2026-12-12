@@ -1,4 +1,4 @@
-import type { ModuleOutcome } from '@u7-scl/domain/stream/contract';
+import type { ModuleOutcome } from '@o-scl/domain/stream/contract';
 
 /** Положение записи студента: зачислен и не начал, учится, итог поставлен, ушёл. */
 export type OutcomeState = 'enrolled' | 'studying' | 'completed' | 'left';

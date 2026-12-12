@@ -1,12 +1,12 @@
 import {
   GetCoursesStartingWithModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   GetStreamPresenceUcDef,
   StreamEvents,
-} from '@u7-scl/domain/stream/contract';
-import { GetTelegramAddressesUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetTelegramAddressesUcDef } from '@o-scl/domain/user/contract';
 import { EventReactionDef } from 'dmg-core';
 import { WishArDef } from '../wish.ar';
 import { WishEvents } from '../wish.events';

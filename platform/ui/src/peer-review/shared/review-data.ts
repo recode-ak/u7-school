@@ -2,7 +2,7 @@ import {
   CampaignAuthorRoleSchema,
   CampaignContextSchema,
   StudentOutcomeSchema,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import * as v from 'valibot';
 
 /** Неотрицательное целое поле данных. */

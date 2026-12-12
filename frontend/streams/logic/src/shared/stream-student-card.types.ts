@@ -1,5 +1,5 @@
-import type { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import type { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import type { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import type { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 
 /** Чтения общей части уведомлений о студенте: название потока и профиль студента. */
 export type StreamStudentReads = {

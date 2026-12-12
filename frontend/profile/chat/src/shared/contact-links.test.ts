@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import type { PersonVo } from '@u7-scl/ui';
+import type { PersonVo } from '@o-scl/ui';
 import { PlainText, TextBuilder, type ViewKit } from 'dmg-ui/chat-ui';
 import { ContactLinks } from './contact-links';
 

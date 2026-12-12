@@ -1,4 +1,4 @@
-import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
+import { DossierModuleDef } from '@o-scl/domain/dossier/contract';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 

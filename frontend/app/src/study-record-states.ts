@@ -1,8 +1,5 @@
-import type {
-  StudentStatus,
-  StudentView,
-} from '@u7-scl/domain/stream/contract';
-import type { StudyRecordStateName } from '@u7-scl/ui';
+import type { StudentStatus, StudentView } from '@o-scl/domain/stream/contract';
+import type { StudyRecordStateName } from '@o-scl/ui';
 
 /**
  * Состояние закрытой записи по статусу домена: живые записи (`enrolled`,

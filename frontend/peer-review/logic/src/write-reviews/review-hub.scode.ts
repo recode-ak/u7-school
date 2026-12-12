@@ -2,15 +2,15 @@ import {
   GetCampaignRecipientsUcDef,
   GetMyCampaignsUcDef,
   type MyCampaignCard,
-} from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { PageWindow } from '@u7-scl/fe-app';
+} from '@o-scl/domain/peer-review/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { PageWindow } from '@o-scl/fe-app';
 import {
   ReviewCampaignScreenDef,
   ReviewHubScreenDef,
   ReviewInputScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -2,8 +2,8 @@ import {
   GetStreamUcDef,
   StreamErrors,
   type StreamEvents,
-} from '@u7-scl/domain/stream/contract';
-import type { StreamTopicFinishedNotificationDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import type { StreamTopicFinishedNotificationDef } from '@o-scl/ui';
 import { type EventOf, err, ok } from 'dmg-core';
 import {
   type Address,

@@ -3,7 +3,7 @@ import {
   type QuestionnaireAr,
   type QuestionnaireModuleDef,
   SweepAbandonedQuestionnairesJobDef,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import { ok } from 'dmg-core';
 import {
   JobFromDef,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { StudentStatus } from '@u7-scl/domain/stream/contract';
+import type { StudentStatus } from '@o-scl/domain/stream/contract';
 import { StudyRecordStates } from './study-record-states';
 
 // Правило состояния записи — одно на хаб учёбы и экран прогресса: закрытую

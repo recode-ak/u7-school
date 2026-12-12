@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { StreamLeftScreenDef } from '@u7-scl/ui';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { StreamLeftScreenDef } from '@o-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   StreamsWorld,

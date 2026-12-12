@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import type { ModulePrerequisite } from '@o-scl/domain/course/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { type Caller, ok } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import {
@@ -407,7 +407,7 @@ describe('EnrollStudentUc — верное слово: запись пары о�
 // запись пары без записи создаётся с одним id — параллельные попытки
 // сталкиваются на создании (`VERSION_CONFLICT`), а не проверяют слова каждая
 // отдельно. Вызовы одной формы доходят до записи в ногу: в фейке это
-// воспроизводит гонку; боевой репозиторий — `runners/assembly/tests/u7-app.student.test.ts`.
+// воспроизводит гонку; боевой репозиторий — `runners/assembly/tests/open-school-app.student.test.ts`.
 describe('EnrollStudentUc — гонка первой пачки на паре без записи', () => {
   it('несколько неверных слов и верное параллельно — успешна не больше одной команды, остальные VERSION_CONFLICT', async () => {
     keyed();

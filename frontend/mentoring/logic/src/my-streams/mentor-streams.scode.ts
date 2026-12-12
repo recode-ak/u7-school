@@ -1,16 +1,16 @@
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
+import { GetMyCampaignsUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   ListStreamsUcDef,
   StreamPolicy,
   type StreamView,
-} from '@u7-scl/domain/stream/contract';
-import { PageWindow, RowLabel, StreamStatusMarks } from '@u7-scl/fe-app';
+} from '@o-scl/domain/stream/contract';
+import { PageWindow, RowLabel, StreamStatusMarks } from '@o-scl/fe-app';
 import {
   MentorStreamsScreenDef,
   ReviewHubScreenDef,
   StreamCardScreenDef,
   StreamModulePickScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
 import { ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,

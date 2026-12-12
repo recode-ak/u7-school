@@ -1,4 +1,4 @@
-import type { StreamProgressSummary } from '@u7-scl/domain/stream/contract';
+import type { StreamProgressSummary } from '@o-scl/domain/stream/contract';
 import { ModuleOutcomeWords } from './module-outcome-words';
 
 /** Строки итогов в порядке показа: подпись и поле сводки; слова итога — `ModuleOutcomeWords`. */

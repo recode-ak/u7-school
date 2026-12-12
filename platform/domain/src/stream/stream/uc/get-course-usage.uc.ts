@@ -3,7 +3,7 @@ import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   ModuleErrors,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { CourseUsageVo } from '../../course-usage.types';

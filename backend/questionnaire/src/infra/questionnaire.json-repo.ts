@@ -2,7 +2,7 @@ import {
   QuestionnaireAr,
   QuestionnaireArDef,
   type QuestionnaireState,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type {

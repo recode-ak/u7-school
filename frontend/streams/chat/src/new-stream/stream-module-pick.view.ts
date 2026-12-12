@@ -1,4 +1,4 @@
-import { StreamModulePickScreenDef } from '@u7-scl/ui';
+import { StreamModulePickScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**

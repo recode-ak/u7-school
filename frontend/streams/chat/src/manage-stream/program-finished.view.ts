@@ -1,4 +1,4 @@
-import { ProgramFinishedNotificationDef } from '@u7-scl/ui';
+import { ProgramFinishedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { InactivityTexts } from './inactivity-texts';
 

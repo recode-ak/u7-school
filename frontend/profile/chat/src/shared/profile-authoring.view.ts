@@ -1,4 +1,4 @@
-import { ProfileAuthoringScreenDef } from '@u7-scl/ui';
+import { ProfileAuthoringScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { WindowCard } from '../shared/window-card';

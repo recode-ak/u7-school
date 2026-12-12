@@ -1,0 +1,241 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import {
+  CompleteStudentUcDef,
+  EnrollStudentUcDef,
+  StreamModuleDef,
+} from '@o-scl/domain/stream/contract';
+import { userSubject } from '@o-scl/domain/user/testing';
+import { UserCaller } from 'dmg-core';
+import type { OperationRecord } from 'dmg-core/app';
+import { expectOk, TempDir, testTrace } from 'dmg-core/testing';
+import { ConsoleLogger } from '../src/console-logger';
+import { OpenSchoolApp } from '../src/open-school-app';
+import type { OpenSchoolAppEnv } from '../src/open-school-app.types';
+
+// Связи stream → wish и stream → peer-review на настоящей сборке: события
+// публикует UoW модуля `stream` при настоящем UC (`dispatch`), и они доходят до
+// ER `wish` (fulfillWish) и `peer-review` (createStudentCampaign). Остальное —
+// у тестов UC, ER и Job своих модулей. Каталог — временный.
+
+const STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f10';
+const SCHOOL = 'a0000000-0000-4000-8000-000000000001';
+const MENTOR = '66666666-6666-4666-8666-666666666666';
+const MODULE = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
+const STEP = '33333333-3333-4333-8333-333333333333';
+const RESPONDENT = '11111111-1111-4111-8111-111111111111';
+const LEARNER = '77777777-7777-4777-8777-777777777777';
+const LEARNER_ROW = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const T0 = Date.UTC(2026, 5, 1, 10);
+
+const snapshot = [
+  {
+    projectId: '11111111-1111-4111-8111-111111111111',
+    projectTitle: 'Введение',
+    lessons: [
+      {
+        lessonId: '22222222-2222-4222-8222-222222222222',
+        lessonTitle: 'Урок 1',
+        stepIds: [STEP],
+      },
+    ],
+  },
+];
+
+const stream = {
+  uuid: STREAM,
+  schoolId: SCHOOL,
+  title: 'Поток JS-1',
+  description: 'Основной поток курса JavaScript',
+  mentorId: MENTOR,
+  moduleId: MODULE,
+  startDate: T0,
+  status: 'active',
+  contentSnapshot: snapshot,
+  createdAt: T0,
+  updatedAt: T0,
+  version: 0,
+};
+
+// Зачисление — в поток в наборе (F-4C), в идущий — заявка; остальные сценарии — в потоке в обучении.
+const ENROLL_STREAM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const enrollingStream = {
+  ...stream,
+  uuid: ENROLL_STREAM,
+  title: 'Поток JS-2',
+  status: 'enrollment',
+};
+
+const studentRow = (uuid: string, userId: string) => ({
+  uuid,
+  streamId: STREAM,
+  userId,
+  enrolledAt: T0,
+  status: 'active',
+  currentStepId: STEP,
+  steps: [{ stepId: STEP, status: 'issued', issuedAt: T0 }],
+  createdAt: T0,
+  updatedAt: T0,
+  version: 0,
+});
+
+const env = (dbDir: string): OpenSchoolAppEnv => ({
+  mode: 'test',
+  dbDir,
+  communityGroup: { id: 1, url: 'https://t.me/test-comm' },
+  studentGroup: { id: 2, inviteUrl: 'https://t.me/test-stud' },
+});
+
+async function oplogRecords(dbDir: string): Promise<OperationRecord[]> {
+  const dir = join(dbDir, 'oplog');
+  const files = await readdir(dir).catch(() => [] as string[]);
+  const lines = await Promise.all(
+    files.map(async (f) => (await readFile(join(dir, f), 'utf8')).split('\n')),
+  );
+  return lines
+    .flat()
+    .filter((l) => l !== '')
+    .map((l) => JSON.parse(l) as OperationRecord);
+}
+
+/** Ждёт записи реакции `module/op` в логе операций. */
+async function waitReaction(dbDir: string, module: string, op: string) {
+  const deadline = Date.now() + 3000;
+  while (Date.now() < deadline) {
+    const found = (await oplogRecords(dbDir)).filter(
+      (r) => r.module === module && r.op === op && r.kind === 'eventReaction',
+    );
+    if (found.length > 0) return found;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return [];
+}
+
+describe('OpenSchoolApp: события студента от UoW модуля stream доходят до ER', () => {
+  let tmp: TempDir;
+  let dir: string;
+  let app: OpenSchoolApp;
+
+  beforeAll(async () => {
+    tmp = TempDir.create('open-school-app-student-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream, enrollingStream]),
+    );
+    await Bun.write(
+      join(dir, 'streams', 'students.json'),
+      JSON.stringify([studentRow(LEARNER_ROW, LEARNER)]),
+    );
+    app = new OpenSchoolApp(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('enrollStudent → stream.student.enrolled → ER fulfillWish (wish)', async () => {
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        EnrollStudentUcDef.command({ streamId: ENROLL_STREAM }),
+        new UserCaller(
+          userSubject({ uuid: RESPONDENT, roles: ['SUBSCRIBER'] }),
+        ),
+        testTrace(),
+      ),
+    );
+
+    expect(await waitReaction(dir, 'wish', 'fulfillWish')).not.toHaveLength(0);
+    const rows = JSON.parse(
+      await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+    ) as Array<{ userId: string; status: string }>;
+    expect(rows.find((r) => r.userId === RESPONDENT)?.status).toBe('enrolled');
+  });
+
+  test('completeStudent → stream.student.completed → ER createStudentCampaign (peer-review)', async () => {
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        CompleteStudentUcDef.command({
+          streamId: STREAM,
+          studentId: LEARNER_ROW,
+          outcome: 'advanced',
+        }),
+        new UserCaller(userSubject({ uuid: MENTOR, roles: ['GUEST'] })),
+        testTrace(),
+      ),
+    );
+
+    expect(
+      await waitReaction(dir, 'peer-review', 'createStudentCampaign'),
+    ).not.toHaveLength(0);
+    const file = Bun.file(join(dir, 'peer-review', 'campaigns.json'));
+    const deadline = Date.now() + 3000;
+    while (Date.now() < deadline && !(await file.exists())) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    expect(await file.exists()).toBe(true);
+    expect(await file.json()).not.toEqual([]);
+  });
+});
+
+// Лимит попыток кодового слова на настоящей сборке: попытка пишется в
+// `streams/enrollment-attempts.json` в той же единице работы, что и ответ
+// `wrong_key`; повтор запроса с тем же `requestId` отдаёт сохранённый ответ и
+// счёт не удваивает (D-56); слова в файле нет.
+describe('OpenSchoolApp: неверное кодовое слово пишет попытку в файл попыток', () => {
+  const KEYED_STREAM = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const KEY = 'секретное-слово';
+  const WRONG = 'не-то-слово-123';
+  const ENROLLEE = '99999999-9999-4999-8999-999999999999';
+  let tmp: TempDir;
+  let dir: string;
+  let app: OpenSchoolApp;
+
+  const enroll = (word: string, requestId?: string) =>
+    app.apiApp.dispatch(
+      StreamModuleDef,
+      EnrollStudentUcDef.command({
+        streamId: KEYED_STREAM,
+        enrollmentKey: word,
+      }),
+      new UserCaller(userSubject({ uuid: ENROLLEE, roles: ['SUBSCRIBER'] })),
+      testTrace(requestId),
+    );
+
+  const attemptRows = async () =>
+    JSON.parse(
+      await readFile(join(dir, 'streams', 'enrollment-attempts.json'), 'utf8'),
+    ) as Array<{ userId: string; streamId: string; failures: number }>;
+
+  beforeAll(async () => {
+    tmp = TempDir.create('open-school-app-attempts-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([
+        { ...enrollingStream, uuid: KEYED_STREAM, enrollmentKey: KEY },
+      ]),
+    );
+    app = new OpenSchoolApp(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('повтор запроса с тем же requestId — сохранённый ответ, счёт не удваивается', async () => {
+    const first = expectOk(await enroll(WRONG, 'same-request'));
+    const again = expectOk(await enroll(WRONG, 'same-request'));
+
+    expect(first).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
+    expect(again).toEqual(first);
+    const rows = await attemptRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.failures).toBe(1);
+  });
+});

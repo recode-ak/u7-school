@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   PeerReviewModuleDef,
   type ReviewCampaignState,
-} from '@u7-scl/domain/peer-review';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/peer-review';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {
   expectIdempotentReaction,

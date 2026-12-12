@@ -1,9 +1,9 @@
-import type { GroupParticipantEvents } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import type { GroupParticipantEvents } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import {
   GroupOutsidersScreenDef,
   type StudentGroupOutsiderNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

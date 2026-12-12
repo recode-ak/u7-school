@@ -3,7 +3,7 @@ import {
   CheckStudentGroupJobDef,
   type GroupSetupProblem,
   StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { err, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';

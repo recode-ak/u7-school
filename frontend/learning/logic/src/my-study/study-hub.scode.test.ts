@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
+import { GetMyCampaignsUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   ListOwnStudentsUcDef,
   StudentErrors,
-} from '@u7-scl/domain/stream/contract';
-import { campaignOf, movedTo } from '@u7-scl/fe-app/testing';
-import { StudyHubScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { campaignOf, movedTo } from '@o-scl/fe-app/testing';
+import { StudyHubScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

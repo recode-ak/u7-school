@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ═══ Скрипт бэкапа данных u7-school-bot (контракт v1) ═══
+# ═══ Скрипт бэкапа данных o-school-bot (контракт v1) ═══
 #
 # Копирует JSON-хранилища из data/ в data/backup/<UTC-время>-<причина>/ и
 # пишет manifest.json (тип, причина, git-версия, sha256 файлов, verify) плюс
@@ -39,7 +39,7 @@ SDK_DIR="${BACKUP_SDK_DIR:-${HOME}/server-ops}"
 # shellcheck source=/dev/null
 source "${SDK_DIR}/lib/backup-contract.sh"
 
-SERVICE="u7-school"
+SERVICE="open-school"
 TYPE="files"
 BACKUP_DIR="data/backup"
 FINGERPRINT_FILE="${BACKUP_DIR}/.fingerprint"

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, spyOn } from 'bun:test';
-import { StreamAr, UserMentoringDqs } from '@u7-scl/domain/stream';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { StreamAr, UserMentoringDqs } from '@o-scl/domain/stream';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
   MENTOR_ID,

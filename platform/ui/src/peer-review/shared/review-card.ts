@@ -1,4 +1,4 @@
-import { CampaignContextSchema } from '@u7-scl/domain/peer-review/contract';
+import { CampaignContextSchema } from '@o-scl/domain/peer-review/contract';
 import * as v from 'valibot';
 import { ReviewSide } from './review-data';
 

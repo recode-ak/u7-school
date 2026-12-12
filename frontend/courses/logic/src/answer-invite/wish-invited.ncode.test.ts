@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StreamInviteScreenDef } from '@u7-scl/ui';
+import { GetCourseUcDef, GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { StreamInviteScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { STREAM_ID, STREAM_TITLE, streamOf } from '../courses-invites.test-kit';
 import {

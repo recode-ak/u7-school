@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { QuestionnairePool } from '@u7-scl/domain/questionnaire';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
+import type { QuestionnairePool } from '@o-scl/domain/questionnaire';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';

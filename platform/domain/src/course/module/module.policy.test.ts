@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import type { UserView } from '@u7-scl/domain/user/contract';
-import { userSubject } from '@u7-scl/domain/user/testing';
+import type { UserView } from '@o-scl/domain/user/contract';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { allowed } from 'dmg-core';
 import { ModuleAr } from './module.ar';
 import { AUTHOR, OTHER, stored } from './module.fixture';

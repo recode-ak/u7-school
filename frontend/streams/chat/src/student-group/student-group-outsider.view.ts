@@ -1,4 +1,4 @@
-import { StudentGroupOutsiderNotificationDef } from '@u7-scl/ui';
+import { StudentGroupOutsiderNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { GroupPerson } from './group-person';
 

@@ -1,4 +1,4 @@
-import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
+import type { StudentOutcome } from '@o-scl/domain/peer-review/contract';
 
 /** Окно отзывов закрыто: общий текст представлений кампании и ввода. */
 export const WINDOW_CLOSED_TEXT = '⌛ Возможность написать отзыв уже закрыта.';

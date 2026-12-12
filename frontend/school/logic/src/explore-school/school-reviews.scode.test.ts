@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-} from '@u7-scl/domain/peer-review/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { SchoolReviewsScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import { ListStreamsUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { SchoolReviewsScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { StudentState } from '@u7-scl/domain/stream';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import type { StudentState } from '@o-scl/domain/stream';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';

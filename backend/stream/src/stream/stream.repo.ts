@@ -1,4 +1,4 @@
-import type { StreamAr, StreamState } from '@u7-scl/domain/stream';
+import type { StreamAr, StreamState } from '@o-scl/domain/stream';
 import type { Timestamp } from 'dmg-core';
 import type { Repository } from 'dmg-core/app';
 

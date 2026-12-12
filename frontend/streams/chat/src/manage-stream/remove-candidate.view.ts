@@ -1,4 +1,4 @@
-import { RemoveCandidateScreenDef } from '@u7-scl/ui';
+import { RemoveCandidateScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { InactivityTexts } from './inactivity-texts';
 

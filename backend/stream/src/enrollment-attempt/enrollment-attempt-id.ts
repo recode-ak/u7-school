@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { EnrollmentAttemptPair } from '@u7-scl/domain/stream';
+import type { EnrollmentAttemptPair } from '@o-scl/domain/stream';
 
 /**
  * Id записи попыток пары «человек + поток»: одна пара — одна запись,

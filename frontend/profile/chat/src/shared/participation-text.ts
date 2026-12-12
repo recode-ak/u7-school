@@ -1,5 +1,5 @@
-import { CountedNoun } from '@u7-scl/fe-app';
-import type { ParticipationVo } from '@u7-scl/ui';
+import { CountedNoun } from '@o-scl/fe-app';
+import type { ParticipationVo } from '@o-scl/ui';
 
 /**
  * Сводка участия на карточке человека — вместо «достижений»: строка на

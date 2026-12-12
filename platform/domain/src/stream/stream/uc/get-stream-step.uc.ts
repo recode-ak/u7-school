@@ -2,7 +2,7 @@ import {
   GetSnapshotStepsUcDef,
   StepErrors,
   StepView,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import { F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { StreamArDef } from '../stream.ar';

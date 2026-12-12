@@ -8,7 +8,7 @@ import { MentorRoleScanner } from './mentor-role-scanner';
 const file = (path: string, text: string) => ({ path, text });
 
 const POLICY = 'platform/domain/src/stream/stream/stream.policy.ts';
-const SCREEN = 'runners/u7-bot/src/ui/school/a.view.ts';
+const SCREEN = 'runners/bot/src/ui/school/a.view.ts';
 
 const scan = (...files: { path: string; text: string }[]) =>
   new MentorRoleScanner().check(files);
@@ -103,7 +103,7 @@ describe('MentorRoleScanner: без нарушений', () => {
     expect(
       scan(
         file('platform/domain/src/stream/stream/stream.policy.test.ts', text),
-        file('runners/u7-bot/src/ui/a.test-kit.ts', text),
+        file('runners/bot/src/ui/a.test-kit.ts', text),
         file('platform/domain/src/stream/stream/a.fixture.ts', text),
       ),
     ).toEqual([]);

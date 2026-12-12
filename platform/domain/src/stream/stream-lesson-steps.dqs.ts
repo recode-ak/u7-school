@@ -1,4 +1,4 @@
-import type { StepsByLesson, StepView } from '@u7-scl/domain/course/contract';
+import type { StepsByLesson, StepView } from '@o-scl/domain/course/contract';
 
 /**
  * DQS шагов уроков потока: `lessonId → [{ uuid, description, status }]` по

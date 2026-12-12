@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   RequestGroupReviewJobDef,
   StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';
 import {

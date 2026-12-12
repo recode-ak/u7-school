@@ -3,12 +3,12 @@ import {
   PeerReviewModuleDef,
   ReviewCampaignEvents,
   type ReviewCampaignState,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import {
   GetStreamMembersUcDef,
   StreamModuleDef,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {

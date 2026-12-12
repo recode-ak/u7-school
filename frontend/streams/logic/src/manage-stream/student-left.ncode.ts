@@ -1,5 +1,5 @@
-import type { StudentEvents } from '@u7-scl/domain/stream/contract';
-import type { StudentLeftNotificationDef } from '@u7-scl/ui';
+import type { StudentEvents } from '@o-scl/domain/stream/contract';
+import type { StudentLeftNotificationDef } from '@o-scl/ui';
 import type { EventOf } from 'dmg-core';
 import {
   type Address,

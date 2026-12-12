@@ -8,30 +8,30 @@
     "domain": "platform/domain/src/{m}",
     "backend": "backend/{m}/src",
     "assembly": "runners/assembly/src",
-    "domainImport": "@u7-scl/domain/{m}",
-    "package": "@u7-scl/be-{m}",
+    "domainImport": "@o-scl/domain/{m}",
+    "package": "@o-scl/be-{m}",
     "appDef": "platform/domain/src/open-school.app.ts"
   },
   "layers": {
     "ui": {
       "dir": "platform/ui/src",
-      "package": "@u7-scl/ui"
+      "package": "@o-scl/ui"
     },
     "fe-app": {
       "dir": "frontend/app/src",
-      "package": "@u7-scl/fe-app"
+      "package": "@o-scl/fe-app"
     },
     "fe-logic": {
       "dir": "frontend/{m}/logic/src",
-      "package": "@u7-scl/fe-{m}"
+      "package": "@o-scl/fe-{m}"
     },
     "fe-chat": {
       "dir": "frontend/{m}/chat/src",
-      "package": "@u7-scl/fe-{m}-chat"
+      "package": "@o-scl/fe-{m}-chat"
     },
     "chat-kit": {
       "dir": "frontend/chat-kit/src",
-      "package": "@u7-scl/chat-kit"
+      "package": "@o-scl/chat-kit"
     }
   },
   "docs": {

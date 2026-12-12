@@ -1,4 +1,4 @@
-import { TaskAr, TaskArDef, type TaskState } from '@u7-scl/domain/task';
+import { TaskAr, TaskArDef, type TaskState } from '@o-scl/domain/task';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { TaskRepo } from './task.repo';
 

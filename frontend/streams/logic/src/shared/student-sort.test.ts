@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type {
   Standing,
   StreamProgressRow,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { StudentSort } from './student-sort';
 
 // Сортировка строк списка студентов потока для сравнения. Строки приходят в

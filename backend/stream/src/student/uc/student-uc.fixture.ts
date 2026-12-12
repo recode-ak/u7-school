@@ -3,14 +3,14 @@ import {
   GetModulePrerequisiteUcDef,
   GetModuleSnapshotUcDef,
   type ModulePrerequisite,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import type {
   StreamState,
   StudentAr,
   StudentState,
-} from '@u7-scl/domain/stream';
-import { closedSession, openSession } from '@u7-scl/domain/stream/testing';
-import { userSubject } from '@u7-scl/domain/user/testing';
+} from '@o-scl/domain/stream';
+import { closedSession, openSession } from '@o-scl/domain/stream/testing';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { ok, type Result, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, testAppContext } from 'dmg-core/testing';

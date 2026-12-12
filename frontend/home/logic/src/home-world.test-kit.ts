@@ -1,5 +1,5 @@
-import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
-import { ListMyTasksUcDef } from '@u7-scl/domain/task/contract';
+import { ListOwnStudentsUcDef } from '@o-scl/domain/stream/contract';
+import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { HomeTestSet } from './home-test-set.test-kit';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { AlumniReviewScreenDef } from '@u7-scl/ui';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { AlumniReviewScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

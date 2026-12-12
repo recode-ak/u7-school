@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import { expectIdempotentReaction, expectOk } from 'dmg-core/testing';
 import { HANDLE, refused } from '../../topics/stream-topics.fixture';
 import { completed, makeTopicEnv } from '../stream-topics-uc.fixture';

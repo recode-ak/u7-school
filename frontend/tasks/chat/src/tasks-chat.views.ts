@@ -1,4 +1,4 @@
-import { TasksUiModuleDef } from '@u7-scl/ui';
+import { TasksUiModuleDef } from '@o-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { MyTasksView } from './view-my-tasks/my-tasks.view';
 // gen:imports

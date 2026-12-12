@@ -1,4 +1,4 @@
-import { ModuleAr, ModuleArDef, type ModuleState } from '@u7-scl/domain/course';
+import { ModuleAr, ModuleArDef, type ModuleState } from '@o-scl/domain/course';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { ModuleFilter, ModuleRepo } from './module.repo';
 

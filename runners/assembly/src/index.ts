@@ -2,7 +2,7 @@ export type {
   StreamTopicsPort,
   TopicFailure,
   TopicOutcome,
-} from '@u7-scl/be-stream';
+} from '@o-scl/be-stream';
 export { appClock } from './app-clock';
 export { ClockOffset, clockOffset } from './clock-offset';
 export { ConsoleLogger } from './console-logger';
@@ -22,6 +22,13 @@ export {
   setGlobalLogger,
 } from './logger';
 export { now } from './now';
+export { OpenSchoolApp } from './open-school-app';
+export type {
+  OpenSchoolAppEnv,
+  OpenSchoolAppPorts,
+  OpenSchoolAppResolver,
+} from './open-school-app.types';
+export { OpenSchoolCallerResolver } from './open-school-caller-resolver';
 export type { School } from './school';
 export {
   createSchool,
@@ -29,6 +36,3 @@ export {
   U7_SCHOOL_ID,
 } from './school';
 export { SchoolRoster } from './school/school-roster';
-export { U7App } from './u7-app';
-export type { U7AppEnv, U7AppPorts, U7AppResolver } from './u7-app.types';
-export { U7CallerResolver } from './u7-caller-resolver';

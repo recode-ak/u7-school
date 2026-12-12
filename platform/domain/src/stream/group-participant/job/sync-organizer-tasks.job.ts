@@ -1,4 +1,4 @@
-import { SyncTasksUcDef } from '@u7-scl/domain/task/contract';
+import { SyncTasksUcDef } from '@o-scl/domain/task/contract';
 import { JobDef } from 'dmg-core';
 import { DAY_MS } from '../../student-group.const';
 import { GroupParticipantArDef } from '../group-participant.ar';

@@ -1,7 +1,7 @@
 import {
   GetModulePlaceUcDef,
   GetModuleUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import type { ReadPort } from 'dmg-ui';
 
 /** Чтения, нужные выбору: место модуля в курсе и модуль. */

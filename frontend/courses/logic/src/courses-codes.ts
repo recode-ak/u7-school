@@ -10,7 +10,7 @@ import {
   StreamInviteScreenDef,
   WishConfirmedNotificationDef,
   WishInvitedNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { CoursesFacts } from './courses-facts.types';
 // gen:imports

@@ -1,10 +1,10 @@
-import { GetModulePlaceUcDef } from '@u7-scl/domain/course/contract';
+import { GetModulePlaceUcDef } from '@o-scl/domain/course/contract';
 import {
   type NextModulePlace,
   WishFromNextChoiceErDef,
   type WishModuleDef,
   WishNextChoiceDcs,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type CoreError, ok, type Result, type SystemCaller } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

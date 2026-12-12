@@ -1,4 +1,4 @@
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
 import { EventReactionDef } from 'dmg-core';
 import { ReviewCampaignArDef } from '../review-campaign.ar';
 

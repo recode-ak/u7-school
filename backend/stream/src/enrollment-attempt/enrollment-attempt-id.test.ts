@@ -3,7 +3,7 @@ import {
   EnrollmentAttemptAr,
   EnrollmentAttemptArDef,
   type EnrollmentAttemptPair,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { EnrollmentAttemptId } from './enrollment-attempt-id';

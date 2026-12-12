@@ -1,6 +1,6 @@
-import { StudyDuration } from '@u7-scl/fe-app';
-import type { LocalZone } from '@u7-scl/kernel';
-import type { StudentHistoryScreenDef } from '@u7-scl/ui';
+import { StudyDuration } from '@o-scl/fe-app';
+import type { LocalZone } from '@o-scl/kernel';
+import type { StudentHistoryScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 

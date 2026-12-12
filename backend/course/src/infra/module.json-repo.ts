@@ -1,4 +1,4 @@
-import { ModuleAr, ModuleArDef, type ModuleState } from '@u7-scl/domain/course';
+import { ModuleAr, ModuleArDef, type ModuleState } from '@o-scl/domain/course';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { ModuleFilter, ModuleRepo } from '../module/module.repo';

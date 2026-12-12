@@ -7,13 +7,13 @@ import {
   type MyRecipientsView,
   ReviewCampaignErrors,
   type StudentOutcome,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamUcDef,
   StreamErrors,
   type StreamWithRights,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import {
   CoreErrors,
   type DomainError,

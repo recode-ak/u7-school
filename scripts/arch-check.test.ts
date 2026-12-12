@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
-import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/open-school-bot.graph';
+import { OpenSchoolBotGraph } from '../runners/bot/src/ui/open-school-bot.graph';
 import { DomainArch } from './domain-arch';
 
 function run(apps: readonly ArchApp[]) {

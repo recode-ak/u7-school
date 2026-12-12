@@ -1,5 +1,5 @@
-import { ModuleOutcomeWords } from '@u7-scl/fe-app';
-import { StudyOutcomeChangedNotificationDef } from '@u7-scl/ui';
+import { ModuleOutcomeWords } from '@o-scl/fe-app';
+import { StudyOutcomeChangedNotificationDef } from '@o-scl/ui';
 import type { NotificationDataOf } from 'dmg-ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 

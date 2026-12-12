@@ -1,4 +1,4 @@
-import type { StudentAr } from '@u7-scl/domain/stream';
+import type { StudentAr } from '@o-scl/domain/stream';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория студентов: принимает и возвращает Ar (API-03). */

@@ -2,7 +2,7 @@ import {
   ListOwnStudentsUcDef,
   OwnStudentDqs,
   type StreamModuleDef,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { type Caller, ok } from 'dmg-core';
 import { type UnitOfWork, UseCaseFromDef } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';

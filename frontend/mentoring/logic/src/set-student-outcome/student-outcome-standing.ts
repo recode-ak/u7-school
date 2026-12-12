@@ -1,7 +1,4 @@
-import type {
-  ModuleOutcome,
-  StudentView,
-} from '@u7-scl/domain/stream/contract';
+import type { ModuleOutcome, StudentView } from '@o-scl/domain/stream/contract';
 import type { OutcomeStanding } from './student-outcome.types';
 
 /** Признак исхода записи. */

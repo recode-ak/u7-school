@@ -1,5 +1,5 @@
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import type { StreamDetailsScreenDef } from '@u7-scl/ui';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import type { StreamDetailsScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
 import type { StreamsSubject } from '../shared/streams-subject';

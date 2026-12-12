@@ -1,6 +1,6 @@
-import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import { WishEvents } from '@u7-scl/domain/wish/contract';
+import { GetCourseUcDef, GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import { WishEvents } from '@o-scl/domain/wish/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { InviteTargetKind } from './invite-data';

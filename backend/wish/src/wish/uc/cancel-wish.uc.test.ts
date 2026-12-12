@@ -4,7 +4,7 @@ import {
   type WishState,
   type WishStatus,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

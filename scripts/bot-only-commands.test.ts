@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import { CourseModuleDef } from '@o-scl/domain/course/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
 import type { AnyModuleDef, AnyUseCaseDef } from 'dmg-core';
 import { BotOnlyCommands } from './bot-only-commands';
 

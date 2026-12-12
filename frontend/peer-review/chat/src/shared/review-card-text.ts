@@ -1,6 +1,6 @@
-import type { CampaignContext } from '@u7-scl/domain/peer-review/contract';
-import type { LocalZone } from '@u7-scl/kernel';
-import type { ReviewCard, ReviewPersonStatus } from '@u7-scl/ui';
+import type { CampaignContext } from '@o-scl/domain/peer-review/contract';
+import type { LocalZone } from '@o-scl/kernel';
+import type { ReviewCard, ReviewPersonStatus } from '@o-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { OUTCOME_LABELS, SIDE_LABELS, UNKNOWN_NAME } from './review-texts';
 

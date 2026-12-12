@@ -4,8 +4,8 @@ import {
   ListStreamMentorsUcDef,
   StudentErrors,
   StudentEvents,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLLMENT_REQUEST_EXAMPLE } from '../shared/enrollment-request-data';

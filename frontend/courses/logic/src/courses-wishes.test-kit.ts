@@ -1,7 +1,7 @@
-import type { CourseView, ModuleView } from '@u7-scl/domain/course/contract';
-import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
-import type { WishState, WishStatus } from '@u7-scl/domain/wish/testing';
+import type { CourseView, ModuleView } from '@o-scl/domain/course/contract';
+import { GetCourseUcDef, GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
+import type { WishState, WishStatus } from '@o-scl/domain/wish/testing';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import type { RuntimeKit } from 'dmg-ui/testing/fixtures';
 

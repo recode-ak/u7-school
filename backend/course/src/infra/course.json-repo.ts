@@ -3,7 +3,7 @@ import {
   CourseArDef,
   CourseProgramInvariant,
   type CourseState,
-} from '@u7-scl/domain/course';
+} from '@o-scl/domain/course';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { CourseFilter, CourseRepo } from '../course/course.repo';

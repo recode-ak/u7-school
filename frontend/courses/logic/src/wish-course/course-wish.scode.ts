@@ -1,7 +1,7 @@
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
-import { GetQuestionnairesByUserUcDef } from '@u7-scl/domain/questionnaire/contract';
-import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
-import { CourseWishScreenDef, QuestionnaireScreenDef } from '@u7-scl/ui';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import { GetQuestionnairesByUserUcDef } from '@o-scl/domain/questionnaire/contract';
+import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
+import { CourseWishScreenDef, QuestionnaireScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

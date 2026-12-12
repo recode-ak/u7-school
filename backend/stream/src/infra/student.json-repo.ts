@@ -2,7 +2,7 @@ import {
   StudentAr,
   StudentArDef,
   type StudentState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { StudentRepo } from '../student/student.repo';

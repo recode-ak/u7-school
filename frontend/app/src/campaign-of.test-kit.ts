@@ -1,4 +1,4 @@
-import type { MyCampaignCard } from '@u7-scl/domain/peer-review/contract';
+import type { MyCampaignCard } from '@o-scl/domain/peer-review/contract';
 
 /**
  * Живая кампания отзывов, как её отдаёт `getMyCampaigns`: роль и число

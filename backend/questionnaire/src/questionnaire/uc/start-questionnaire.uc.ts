@@ -2,7 +2,7 @@ import {
   QuestionnaireAr,
   type QuestionnaireModuleDef,
   StartQuestionnaireUcDef,
-} from '@u7-scl/domain/questionnaire';
+} from '@o-scl/domain/questionnaire';
 import { type Caller, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

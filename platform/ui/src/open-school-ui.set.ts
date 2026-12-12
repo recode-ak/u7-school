@@ -1,4 +1,4 @@
-import { OpenSchoolAppDef } from '@u7-scl/domain';
+import { OpenSchoolAppDef } from '@o-scl/domain';
 import { UiSetDef } from 'dmg-ui';
 import { CoursesUiModuleDef } from './courses/courses.ui-module';
 import { HomeUiModuleDef } from './home/home.ui-module';

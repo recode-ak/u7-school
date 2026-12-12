@@ -1,10 +1,10 @@
-import { GetStreamLessonStepsUcDef } from '@u7-scl/domain/stream/contract';
-import { CardGuard, ProgramTitle, Visible } from '@u7-scl/fe-app';
+import { GetStreamLessonStepsUcDef } from '@o-scl/domain/stream/contract';
+import { CardGuard, ProgramTitle, Visible } from '@o-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramStepScreenDef,
   StreamProgramScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

@@ -20,16 +20,16 @@ import {
 } from './agent-gate';
 
 function ws(name: string, dir: string, deps: string[] = []): Workspace {
-  return { name: `@u7-scl/${name}`, dir, deps, hasCheck: true };
+  return { name: `@o-scl/${name}`, dir, deps, hasCheck: true };
 }
 
 const WORKSPACES: Workspace[] = [
   ws('core', 'platform/core'),
-  ws('user', 'backend/user', ['@u7-scl/core']),
-  ws('course', 'backend/course', ['@u7-scl/core', '@u7-scl/user']),
-  ws('stream', 'backend/stream', ['@u7-scl/user', '@u7-scl/course']),
+  ws('user', 'backend/user', ['@o-scl/core']),
+  ws('course', 'backend/course', ['@o-scl/core', '@o-scl/user']),
+  ws('stream', 'backend/stream', ['@o-scl/user', '@o-scl/course']),
   ws('w3school', 'authoring/w3school'),
-  ws('bot', 'runners/u7-bot', ['@u7-scl/stream']),
+  ws('bot', 'runners/bot', ['@o-scl/stream']),
 ];
 
 describe('parseStatus', () => {
@@ -73,12 +73,7 @@ describe('planGate', () => {
     const plan = planGate(['backend/user/src/a.ts'], WORKSPACES);
     expect(plan).toEqual({
       kind: 'packages',
-      dirs: [
-        'backend/course',
-        'backend/stream',
-        'backend/user',
-        'runners/u7-bot',
-      ],
+      dirs: ['backend/course', 'backend/stream', 'backend/user', 'runners/bot'],
     });
   });
 
@@ -89,7 +84,7 @@ describe('planGate', () => {
     );
     expect(plan).toEqual({
       kind: 'packages',
-      dirs: ['backend/course', 'backend/stream', 'runners/u7-bot'],
+      dirs: ['backend/course', 'backend/stream', 'runners/bot'],
     });
   });
 
@@ -114,7 +109,7 @@ describe('planGate', () => {
       ['platform/core/a.ts'],
       [
         ws('core', 'platform/core'),
-        { ...ws('tool', 'backend/tool', ['@u7-scl/core']), hasCheck: false },
+        { ...ws('tool', 'backend/tool', ['@o-scl/core']), hasCheck: false },
       ],
     );
     expect(plan.kind).toBe('full');
@@ -308,27 +303,27 @@ describe('loadWorkspaces', () => {
     };
     await pkg('.', { workspaces: ['platform/*', 'runners/*'] });
     await pkg('platform/core', {
-      name: '@u7-scl/core',
+      name: '@o-scl/core',
       scripts: { check: 'x' },
     });
     await pkg('runners/bot', {
-      name: '@u7-scl/bot',
-      dependencies: { '@u7-scl/core': 'workspace:*', valibot: '^1' },
-      devDependencies: { '@u7-scl/dev': 'workspace:*' },
+      name: '@o-scl/bot',
+      dependencies: { '@o-scl/core': 'workspace:*', valibot: '^1' },
+      devDependencies: { '@o-scl/dev': 'workspace:*' },
     });
 
     const list = await loadWorkspaces(root);
     expect(list.sort((a, b) => a.dir.localeCompare(b.dir))).toEqual([
       {
-        name: '@u7-scl/core',
+        name: '@o-scl/core',
         dir: 'platform/core',
         deps: [],
         hasCheck: true,
       },
       {
-        name: '@u7-scl/bot',
+        name: '@o-scl/bot',
         dir: 'runners/bot',
-        deps: ['@u7-scl/core', '@u7-scl/dev', 'valibot'],
+        deps: ['@o-scl/core', '@o-scl/dev', 'valibot'],
         hasCheck: false,
       },
     ]);

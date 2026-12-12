@@ -1,5 +1,5 @@
-import type { WishState, WishTargetVo } from '@u7-scl/domain/wish';
-import { WishAr, WishArDef } from '@u7-scl/domain/wish';
+import type { WishState, WishTargetVo } from '@o-scl/domain/wish';
+import { WishAr, WishArDef } from '@o-scl/domain/wish';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { WishRepo } from '../wish/wish.repo';

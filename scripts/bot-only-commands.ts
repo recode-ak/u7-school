@@ -1,11 +1,11 @@
-import { OpenSchoolAppDef } from '@u7-scl/domain';
+import { OpenSchoolAppDef } from '@o-scl/domain';
 import {
   CreateStreamTopicErDef,
   MarkStreamTopicFinishedErDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { AnyModuleDef, AnyUseCaseDef } from 'dmg-core';
-import { OpenSchoolBotUiAppDef } from '../runners/u7-bot/src/ui/open-school-bot.ui-app';
-import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from '../runners/u7-bot/src/ui/open-school-student-group.community';
+import { OpenSchoolBotUiAppDef } from '../runners/bot/src/ui/open-school-bot.ui-app';
+import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from '../runners/bot/src/ui/open-school-student-group.community';
 
 /** Реакция домена в виде, нужном для замыкания: на что реагирует и что публикует. */
 type Reaction = {

@@ -1,4 +1,4 @@
-import { GetCoursesIncludingModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetCoursesIncludingModuleUcDef } from '@o-scl/domain/course/contract';
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { StreamArDef } from '../stream.ar';

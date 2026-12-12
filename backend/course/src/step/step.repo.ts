@@ -1,4 +1,4 @@
-import type { StepAr } from '@u7-scl/domain/course';
+import type { StepAr } from '@o-scl/domain/course';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория шагов: принимает и возвращает Ar (API-03). */

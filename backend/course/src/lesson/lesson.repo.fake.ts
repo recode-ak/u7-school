@@ -1,4 +1,4 @@
-import { LessonAr, LessonArDef, type LessonState } from '@u7-scl/domain/course';
+import { LessonAr, LessonArDef, type LessonState } from '@o-scl/domain/course';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { LessonRepo } from './lesson.repo';
 

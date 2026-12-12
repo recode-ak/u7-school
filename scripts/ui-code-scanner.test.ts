@@ -10,15 +10,15 @@ import { UiCodeScanner } from './ui-code-scanner';
 
 const file = (path: string, text: string) => ({ path, text });
 
-const CHANNEL = 'runners/u7-bot/src/ui/school/a.view.ts';
+const CHANNEL = 'runners/bot/src/ui/school/a.view.ts';
 const UI = 'platform/ui/src/school/explore-school/a.ts';
 const FRONT = 'frontend/school/chat/src/explore-school/a.view.ts';
 const FRONT_APP = 'frontend/app/src/card-guard.ts';
 
 /** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
 const RUNNER_PACKAGES = {
-  'runners/u7-bot/': '@u7-scl/bot',
-  'runners/wa-bot/': '@u7-scl/wa-bot',
+  'runners/bot/': '@o-scl/bot',
+  'runners/wa-bot/': '@o-scl/wa-bot',
 };
 
 const scan = (...files: { path: string; text: string }[]) =>
@@ -29,9 +29,9 @@ const at = (lines: readonly string[], path: string, line: number) =>
   lines.filter((entry) => entry.includes(`${path}:${line}: `));
 
 describe('UiCodeScanner: канал — запрет выхода за каталог', () => {
-  it('@u7-scl/assembly и dmg-ui/tg-bot — без нарушений', () => {
+  it('@o-scl/assembly и dmg-ui/tg-bot — без нарушений', () => {
     const text = [
-      "import { U7App } from '@u7-scl/assembly';",
+      "import { OpenSchoolApp } from '@o-scl/assembly';",
       "import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';",
       "import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';",
     ].join('\n');
@@ -43,7 +43,7 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
     const imports = [
       "import { clock } from '../../infra/x';",
       "import { buttons } from '../../infra/y';",
-      "import type { Actor } from '@u7-scl/bot/src/infra/z';",
+      "import type { Actor } from '@o-scl/bot/src/infra/z';",
     ];
     const lines = scan(file(CHANNEL, imports.join('\n')));
 
@@ -60,15 +60,15 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
   it('frontend/app/src — правила канала не применяются: выход за каталог не нарушение', () => {
     const text = [
       "import { clock } from '../../infra/x';",
-      "import type { Actor } from '@u7-scl/bot/src/infra/z';",
+      "import type { Actor } from '@o-scl/bot/src/infra/z';",
     ].join('\n');
 
     expect(scan(file(FRONT_APP, text))).toEqual([]);
   });
 
-  it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
+  it('@o-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
     const text = [
-      "import { OpenSchoolUiSetDef } from '@u7-scl/ui';",
+      "import { OpenSchoolUiSetDef } from '@o-scl/ui';",
       "import { SchoolHubView } from './school-hub.view';",
       "import { openSchoolBotViews } from '../open-school-bot-views';",
     ].join('\n');
@@ -77,9 +77,9 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
   });
 
   // Тест канала и общие тесты раннера: `runners/<r>/tests/`.
-  const BOT_TEST = 'runners/u7-bot/src/ui/a.test.ts';
-  const BOT_KIT = 'runners/u7-bot/src/ui/a.test-kit.ts';
-  const BOT_SCHOOL_TEST = 'runners/u7-bot/src/ui/school/a.test.ts';
+  const BOT_TEST = 'runners/bot/src/ui/a.test.ts';
+  const BOT_KIT = 'runners/bot/src/ui/a.test-kit.ts';
+  const BOT_SCHOOL_TEST = 'runners/bot/src/ui/school/a.test.ts';
   const OTHER_TEST = 'runners/other/src/ui/a.test.ts';
   const APP = "import { createTestApp } from '../../tests/helpers/test-app';";
 
@@ -166,7 +166,7 @@ describe('UiCodeScanner: охват', () => {
 
     expect(
       scan(
-        file('runners/u7-bot/src/infra/x.ts', text),
+        file('runners/bot/src/infra/x.ts', text),
         file('backend/wish/src/a.ts', text),
         file('scripts/a.ts', text),
       ),

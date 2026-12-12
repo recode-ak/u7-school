@@ -1,10 +1,10 @@
-import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
-import type { WishEvents } from '@u7-scl/domain/wish/contract';
+import { GetCourseUcDef, GetModuleUcDef } from '@o-scl/domain/course/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
+import type { WishEvents } from '@o-scl/domain/wish/contract';
 import {
   StreamInviteScreenDef,
   type WishInvitedNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,

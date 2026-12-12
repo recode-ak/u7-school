@@ -2,10 +2,10 @@ import {
   GetStreamProgressUcDef,
   GetStreamUcDef,
   type StreamProgressRow,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { PageWindow, Visible } from '@u7-scl/fe-app';
-import { StreamCompareScreenDef, StudentCardScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { PageWindow, Visible } from '@o-scl/fe-app';
+import { StreamCompareScreenDef, StudentCardScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

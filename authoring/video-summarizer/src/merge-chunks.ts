@@ -6,10 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const CHUNKS_OUT =
-  '/home/nur/dev/kalki/u7-school/authoring/video-summarizer/output/youtube/chunks';
-const MERGED_OUT =
-  '/home/nur/dev/kalki/u7-school/authoring/video-summarizer/output/youtube';
+const MERGED_OUT = path.resolve(import.meta.dirname, '..', 'output', 'youtube');
+const CHUNKS_OUT = path.join(MERGED_OUT, 'chunks');
 
 const apiKey = Bun.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 if (!apiKey) {

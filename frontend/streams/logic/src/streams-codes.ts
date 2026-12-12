@@ -46,7 +46,7 @@ import {
   StudyOutcomeNotificationDef,
   StudyStalledNotificationDef,
   TopicRemovalSoonNotificationDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { StreamsFacts } from './streams-facts.types';
 // gen:imports

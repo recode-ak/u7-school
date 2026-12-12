@@ -2,7 +2,7 @@ import {
   EnrollmentAttemptAr,
   EnrollmentAttemptArDef,
   type EnrollmentAttemptState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { EnrollmentAttemptRepo } from '../enrollment-attempt/enrollment-attempt.repo';

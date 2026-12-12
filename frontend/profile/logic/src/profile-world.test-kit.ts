@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
-import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@o-scl/domain/course/contract';
 import {
   GetReviewOccasionsUcDef,
   ListReviewsAboutUcDef,
   type ReviewSnapshot,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import {
   GetCourseUsageUcDef,
   GetStreamUcDef,
@@ -17,7 +17,7 @@ import {
   type UserMentoringSummary,
   type UserStudyRow,
   type UserStudySummary,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import {
   GetMyAccountUcDef,
   GetUsersByIdsUcDef,
@@ -25,8 +25,8 @@ import {
   RenameUserUcDef,
   SetTimeZoneUcDef,
   type UserView,
-} from '@u7-scl/domain/user/contract';
-import type { ProfileScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/user/contract';
+import type { ProfileScreenDef } from '@o-scl/ui';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';

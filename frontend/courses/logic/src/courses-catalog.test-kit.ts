@@ -10,8 +10,8 @@ import {
   ModuleErrors,
   type ModuleView,
   type StepsByLesson,
-} from '@u7-scl/domain/course/contract';
-import type { WishState } from '@u7-scl/domain/wish/testing';
+} from '@o-scl/domain/course/contract';
+import type { WishState } from '@o-scl/domain/wish/testing';
 import { ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { CoursesTestSet } from './courses-test-set.test-kit';

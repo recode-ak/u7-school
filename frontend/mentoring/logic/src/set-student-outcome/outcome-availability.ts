@@ -1,5 +1,5 @@
-import { StudentErrors } from '@u7-scl/domain/stream/contract';
-import { Visible } from '@u7-scl/fe-app';
+import { StudentErrors } from '@o-scl/domain/stream/contract';
+import { Visible } from '@o-scl/fe-app';
 import { Availability } from 'dmg-ui';
 import type { OutcomeAccess, OutcomeAction } from './student-outcome.types';
 

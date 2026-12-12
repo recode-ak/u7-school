@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { ReviewDirection } from '@u7-scl/domain/peer-review/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ReadStub } from '@u7-scl/fe-app/testing';
-import { ScopeReviewsScreenDef } from '@u7-scl/ui';
+import type { ReviewDirection } from '@o-scl/domain/peer-review/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ReadStub } from '@o-scl/fe-app/testing';
+import { ScopeReviewsScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import {
   campaignId,

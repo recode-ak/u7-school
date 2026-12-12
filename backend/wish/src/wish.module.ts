@@ -1,4 +1,4 @@
-import { WishModuleDef } from '@u7-scl/domain/wish';
+import { WishModuleDef } from '@o-scl/domain/wish';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { AbandonWishEr } from './wish/er/abandon-wish.er';

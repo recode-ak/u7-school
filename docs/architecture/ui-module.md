@@ -1,6 +1,6 @@
 # UI-модуль проекта на `dmg-ui` — соглашения и образцы
 
-**Назначение:** как в u7-school устроен UI-модуль на `dmg-ui` и где брать образец: сколько сторис, что где лежит, пути к экрану и с него, формы, общие экраны, тесты. Читают постановщик и автор среза UI. Эталон — UI-модуль `school` (треки `dmg-ui-school`, `school-stories-form`); устройство фронта проекта — [frontend.md](frontend.md), раскладка и имена — [naming.md](./naming.md), «Фронт». Весь бот на `dmg-ui` с 2026-12-07 (трек `questionnaire-redesign`): старый механизм UI и мост перехода сняты, история перехода — итоги треков в `archive/`.
+**Назначение:** как в open-school устроен UI-модуль на `dmg-ui` и где брать образец: сколько сторис, что где лежит, пути к экрану и с него, формы, общие экраны, тесты. Читают постановщик и автор среза UI. Эталон — UI-модуль `school` (треки `dmg-ui-school`, `school-stories-form`); устройство фронта проекта — [frontend.md](frontend.md), раскладка и имена — [naming.md](./naming.md), «Фронт». Весь бот на `dmg-ui` с 2026-12-07 (трек `questionnaire-redesign`): старый механизм UI и мост перехода сняты, история перехода — итоги треков в `archive/`.
 
 ---
 
@@ -21,7 +21,7 @@
 | UI-модуль, сторис, экраны (описание) | `platform/ui/src/<модуль>/` | `school/`: `school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts` |
 | код экранов и реестр кода | `frontend/<модуль>/logic/src/` | `explore-school/school-*.scode.ts`, `school-codes.ts` (`SchoolCodes.of(facts)`) |
 | представления канала и реестр | `frontend/<модуль>/chat/src/` | `explore-school/school-*.view.ts`, `school-chat.views.ts` (`schoolChatViews`) |
-| приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/u7-bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-student-group.community.ts`, `open-school-bot.graph.ts` |
+| приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-student-group.community.ts`, `open-school-bot.graph.ts` |
 | уведомление со ссылкой на экран | описание `platform/ui/src/<модуль>/…notification.ts`, код `frontend/<модуль>/logic/src/…ncode.ts` | `courses`: `wish-invited.notification.ts` → экран `streamInvite` |
 
 **Что важно в модуле** (школа — образец):
@@ -59,17 +59,17 @@
 
 **Сообщество и группы (`streams`):** группа студентов одна на школу — своя `Communities` (`OpenSchoolCommunities` — один исполнитель с отсевом повторов; сообщество школы без манифеста: сигналы группы сообщества и чужих групп — тишина); повтор вступления и ухода отсеивает оболочка; события группы студентов (заявка, посторонний) — на агрегате участника `group-participant` модуля `stream`, запись на человека (трек `streams-group-wizard`).
 
-**Общий код фронта двух и более модулей — пакет `frontend/app`** (`@u7-scl/fe-app`, слой `fe-app`, D-OS-8): `CardGuard`, `ListPlace`, `Visible`, `LevelTitle`, `CountedNoun`, `ProgramTitle`, `StreamStatusMarks`, `RowLabel`, `ProfilePerson` (запись человека → `PersonVo` для экрана: без Telegram-идентификатора и ролей; слов чата не содержит), `StudyDuration` (время на шагах словами — слова чата), помощник тестов `ReadStub` — только через вход `@u7-scl/fe-app/testing`; копиями остаются схемы описания (`ProgramPlace`/`ItemPlace`) и `rowLabel` — у них своё поведение. Пакет модулей и каналов не знает (UI-29…31).
+**Общий код фронта двух и более модулей — пакет `frontend/app`** (`@o-scl/fe-app`, слой `fe-app`, D-OS-8): `CardGuard`, `ListPlace`, `Visible`, `LevelTitle`, `CountedNoun`, `ProgramTitle`, `StreamStatusMarks`, `RowLabel`, `ProfilePerson` (запись человека → `PersonVo` для экрана: без Telegram-идентификатора и ролей; слов чата не содержит), `StudyDuration` (время на шагах словами — слова чата), помощник тестов `ReadStub` — только через вход `@o-scl/fe-app/testing`; копиями остаются схемы описания (`ProgramPlace`/`ItemPlace`) и `rowLabel` — у них своё поведение. Пакет модулей и каналов не знает (UI-29…31).
 
 ## 3. Тестирование
 
 Что и на каком уровне проверяется (код экрана, уведомление, представление, оболочка, сквозной тест приложения, чего не повторять) — [testing.md](../../node_modules/dmg-ui/docs/reference/testing.md) `dmg-ui` (лист «Тесты UI»); критерий сквозного сценария приложения — там же. Здесь — проектное.
 
 - Код экранов — `RuntimeKit` в пакете кода модуля (`frontend/<m>/logic`); снимки — `ExamplePreview` в оболочке канала (сборка кода и представлений приложения). Текстом вида владеет снимок примера (D-80), в тесте вида литерала из снимка нет.
-- Тест лежит рядом со своим файлом (`naming.md` пакета §5): тесты фронт-модуля и оболочки — рядом с их кодом (`frontend/<m>/*/src/`, `runners/u7-bot/src/ui/`). Каталог `tests/` (e2e-сценарии без одного файла) — соглашение проекта вне зон `NM-01`: проверка смотрит только зоны `UiNamesLayout` (описание, код, канал, оболочка).
+- Тест лежит рядом со своим файлом (`naming.md` пакета §5): тесты фронт-модуля и оболочки — рядом с их кодом (`frontend/<m>/*/src/`, `runners/bot/src/ui/`). Каталог `tests/` (e2e-сценарии без одного файла) — соглашение проекта вне зон `NM-01`: проверка смотрит только зоны `UiNamesLayout` (описание, код, канал, оболочка).
 - **Оболочка канала — обычный класс:** тест оболочки (транспорт, хранилища, сигналы) — юнит своего класса, экраны и тексты в нём не повторяются; e2e оболочку не перепроверяет (признак Б-4 каталога).
-- **Миры.** e2e — на боевой сборке бота: мир `BotWorld` (`runners/u7-bot/tests/helpers/bot-world.ts`, grammy с `MemoryBotApi`), сценарии — `runners/u7-bot/tests/e2e/<модуль>…e2e.test.ts`; мир без grammy — `UiChatWorld` (`runners/u7-bot/tests/helpers/ui-chat-world.ts`). Как писать сценарий и мир данных — [test-worlds.md](../guides/testing/test-worlds.md). Требование к мирам «ожидание без таймеров» — [test-modes.md](../../roadmap/test-modes.md).
-- **Каталог e2e** — `runners/u7-bot/tests/e2e/`: у каждого сценария назван путь человека или эффект сборки, которого нет уровнем ниже (критерий — лист «Тесты UI»); тексты, ветки доступности и отказы полей держат тесты кода экрана и снимки.
+- **Миры.** e2e — на боевой сборке бота: мир `BotWorld` (`runners/bot/tests/helpers/bot-world.ts`, grammy с `MemoryBotApi`), сценарии — `runners/bot/tests/e2e/<модуль>…e2e.test.ts`; мир без grammy — `UiChatWorld` (`runners/bot/tests/helpers/ui-chat-world.ts`). Как писать сценарий и мир данных — [test-worlds.md](../guides/testing/test-worlds.md). Требование к мирам «ожидание без таймеров» — [test-modes.md](../../roadmap/test-modes.md).
+- **Каталог e2e** — `runners/bot/tests/e2e/`: у каждого сценария назван путь человека или эффект сборки, которого нет уровнем ниже (критерий — лист «Тесты UI»); тексты, ветки доступности и отказы полей держат тесты кода экрана и снимки.
 - Ввод формы — обычные e2e (вопрос поля, отказ схемы, «❌ Отмена», секрет не в файлах беседы); меру мастера и шагов (CH-01) держит `ExampleLimits` в `open-school-bot-views.test.ts` — своих правил тестов формы у проекта нет.
 - Тесты затронутого модуля пересматриваются целиком (TST-08): каждое удаление или замена — строкой «что защищал → где покрыто / почему не нужно».
 

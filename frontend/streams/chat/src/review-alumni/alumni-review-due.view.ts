@@ -1,4 +1,4 @@
-import { AlumniReviewDueNotificationDef } from '@u7-scl/ui';
+import { AlumniReviewDueNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**

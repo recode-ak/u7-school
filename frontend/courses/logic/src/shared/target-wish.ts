@@ -1,4 +1,4 @@
-import { WishAr, WishSelectionDqs } from '@u7-scl/domain/wish/contract';
+import { WishAr, WishSelectionDqs } from '@o-scl/domain/wish/contract';
 import { Availability } from 'dmg-ui';
 import type {
   TargetWishData,

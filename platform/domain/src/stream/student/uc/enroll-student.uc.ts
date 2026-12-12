@@ -1,4 +1,4 @@
-import { GetModulePrerequisiteUcDef } from '@u7-scl/domain/course/contract';
+import { GetModulePrerequisiteUcDef } from '@o-scl/domain/course/contract';
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { ENROLLMENT_KEY_MEANING } from '../../shared/stream-fields';

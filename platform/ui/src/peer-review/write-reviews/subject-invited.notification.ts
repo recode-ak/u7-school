@@ -1,5 +1,5 @@
-import { ReviewCampaignEvents } from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import { ReviewCampaignEvents } from '@o-scl/domain/peer-review/contract';
+import { GetStreamUcDef } from '@o-scl/domain/stream/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ReviewCampaignFields } from '../shared/review-data';

@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/assembly",
+  "name": "@o-scl/assembly",
   "version": "0.1.0",
   "module": "./src/index.ts",
   "type": "module",
@@ -16,16 +16,16 @@
     "./testing": "./src/testing/index.ts"
   },
   "dependencies": {
-    "@u7-scl/be-course": "workspace:*",
-    "@u7-scl/be-dossier": "workspace:*",
-    "@u7-scl/be-peer-review": "workspace:*",
-    "@u7-scl/be-questionnaire": "workspace:*",
-    "@u7-scl/be-stream": "workspace:*",
-    "@u7-scl/be-task": "workspace:*",
-    "@u7-scl/be-user": "workspace:*",
-    "@u7-scl/be-wish": "workspace:*",
-    "@u7-scl/domain": "workspace:*",
-    "@u7-scl/kernel": "workspace:*",
+    "@o-scl/be-course": "workspace:*",
+    "@o-scl/be-dossier": "workspace:*",
+    "@o-scl/be-peer-review": "workspace:*",
+    "@o-scl/be-questionnaire": "workspace:*",
+    "@o-scl/be-stream": "workspace:*",
+    "@o-scl/be-task": "workspace:*",
+    "@o-scl/be-user": "workspace:*",
+    "@o-scl/be-wish": "workspace:*",
+    "@o-scl/domain": "workspace:*",
+    "@o-scl/kernel": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.20.0",
     "valibot": "^1.0.0"
   }

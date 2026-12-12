@@ -1,4 +1,4 @@
-import type { ProgramPlaceData } from '@u7-scl/ui';
+import type { ProgramPlaceData } from '@o-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Уровень программы: как он называется в крошках. */

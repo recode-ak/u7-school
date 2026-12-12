@@ -1,8 +1,8 @@
 import {
   GetStreamUcDef,
   GetStudentInStreamUcDef,
-} from '@u7-scl/domain/stream/contract';
-import type { TopicRemovalSoonNotificationDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import type { TopicRemovalSoonNotificationDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 

@@ -2,11 +2,11 @@ import {
   type ContentSnapshot,
   StepErrors,
   type StepView,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   GetMyCampaignsUcDef,
   type MyCampaignCard,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import {
   CompleteStepUcDef,
   type CompletionResult,
@@ -25,8 +25,8 @@ import {
   StudentErrors,
   type StudentStatus,
   type StudentView,
-} from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { LearningTestSet } from './learning-test-set.test-kit';

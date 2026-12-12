@@ -1,4 +1,4 @@
-import { ListModulesUcDef } from '@u7-scl/domain/course/contract';
+import { ListModulesUcDef } from '@o-scl/domain/course/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

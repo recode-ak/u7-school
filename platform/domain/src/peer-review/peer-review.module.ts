@@ -1,5 +1,5 @@
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { StreamModuleDef } from '@o-scl/domain/stream/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { ReviewArDef } from './review/review.ar';
 import { CreateReviewUcDef } from './review/uc/create-review.uc';

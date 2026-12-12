@@ -2,8 +2,8 @@ import type {
   LikertQuestionPool,
   QuestionnairePool,
   QuestionnaireState,
-} from '@u7-scl/domain/questionnaire';
-import { userSubject } from '@u7-scl/domain/user/testing';
+} from '@o-scl/domain/questionnaire';
+import { userSubject } from '@o-scl/domain/user/testing';
 import { type OperationRef, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { TEST_TRACE, testAppContext } from 'dmg-core/testing';

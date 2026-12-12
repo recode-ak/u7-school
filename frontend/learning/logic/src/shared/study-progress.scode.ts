@@ -3,14 +3,14 @@ import {
   StudyRecordStates,
   StudyStatus,
   Visible,
-} from '@u7-scl/fe-app';
+} from '@o-scl/fe-app';
 import {
   StreamCardScreenDef,
   StudentHistoryScreenDef,
   StudentOutcomeScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,

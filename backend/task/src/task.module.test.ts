@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { ListMyTasksUcDef, OpenTasksUcDef } from '@u7-scl/domain/task';
+import { ListMyTasksUcDef, OpenTasksUcDef } from '@o-scl/domain/task';
 import { type Identified, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

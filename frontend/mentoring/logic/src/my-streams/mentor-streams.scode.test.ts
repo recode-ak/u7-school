@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
-import { campaignOf, movedTo } from '@u7-scl/fe-app/testing';
-import { MentorStreamsScreenDef } from '@u7-scl/ui';
+import { GetMyCampaignsUcDef } from '@o-scl/domain/peer-review/contract';
+import { campaignOf, movedTo } from '@o-scl/fe-app/testing';
+import { MentorStreamsScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

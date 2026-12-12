@@ -1,9 +1,9 @@
 import {
   GetCoursesStartingWithModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
-import { GetStreamPresenceUcDef } from '@u7-scl/domain/stream/contract';
-import { GetTelegramAddressesUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/course/contract';
+import { GetStreamPresenceUcDef } from '@o-scl/domain/stream/contract';
+import { GetTelegramAddressesUcDef } from '@o-scl/domain/user/contract';
 import {
   type InvitationMatchAnswer,
   type InvitationMatchQuestion,
@@ -12,7 +12,7 @@ import {
   InviteWishersErDef,
   WishInvitationDcs,
   type WishModuleDef,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { type CoreError, ok, type Result, type SystemCaller } from 'dmg-core';
 import {
   type ReactionEnvelopeOf,

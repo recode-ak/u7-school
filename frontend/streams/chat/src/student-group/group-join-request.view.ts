@@ -1,4 +1,4 @@
-import { GroupJoinRequestNotificationDef } from '@u7-scl/ui';
+import { GroupJoinRequestNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { GroupPerson } from './group-person';
 

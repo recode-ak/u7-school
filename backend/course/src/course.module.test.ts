@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
 import { ModuleFacades } from 'dmg-core/app';
 import {
   expectOk,

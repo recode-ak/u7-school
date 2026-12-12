@@ -11,11 +11,11 @@ const LAYOUT: UiNamesLayout = {
   logic: 'frontend/{m}/logic/src',
   channels: ['frontend/{m}/chat/src'],
   kits: ['frontend/app/src'],
-  shells: ['runners/u7-bot/src/ui'],
+  shells: ['runners/bot/src/ui'],
 };
 
 /** Каталоги обхода: шаблоны с `{m}` — под `frontend` (`Bun.Glob` не берёт `{a/b,c}`). */
-const DIRS = ['platform/ui/src', 'frontend', 'runners/u7-bot/src/ui'];
+const DIRS = ['platform/ui/src', 'frontend', 'runners/bot/src/ui'];
 
 /** Все `.ts` каталога: путь от корня проекта через `/` и текст; нет каталога — пусто. */
 const read = async (dir: string) =>

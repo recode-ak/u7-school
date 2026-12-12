@@ -1,9 +1,9 @@
 import {
   GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-} from '@u7-scl/domain/peer-review/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/peer-review/contract';
+import { ListStreamsUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ReviewCard } from '../../peer-review/shared/review-card';

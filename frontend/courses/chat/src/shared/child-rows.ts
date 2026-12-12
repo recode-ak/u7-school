@@ -1,12 +1,12 @@
-import { CountedNoun } from '@u7-scl/fe-app';
-import { CatalogTitle } from '@u7-scl/fe-courses';
+import { CountedNoun } from '@o-scl/fe-app';
+import { CatalogTitle } from '@o-scl/fe-courses';
 import type {
   LessonRowData,
   ModuleRowData,
   ProjectRowData,
   StageRowData,
   StepRowData,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Значок статуса шага: черновик и архив — отметка, опубликованный без значка. */

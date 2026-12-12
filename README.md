@@ -1,10 +1,10 @@
-# u7-school
+# open-school
 
 Образовательная платформа, направленная на подготовку специалистов через курсы и личное менторство. Проект предоставляет инфраструктуру для менторов (создание и управление контентом) и студентов (прохождение обучения).
 
 ## О проекте
 
-u7-school — это современная LMS (Learning Management System), построенная на принципах DDD (Domain-Driven Design). Основная цель проекта — обеспечить удобную среду для обмена знаниями, автоматизируя рутинные процессы управления курсами, уроками, пользователями и желаниями пройти курс.
+open-school — это современная LMS (Learning Management System), построенная на принципах DDD (Domain-Driven Design). Основная цель проекта — обеспечить удобную среду для обмена знаниями, автоматизируя рутинные процессы управления курсами, уроками, пользователями и желаниями пройти курс.
 
 ## Документация
 
@@ -26,17 +26,17 @@ u7-school — это современная LMS (Learning Management System), п
 - **dmg-core**, **dmg-ui** (внешние пакеты, свои репо `recode-ak/dmg-core`, `recode-ak/dmg-ui`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
 
 ### Платформа приложения (`platform/`)
-- **[kernel](./platform/kernel/)** (`@u7-scl/kernel`): общее под доменом — `TimeZoneVo`, `LocalZone` (D-OS-3).
-- **[domain](./platform/domain/)** (`@u7-scl/domain`): чистый синхронный домен всех модулей и их контракты (`@u7-scl/domain/<m>/contract`).
-- **[ui](./platform/ui/)** (`@u7-scl/ui`): описание фронта — набор UI, UI-модули, сторис и экраны без кода (D-OS-7).
+- **[kernel](./platform/kernel/)** (`@o-scl/kernel`): общее под доменом — `TimeZoneVo`, `LocalZone` (D-OS-3).
+- **[domain](./platform/domain/)** (`@o-scl/domain`): чистый синхронный домен всех модулей и их контракты (`@o-scl/domain/<m>/contract`).
+- **[ui](./platform/ui/)** (`@o-scl/ui`): описание фронта — набор UI, UI-модули, сторис и экраны без кода (D-OS-7).
 
 ### Реализации (`backend/`, `frontend/`)
-- **`backend/<m>`** (`@u7-scl/be-<m>`, 1:1 с модулем домена): `user`, `wish`, `course`, `stream`, `questionnaire`, `peer-review`, `dossier`.
-- **`frontend/<m>/logic`** (`@u7-scl/fe-<m>`) — код экранов модуля; **`frontend/<m>/chat`** (`@u7-scl/fe-<m>-chat`) — представления мессенджера (D-OS-7); модули — [layout.md](./docs/architecture/layout.md).
+- **`backend/<m>`** (`@o-scl/be-<m>`, 1:1 с модулем домена): `user`, `wish`, `course`, `stream`, `questionnaire`, `peer-review`, `dossier`.
+- **`frontend/<m>/logic`** (`@o-scl/fe-<m>`) — код экранов модуля; **`frontend/<m>/chat`** (`@o-scl/fe-<m>-chat`) — представления мессенджера (D-OS-7); модули — [layout.md](./docs/architecture/layout.md).
 
 ### Раннеры (`runners/`)
-- **[assembly](./runners/assembly/)** (`@u7-scl/assembly`): сборка приложения — `U7App`, резолвер `Caller`, файловые адаптеры, логгер, часы, сведения школы (D-OS-4).
-- **[u7-bot](./runners/u7-bot/)** (`@u7-scl/bot`): Telegram-бот для студентов и менторов — оболочка канала `dmg-ui` (`src/ui/`): приём апдейтов, точки входа, беседа; домен и экраны живут вне раннера.
+- **[assembly](./runners/assembly/)** (`@o-scl/assembly`): сборка приложения — `OpenSchoolApp`, резолвер `Caller`, файловые адаптеры, логгер, часы, сведения школы (D-OS-4).
+- **[bot](./runners/bot/)** (`@o-scl/bot`): Telegram-бот для студентов и менторов — оболочка канала `dmg-ui` (`src/ui/`): приём апдейтов, точки входа, беседа; домен и экраны живут вне раннера.
 
 ### Авторинг контента (`authoring/`)
 - **[w3school](./authoring/w3school/)**: Контент курсов и уроков из ресурса W3Schools. Позволяет планировать уроки ведущие на этот ресурс, все данные находятся в папке `output`.
@@ -63,7 +63,7 @@ u7-school — это современная LMS (Learning Management System), п
 1. Клонируйте репозиторий:
    ```bash
    git clone <repository-url>
-   cd u7-school
+   cd open-school
    ```
 2. Установите зависимости:
    ```bash
@@ -72,7 +72,7 @@ u7-school — это современная LMS (Learning Management System), п
 3. Настройте переменные окружения:
    Создайте файл `.env` в корне проекта:
    ```env
-   # ══ Обязательные для u7-bot ══
+   # ══ Обязательные для бота ══
    BOT_TOKEN=your_telegram_bot_token
    BOT_ADMIN_UUID=uuid_бота_пользователя
    COMMUNITY_GROUP_URL=https://t.me/your_school_group   # ссылка на сообщество
@@ -80,7 +80,7 @@ u7-school — это современная LMS (Learning Management System), п
    STUDENT_GROUP_ID=-1001234567891                      # id группы студентов
    STUDENT_GROUP_INVITE=https://t.me/+invite            # приглашение в группу студентов
 
-   # ══ Опциональные для u7-bot ══
+   # ══ Опциональные для бота ══
    BOT_MODE=polling              # polling (по умолчанию) или webhook
    WEBHOOK_URL=https://...        # только для webhook
    WEBHOOK_SECRET=…            # обязателен для webhook
@@ -108,7 +108,7 @@ u7-school — это современная LMS (Learning Management System), п
       },
       {
         "uuid": "550e8400-e29b-41d4-a716-446655440002",
-        "name": "U7 Bot",
+        "name": "Open School Bot",
         "telegramId": 1,
         "roles": ["ADMIN"],
         "createdAt": 1778676960000
@@ -122,12 +122,12 @@ u7-school — это современная LMS (Learning Management System), п
 
 ## Развертывание и работа
 
-### Telegram-бот (`u7-bot`)
+### Telegram-бот (`runners/bot`)
 
 #### Запуск бота (dev)
 Из корня репозитория:
 ```bash
-bun run runners/u7-bot/src/main.ts
+bun run runners/bot/src/main.ts
 ```
 Бот запустится в режиме polling (по умолчанию) или webhook (если `BOT_MODE=webhook`).
 
@@ -138,7 +138,7 @@ bun run runners/u7-bot/src/main.ts
 
 #### Прод-запуск (pm2)
 
-Прод работает под pm2 (конфиг — `pm2.config.cjs`, приложение `u7-school-bot`).
+Прод работает под pm2 (конфиг — `pm2.config.cjs`, приложение `o-school-bot`).
 Секреты берутся из `.env.production` **в корне репозитория** (те же переменные,
 что и в `.env`; `NODE_ENV=production` pm2 выставляет сам).
 
@@ -146,7 +146,7 @@ bun run runners/u7-bot/src/main.ts
 bun run start:prod           # первый запуск (на прод-сервере)
 bun run start:prod:restart   # перезапуск после ручных правок
 bun run start:prod:stop      # остановка
-pm2 logs u7-school-bot       # логи
+pm2 logs o-school-bot       # логи
 ```
 
 Обычно вручную эти команды не нужны — обновление идёт через `scripts/deploy.sh`
@@ -233,8 +233,8 @@ bun dev:fixtures
 Для изолированной проверки сценариев по ролям используй тесты бота:
 ```bash
 bun test:bot                        # Все тесты бота (unit + интеграционные + E2E)
-bun test runners/u7-bot/tests/learning/ # Интеграционные тесты модулей
-bun test runners/u7-bot/tests/e2e/     # Сквозные E2E сценарии
+bun test runners/bot/tests/learning/ # Интеграционные тесты модулей
+bun test runners/bot/tests/e2e/     # Сквозные E2E сценарии
 ```
 
 #### Тестирование и проверка кода

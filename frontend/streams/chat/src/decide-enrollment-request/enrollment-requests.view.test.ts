@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ROW_LABEL_LIMIT } from '@u7-scl/fe-app';
+import { ROW_LABEL_LIMIT } from '@o-scl/fe-app';
 import { EnrollmentRequestsView } from './enrollment-requests.view';
 
 // Вид экрана «Заявки» в беседе: ряд листания и подпись строки (день подачи в

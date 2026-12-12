@@ -6,7 +6,7 @@ import type {
   GroupPersonFacts,
   StudentAr,
   TopicLeaverCandidate,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import type { ReadonlyAr } from 'dmg-core';
 import type { StreamDeps } from '../stream.module';
 import { GroupParticipantId } from './group-participant-id';

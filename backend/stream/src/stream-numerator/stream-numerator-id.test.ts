@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { StreamNumeratorAr } from '@u7-scl/domain/stream';
+import { StreamNumeratorAr } from '@o-scl/domain/stream';
 import { expectOk } from 'dmg-core/testing';
 import { StreamNumeratorId } from './stream-numerator-id';
 

@@ -1,4 +1,4 @@
-import { StreamCatalogScreenDef } from '@u7-scl/ui';
+import { StreamCatalogScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Заголовок каталога: таких потоков нет, но завершённые и архивные есть. */

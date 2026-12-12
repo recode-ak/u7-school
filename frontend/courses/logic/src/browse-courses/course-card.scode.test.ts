@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  CreateCourseWishUcDef,
-  WishErrors,
-} from '@u7-scl/domain/wish/contract';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { CourseCardScreenDef } from '@u7-scl/ui';
+import { CreateCourseWishUcDef, WishErrors } from '@o-scl/domain/wish/contract';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { CourseCardScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

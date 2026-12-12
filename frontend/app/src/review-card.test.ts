@@ -3,7 +3,7 @@ import type {
   ReviewDirection,
   ReviewOccasions,
   ReviewSnapshot,
-} from '@u7-scl/domain/peer-review/contract';
+} from '@o-scl/domain/peer-review/contract';
 import { ReviewCardOf } from './review-card';
 
 // Одна сборка карточки отзыва из снимка, повода, имён и потока: шапка повода,

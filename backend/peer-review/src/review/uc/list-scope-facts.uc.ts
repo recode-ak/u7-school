@@ -1,7 +1,7 @@
 import {
   ListScopeFactsUcDef,
   type PeerReviewModuleDef,
-} from '@u7-scl/domain/peer-review';
+} from '@o-scl/domain/peer-review';
 import { type Identified, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { PeerReviewDeps } from '../../peer-review.module';

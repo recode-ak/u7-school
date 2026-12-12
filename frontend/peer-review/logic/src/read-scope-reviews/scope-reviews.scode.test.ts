@@ -4,9 +4,9 @@ import {
   ListScopeReviewsUcDef,
   type ReviewDirection,
   type StudentOutcome,
-} from '@u7-scl/domain/peer-review/contract';
-import { GetStreamMembersUcDef } from '@u7-scl/domain/stream/contract';
-import { ScopeReviewsScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/peer-review/contract';
+import { GetStreamMembersUcDef } from '@o-scl/domain/stream/contract';
+import { ScopeReviewsScreenDef } from '@o-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

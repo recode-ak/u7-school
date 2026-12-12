@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/kernel",
+  "name": "@o-scl/kernel",
   "version": "0.1.0",
   "module": "src/index.ts",
   "type": "module",

@@ -16,7 +16,7 @@
 
 ### Сквозной тест
 
-`BotWorld` (`runners/u7-bot/tests/helpers/bot-world.ts`): боевая сборка бота (grammY, `OpenSchoolBot`, модули, шина, планировщик) над временной копией тестового мира; Telegram подменён с двух сторон — `MemoryBotApi` пишет отправленное и правки в журнал чата, `TestUpdates` создаёт апдейты «написал» и «нажал» (оба — `dmg-ui/tg-bot/testing`). У каждой персоны свой чат (её `telegramId`); часы управляемые. Тест — `person.say()`, `person.press()`, `expect(...)`; файлы `runners/u7-bot/tests/e2e/*.e2e.test.ts`.
+`BotWorld` (`runners/bot/tests/helpers/bot-world.ts`): боевая сборка бота (grammY, `OpenSchoolBot`, модули, шина, планировщик) над временной копией тестового мира; Telegram подменён с двух сторон — `MemoryBotApi` пишет отправленное и правки в журнал чата, `TestUpdates` создаёт апдейты «написал» и «нажал» (оба — `dmg-ui/tg-bot/testing`). У каждой персоны свой чат (её `telegramId`); часы управляемые. Тест — `person.say()`, `person.press()`, `expect(...)`; файлы `runners/bot/tests/e2e/*.e2e.test.ts`.
 
 ### Стенограмма
 
@@ -24,7 +24,7 @@
 
 ### Живой прогон
 
-- **Бот:** `bun run dev:fixtures` с токеном тестового бота (`.env.development`), свежий мир; dev-режим — все апдейты с `DEV_TELEGRAM_ID` идут от персоны `/persona <ключ>`, часы — `/clock` (`runners/u7-bot/scripts/dev-persona.ts`, `dev-clock.ts`). Все персоны и уведомления — в одном чате.
+- **Бот:** `bun run dev:fixtures` с токеном тестового бота (`.env.development`), свежий мир; dev-режим — все апдейты с `DEV_TELEGRAM_ID` идут от персоны `/persona <ключ>`, часы — `/clock` (`runners/bot/scripts/dev-persona.ts`, `dev-clock.ts`). Все персоны и уведомления — в одном чате.
 - **Клиент:** web.telegram.org (версия `/k/`) в браузере человека; агент выполняет скрипт во вкладке (Claude in Chrome).
 - **Скрипт** — прототип [test-modes/manual-walk.prototype.js](./test-modes/manual-walk.prototype.js): помощник чата (читает сообщения и кнопки из DOM web Telegram, нажимает кнопку по тексту — последнюю в чате или внутри сообщения с заданным текстом, отправляет текст) и исполнитель с панелью слева: список шагов (✓ / ▶ / ✗ с причиной), «⏭ Дальше» (Ctrl+Enter), «✓ Засчитать» (проверка спорит, а на экране верно), поле замечания (Ctrl+Space; сохраняется с шагом, персоной, экраном и кнопками). Шаг ждёт ответ бота и проверяет ожидание; повтор после ошибки только перепроверяет. Итог — `__walk.report()`; хуки `__walk.on.step / note / finish`.
 - **Кейс** — список шагов: [test-modes/stream-late-enrollment.case.js](./test-modes/stream-late-enrollment.case.js) (91 шаг; `persona`, `path`, `press`, `pressIn`, `send` с ожиданиями `expect`, `absent`, `expectBtn`, `absentBtn`, `until`, `toast`).
@@ -42,13 +42,13 @@
 
 ## Раскладка по пакетам (проверить в spec)
 
-- **`dmg-core`:** тестовый мир (конструктор, реестр персон, сев в файлы и в память — сейчас `runners/u7-bot/tests/worlds/`), управляемые часы, сборка приложения без канала для тестов.
+- **`dmg-core`:** тестовый мир (конструктор, реестр персон, сев в файлы и в память — сейчас `runners/bot/tests/worlds/`), управляемые часы, сборка приложения без канала для тестов.
 - **`dmg-ui`, раздел чата:** чатовый мир поверх мира ядра (`MemoryBotApi`, `TestUpdates` — уже в `dmg-ui/tg-bot/testing`; `BotWorld` — пока в проекте), dev-режим персон и часов для канала, генератор стенограммы, живой прогон (скрипт панели, формат кейса, порядок), гайд «Виды проверки» с таблицей выше. Внешние каналы (herald и пр.) — только через хуки.
-- **Остаётся в u7-school:** мир `core-education`, кейсы треков, `.env.development`, подключение хуков.
+- **Остаётся в open-school:** мир `core-education`, кейсы треков, `.env.development`, подключение хуков.
 
 ## Два мира тестов бота
 
-`UiChatWorld` (`runners/u7-bot/tests/helpers/ui-chat-world.ts`, без grammY) и `BotWorld` (grammY) дублируют сборку приложения: слить или развести по назначению — здесь, при переносе мира в пакеты (хвост трека `questionnaire-redesign`; Нурболат, терминал, 2026-12-09 — не в треке `test-audit-u7`, там e2e аудируются только по содержанию сценариев).
+`UiChatWorld` (`runners/bot/tests/helpers/ui-chat-world.ts`, без grammY) и `BotWorld` (grammY) дублируют сборку приложения: слить или развести по назначению — здесь, при переносе мира в пакеты (хвост трека `questionnaire-redesign`; Нурболат, терминал, 2026-12-09 — не в треке `test-audit-u7`, там e2e аудируются только по содержанию сценариев).
 
 ## Ручные кейсы: генерация под трек, без реестра
 

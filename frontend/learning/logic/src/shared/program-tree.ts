@@ -1,8 +1,8 @@
-import type { NavigationTree } from '@u7-scl/domain/stream/contract';
+import type { NavigationTree } from '@o-scl/domain/stream/contract';
 import type {
   ProgramCurrentStepData,
   ProgramStepProgressData,
-} from '@u7-scl/ui';
+} from '@o-scl/ui';
 
 /** Проект дерева прогресса. */
 export type ProgramTreeProject = NavigationTree['projects'][number];

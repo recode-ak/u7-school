@@ -1,5 +1,5 @@
-import { StreamStatusMarks } from '@u7-scl/fe-app';
-import { MentorStreamsScreenDef } from '@u7-scl/ui';
+import { StreamStatusMarks } from '@o-scl/fe-app';
+import { MentorStreamsScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 

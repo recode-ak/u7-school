@@ -1,9 +1,9 @@
-import { ListCoursesUcDef } from '@u7-scl/domain/course/contract';
+import { ListCoursesUcDef } from '@o-scl/domain/course/contract';
 import {
   GetCourseUsageUcDef,
   GetUserStudyUcDef,
   ListStreamsUcDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';

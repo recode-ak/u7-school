@@ -1,4 +1,4 @@
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { CourseArDef } from './course/course.ar';
 import { GetCourseUcDef } from './course/uc/get-course.uc';

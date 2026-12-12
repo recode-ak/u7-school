@@ -2,7 +2,7 @@ import {
   StreamNumeratorAr,
   StreamNumeratorArDef,
   type StreamNumeratorState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { StreamNumeratorRepo } from './stream-numerator.repo';
 

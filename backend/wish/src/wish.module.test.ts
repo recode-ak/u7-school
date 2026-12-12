@@ -2,13 +2,13 @@ import { describe, expect, it } from 'bun:test';
 import {
   CourseModuleDef,
   GetCourseEnrollmentUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   QuestionnaireEvents,
   QuestionnaireModuleDef,
   StartQuestionnaireUcDef,
-} from '@u7-scl/domain/questionnaire/contract';
-import { CreateCourseWishUcDef, type WishState } from '@u7-scl/domain/wish';
+} from '@o-scl/domain/questionnaire/contract';
+import { CreateCourseWishUcDef, type WishState } from '@o-scl/domain/wish';
 import { type Identified, ok, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {

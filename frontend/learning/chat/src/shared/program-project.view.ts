@@ -1,4 +1,4 @@
-import { ProgramProjectScreenDef } from '@u7-scl/ui';
+import { ProgramProjectScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ProgramCrumbs } from './program-crumbs';
 import { ProgramMarks } from './program-marks';

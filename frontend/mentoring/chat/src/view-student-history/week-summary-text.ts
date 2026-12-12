@@ -1,5 +1,5 @@
-import { StudyDuration } from '@u7-scl/fe-app';
-import type { StudentHistoryScreenDef } from '@u7-scl/ui';
+import { StudyDuration } from '@o-scl/fe-app';
+import type { StudentHistoryScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { CalendarDayText } from './calendar-day-text';

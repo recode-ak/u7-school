@@ -1,5 +1,5 @@
-import type { QuestionnairePool } from '@u7-scl/domain/questionnaire/contract';
-import { QuestionnairePoolSchema } from '@u7-scl/domain/questionnaire/contract';
+import type { QuestionnairePool } from '@o-scl/domain/questionnaire/contract';
+import { QuestionnairePoolSchema } from '@o-scl/domain/questionnaire/contract';
 import * as v from 'valibot';
 import coursePools from './course.json';
 

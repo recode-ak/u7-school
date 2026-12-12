@@ -1,5 +1,5 @@
-import { GetCourseEnrollmentUcDef } from '@u7-scl/domain/course/contract';
-import { StartQuestionnaireUcDef } from '@u7-scl/domain/questionnaire/contract';
+import { GetCourseEnrollmentUcDef } from '@o-scl/domain/course/contract';
+import { StartQuestionnaireUcDef } from '@o-scl/domain/questionnaire/contract';
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { WishArDef } from '../wish.ar';

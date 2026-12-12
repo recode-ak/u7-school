@@ -3,8 +3,8 @@ import {
   GroupParticipantEvents,
   STREAM_TASK_KINDS,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
-import { OpenTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
+} from '@o-scl/domain/stream/contract';
+import { OpenTasksUcDef, TaskModuleDef } from '@o-scl/domain/task/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {

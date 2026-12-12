@@ -1,4 +1,4 @@
-import { TimeZoneScreenDef } from '@u7-scl/ui';
+import { TimeZoneScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 

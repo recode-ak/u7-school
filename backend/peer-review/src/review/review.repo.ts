@@ -1,4 +1,4 @@
-import type { ReviewAr, ReviewFilter } from '@u7-scl/domain/peer-review';
+import type { ReviewAr, ReviewFilter } from '@o-scl/domain/peer-review';
 import type { Repository } from 'dmg-core/app';
 
 /**

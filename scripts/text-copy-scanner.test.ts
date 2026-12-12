@@ -108,7 +108,7 @@ describe('TextCopyScanner: не копии', () => {
       'код логики',
       file('frontend/courses/logic/src/shared/a.scode.ts', `a('${TEXT}');`),
     ],
-    ['оболочка раннера', file('runners/u7-bot/src/ui/x.ts', `a('${TEXT}');`)],
+    ['оболочка раннера', file('runners/bot/src/ui/x.ts', `a('${TEXT}');`)],
   ])(
     '%s — не смотрится: с настоящим текстом второго модуля копии нет',
     (_, skipped) => {

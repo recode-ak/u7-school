@@ -1,4 +1,4 @@
-import { StreamNextScreenDef } from '@u7-scl/ui';
+import { StreamNextScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { NextChoiceTexts } from './next-choice-texts';

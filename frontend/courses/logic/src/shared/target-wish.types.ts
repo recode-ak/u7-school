@@ -1,5 +1,5 @@
-import type { WishAr } from '@u7-scl/domain/wish/contract';
-import type { CourseWishScreenDef } from '@u7-scl/ui';
+import type { WishAr } from '@o-scl/domain/wish/contract';
+import type { CourseWishScreenDef } from '@o-scl/ui';
 import type { DataOf } from 'dmg-ui';
 
 /** Запись желания в выходе `listUserWishes` — то, из чего агрегат восстанавливается на клиенте. */

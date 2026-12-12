@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { StudentStatus } from '@u7-scl/domain/stream/contract';
+import type { StudentStatus } from '@o-scl/domain/stream/contract';
 import { StudyRecordMarks } from './study-record-marks';
 
 // Подпись строки списка записей в хабе учёбы: «<значок> <название потока> ·

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { StepView } from '@u7-scl/domain/course/contract';
+import type { StepView } from '@o-scl/domain/course/contract';
 import { StreamLessonStepsDqs } from './stream-lesson-steps.dqs';
 
 // Ф4а: шаги уроков потока по снимку — ответ `getStreamLessonSteps` из шагов,

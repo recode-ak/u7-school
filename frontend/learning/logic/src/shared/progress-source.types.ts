@@ -1,7 +1,7 @@
 import type {
   StudentProgress,
   StudentView,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import type { ProgramAudience } from './program-source';
 
 /** Расчёты по снимку потока: у `getStudentProgress` они необязательны, у источника — всегда. */

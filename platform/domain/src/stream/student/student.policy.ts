@@ -1,4 +1,4 @@
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import type { UserAr } from '@o-scl/domain/user/contract';
 import { PolicyDef, type ReadonlyAr, Rule } from 'dmg-core';
 import type { StreamAr } from '../stream/stream.ar';
 import type { StudentAr } from './student.ar';

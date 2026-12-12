@@ -1,4 +1,4 @@
-import { CloseTasksUcDef, type TaskModuleDef } from '@u7-scl/domain/task';
+import { CloseTasksUcDef, type TaskModuleDef } from '@o-scl/domain/task';
 import { type Identified, ok } from 'dmg-core';
 import {
   type ParsedInputOf,

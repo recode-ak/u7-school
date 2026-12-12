@@ -1,4 +1,4 @@
-// Domain слой модуля questionnaire (@u7-scl/domain/questionnaire)
+// Domain слой модуля questionnaire (@o-scl/domain/questionnaire)
 export * from './contract';
 export * from './questionnaire/likert/likert-question';
 export * from './questionnaire/question';

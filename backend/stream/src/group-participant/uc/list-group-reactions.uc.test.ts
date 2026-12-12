@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import type { GroupParticipantState } from '@u7-scl/domain/stream';
+import type { GroupParticipantState } from '@o-scl/domain/stream';
 import {
   type GroupMemberTarget,
   STUDENT_GROUP_KEY,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import {
   approvedBy,

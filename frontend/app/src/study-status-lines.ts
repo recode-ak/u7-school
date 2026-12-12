@@ -1,4 +1,4 @@
-import type { StudyRecordStateName } from '@u7-scl/ui';
+import type { StudyRecordStateName } from '@o-scl/ui';
 import { ModuleOutcomeWords } from './module-outcome-words';
 
 /** Положение учёбы из данных экрана. */

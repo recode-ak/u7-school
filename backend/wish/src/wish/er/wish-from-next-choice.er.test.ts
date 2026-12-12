@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   CourseModuleDef,
   GetModulePlaceUcDef,
-} from '@u7-scl/domain/course/contract';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
-import { WishModuleDef, type WishState } from '@u7-scl/domain/wish';
+} from '@o-scl/domain/course/contract';
+import { StudentEvents } from '@o-scl/domain/stream/contract';
+import { WishModuleDef, type WishState } from '@o-scl/domain/wish';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {

@@ -1,11 +1,11 @@
 import {
   CourseModuleDef,
   GetModuleSnapshotUcDef,
-} from '@u7-scl/domain/course/contract';
-import { StreamAr, type StreamState } from '@u7-scl/domain/stream';
-import type { StudentState } from '@u7-scl/domain/stream/testing';
-import { userSubject } from '@u7-scl/domain/user/testing';
-import { LocalZone } from '@u7-scl/kernel';
+} from '@o-scl/domain/course/contract';
+import { StreamAr, type StreamState } from '@o-scl/domain/stream';
+import type { StudentState } from '@o-scl/domain/stream/testing';
+import { userSubject } from '@o-scl/domain/user/testing';
+import { LocalZone } from '@o-scl/kernel';
 import { GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';

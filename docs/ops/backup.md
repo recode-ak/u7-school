@@ -1,4 +1,4 @@
-# Бэкапы u7-school
+# Бэкапы open-school
 
 Кратко: живые данные — JSON-файлы в `data/` (не защищены git). Снимки лежат в
 `data/backup/`, тоже вне git. Общая система — в
@@ -51,7 +51,7 @@ data/backup/
 
 - `data/backup/`, `data/backup-adhoc/` — сами снимки и ручные копии;
 - `data/oplog/` — лог операций DMG (D-86 пакета): файл на день UTC,
-  хранится 90 дней (`retainDays: 90` в `runners/assembly/src/u7-app.ts`).
+  хранится 90 дней (`retainDays: 90` в `runners/assembly/src/open-school-app.ts`).
   **Удаление автоматическое:** при первой записи нового дня бот стирает файлы
   старше срока — нужный для расследования день скопировать заранее
   (`bun run backup:adhoc <причина> data/oplog/<день>.jsonl`). Данные в записи
@@ -117,14 +117,14 @@ ADHOC_BACKUP_DIR=~/u7-backups bun run backup:adhoc before-x data/courses
 
 ## Восстановление
 
-1. Остановить бота: `pm2 stop u7-school-bot`.
+1. Остановить бота: `pm2 stop o-school-bot`.
 2. Восстановить данные нужного снимка (сначала сохранив текущие!):
    ```bash
    rsync -a --exclude manifest.json --exclude meta.txt \
      data/backup/<снимок>/ data/
    ```
    Выбирай снимок с версией кода, совпадающей с развёрнутой (см. `meta.txt`).
-3. Запустить: `pm2 start u7-school-bot`.
+3. Запустить: `pm2 start o-school-bot`.
 4. Проверить диалог бота тестовым сообщением.
 
 ## Правила

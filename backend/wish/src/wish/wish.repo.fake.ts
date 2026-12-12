@@ -3,7 +3,7 @@ import {
   WishArDef,
   type WishState,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { WishRepo } from './wish.repo';
 

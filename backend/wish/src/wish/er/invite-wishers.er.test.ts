@@ -3,23 +3,23 @@ import {
   CourseModuleDef,
   GetCoursesStartingWithModuleUcDef,
   GetSameModulesUcDef,
-} from '@u7-scl/domain/course/contract';
+} from '@o-scl/domain/course/contract';
 import {
   GetStreamPresenceUcDef,
   StreamEvents,
   StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+} from '@o-scl/domain/stream/contract';
 import {
   GetTelegramAddressesUcDef,
   UserModuleDef,
-} from '@u7-scl/domain/user/contract';
+} from '@o-scl/domain/user/contract';
 import {
   WishEvents,
   WishModuleDef,
   type WishState,
   type WishStatus,
   type WishTargetVo,
-} from '@u7-scl/domain/wish';
+} from '@o-scl/domain/wish';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import {

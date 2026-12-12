@@ -1,4 +1,4 @@
-import { ReviewGuideScreenDef } from '@u7-scl/ui';
+import { ReviewGuideScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { ReviewOptions } from '../shared/review-options';
 import type { GuideSection } from './review-guide.types';

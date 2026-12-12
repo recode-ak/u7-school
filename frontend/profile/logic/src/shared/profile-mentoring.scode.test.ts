@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { ListReviewsAboutUcDef } from '@u7-scl/domain/peer-review/contract';
+import { ListReviewsAboutUcDef } from '@o-scl/domain/peer-review/contract';
 import {
   GetStreamUcDef,
   GetUserMentoringUcDef,
   type UserMentoringRow,
-} from '@u7-scl/domain/stream/contract';
-import { ProfileMentoringScreenDef } from '@u7-scl/ui';
+} from '@o-scl/domain/stream/contract';
+import { ProfileMentoringScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';

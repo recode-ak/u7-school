@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { SystemCaller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { GetUserAccountUc } from './get-user-account.uc';
@@ -18,7 +18,7 @@ let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetUserAccountUc(env.deps, UserModuleDef);
 const system = new SystemCaller({
   kind: 'app',
-  module: 'u7-app',
+  module: 'open-school-app',
   name: 'resolveCaller',
 });
 

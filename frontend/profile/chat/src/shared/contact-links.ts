@@ -1,4 +1,4 @@
-import type { PersonVo } from '@u7-scl/ui';
+import type { PersonVo } from '@o-scl/ui';
 import type { MessageLink, TextBuilder, ViewKit } from 'dmg-ui/chat-ui';
 
 /** Слова связи с человеком — одно место на все экраны. */

@@ -1,5 +1,5 @@
-import type { UserState } from '@u7-scl/domain/user';
-import { UserAr } from '@u7-scl/domain/user';
+import type { UserState } from '@o-scl/domain/user';
+import { UserAr } from '@o-scl/domain/user';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { UserRepo } from '../user/user.repo';
 import { UserRepoFake } from '../user/user.repo.fake';

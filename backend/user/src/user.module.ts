@@ -1,5 +1,5 @@
 // DMG-модуль пользователей: учётные записи, роли, адреса Telegram.
-import { type UserAr, UserModuleDef } from '@u7-scl/domain/user/contract';
+import { type UserAr, UserModuleDef } from '@o-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { AddRoleToUserUc } from './user/uc/add-role-to-user.uc';

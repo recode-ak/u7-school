@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ApproveJoinRequestUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ProfilePerson } from '@u7-scl/fe-app';
-import { movedTo } from '@u7-scl/fe-app/testing';
-import { GROUP_REQUEST_TEXTS, GroupRequestScreenDef } from '@u7-scl/ui';
+import { ApproveJoinRequestUcDef } from '@o-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@o-scl/domain/user/contract';
+import { ProfilePerson } from '@o-scl/fe-app';
+import { movedTo } from '@o-scl/fe-app/testing';
+import { GROUP_REQUEST_TEXTS, GroupRequestScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {

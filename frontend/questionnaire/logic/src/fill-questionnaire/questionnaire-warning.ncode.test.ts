@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { QuestionnaireScreenDef } from '@u7-scl/ui';
+import { QuestionnaireScreenDef } from '@o-scl/ui';
 import { ok } from 'dmg-core';
 import {
   COURSE_TITLE,

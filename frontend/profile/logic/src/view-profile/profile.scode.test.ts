@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { GetUserStudyUcDef } from '@u7-scl/domain/stream/contract';
-import { GetUserUcDef, UserErrors } from '@u7-scl/domain/user/contract';
-import { ProfileScreenDef } from '@u7-scl/ui';
+import { GetUserStudyUcDef } from '@o-scl/domain/stream/contract';
+import { GetUserUcDef, UserErrors } from '@o-scl/domain/user/contract';
+import { ProfileScreenDef } from '@o-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { COMMUNITY_URL, SCHOOL_NAME } from '../profile-test-set.test-kit';

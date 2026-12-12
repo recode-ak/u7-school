@@ -1,4 +1,4 @@
-import { StudentAr, type StudentState } from '@u7-scl/domain/stream';
+import { StudentAr, type StudentState } from '@o-scl/domain/stream';
 import { expectOk, RepoContract, testUuid } from 'dmg-core/testing';
 import type { StudentRepo } from '../student/student.repo';
 import { StudentRepoFake } from '../student/student.repo.fake';

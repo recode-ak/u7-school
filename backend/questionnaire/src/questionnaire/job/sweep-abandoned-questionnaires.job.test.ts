@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   INVITE_AFTER_IDLE_MS,
   SweepAbandonedQuestionnairesJobDef,
-} from '@u7-scl/domain/questionnaire';
-import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
+} from '@o-scl/domain/questionnaire';
+import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';
 import {

@@ -1,4 +1,4 @@
-import type { SchoolRole } from '@u7-scl/domain/user/contract';
+import type { SchoolRole } from '@o-scl/domain/user/contract';
 
 /**
  * Роли людей в школе по спискам сборки: менторы и организаторы — uuid'ы,

@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/ui",
+  "name": "@o-scl/ui",
   "version": "0.1.0",
   "module": "src/index.ts",
   "type": "module",
@@ -12,7 +12,7 @@
     "check": "bun run lint && bun run tslint && bun test --pass-with-no-tests"
   },
   "dependencies": {
-    "@u7-scl/domain": "workspace:*",
+    "@o-scl/domain": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.20.0",
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.30.0",
     "valibot": "^1.5.0"

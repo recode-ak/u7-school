@@ -1,4 +1,4 @@
-import type { FateKind, ReviewCampaignAr } from '@u7-scl/domain/peer-review';
+import type { FateKind, ReviewCampaignAr } from '@o-scl/domain/peer-review';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория кампаний отзывов: принимает и возвращает Ar (API-03). */

@@ -1,4 +1,4 @@
-import type { StreamView } from '@u7-scl/domain/stream/contract';
+import type { StreamView } from '@o-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 

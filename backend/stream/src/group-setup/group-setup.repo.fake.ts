@@ -2,7 +2,7 @@ import {
   GroupSetupAr,
   GroupSetupArDef,
   type GroupSetupState,
-} from '@u7-scl/domain/stream';
+} from '@o-scl/domain/stream';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { GroupSetupRepo } from './group-setup.repo';
 

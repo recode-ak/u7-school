@@ -1,4 +1,4 @@
-import { StudyStepScreenDef } from '@u7-scl/ui';
+import { StudyStepScreenDef } from '@o-scl/ui';
 import { ScreenPresenter, ViewRows } from 'dmg-ui/chat-ui';
 import { StepCardText } from '../shared/step-card-text';
 

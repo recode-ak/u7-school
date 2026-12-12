@@ -1,4 +1,4 @@
-import type { TimeZoneVo } from '@u7-scl/kernel';
+import type { TimeZoneVo } from '@o-scl/kernel';
 
 /** Идентификатор школы U7 в системе (связка со Stream.schoolId) */
 export const U7_SCHOOL_ID = 'a0000000-0000-4000-8000-000000000001';
@@ -74,7 +74,7 @@ export function createSchool(params: {
 
 /**
  * Дефолтная сущность школы для тестов и фикстур. Её `mentors` и `organizers`
- * бот берёт вне production без SCHOOL_*_IDS (`schoolListsOf` раннера u7-bot):
+ * бот берёт вне production без SCHOOL_*_IDS (`schoolListsOf` раннера бота):
  * это люди мира `core-education` (dev:fixtures) — менять только вместе с ним.
  */
 export const TEST_SCHOOL: School = createSchool({

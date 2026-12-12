@@ -1,4 +1,4 @@
-import { EnrollmentDeclinedNotificationDef } from '@u7-scl/ui';
+import { EnrollmentDeclinedNotificationDef } from '@o-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /**
