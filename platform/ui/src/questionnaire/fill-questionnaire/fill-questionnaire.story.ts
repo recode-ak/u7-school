@@ -2,7 +2,7 @@ import { StoryDef } from 'dmg-ui';
 import { QuestionnaireScreenDef } from './questionnaire.screen';
 // gen:imports
 
-/** Заполнение анкеты: один экран «Анкета», состояния выбирают данные; вход — «Хочу» и «Продолжить анкету» из курсов или ссылка уведомления. */
+/** Заполнение анкеты: один экран «Анкета», состояния выбирают данные; вход — «Хочу» и «Продолжить анкету» из курсов и «Моих задач» или ссылка уведомления. */
 export const FillQuestionnaireStoryDef = StoryDef.define({
   name: 'fillQuestionnaire',
   label: 'Заполнение анкеты',
@@ -10,7 +10,7 @@ export const FillQuestionnaireStoryDef = StoryDef.define({
     'Респондент принимает приглашение, отвечает на вопросы по одному и получает итог.',
   hint: 'Ответь на вопросы анкеты, чтобы желание пройти курс закрепилось',
   callers: ['user'],
-  goal: 'чтобы закрепить желание пройти курс',
+  goal: 'чтобы записать желание пройти курс',
   start: QuestionnaireScreenDef,
   screens: [
     QuestionnaireScreenDef,

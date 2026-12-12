@@ -6,8 +6,8 @@ import {
 import * as v from 'valibot';
 import type {
   CardDraft,
+  DecidableTaskKind,
   MyTask,
-  MyTaskKind,
   MyTasksRead,
   Settled,
 } from './my-tasks.types';
@@ -19,7 +19,7 @@ import type {
  * исход по статусу у владельца: исключён, оставлен; вышел или получил
  * основание — только как «уже решено», после прошедшего нажатия строки нет.
  */
-export class OutsiderCard implements MyTaskKind {
+export class OutsiderCard implements DecidableTaskKind {
   readonly taskKind = STREAM_TASK_KINDS.groupOutsider;
 
   async card(task: MyTask, read: MyTasksRead): Promise<CardDraft | undefined> {

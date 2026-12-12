@@ -12,7 +12,10 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { QuestionnaireData } from '../shared/questionnaire-data';
+import {
+  QUESTIONNAIRE_ABANDON_CONFIRM,
+  QuestionnaireData,
+} from '../shared/questionnaire-data';
 import {
   EXPERIENCE_OPTIONS,
   HEARD_OTHER_OPTIONS,
@@ -41,7 +44,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
   label: 'Анкета',
   description:
     'Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета.',
-  hint: 'Отвечай на вопросы по одному — когда анкета закончится, желание закрепится',
+  hint: 'Отвечай на вопросы по одному — когда анкета закончится, желание будет записано',
   params: v.strictObject({
     questionnaireId: F.uuid('анкеты'),
     intro: v.optional(
@@ -177,13 +180,10 @@ export const QuestionnaireScreenDef = ScreenDef.define({
     },
     abandon: {
       label: '⏹ Прервать анкету',
-      description: 'Прерывает анкету: желание пройти курс не закрепится.',
-      hint: 'Прервать анкету: желание не закрепится',
+      description: 'Прерывает анкету: желание пройти курс не будет записано.',
+      hint: 'Прервать анкету: желание не будет записано',
       uc: AbandonUcDef,
-      confirm: {
-        label: 'Прервать анкету?',
-        description: 'Желание пройти курс не закрепится.',
-      },
+      confirm: QUESTIONNAIRE_ABANDON_CONFIRM,
     },
     finish: {
       label: '🎓 К курсу',
@@ -447,7 +447,8 @@ export const QuestionnaireScreenDef = ScreenDef.define({
     },
     abandoned: {
       label: 'Закрыта',
-      description: 'Анкета прервана: человеком или по простою.',
+      description:
+        'Анкета прервана человеком; у лежащих записей — и по простою (прежнее закрытие).',
       params: QuestionnaireExamples.params(),
       data: { kind: 'standard', status: 'abandoned' },
     },

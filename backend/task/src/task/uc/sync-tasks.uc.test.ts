@@ -55,8 +55,7 @@ describe('SyncTasksUc', () => {
     const res = await makeUc().handle(
       {
         kind: KIND,
-        executorIds: [A],
-        items: [{ key: 'p1', refs, since: SINCE }],
+        items: [{ key: 'p1', refs, since: SINCE, executorIds: [A] }],
       },
       SYSTEM,
       TEST_TRACE,

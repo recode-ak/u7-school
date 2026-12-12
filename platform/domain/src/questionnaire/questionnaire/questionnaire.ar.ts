@@ -39,16 +39,13 @@ import { QuestionnaireEngine } from './questionnaire-engine';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** Порог приглашения продолжить анкету — 3 часа простоя. */
-export const INVITE_AFTER_HOURS = 3;
-/** Порог предупреждения о закрытии анкеты — 6 часов простоя. */
-export const WARN_AFTER_HOURS = 6;
-/** Порог закрытия анкеты по простою — 9 часов. */
-export const ABANDON_AFTER_HOURS = 9;
+/** Порог первого напоминания продолжить анкету — сутки простоя. */
+export const INVITE_AFTER_HOURS = 24;
+/** Порог второго напоминания — неделя простоя; дальше напоминаний нет. */
+export const REINVITE_AFTER_DAYS = 7;
 
 export const INVITE_AFTER_IDLE_MS = INVITE_AFTER_HOURS * HOUR_MS;
-export const WARN_AFTER_IDLE_MS = WARN_AFTER_HOURS * HOUR_MS;
-export const ABANDON_AFTER_IDLE_MS = ABANDON_AFTER_HOURS * HOUR_MS;
+export const REINVITE_AFTER_IDLE_MS = REINVITE_AFTER_DAYS * 24 * HOUR_MS;
 /** Шаг обхода простоя — 5 минут: точность ступеней, не сама ступень. */
 export const INTERVAL_MS = 5 * 60 * 1000;
 
@@ -251,22 +248,17 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     );
   }
 
-  /** Простой в мс от последней активности; флаги простоя его не сдвигают. */
+  /** Простой в мс от последней активности; флаги напоминаний его не сдвигают. */
   idleFor(at: Timestamp): number {
     return at - this.lastActivityAt();
   }
 
-  /** Нужен ли обход: достигнута ступень без выставленного флага. */
+  /**
+   * Нужно ли напоминание: анкета в работе, достигнута ступень простоя (сутки,
+   * неделя), а её флага нет. По простою анкета не закрывается.
+   */
   needsSweep(at: Timestamp): boolean {
-    if (!this.isOpen()) return false;
-    const idle = this.idleFor(at);
-    if (idle >= ABANDON_AFTER_IDLE_MS) return true;
-    if (this.state.status === 'invited') return false;
-    if (idle >= WARN_AFTER_IDLE_MS) return this.state.warnedAt === undefined;
-    if (idle >= INVITE_AFTER_IDLE_MS) {
-      return this.state.continueInvitedAt === undefined;
-    }
-    return false;
+    return this.dueReminder(at) !== undefined;
   }
 
   /**
@@ -332,7 +324,7 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     at: Timestamp,
   ): Result<void, RejectOf<typeof QuestionnaireArDef, 'start'>> {
     return this.transition('start', at, (draft) => {
-      delete draft.warnedAt;
+      delete draft.continueReinvitedAt;
       delete draft.continueInvitedAt;
       draft.currentQuestionCode = firstQuestion(this.engine).questionCode;
       return ok();
@@ -355,15 +347,22 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     });
   }
 
-  /** Прерывание анкеты: повтор на `abandoned` — Ok без события. */
+  /**
+   * Прерывание анкеты респондентом (причина `by_user`; `timeout` — только у
+   * лежащих записей): повтор на `abandoned` — Ok без события.
+   */
   abandon(
     at: Timestamp,
-    reason: 'by_user' | 'timeout',
   ): Result<void, RejectOf<typeof QuestionnaireArDef, 'abandon'>> {
     if (this.state.status === 'abandoned') return ok();
     return this.transition('abandon', at, (draft, emit) => {
-      draft.abandonReason = reason;
-      emit(QuestionnaireEvents.abandoned.make({ ...this.ref(), reason }));
+      draft.abandonReason = 'by_user';
+      emit(
+        QuestionnaireEvents.abandoned.make({
+          ...this.ref(),
+          reason: 'by_user',
+        }),
+      );
       return ok();
     });
   }
@@ -404,7 +403,7 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     const answers = this.engine.retainOnRoute(this.withEntry(entry));
     if (this.needsClarification(question, entry)) {
       return this.change(at, (draft) => {
-        delete draft.warnedAt;
+        delete draft.continueReinvitedAt;
         delete draft.continueInvitedAt;
         draft.answers = answers;
         draft.awaitingClarification = true;
@@ -430,7 +429,7 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     const previous = this.engine.getPrevious(code, this.state.answers);
     if (previous === null) return NO_PREVIOUS_QUESTION.err();
     return this.change(at, (draft) => {
-      delete draft.warnedAt;
+      delete draft.continueReinvitedAt;
       delete draft.continueInvitedAt;
       delete draft.awaitingClarification;
       draft.currentQuestionCode = previous.questionCode;
@@ -471,33 +470,44 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     return this.proceed(at, code, this.state.answers);
   }
 
-  /** Ступень обхода простоя: приглашение, предупреждение или закрытие. */
-  sweepIdle(at: Timestamp): Result<void, ErrorOf<typeof NOT_ACTIVE>> {
-    const status = this.state.status;
-    if (status === 'completed' || status === 'abandoned') return ok();
-    const idle = this.idleFor(at);
-    if (idle >= ABANDON_AFTER_IDLE_MS) return this.abandon(at, 'timeout');
-    if (status === 'invited') return ok();
-    if (idle >= WARN_AFTER_IDLE_MS) {
-      if (this.state.warnedAt !== undefined) return ok();
-      return this.change(this.lastActivityAt(), (draft, emit) => {
-        draft.warnedAt = at;
-        emit(QuestionnaireEvents.abandonWarning.make(this.ref()));
-        return ok();
-      });
-    }
-    if (idle >= INVITE_AFTER_IDLE_MS) {
-      if (this.state.continueInvitedAt !== undefined) return ok();
-      return this.change(this.lastActivityAt(), (draft, emit) => {
-        draft.continueInvitedAt = at;
-        emit(QuestionnaireEvents.continueInvite.make(this.ref()));
-        return ok();
-      });
-    }
-    return ok();
+  /**
+   * Ступень простоя: напоминание продолжить анкету через сутки и через неделю
+   * простоя — флаг ступени и событие `continueInvite`; `updatedAt` не
+   * сдвигается. Анкета не закрывается; ступени нет — Ok без записи.
+   */
+  sweepIdle(at: Timestamp): Result<void, never> {
+    const due = this.dueReminder(at);
+    if (due === undefined) return ok();
+    return this.change(this.lastActivityAt(), (draft, emit) => {
+      draft[due] = at;
+      emit(QuestionnaireEvents.continueInvite.make(this.ref()));
+      return ok();
+    });
   }
 
   // ── Внутреннее ──
+
+  /**
+   * Флаг напоминания, которое пора отправить: ступени — от старшей (неделя,
+   * затем сутки); у анкеты не в работе и у отправленной ступени — нет.
+   */
+  private dueReminder(
+    at: Timestamp,
+  ): 'continueInvitedAt' | 'continueReinvitedAt' | undefined {
+    if (this.state.status !== 'in_progress') return undefined;
+    const idle = this.idleFor(at);
+    if (idle >= REINVITE_AFTER_IDLE_MS) {
+      return this.state.continueReinvitedAt === undefined
+        ? 'continueReinvitedAt'
+        : undefined;
+    }
+    if (idle >= INVITE_AFTER_IDLE_MS) {
+      return this.state.continueInvitedAt === undefined
+        ? 'continueInvitedAt'
+        : undefined;
+    }
+    return undefined;
+  }
 
   /**
    * Уточнение на шаге: непустая строка — в `answerText` записи текущего
@@ -527,7 +537,7 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     const next = this.engine.getNextQuestion(code, answers);
     if (next !== null) {
       return this.change(at, (draft) => {
-        delete draft.warnedAt;
+        delete draft.continueReinvitedAt;
         delete draft.continueInvitedAt;
         delete draft.awaitingClarification;
         draft.answers = answers;
@@ -536,7 +546,7 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
       });
     }
     return this.transition('complete', at, (draft, emit) => {
-      delete draft.warnedAt;
+      delete draft.continueReinvitedAt;
       delete draft.continueInvitedAt;
       delete draft.awaitingClarification;
       draft.answers = answers;

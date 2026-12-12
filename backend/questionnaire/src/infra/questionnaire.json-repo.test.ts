@@ -89,7 +89,7 @@ const row = (ar: QuestionnaireAr) => ar.snapshot();
 
 const abandoned = (uuid: string) => {
   const ar = standard(uuid);
-  expectOk(ar.abandon(T0 + 1000, 'by_user'));
+  expectOk(ar.abandon(T0 + 1000));
   return row(ar);
 };
 
@@ -106,6 +106,21 @@ const touched = (uuid: string) => {
   expectOk(ar.answer(NOW - HOUR, { questionCode: 'q1', answer: 'a' }));
   return row(ar);
 };
+
+/** Likert-анкета, начатая по приглашению: в работе. */
+const likertStarted = (uuid: string) => {
+  const ar = likert(uuid);
+  expectOk(ar.start(T0 + 1000));
+  return row(ar);
+};
+
+const IN_PROGRESS_ROWS = (): QuestionnaireState[] => [
+  row(standard(U1)),
+  row(likert(U2)),
+  completed(U3),
+  abandoned(U4),
+  likertStarted(U5),
+];
 
 const RESPONDENT_ROWS = (): QuestionnaireState[] => [
   row(standard(U1)),
@@ -204,6 +219,20 @@ new RepoContract<QuestionnaireAr, QuestionnaireState, QuestionnaireRepo>({
       name: 'findIdle: kinds',
       rows: FILTER_ROWS(),
       ask: (repo) => repo.findIdle(idle(NOW, ['standard'])),
+      expect: [U1],
+      order: 'any',
+    },
+    {
+      name: 'findInProgress',
+      rows: IN_PROGRESS_ROWS(),
+      ask: (repo) => repo.findInProgress(),
+      expect: [U1, U5],
+      order: 'any',
+    },
+    {
+      name: 'findInProgress: kinds',
+      rows: IN_PROGRESS_ROWS(),
+      ask: (repo) => repo.findInProgress(['standard']),
       expect: [U1],
       order: 'any',
     },

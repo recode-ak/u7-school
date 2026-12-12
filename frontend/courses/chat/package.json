@@ -20,6 +20,7 @@
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.30.0"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./public": "./src/public.ts"
   }
 }

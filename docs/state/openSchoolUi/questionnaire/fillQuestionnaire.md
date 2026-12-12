@@ -13,10 +13,10 @@
 - Старт: [Анкета](questionnaire.md)
 - Уведомление [Продолжим анкету](questionnaireContinue.md), событие [Приглашение продолжить анкету](../../open-school/questionnaire/events.md#questionnaire/continueInvite) → [Анкета](questionnaire.md)
 - Уведомление [Приглашение на анкету](questionnaireInvited.md), событие [Респондент приглашён пройти анкету](../../open-school/questionnaire/events.md#questionnaire/invited) → [Анкета](questionnaire.md)
-- Уведомление [Анкета скоро закроется](questionnaireWarning.md), событие [Анкета приостановлена](../../open-school/questionnaire/events.md#questionnaire/abandonWarning) → [Анкета](questionnaire.md)
 - Действие [🎓 Хочу пройти курс](../courses/courseCard.md#want) на экране [Карточка курса](../courses/courseCard.md) → [Анкета](questionnaire.md)
 - Действие [▶️ Продолжить анкету](../courses/courseWish.md#questionnaire) на экране [Желание пройти курс](../courses/courseWish.md) → [Анкета](questionnaire.md)
 - Действие [🎓 Хочу пройти курс](../courses/courseWish.md#want) на экране [Желание пройти курс](../courses/courseWish.md) → [Анкета](questionnaire.md)
+- Действие [▶️ Продолжить анкету](../tasks/myTasks.md#continueQuestionnaire) на экране [📋 Мои задачи](../tasks/myTasks.md) → [Анкета](questionnaire.md)
 
 ## Переходы
 
@@ -26,13 +26,13 @@
 
 - → Включает: [Анкета](questionnaire.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
-- ← Ведёт в сторис: [Каталог курсов](../courses/browseCourses.md), [Желание пройти курс](../courses/wishCourse.md)
+- ← Ведёт в сторис: [Каталог курсов](../courses/browseCourses.md), [Желание пройти курс](../courses/wishCourse.md), [Мои задачи](../tasks/viewMyTasks.md)
 
 ## Свойства
 
 - `hint`: Ответь на вопросы анкеты, чтобы желание пройти курс закрепилось
 - `callers`: user
-- `goal`: чтобы закрепить желание пройти курс
+- `goal`: чтобы записать желание пройти курс
 
 ### `outcomes`
 

@@ -1,3 +1,10 @@
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import {
+  AbandonUcDef,
+  GetRespondentViewUcDef,
+  QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireErrors,
+} from '@o-scl/domain/questionnaire/contract';
 import {
   ApproveJoinRequestUcDef,
   DeclineJoinRequestUcDef,
@@ -11,7 +18,7 @@ import {
 } from '@o-scl/domain/stream/contract';
 import { ListMyTasksUcDef } from '@o-scl/domain/task/contract';
 import { GetUsersByIdsUcDef, type UserView } from '@o-scl/domain/user/contract';
-import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
+import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { TasksTestSet } from './tasks-test-set.test-kit';
 
@@ -26,8 +33,12 @@ import { TasksTestSet } from './tasks-test-set.test-kit';
 // же: решить можно только того, кто в списке (иначе `NOT_OUTSIDER`), решение
 // закрывает задачу; `settleOutsider` и `settleOutsiderLate` — решение,
 // принятое другим, с закрытой задачей и без. Профили —
-// `withPerson`; кого нет — тот без профиля. Часы кода экрана — `NOW`. Имена
-// вымышленные.
+// `withPerson`; кого нет — тот без профиля. Анкеты зрителя — `withQuestionnaire`:
+// курс, позиция текущего вопроса и статус; прервать можно только анкету в
+// работе (завершённую — `NOT_ACTIVE`, прерванную — успех без перемен), задачу
+// анкеты прерывание не закрывает: реакция анкет в мире не идёт, `finishLate` —
+// анкету завершили или прервали в другом месте. Часы кода экрана — `NOW`.
+// Имена вымышленные.
 
 /** Сейчас в тестах: 11.12.2026 07:00 UTC — 12:00 по Уральску. */
 export const NOW = Date.UTC(2026, 11, 11, 7, 0);
@@ -72,6 +83,37 @@ export const ASKAR = {
   name: 'Аскар Жумабаев',
   nick: 'askar_zh',
 } as const;
+
+/** Курсы анкет мира: так их отдаёт `getCourse` (в мире — только название). */
+export const JS_COURSE = {
+  courseId: '00000000-0000-4000-8000-0000000d0001',
+  title: 'JavaScript с нуля',
+} as const;
+export const PY_COURSE = {
+  courseId: '00000000-0000-4000-8000-0000000d0002',
+  title: 'Python для анализа данных',
+} as const;
+
+/** Начатые анкеты зрителя: анкета, задача и курс. */
+export const JS_FORM = {
+  questionnaireId: '00000000-0000-4000-8000-0000000e0001',
+  taskId: '00000000-0000-4000-8000-0000000c0011',
+  course: JS_COURSE,
+} as const;
+export const PY_FORM = {
+  questionnaireId: '00000000-0000-4000-8000-0000000e0002',
+  taskId: '00000000-0000-4000-8000-0000000c0012',
+  course: PY_COURSE,
+} as const;
+
+/** Анкета мира. */
+export type Form = typeof JS_FORM | typeof PY_FORM;
+
+/** Статус анкеты в ответе `getRespondentView`. */
+type FormStatus = 'in_progress' | 'completed' | 'abandoned';
+
+/** Анкета мира: статус и позиция текущего вопроса (у анкеты в работе). */
+type FormSeed = { status: FormStatus; index: number; total: number };
 
 /** Человек дела мира: подавший заявку или участник без основания. */
 export type Applicant =
@@ -142,6 +184,17 @@ export const outsiderTask = (who: Applicant): TaskSeed => ({
   openedAt: OPENED_AT,
 });
 
+/** Задача анкеты `form`; `withCourse: false` — в `refs` курса нет. */
+export const questionnaireTask = (form: Form, withCourse = true): TaskSeed => ({
+  taskId: form.taskId,
+  kind: QUESTIONNAIRE_TASK_KINDS.complete,
+  key: form.questionnaireId,
+  refs: withCourse
+    ? { questionnaireId: form.questionnaireId, courseId: form.course.courseId }
+    : { questionnaireId: form.questionnaireId },
+  openedAt: OPENED_AT,
+});
+
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 
@@ -154,6 +207,8 @@ export class TasksWorld {
   private readonly requests = new Map<string, RequestSeed>();
   /** Участники без основания по участнику группы. */
   private readonly outsiders = new Map<string, OutsiderSeed>();
+  /** Анкеты зрителя по анкете. */
+  private readonly forms = new Map<string, FormSeed>();
   /** Люди с профилем и их личный чат с ботом (нет — открыт); прочие — без профиля. */
   private readonly people = new Map<
     Applicant,
@@ -179,6 +234,33 @@ export class TasksWorld {
       status: 'listed',
       since,
     });
+    return this;
+  }
+
+  /**
+   * Начатая анкета `form` с задачей у зрителя: текущий вопрос `index` из
+   * `total`; `withCourse: false` — задача без курса. Задачи — в порядке вызовов.
+   */
+  withQuestionnaire(
+    form: Form,
+    { index = 8, total = 10, withCourse = true } = {},
+  ): this {
+    this.tasks.push(questionnaireTask(form, withCourse));
+    this.forms.set(form.questionnaireId, {
+      status: 'in_progress',
+      index,
+      total,
+    });
+    return this;
+  }
+
+  /**
+   * Анкету завершили или прервали в другом месте, а реакция анкет задачу ещё
+   * не закрыла: статус сменился, задача по-прежнему в выдаче `listMyTasks`.
+   */
+  finishLate(form: Form, status: 'completed' | 'abandoned'): this {
+    const found = this.forms.get(form.questionnaireId);
+    if (found !== undefined) found.status = status;
     return this;
   }
 
@@ -265,7 +347,64 @@ export class TasksWorld {
     kit.ucs.answer(ApproveJoinRequestUcDef, decide('approved'));
     kit.ucs.answer(DeclineJoinRequestUcDef, decide('declined'));
     this.answerOutsiders(kit);
+    this.answerForms(kit);
     return kit;
+  }
+
+  /**
+   * Анкеты и курсы: `getRespondentView` — статус и текущий вопрос (у анкеты в
+   * работе), чужой анкеты нет — `NOT_FOUND`; `getCourse` — название курса;
+   * `abandon` — как домен: в работе — прервана, прерванная — успех, завершённая
+   * — `NOT_ACTIVE`. Задачу анкеты прерывание не закрывает (реакции в мире нет).
+   */
+  private answerForms(kit: RuntimeKit): void {
+    kit.ucs.answer(GetRespondentViewUcDef, (call) => {
+      const id = (call.input as { questionnaireId: string }).questionnaireId;
+      const form = this.forms.get(id);
+      if (form === undefined) {
+        return refuse(
+          QuestionnaireErrors.NOT_FOUND.make({ questionnaireId: id }),
+        );
+      }
+      return ok({
+        questionnaireId: id,
+        kind: 'standard',
+        status: form.status,
+        ...(form.status === 'in_progress'
+          ? {
+              question: {
+                code: 'q',
+                kind: 'single',
+                text: 'Какой у тебя опыт?',
+                options: [],
+                index: form.index,
+                total: form.total,
+              },
+            }
+          : {}),
+      });
+    });
+    kit.ucs.answer(GetCourseUcDef, (call) => {
+      const id = (call.input as { courseId: string }).courseId;
+      const course = [JS_COURSE, PY_COURSE].find((c) => c.courseId === id);
+      return course === undefined
+        ? refuse(CoreErrors.SERVER_INTERNAL.make())
+        : ok({ uuid: course.courseId, title: course.title } as never);
+    });
+    kit.ucs.answer(AbandonUcDef, (call) => {
+      const id = (call.input as { questionnaireId: string }).questionnaireId;
+      const form = this.forms.get(id);
+      if (form === undefined) {
+        return refuse(
+          QuestionnaireErrors.NOT_FOUND.make({ questionnaireId: id }),
+        );
+      }
+      if (form.status === 'completed') {
+        return refuse(QuestionnaireErrors.NOT_ACTIVE.make());
+      }
+      form.status = 'abandoned';
+      return ok({});
+    });
   }
 
   /** Чтение участника без основания и два решения: решить можно только того, кто в списке. */

@@ -11,11 +11,10 @@
 ## Связи
 
 - → Перехватывает ошибку: [Желание уже выражено](../../open-school/wish/errors.md#wish/WISH_ALREADY_EXISTS), [Желание не найдено](../../open-school/wish/errors.md#wish/WISH_NOT_FOUND)
-- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Получить анкеты пользователя](../../open-school/questionnaire/getQuestionnairesByUser.md), [Мои желания](../../open-school/wish/listUserWishes.md)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Получить анкеты пользователя](../../open-school/questionnaire/getQuestionnairesByUser.md), [Получить анкету для респондента](../../open-school/questionnaire/getRespondentView.md), [Мои желания](../../open-school/wish/listUserWishes.md)
 - → Перечитывается по событию: [Желание подтверждено](../../open-school/wish/events.md#wish/confirmed)
 - ← Включает: [Желание пройти курс](wishCourse.md)
 - ← Ведёт на экран: [🎯 Моё желание](courseCard.md#myWish), [🎓 Хочу пройти курс](courseCard.md#want), [🎓 Хочу пройти курс](courseWish.md#want), [🗑️ Отменить желание](streamInvite.md#cancelWish)
-- ← Ведёт на экран: [Анкета закрыта](../questionnaire/questionnaireClosed.md)
 
 ## Состав
 
@@ -28,13 +27,13 @@
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="cancel"></a>🗑️ Отменить желание `openSchoolUi/courses/courseWish/cancel` | Отменяет выраженное или подтверждённое желание. | hint: Передумал — желание можно снять | → Вызывает UC: [Отменить желание](../../open-school/wish/cancelWish.md) |
-| <a id="questionnaire"></a>▶️ Продолжить анкету `openSchoolUi/courses/courseWish/questionnaire` | Открывает текущий вопрос открытой анкеты курса; желание ждёт анкету. | hint: Заверши анкету — и желание закрепится | → Ведёт на экран: [Анкета](../questionnaire/questionnaire.md) |
+| <a id="questionnaire"></a>▶️ Продолжить анкету `openSchoolUi/courses/courseWish/questionnaire` | Открывает текущий вопрос открытой анкеты курса; желание ждёт анкету. | hint: Заверши анкету — и желание будет записано | → Ведёт на экран: [Анкета](../questionnaire/questionnaire.md) |
 | <a id="want"></a>🎓 Хочу пройти курс `openSchoolUi/courses/courseWish/want` | Фиксирует желание пройти курс без активного желания; с анкетой открывает её приглашение. | hint: Мы напишем, когда откроется набор | → Вызывает UC: [Выразить желание пройти курс](../../open-school/wish/createCourseWish.md)<br>→ Ведёт на экран: [Желание пройти курс](courseWish.md), [Анкета](../questionnaire/questionnaire.md) |
 
 ## Свойства
 
 - `hint`: Запишись на курс — напишем, когда откроется набор
-- `examples`: none, expressed, pending, confirmed
+- `examples`: none, expressed, pending, pendingNoProgress, confirmed
 
 ### `params`
 

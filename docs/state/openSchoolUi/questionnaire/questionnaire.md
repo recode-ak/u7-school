@@ -13,8 +13,8 @@
 - → Перехватывает ошибку: [Уточнение не ожидается](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_CLARIFICATION_NOT_PENDING), [Ответ не подходит к вопросу](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_INVALID_ANSWER) (field: text), [Анкета не активна](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_NOT_ACTIVE), [Анкета не в статусе invited, невозможно запустить или отказаться](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_NOT_INVITED), [Анкета уже завершена](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_NOT_IN_PROGRESS), [Нет ответа, который можно оставить](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_NO_ANSWER_TO_KEEP), [Предыдущего вопроса нет](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_NO_PREVIOUS_QUESTION), [Вопрос не текущий](../../open-school/questionnaire/errors.md#questionnaire/QUESTIONNAIRE_QUESTION_NOT_CURRENT)
 - → Читает UC: [Получить анкету для респондента](../../open-school/questionnaire/getRespondentView.md)
 - ← Включает: [Заполнение анкеты](fillQuestionnaire.md)
-- ← Ведёт на экран: [🎓 Хочу пройти курс](../courses/courseCard.md#want), [▶️ Продолжить анкету](../courses/courseWish.md#questionnaire), [🎓 Хочу пройти курс](../courses/courseWish.md#want), [▶️ Начать анкету](questionnaire.md#begin), [Отметить вариант](questionnaire.md#mark)
-- ← Ведёт на экран: [Продолжим анкету](questionnaireContinue.md), [Приглашение на анкету](questionnaireInvited.md), [Анкета скоро закроется](questionnaireWarning.md)
+- ← Ведёт на экран: [🎓 Хочу пройти курс](../courses/courseCard.md#want), [▶️ Продолжить анкету](../courses/courseWish.md#questionnaire), [🎓 Хочу пройти курс](../courses/courseWish.md#want), [▶️ Начать анкету](questionnaire.md#begin), [Отметить вариант](questionnaire.md#mark), [▶️ Продолжить анкету](../tasks/myTasks.md#continueQuestionnaire)
+- ← Ведёт на экран: [Продолжим анкету](questionnaireContinue.md), [Приглашение на анкету](questionnaireInvited.md)
 
 ## Состав
 
@@ -26,7 +26,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="abandon"></a>⏹ Прервать анкету `openSchoolUi/questionnaire/questionnaire/abandon` | Прерывает анкету: желание пройти курс не закрепится. | hint: Прервать анкету: желание не закрепится | → Вызывает UC: [Прервать анкету](../../open-school/questionnaire/abandon.md) |
+| <a id="abandon"></a>⏹ Прервать анкету `openSchoolUi/questionnaire/questionnaire/abandon` | Прерывает анкету: желание пройти курс не будет записано. | hint: Прервать анкету: желание не будет записано | → Вызывает UC: [Прервать анкету](../../open-school/questionnaire/abandon.md) |
 | <a id="accept"></a>▶️ Начать `openSchoolUi/questionnaire/questionnaire/accept` | Принимает приглашение и открывает первый вопрос. | hint: Принять приглашение и открыть первый вопрос | → Вызывает UC: [Запустить анкету по приглашению](../../open-school/questionnaire/startByInvite.md) |
 | <a id="begin"></a>▶️ Начать анкету `openSchoolUi/questionnaire/questionnaire/begin` | Открывает первый вопрос анкеты вместо приглашения. | hint: Открыть первый вопрос | → Ведёт на экран: [Анкета](questionnaire.md) |
 | <a id="decline"></a>⏭️ Пропустить `openSchoolUi/questionnaire/questionnaire/decline` | Отказывается от приглашения: анкета закрывается. | hint: Отказаться от приглашения | → Вызывает UC: [Отказаться от приглашения на анкету](../../open-school/questionnaire/declineInvite.md) |
@@ -43,7 +43,7 @@
 
 ## Свойства
 
-- `hint`: Отвечай на вопросы по одному — когда анкета закончится, желание закрепится
+- `hint`: Отвечай на вопросы по одному — когда анкета закончится, желание будет записано
 - `primary`: write
 - `examples`: intro, single, multiple, multipleMarked, other, otherMultiple, clarify, returned, returnedMultiple, text, scale, likertInvite, completed, abandoned, longQuestion
 

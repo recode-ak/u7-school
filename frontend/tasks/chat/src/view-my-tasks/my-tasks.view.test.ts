@@ -5,8 +5,8 @@ import { MyTasksView } from './my-tasks.view';
 // Карточки «Моих задач» (ux § 2 «Сведения — с подписью», § 9): вид дела,
 // пояснение и строки «эмодзи подпись: значение», как на экране заявки, —
 // абзацами; полные тексты и ряды — снимки примеров `myTasks`. Здесь —
-// граничные значения: сегодня, нет ника, нет имени, нет момента, и «Назад»
-// канала.
+// граничные значения: сегодня, нет ника, нет имени, нет момента, анкета без
+// курса, ряд кнопок анкеты и «Назад» канала.
 
 const ALIYA = {
   uuid: '00000000-0000-4000-8000-0000000a0101',
@@ -144,6 +144,48 @@ describe('«Мои задачи» — текст карточки', () => {
       '📋 Мои задачи · 1 из 1',
       'Дело без карточки: реши его по сообщению-уведомлению.',
       '⏳ Ждёт: 5 дн.',
+    ]);
+  });
+});
+
+describe('«Мои задачи» — карточка начатой анкеты', () => {
+  const questionnaire = (extra: Record<string, unknown>) => ({
+    total: 1,
+    page: 0,
+    card: {
+      kind: 'questionnaireComplete',
+      questionnaireId: 'q',
+      course: 'JavaScript с нуля',
+      remaining: 3,
+      total: 10,
+      ...extra,
+    },
+  });
+
+  test('без курса — пояснение без курса, строки «📚 Курс:» нет', () => {
+    const lines = linesOf(questionnaire({ course: undefined }));
+    expect(lines).toContain(
+      'Анкета не закончена. Пока она не завершена, твоё желание пройти курс не записано: приглашение на набор придёт только после анкеты.',
+    );
+    expect(lines.some((line) => line.startsWith('📚'))).toBe(false);
+  });
+
+  test('кнопки анкеты — одним рядом', () => {
+    const output = MyTasksView.render(
+      { data: questionnaire({}), context: { timeZone: 'Asia/Oral' } } as never,
+      {
+        message: (_: unknown, options: unknown) => options,
+        options: [
+          { kind: 'action', name: 'continueQuestionnaire', label: 'c' },
+          { kind: 'action', name: 'abandonQuestionnaire', label: 'a' },
+          { kind: 'action', name: 'mainMenu', label: 'm' },
+        ],
+      } as never,
+    ) as unknown as { name: string; row?: string }[];
+    expect(output.map(({ name, row }) => [name, row])).toEqual([
+      ['continueQuestionnaire', 'decide'],
+      ['abandonQuestionnaire', 'decide'],
+      ['mainMenu', undefined],
     ]);
   });
 });

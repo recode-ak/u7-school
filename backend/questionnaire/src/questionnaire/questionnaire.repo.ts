@@ -5,10 +5,10 @@ import type {
 import type { Timestamp } from 'dmg-core';
 import type { Repository } from 'dmg-core/app';
 
-/** Вид анкеты, который отбирает обход. */
+/** Вид анкеты, который отбирают выборки. */
 export type QuestionnaireKind = QuestionnaireState['kind'];
 
-/** Условия отбора брошенных анкет: порог простоя на момент `at`. */
+/** Условия отбора простаивающих незавершённых анкет: порог простоя на момент `at`. */
 export type QuestionnaireIdle = {
   readonly idleMs: number;
   readonly at: Timestamp;
@@ -36,4 +36,9 @@ export type QuestionnaireRepo = Repository<QuestionnaireAr> & {
 
   /** Незавершённые анкеты (приглашённые и заполняемые) с простоем не меньше порога. */
   findIdle(params: QuestionnaireIdle): Promise<QuestionnaireAr[]>;
+
+  /** Анкеты в работе (`in_progress`) выбранных видов; видов нет — всех. */
+  findInProgress(
+    kinds?: readonly QuestionnaireKind[],
+  ): Promise<QuestionnaireAr[]>;
 };

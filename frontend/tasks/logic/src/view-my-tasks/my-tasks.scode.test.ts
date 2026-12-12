@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { GetCourseUcDef } from '@o-scl/domain/course/contract';
+import {
+  AbandonUcDef,
+  QuestionnaireErrors,
+} from '@o-scl/domain/questionnaire/contract';
 import {
   ApproveJoinRequestUcDef,
   ExcludeOutsiderUcDef,
@@ -18,9 +23,13 @@ import {
   BAUYRZHAN,
   CHINGIZ,
   JOINED_AT,
+  JS_COURSE,
+  JS_FORM,
   joinTask,
   outsiderTask,
+  PY_FORM,
   profileOf,
+  questionnaireTask,
   REQUESTED_AT,
   refuse,
   TasksWorld,
@@ -39,8 +48,12 @@ import {
 // дела: карточку дочитывает `getGroupOutsider` (момент входа и решение), «Ждёт»
 // — от входа; «Исключить» и «Оставить» — UC потоков: «Оставить» с подтверждением, «Исключить» — шагом необязательного
 // слова организатора вместо подтверждения; строка
-// итога и «решение принято» — по статусу участника у владельца. Тексты —
-// снимки примеров.
+// итога и «решение принято» — по статусу участника у владельца. Начатая
+// анкета — третий вид: карточку дочитывают `getRespondentView` (сколько
+// вопросов осталось) и `getCourse` (название курса); «Продолжить анкету» —
+// переход на экран анкеты без UC, «Прервать анкету» — `abandon` с
+// подтверждением, строки итога нет. Дело, чья анкета уже не в работе, экран
+// не показывает и не считает. Тексты — снимки примеров.
 
 type Params = {
   page?: number;
@@ -885,4 +898,230 @@ describe('«Мои задачи» — задача только что решё�
       });
     },
   );
+});
+
+describe('«Мои задачи» — карточка начатой анкеты', () => {
+  test('курс, сколько вопросов осталось и сколько всего; чтения анкеты и курса, профили не читаются', async () => {
+    const kit = new TasksWorld()
+      .withQuestionnaire(JS_FORM, { index: 8, total: 10 })
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      total: 1,
+      page: 0,
+      card: {
+        kind: 'questionnaireComplete',
+        questionnaireId: JS_FORM.questionnaireId,
+        course: JS_COURSE.title,
+        remaining: 3,
+        total: 10,
+      },
+    });
+    expect(callsOf(kit, 'getRespondentView').map((call) => call.input)).toEqual(
+      [{ questionnaireId: JS_FORM.questionnaireId }],
+    );
+    expect(callsOf(kit, 'getCourse').map((call) => call.input)).toEqual([
+      { courseId: JS_COURSE.courseId },
+    ]);
+    expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
+  });
+
+  test('курса в деле нет — карточка без курса, курс не читается', async () => {
+    const kit = new TasksWorld()
+      .withQuestionnaire(JS_FORM, { withCourse: false })
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).not.toHaveProperty('course');
+    expect(callsOf(kit, 'getCourse')).toEqual([]);
+  });
+
+  test('чтение курса отказало — карточка без курса, экран открыт', async () => {
+    const kit = new TasksWorld().withQuestionnaire(JS_FORM).kit();
+    kit.ucs.answer(GetCourseUcDef, refuse(CoreErrors.SERVER_INTERNAL.make()));
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ kind: 'questionnaireComplete' });
+    expect(cardOf(screen)).not.toHaveProperty('course');
+  });
+
+  test('refs не по схеме — карточка незнакомого дела', async () => {
+    const task = {
+      ...questionnaireTask(JS_FORM),
+      refs: { questionnaireId: 'не-uuid' },
+    };
+
+    const screen = await open(new TasksWorld().withTask(task).kit());
+
+    expect(cardOf(screen)).toEqual({ kind: 'other', waitingDays: 2 });
+  });
+
+  test('анкеты на два курса — два дела', async () => {
+    const screen = await open(
+      new TasksWorld()
+        .withQuestionnaire(JS_FORM)
+        .withQuestionnaire(PY_FORM)
+        .kit(),
+      { page: 1 },
+    );
+
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect([data.total, data.page, data.card]).toEqual([
+      2,
+      1,
+      expect.objectContaining({ questionnaireId: PY_FORM.questionnaireId }),
+    ]);
+  });
+});
+
+describe('«Мои задачи» — анкета уже не в работе, задача ещё открыта', () => {
+  // Задачу закрывает реакция анкет на завершение или прерывание; пропущенную
+  // реакцию чинит сверка. Пока задача открыта, экран её не показывает и не
+  // считает: на её месте — соседняя.
+  test.each([
+    [
+      'первое из двух завершено — на его месте следующее',
+      new TasksWorld()
+        .withQuestionnaire(JS_FORM)
+        .withRequest(BAUYRZHAN)
+        .finishLate(JS_FORM, 'completed'),
+      0,
+      { total: 1, page: 0, kind: 'groupJoinRequest' },
+    ],
+    [
+      'последнее из двух прервано — на его месте предыдущее',
+      new TasksWorld()
+        .withRequest(BAUYRZHAN)
+        .withQuestionnaire(JS_FORM)
+        .finishLate(JS_FORM, 'abandoned'),
+      1,
+      { total: 1, page: 0, kind: 'groupJoinRequest' },
+    ],
+    [
+      'анкеты нет у владельца — дела нет',
+      new TasksWorld().withTask(questionnaireTask(JS_FORM)),
+      0,
+      { total: 0, page: 0, kind: undefined },
+    ],
+    [
+      'два подряд не в работе — оба не в счёте',
+      new TasksWorld()
+        .withQuestionnaire(JS_FORM)
+        .withQuestionnaire(PY_FORM)
+        .withRequest(BAUYRZHAN)
+        .finishLate(JS_FORM, 'completed')
+        .finishLate(PY_FORM, 'abandoned'),
+      0,
+      { total: 1, page: 0, kind: 'groupJoinRequest' },
+    ],
+  ] as const)('%s', async (_, world, page, expected) => {
+    const screen = await open(world.kit(), { page });
+
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect({
+      total: data.total,
+      page: data.page,
+      kind: data.card?.kind,
+    }).toEqual(expected);
+  });
+});
+
+describe('«Мои задачи» — «Продолжить» и «Прервать» анкету', () => {
+  test('«Продолжить анкету» — экран анкеты карточки, UC не вызван', async () => {
+    const kit = new TasksWorld().withQuestionnaire(JS_FORM).kit();
+    const screen = await open(kit);
+
+    const outcome = await act(screen, 'continueQuestionnaire');
+
+    expect(outcome).toEqual(
+      movedTo('questionnaire', { questionnaireId: JS_FORM.questionnaireId }),
+    );
+    expect(callsOf(kit, 'abandon')).toEqual([]);
+  });
+
+  test('«Прервать анкету» — сначала подтверждение, UC не вызван', async () => {
+    const kit = new TasksWorld().withQuestionnaire(JS_FORM).kit();
+    const screen = await open(kit);
+
+    const asked = await act(screen, 'abandonQuestionnaire');
+
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'abandon')).toEqual([]);
+  });
+
+  test('«Прервать анкету» с подтверждением: abandon с анкетой из задачи; та же страница перечитана — без строки итога, на месте анкеты соседнее дело', async () => {
+    const kit = new TasksWorld()
+      .withRequest(BAUYRZHAN)
+      .withQuestionnaire(JS_FORM)
+      .withPerson(BAUYRZHAN)
+      .kit();
+    const screen = await open(kit, { page: 1 });
+
+    const outcome = await act(screen, 'abandonQuestionnaire', true);
+
+    expect(callsOf(kit, 'abandon').map((call) => call.input)).toEqual([
+      { questionnaireId: JS_FORM.questionnaireId },
+    ]);
+    // Переход на тот же адрес — экран перечитан на месте.
+    expect(outcome).toMatchObject({ kind: 'stayed' });
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect([data.total, data.page, data.card?.kind, data.decided]).toEqual([
+      1,
+      0,
+      'groupJoinRequest',
+      undefined,
+    ]);
+  });
+
+  test('«Прервать» на завершённой анкете: NOT_ACTIVE перехвачен — та же страница без строки итога, карточки анкеты нет', async () => {
+    const world = new TasksWorld().withQuestionnaire(JS_FORM);
+    const kit = world.kit();
+    const screen = await open(kit, { page: 0 });
+    // Анкету завершили в другом месте, пока карточка была на экране; задача
+    // ещё открыта.
+    world.finishLate(JS_FORM, 'completed');
+    kit.ucs.answer(AbandonUcDef, refuse(QuestionnaireErrors.NOT_ACTIVE.make()));
+
+    const outcome = await act(screen, 'abandonQuestionnaire', true);
+
+    expect(outcome).toMatchObject({ kind: 'stayed' });
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect([data.total, data.page, data.card, data.decided]).toEqual([
+      0,
+      0,
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
+describe('«Мои задачи» — действия у карточки анкеты', () => {
+  test.each([
+    [
+      'анкета — «Продолжить», «Прервать», листание; без решений потоков и «Профиля»',
+      new TasksWorld()
+        .withQuestionnaire(JS_FORM)
+        .withRequest(BAUYRZHAN)
+        .withPerson(BAUYRZHAN),
+      0,
+      ['continueQuestionnaire', 'abandonQuestionnaire', 'next', 'mainMenu'],
+    ],
+    [
+      'заявка рядом с анкетой — без кнопок анкеты',
+      new TasksWorld()
+        .withQuestionnaire(JS_FORM)
+        .withRequest(BAUYRZHAN)
+        .withPerson(BAUYRZHAN),
+      1,
+      ['approve', 'decline', 'profile', 'prev', 'mainMenu'],
+    ],
+  ] as const)('%s', async (_, world, page, names) => {
+    const screen = await open(world.kit(), { page });
+
+    expect(actionNames(screen)).toEqual([...names]);
+  });
 });

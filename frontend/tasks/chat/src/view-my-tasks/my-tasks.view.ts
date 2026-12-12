@@ -1,3 +1,4 @@
+import { WISH_PENDING_NOTE } from '@o-scl/fe-courses-chat/public';
 import { ContactLinks } from '@o-scl/fe-profile-chat/public';
 import { LocalZone } from '@o-scl/kernel';
 import { MyTasksScreenDef, type PersonVo } from '@o-scl/ui';
@@ -8,6 +9,7 @@ type Data = NonNullable<DataOf<typeof MyTasksScreenDef>>;
 type Card = NonNullable<Data['card']>;
 type JoinCard = Extract<Card, { kind: 'groupJoinRequest' }>;
 type OutsiderCard = Extract<Card, { kind: 'groupOutsider' }>;
+type QuestionnaireCard = Extract<Card, { kind: 'questionnaireComplete' }>;
 type Decided = NonNullable<Data['decided']>;
 type JoinDecided = Extract<Decided, { kind: 'groupJoinRequest' }>;
 type OutsiderDecided = Extract<Decided, { kind: 'groupOutsider' }>;
@@ -22,8 +24,7 @@ const TEXTS = {
   joinContext:
     'Просится в группу студентов школы, но не учится в потоке и не работает в школе. Примешь — войдёт в группу; отклонишь — не войдёт, бот напишет ему почему.',
   other: 'Дело без карточки: реши его по сообщению-уведомлению.',
-  empty:
-    'Ничего не ждёт твоего решения. Новое дело придёт сообщением и появится здесь.',
+  empty: 'Ничего не ждёт. Новое дело придёт сообщением и появится здесь.',
   who: '👤 Кто:',
   waits: '⏳ Ждёт:',
   requestedToday: 'подана сегодня',
@@ -41,6 +42,11 @@ const TEXTS = {
     kept: 'ℹ️ Это дело уже решено: участник оставлен.',
     gone: 'ℹ️ Решать уже не нужно: человек вышел из группы или теперь учится.',
   },
+  questionnaireHead: '📝 Завершить анкету',
+  questionnaireUnfinished: 'Анкета не закончена.',
+  questionnaireContext: WISH_PENDING_NOTE,
+  course: '📚 Курс:',
+  remaining: '❓ Осталось вопросов:',
 } as const;
 
 /**
@@ -161,15 +167,37 @@ const outsiderCard = (
 };
 
 /**
+ * Карточка начатой анкеты: вид, пояснение (с курсом — «Анкета по курсу «…» не
+ * закончена»), «📚 Курс:» (курса нет — строки нет) и «❓ Осталось вопросов: k
+ * из N». «Ждёт» нет: дело своё, а не чужое решение.
+ */
+const questionnaireCard = (text: TextBuilder, card: QuestionnaireCard) => {
+  const unfinished =
+    card.course === undefined
+      ? TEXTS.questionnaireUnfinished
+      : `Анкета по курсу «${card.course}» не закончена.`;
+  head(
+    text,
+    TEXTS.questionnaireHead,
+    `${unfinished} ${TEXTS.questionnaireContext}`,
+  );
+  if (card.course !== undefined) {
+    text.bold(TEXTS.course).text(` ${card.course}`).line();
+  }
+  text.bold(TEXTS.remaining).text(` ${card.remaining} из ${card.total}`);
+};
+
+/**
  * «Мои задачи» в беседе: первым абзацем — строка итога прошлого нажатия
  * (если есть), затем «📋 Мои задачи · k из N» и карточка дела: вид дела,
  * пояснение и строки «эмодзи подпись: значение», как на экране заявки, —
  * абзацами. У обоих видов — «👤 Кто:», «💬 Ник:» (ссылкой) и «⏳ Ждёт:» с
- * датой начала дела по зоне места; незнакомое дело — подсказка решить по
- * уведомлению. Автокнопка «Назад» канала скрыта:
+ * датой начала дела по зоне места; у начатой анкеты — курс и «Осталось
+ * вопросов»; незнакомое дело — подсказка решить по уведомлению. Автокнопка
+ * «Назад» канала скрыта:
  * рядом «Главное меню» ведёт туда же, путь «Профиль → Назад» её не требует.
- * Дел нет — «Ничего не ждёт…». Ряды: решения, листание; «Профиль» и «Главное
- * меню» — каждая своим рядом.
+ * Дел нет — «Ничего не ждёт…». Ряды: решения (у анкеты — «Продолжить» и
+ * «Прервать»), листание; «Профиль» и «Главное меню» — каждая своим рядом.
  */
 export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
   render: ({ data, context }, kit) => {
@@ -189,6 +217,8 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
         joinCard(text, data.card, zone);
       } else if (data.card.kind === 'groupOutsider') {
         outsiderCard(text, data.card, zone);
+      } else if (data.card.kind === 'questionnaireComplete') {
+        questionnaireCard(text, data.card);
       } else {
         text.text(TEXTS.other);
         row(
@@ -201,7 +231,14 @@ export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
     return kit.message(
       text.build(),
       ViewRows.of(kit.options.filter((option) => option.kind !== 'back'))
-        .join('decide', ['approve', 'decline', 'exclude', 'keep'])
+        .join('decide', [
+          'approve',
+          'decline',
+          'exclude',
+          'keep',
+          'continueQuestionnaire',
+          'abandonQuestionnaire',
+        ])
         .join('pages', ['prev', 'next']).options,
     );
   },

@@ -5,8 +5,8 @@ import {
   QuestionnaireEvents,
   QuestionnaireModuleDef,
   QuestionnairePoolSchema,
+  RemindIdleQuestionnairesJobDef,
   StartQuestionnaireUcDef,
-  SweepAbandonedQuestionnairesJobDef,
 } from '@o-scl/domain/questionnaire/contract';
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
@@ -58,7 +58,7 @@ describe('createTestApp: управляемые часы (F-01)', () => {
     app.clock.set(T0);
   });
 
-  test('Job sweepAbandonedQuestionnaires после advance(3 ч) даёт continueInvite', async () => {
+  test('Job remindIdleQuestionnaires после advance(сутки) даёт continueInvite', async () => {
     const respondent = await app.userByTelegramId(1007);
     const events: string[] = [];
     const unsubscribe = app.eventBus.subscribe(
@@ -81,20 +81,14 @@ describe('createTestApp: управляемые часы (F-01)', () => {
     );
 
     expectOk(
-      await app.runJob(
-        QuestionnaireModuleDef,
-        SweepAbandonedQuestionnairesJobDef,
-      ),
+      await app.runJob(QuestionnaireModuleDef, RemindIdleQuestionnairesJobDef),
     );
     await Bun.sleep(50);
     expect(events).toEqual([]);
 
     app.clock.advance(INVITE_AFTER_IDLE_MS);
     expectOk(
-      await app.runJob(
-        QuestionnaireModuleDef,
-        SweepAbandonedQuestionnairesJobDef,
-      ),
+      await app.runJob(QuestionnaireModuleDef, RemindIdleQuestionnairesJobDef),
     );
     await Bun.sleep(50);
     unsubscribe();

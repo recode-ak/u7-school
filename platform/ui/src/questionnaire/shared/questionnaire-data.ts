@@ -79,3 +79,12 @@ export const ReminderFields = {
     ),
   ),
 };
+
+/**
+ * Подтверждение «⏹ Прервать анкету» — одно на экран «Анкета» и карточку дела
+ * «Завершить анкету» в «Моих задачах».
+ */
+export const QUESTIONNAIRE_ABANDON_CONFIRM = {
+  label: 'Прервать анкету?',
+  description: 'Желание пройти курс не будет записано.',
+} as const;

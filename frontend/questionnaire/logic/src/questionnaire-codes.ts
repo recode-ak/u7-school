@@ -1,10 +1,8 @@
 import {
-  QuestionnaireClosedNotificationDef,
   QuestionnaireContinueNotificationDef,
   QuestionnaireInvitedNotificationDef,
   QuestionnaireScreenDef,
   QuestionnaireUiModuleDef,
-  QuestionnaireWarningNotificationDef,
 } from '@o-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -25,20 +23,6 @@ export const questionnaireCodes = (): CodeLoaders =>
         new (
           await import('./fill-questionnaire/questionnaire-continue.ncode')
         ).QuestionnaireContinueNotificationCode(),
-    ),
-    CodeLoader.notification(
-      QuestionnaireWarningNotificationDef,
-      async () =>
-        new (
-          await import('./fill-questionnaire/questionnaire-warning.ncode')
-        ).QuestionnaireWarningNotificationCode(),
-    ),
-    CodeLoader.notification(
-      QuestionnaireClosedNotificationDef,
-      async () =>
-        new (
-          await import('./fill-questionnaire/questionnaire-closed.ncode')
-        ).QuestionnaireClosedNotificationCode(),
     ),
     CodeLoader.notification(
       QuestionnaireInvitedNotificationDef,

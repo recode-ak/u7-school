@@ -1,17 +1,25 @@
 /**
  * Контракт модуля questionnaire для других модулей и входных адаптеров
- * (D-42, D-45): паспорт модуля, 12 UC, Job, события, ошибки и ответ респондента.
+ * (D-42, D-45): паспорт модуля, 12 UC, два Job (напоминания и сверка дел), две
+ * реакции, события, ошибки, ответ респондента и вид задачи «Завершить
+ * анкету» со схемой `refs`. Конверт дела (`QuestionnaireCompleteTask`) —
+ * знание своего бэка, в `index.ts` модуля.
  */
+
+export { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
+export { OpenQuestionnaireTaskErDef } from './questionnaire/er/open-questionnaire-task.er';
 export {
-  ABANDON_AFTER_HOURS,
-  ABANDON_AFTER_IDLE_MS,
   INTERVAL_MS,
   INVITE_AFTER_HOURS,
   INVITE_AFTER_IDLE_MS,
-  SweepAbandonedQuestionnairesJobDef,
-  WARN_AFTER_HOURS,
-  WARN_AFTER_IDLE_MS,
-} from './questionnaire/job/sweep-abandoned-questionnaires.job';
+  REINVITE_AFTER_DAYS,
+  REINVITE_AFTER_IDLE_MS,
+  RemindIdleQuestionnairesJobDef,
+} from './questionnaire/job/remind-idle-questionnaires.job';
+export {
+  SYNC_INTERVAL_MS,
+  SyncQuestionnaireTasksJobDef,
+} from './questionnaire/job/sync-questionnaire-tasks.job';
 export {
   type LikertQuestionPool,
   LikertQuestionPoolSchema,
@@ -45,3 +53,8 @@ export { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 export { QuestionnaireModuleDef } from './questionnaire.module';
+export {
+  QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireTaskRefs,
+} from './questionnaire-tasks.const';
+export type { QuestionnaireCompleteRefs } from './questionnaire-tasks.types';

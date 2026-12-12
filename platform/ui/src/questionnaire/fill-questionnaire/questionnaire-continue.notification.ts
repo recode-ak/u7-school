@@ -9,12 +9,12 @@ import { ReminderFields } from '../shared/questionnaire-data';
 import { COURSE_EXAMPLE_TITLE } from '../shared/questionnaire-examples';
 import { QuestionnaireScreenDef } from './questionnaire.screen';
 
-/** Анкета простаивает 3 часа: респондента зовут продолжить; ссылка — экран анкеты. */
+/** Анкета простаивает сутки, затем неделю: респондента зовут продолжить; ссылка — экран анкеты. */
 export const QuestionnaireContinueNotificationDef = NotificationDef.define({
   name: 'questionnaireContinue',
   label: 'Продолжим анкету',
   description:
-    'Респондент начал анкету и перестал отвечать: напоминание вернуться к вопросам.',
+    'Респондент начал анкету и перестал отвечать: напоминание через сутки и через неделю простоя — ответы сохранены, приглашение на набор только после анкеты.',
   event: QuestionnaireEvents.continueInvite,
   recipients: { from: 'payload', fields: ['respondentId'] },
   reads: [GetRespondentViewUcDef, GetCourseUcDef],

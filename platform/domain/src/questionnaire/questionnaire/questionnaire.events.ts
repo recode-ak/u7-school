@@ -7,13 +7,14 @@ const kind = F.picklist(['standard', 'likert'], 'вида анкеты');
 const ownerInfo = v.pipe(
   v.record(v.string(), v.unknown()),
   v.description(
-    'Данные владельца анкеты: модуль анкет их не толкует и передаёт как есть',
+    'Данные владельца анкеты; известный ключ — `courseId` (выборка анкет по курсу, курс дела «Завершить анкету»), прочее модуль не толкует и передаёт как есть',
   ),
 );
 
 /**
- * События анкеты. `ownerInfo` — данные владельца: модуль анкет их не
- * толкует, адресата и текст уведомления определяет потребитель (бот).
+ * События анкеты. `ownerInfo` — данные владельца: модуль анкет читает из
+ * них только `courseId` (курс дела «Завершить анкету»), прочее не толкует;
+ * адресата и текст уведомления определяет потребитель (бот).
  */
 export const QuestionnaireEvents = EventDef.define(
   'questionnaire.questionnaire',
@@ -66,7 +67,7 @@ export const QuestionnaireEvents = EventDef.define(
     abandoned: {
       label: 'Анкета прервана',
       description:
-        'Анкета прервана: пользователем, отказом от приглашения или по простою (timeout).',
+        'Анкета прервана: пользователем или отказом от приглашения; `timeout` — у анкет, закрытых по простою раньше (по простою анкета больше не закрывается).',
       payload: v.object({
         questionnaireId: F.uuid('анкеты'),
         respondentId: F.uuid('респондента'),
@@ -78,21 +79,10 @@ export const QuestionnaireEvents = EventDef.define(
         ),
       }),
     },
-    abandonWarning: {
-      label: 'Анкета приостановлена',
-      description:
-        'Анкета простаивает 6 часов: респонденту отправляется предупреждение о закрытии.',
-      payload: v.object({
-        questionnaireId: F.uuid('анкеты'),
-        respondentId: F.uuid('респондента'),
-        kind,
-        ownerInfo,
-      }),
-    },
     continueInvite: {
       label: 'Приглашение продолжить анкету',
       description:
-        'Анкета простаивает 3 часа: респонденту отправляется приглашение продолжить заполнение.',
+        'Анкета простаивает сутки, затем неделю: респонденту отправляется приглашение продолжить заполнение (два раза на один простой).',
       payload: v.object({
         questionnaireId: F.uuid('анкеты'),
         respondentId: F.uuid('респондента'),

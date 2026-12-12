@@ -139,8 +139,9 @@ export const likertState = (
 
 /**
  * Стенд UC и Job: часы на `at`, фейк репозитория. Выборки отвечают по текущей
- * базе фейка: `findByRespondent` — в порядке записи, `findIdle` — как настоящий
+ * базе фейка в порядке записи: `findByRespondent`; `findIdle` — как настоящий
  * (незавершённые, простой от `updatedAt` на момент `at`, фильтр `kinds`).
+ * `findInProgress` — выборка фейка как есть (порядок записи держит `MemoryRepo`).
  */
 export function makeEnv(at = T0) {
   const ctx = testAppContext({ at });

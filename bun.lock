@@ -311,6 +311,7 @@
       "name": "@o-scl/fe-tasks-chat",
       "version": "0.1.0",
       "dependencies": {
+        "@o-scl/fe-courses-chat": "workspace:*",
         "@o-scl/fe-profile-chat": "workspace:*",
         "@o-scl/kernel": "workspace:*",
         "@o-scl/ui": "workspace:*",

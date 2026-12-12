@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   INVITE_AFTER_IDLE_MS,
-  SweepAbandonedQuestionnairesJobDef,
+  RemindIdleQuestionnairesJobDef,
 } from '@o-scl/domain/questionnaire';
 import { QuestionnaireModuleDef } from '@o-scl/domain/questionnaire/contract';
 import { Trace } from 'dmg-core/app';
@@ -15,22 +15,19 @@ import {
   state,
   T0,
 } from '../uc/questionnaire-uc.fixture';
-import { SweepAbandonedQuestionnairesJob } from './sweep-abandoned-questionnaires.job';
+import { RemindIdleQuestionnairesJob } from './remind-idle-questionnaires.job';
 
 // Job доменный (D-63): адрес не читает, события — без `telegramId`, по одному на
-// запись в UoW; решение ступени принимает `QuestionnaireAr.sweepIdle`.
+// запись в UoW; ступень напоминания выбирает `QuestionnaireAr.sweepIdle`.
 
 let env: ReturnType<typeof makeEnv>;
 
 /** Прогон Job в момент `T0 + hours`; события шины — в `env.ctx.published`. */
 async function sweepAt(hours: number) {
   env.ctx.setNow(T0 + hours * HOUR);
-  const job = new SweepAbandonedQuestionnairesJob(
-    env.deps,
-    QuestionnaireModuleDef,
-  );
+  const job = new RemindIdleQuestionnairesJob(env.deps, QuestionnaireModuleDef);
   return expectOk(
-    await job.handle(Trace.forJob(SweepAbandonedQuestionnairesJobDef)),
+    await job.handle(Trace.forJob(RemindIdleQuestionnairesJobDef)),
   );
 }
 const names = () => env.ctx.published.map((e) => e.name.split('.').at(-1));
@@ -47,8 +44,8 @@ beforeEach(() => {
   env.seed(state('in_progress'));
 });
 
-describe('SweepAbandonedQuestionnairesJob — отбор', () => {
-  it('ищет простой от 3 ч только среди standard', async () => {
+describe('RemindIdleQuestionnairesJob — отбор', () => {
+  it('ищет простой от первого порога только среди standard', async () => {
     const calls: unknown[] = [];
     const find = env.questionnaires.findIdle;
     env.questionnaires.findIdle = async (params) => {
@@ -62,21 +59,19 @@ describe('SweepAbandonedQuestionnairesJob — отбор', () => {
   });
 });
 
-describe('SweepAbandonedQuestionnairesJob — запись', () => {
-  it('9 ч → abandoned, abandonReason timeout, событие reason: timeout', async () => {
-    await sweepAt(9);
-    expect(env.stored()).toMatchObject({
-      status: 'abandoned',
-      abandonReason: 'timeout',
-    });
+describe('RemindIdleQuestionnairesJob — запись', () => {
+  it('30 сут простоя без напоминаний — одно continueInvite, анкета в работе и не закрыта', async () => {
+    await sweepAt(30 * 24);
+    expect(env.stored()).toMatchObject({ status: 'in_progress' });
+    expect(env.stored().abandonReason).toBeUndefined();
     expect(env.events()).toEqual([
-      ['questionnaire.questionnaire.abandoned', ref({ reason: 'timeout' })],
+      ['questionnaire.questionnaire.continueInvite', ref()],
     ]);
   });
 
   it('повторный прогон на той же ступени — события нет, запись не пишется', async () => {
-    await sweepAt(4);
-    await sweepAt(4);
+    await sweepAt(25);
+    await sweepAt(25);
     expect(names()).toEqual(['continueInvite']);
     expect(env.questionnaires.saved).toHaveLength(1);
   });

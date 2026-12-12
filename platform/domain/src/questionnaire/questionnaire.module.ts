@@ -1,6 +1,10 @@
+import { TaskModuleDef } from '@o-scl/domain/task/contract';
 import { UserModuleDef } from '@o-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
-import { SweepAbandonedQuestionnairesJobDef } from './questionnaire/job/sweep-abandoned-questionnaires.job';
+import { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
+import { OpenQuestionnaireTaskErDef } from './questionnaire/er/open-questionnaire-task.er';
+import { RemindIdleQuestionnairesJobDef } from './questionnaire/job/remind-idle-questionnaires.job';
+import { SyncQuestionnaireTasksJobDef } from './questionnaire/job/sync-questionnaire-tasks.job';
 import { QuestionnaireArDef } from './questionnaire/questionnaire.ar';
 import { AbandonUcDef } from './questionnaire/uc/abandon.uc';
 import { AnswerUcDef } from './questionnaire/uc/answer.uc';
@@ -15,12 +19,15 @@ import { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc
 import { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 import { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 
-/** Паспорт модуля анкет: агрегат, 12 UC, обход брошенных анкет. */
+/**
+ * Паспорт модуля анкет: агрегат, 12 UC, напоминания о незавершённых анкетах, две реакции
+ * и сверка дела «Завершить анкету» в модуле задач (владелец вида, D-OS-19).
+ */
 export const QuestionnaireModuleDef = ModuleDef.define({
   name: 'questionnaire',
   label: 'Анкеты',
   description: 'Анкеты респондентов: запуск, заполнение, завершение.',
-  dependsOn: [UserModuleDef],
+  dependsOn: [UserModuleDef, TaskModuleDef],
   aggregates: [QuestionnaireArDef],
   useCases: [
     StartQuestionnaireUcDef,
@@ -36,6 +43,6 @@ export const QuestionnaireModuleDef = ModuleDef.define({
     SkipClarificationUcDef,
     KeepAnswerUcDef,
   ],
-  reactions: [],
-  jobs: [SweepAbandonedQuestionnairesJobDef],
+  reactions: [OpenQuestionnaireTaskErDef, CloseQuestionnaireTaskErDef],
+  jobs: [RemindIdleQuestionnairesJobDef, SyncQuestionnaireTasksJobDef],
 });

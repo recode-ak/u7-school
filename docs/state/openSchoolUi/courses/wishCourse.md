@@ -11,7 +11,6 @@
 ## Вход
 
 - Старт: [Желание пройти курс](courseWish.md)
-- Уведомление [Анкета закрыта](../questionnaire/questionnaireClosed.md), событие [Анкета прервана](../../open-school/questionnaire/events.md#questionnaire/abandoned) → [Желание пройти курс](courseWish.md)
 - Действие [🎯 Моё желание](courseCard.md#myWish) на экране [Карточка курса](courseCard.md) → [Желание пройти курс](courseWish.md)
 - Действие [🎓 Хочу пройти курс](courseCard.md#want) на экране [Карточка курса](courseCard.md) → [Желание пройти курс](courseWish.md)
 - Действие [🗑️ Отменить желание](streamInvite.md#cancelWish) на экране [Приглашение на поток](streamInvite.md) → [Желание пройти курс](courseWish.md)

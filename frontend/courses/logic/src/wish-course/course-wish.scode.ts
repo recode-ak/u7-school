@@ -1,6 +1,10 @@
 import { GetCourseUcDef } from '@o-scl/domain/course/contract';
-import { GetQuestionnairesByUserUcDef } from '@o-scl/domain/questionnaire/contract';
+import {
+  GetQuestionnairesByUserUcDef,
+  GetRespondentViewUcDef,
+} from '@o-scl/domain/questionnaire/contract';
 import { ListUserWishesUcDef } from '@o-scl/domain/wish/contract';
+import { QuestionnaireProgress } from '@o-scl/fe-app';
 import { CourseWishScreenDef, QuestionnaireScreenDef } from '@o-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -21,7 +25,8 @@ type Wish = typeof CourseWishScreenDef;
  * Действия пишут и перечитывают тот же экран; гонки «желание уже есть» и
  * «желания уже нет» перехвачены — экран покажет актуальное состояние.
  * Отказ чтения курса или желаний закрывает экран: без них он бессмыслен;
- * отказ чтения анкет прячет только «Продолжить анкету».
+ * отказ чтения анкет прячет только «Продолжить анкету», отказ чтения
+ * прогресса анкеты — только число оставшихся вопросов.
  */
 export class CourseWishScreenCode extends ScreenCode<Wish, CoursesSubject> {
   override readonly actions: Partial<ActionSteps<Wish, CoursesSubject>> = {
@@ -90,11 +95,29 @@ export class CourseWishScreenCode extends ScreenCode<Wish, CoursesSubject> {
           params.courseId,
         )
       : undefined;
+    const remaining =
+      questionnaireId === undefined
+        ? undefined
+        : await CourseWishScreenCode.remaining(read, questionnaireId);
     return ok({
       title: course.value.title,
       ...wish,
       ...(questionnaireId === undefined ? {} : { questionnaireId }),
+      ...(remaining === undefined ? {} : { remaining }),
     });
+  }
+
+  /** Сколько вопросов анкеты осталось; отказ чтения или анкета не в работе — `undefined`. */
+  private static async remaining(
+    read: LoadContext<Wish, CoursesSubject>['read'],
+    questionnaireId: string,
+  ): Promise<number | undefined> {
+    const view = await read(GetRespondentViewUcDef, { questionnaireId });
+    if (!view.ok) return undefined;
+    const { status, question } = view.value;
+    return status === 'in_progress' && question !== undefined
+      ? QuestionnaireProgress.remaining(question)
+      : undefined;
   }
 
   /** Id открытой анкеты желания; отказ чтения — `undefined`: экран остаётся, продолжать нечем. */

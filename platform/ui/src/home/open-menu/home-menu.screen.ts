@@ -70,8 +70,8 @@ export const HomeMenuScreenDef = ScreenDef.define({
     tasks: {
       label: '📋 Мои задачи',
       description:
-        'Дела, которые ждут моего решения; кнопка с числом дел видна, когда они есть.',
-      hint: 'Дела, которые ждут твоего решения',
+        'Дела, которые ждут меня; кнопка с числом дел видна, когда они есть.',
+      hint: 'Дела, которые ждут тебя',
       to: (): readonly AnyScreenDef[] => [MyTasksScreenDef],
     },
     mentoring: {

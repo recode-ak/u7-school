@@ -3,13 +3,14 @@ import {
   GetRespondentViewUcDef,
   QuestionnaireErrors,
 } from '@o-scl/domain/questionnaire/contract';
+import { QuestionnaireProgress } from '@o-scl/fe-app';
 import type { QuestionnaireContinueNotificationDef } from '@o-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import type { NotificationDataOf, ReadPort } from 'dmg-ui';
 import { OwnerCourse } from './owner-course';
 import type { ReminderEvent } from './reminder-data.types';
 
-/** Данные напоминаний: у «продолжим» и «скоро закроется» схема одна. */
+/** Данные напоминания «продолжим». */
 type Data = NotificationDataOf<typeof QuestionnaireContinueNotificationDef>;
 
 /** Чтения напоминаний: анкета респондента и курс владельца. */
@@ -21,8 +22,8 @@ type ReminderRead = ReadPort<{
 }>;
 
 /**
- * Данные напоминаний «продолжим» и «скоро закроется»: сколько вопросов
- * осталось (считая текущий) и название курса. Анкета не в работе — гонка
+ * Данные напоминания «продолжим»: сколько вопросов осталось (считая текущий)
+ * и название курса. Анкета не в работе — гонка
  * события с завершением или закрытием: отказ, уведомления нет.
  */
 export class ReminderData {
@@ -42,7 +43,7 @@ export class ReminderData {
     }
     const course = await OwnerCourse.titleOf(payload.ownerInfo, read);
     return ok({
-      remaining: question.total - question.index + 1,
+      remaining: QuestionnaireProgress.remaining(question),
       ...(course === undefined ? {} : { course }),
     });
   }

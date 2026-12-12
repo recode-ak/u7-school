@@ -6,8 +6,8 @@ import {
 import * as v from 'valibot';
 import type {
   CardDraft,
+  DecidableTaskKind,
   MyTask,
-  MyTaskKind,
   MyTasksRead,
   Settled,
 } from './my-tasks.types';
@@ -17,7 +17,7 @@ import type {
  * `getGroupJoinRequest` (момент подачи; отказ — без него), решение принято,
  * когда заявка не ждёт; строка итога — исход заявки.
  */
-export class JoinRequestCard implements MyTaskKind {
+export class JoinRequestCard implements DecidableTaskKind {
   readonly taskKind = STREAM_TASK_KINDS.groupJoinRequest;
 
   async card(task: MyTask, read: MyTasksRead): Promise<CardDraft | undefined> {

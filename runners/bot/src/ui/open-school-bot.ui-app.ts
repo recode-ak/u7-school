@@ -32,10 +32,8 @@ import {
   OpenMenuStoryDef,
   OpenSchoolUiSetDef,
   ProgramFinishedNotificationDef,
-  QuestionnaireClosedNotificationDef,
   QuestionnaireContinueNotificationDef,
   QuestionnaireInvitedNotificationDef,
-  QuestionnaireWarningNotificationDef,
   ReadScopeReviewsStoryDef,
   ReviewAlumniStoryDef,
   ReviewOutsidersStoryDef,
@@ -150,8 +148,6 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     SessionReminderNotificationDef,
     SessionTimedOutNotificationDef,
     QuestionnaireContinueNotificationDef,
-    QuestionnaireWarningNotificationDef,
-    QuestionnaireClosedNotificationDef,
     QuestionnaireInvitedNotificationDef,
   ],
   entries: {
@@ -181,7 +177,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     tasks: {
       label: 'Мои задачи',
       description:
-        'Мои задачи — дела, которые ждут моего решения: кнопка меню и команда `/tasks`.',
+        'Мои задачи — дела, которые ждут меня: кнопка меню и команда `/tasks`.',
       address: MyTasksScreenDef.at({}),
     },
   },
