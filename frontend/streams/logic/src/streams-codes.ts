@@ -7,7 +7,13 @@ import {
   EnrollmentRequestedNotificationDef,
   EnrollmentRequestScreenDef,
   EnrollmentRequestsScreenDef,
+  GroupJoinApprovedNotificationDef,
+  GroupJoinDeclinedNotificationDef,
+  GroupJoinRequestLingeredNotificationDef,
+  GroupJoinRequestLingeringReminderNotificationDef,
   GroupJoinRequestNotificationDef,
+  GroupJoinRequestReceivedNotificationDef,
+  GroupOutsiderExcludedNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
   ProgramFinishedNotificationDef,
@@ -330,6 +336,50 @@ export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
         new (
           await import('./decide-enrollment-request/enrollment-requests.scode')
         ).EnrollmentRequestsScreenCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestReceivedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-request-received.ncode')
+        ).GroupJoinRequestReceivedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestLingeredNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-request-lingered.ncode')
+        ).GroupJoinRequestLingeredNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestLingeringReminderNotificationDef,
+      async () =>
+        new (
+          await import(
+            './student-group/group-join-request-lingering-reminder.ncode'
+          )
+        ).GroupJoinRequestLingeringReminderNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinDeclinedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-declined.ncode')
+        ).GroupJoinDeclinedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinApprovedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-join-approved.ncode')
+        ).GroupJoinApprovedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      GroupOutsiderExcludedNotificationDef,
+      async () =>
+        new (
+          await import('./review-outsiders/group-outsider-excluded.ncode')
+        ).GroupOutsiderExcludedNotificationCode(),
     ),
     // gen:codes
   ]);

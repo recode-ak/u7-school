@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
   GetStudentProgressUcDef,
+  NoticeLingeringRequestsJobDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -26,9 +27,16 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 //   организатору уведомление о постороннем доходит (Н; якорь Ф7, M31);
 // - заявка без основания → организатору ссылка на экран заявки →
 //   «Принять» / «Отклонить» → `approveChatJoinRequest` / `declineChatJoinRequest`
-//   ровно один, человеку бот не пишет (П, С);
+//   ровно один; подавшему — «дошла», при «Принять» — «приняли», при отказе —
+//   «не приняли» со словом организатора, если оно есть (П, С);
+// - заявка ждёт 3 дня → Job `noticeLingeringRequests` по часам мира: подавшему
+//   «ещё ждёт решения», организатору напоминание с именем и ссылкой на заявку;
+//   на следующий день повторный прогон молчит (П, С);
+// - заявка того, у кого основание есть (студент потока): бот одобряет сам,
+//   «приняли» не приходит — уведомление уходит только по решению организатора (С);
 // - вошедший в обход → организатору ссылка на «Участники без основания» →
-//   «🚪 Исключить» → «Да» → бан и сразу разбан, список пуст (П, С);
+//   «🚪 Исключить» → «Да» → бан и сразу разбан, список пуст; исключённому —
+//   «ты больше не в группе» без слова (П, С);
 // - человек без аккаунта группой не регистрируется: вошедшего напрямую бот
 //   убирает и сообщает организатору, заявку отклоняет и просит сначала открыть
 //   бота, заблокировавшему бота отклоняет молча (С; ветки — `student-group-guard`);
@@ -71,6 +79,13 @@ const OUTSIDER = 'вошёл участник без основания';
 const APPROVED_LINE = '✅ Заявка принята: человек в группе студентов.';
 const DECLINED_LINE = '❌ Заявка отклонена: в группу человек не войдёт.';
 const NO_OUTSIDERS = '✅ Участников без основания нет.';
+/** Фрагменты уведомлений подавшему заявку. */
+const RECEIVED_TEXT = 'Заявка в группу студентов дошла';
+const APPROVED_TEXT = 'Тебя приняли в группу студентов';
+const DECLINED_TEXT = 'Заявку в группу студентов не приняли';
+const EXCLUDED_TEXT = 'Ты больше не в группе студентов школы';
+const LINGERED_TEXT = 'Заявка в группу студентов ещё ждёт решения';
+const REMINDER_TEXT = 'Заявка в группу студентов ждёт 3 дня';
 const APPROVE = '✅ Принять';
 const DECLINE = '❌ Отклонить';
 const EXCLUDE_ASKAR = '🚪 Исключить: Аскар';
@@ -356,7 +371,7 @@ describe('группа студентов: заявки на вход (BotWorld)
     await world.cleanup();
   });
 
-  test('«Принять»: экран заявки с именем, моментом и причиной → approveChatJoinRequest ровно один; на экране итог «принята», действий решения нет; человеку бот не пишет', async () => {
+  test('«Принять»: экран заявки с именем, моментом и причиной → approveChatJoinRequest ровно один; на экране итог «принята», действий решения нет; подавшему — «дошла», затем «приняли»', async () => {
     await openRequest();
     const screen = organizer().last();
 
@@ -374,6 +389,7 @@ describe('группа студентов: заявки на вход (BotWorld)
       () =>
         decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG).length > 0,
     );
+    await waitUntil(() => world.person(NEWCOMER_TG).lines().length >= 2);
     await Bun.sleep(QUIET_MS);
 
     expect(
@@ -385,18 +401,30 @@ describe('группа студентов: заявки на вход (BotWorld)
     expect(organizer().last().text).toContain(APPROVED_LINE);
     expect(labelsOf(organizer().last())).not.toContain(APPROVE);
     expect(labelsOf(organizer().last())).not.toContain(DECLINE);
-    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+    const lines = world.person(NEWCOMER_TG).lines();
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.text).toContain(RECEIVED_TEXT);
+    expect(lines[1]?.text).toContain(APPROVED_TEXT);
   });
 
-  test('«Отклонить» → «Да»: declineChatJoinRequest ровно один, на экране итог «отклонена»; человеку бот не пишет', async () => {
+  test('«Отклонить»: шаг поля «Слово организатора» вместо «Да»; слово → declineChatJoinRequest ровно один, на экране итог «отклонена»; подавшему — «дошла», затем «не приняли» со словом', async () => {
     await openRequest();
 
     await organizer().press(DECLINE);
-    await organizer().press('Да');
+    const step = organizer().last().text;
+    expect(step).toContain('Слово организатора');
+    expect(step).toContain('необязательно');
+    expect(labelsOf(organizer().last())).not.toContain('Да');
+    expect(decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+
+    await organizer().say('Набор в январе');
     await waitUntil(
       () =>
         decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG).length > 0,
     );
+    await waitUntil(() => world.person(NEWCOMER_TG).lines().length >= 2);
     await Bun.sleep(QUIET_MS);
 
     expect(
@@ -407,7 +435,94 @@ describe('группа студентов: заявки на вход (BotWorld)
     );
     expect(organizer().last().text).toContain(DECLINED_LINE);
     expect(labelsOf(organizer().last())).not.toContain(APPROVE);
-    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+    const lines = world.person(NEWCOMER_TG).lines();
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.text).toContain(RECEIVED_TEXT);
+    expect(lines[1]?.text).toContain(DECLINED_TEXT);
+    expect(lines[1]?.text).toContain('Набор в январе');
+    expect(labelsOf(lines[1] as BotChatLine)).toEqual(['Школа']);
+  });
+
+  test('«Отклонить» без слова («След.»): отказ уходит, подавшему «не приняли» без строки «От организатора»', async () => {
+    await openRequest();
+
+    await organizer().press(DECLINE);
+    await organizer().press('След. ▶️');
+    await waitUntil(
+      () =>
+        decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG).length > 0,
+    );
+    await waitUntil(() => world.person(NEWCOMER_TG).lines().length >= 2);
+
+    const notice = world.person(NEWCOMER_TG).last();
+    expect(notice.text).toContain(DECLINED_TEXT);
+    expect(notice.text).not.toContain('От организатора');
+  });
+
+  test('заявка с основанием (студент потока): бот одобряет сам, «приняли» не приходит — уведомление только по решению организатора', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, ANDREY_TG));
+    await waitUntil(
+      () => decisionsOf(world, 'approveChatJoinRequest', ANDREY_TG).length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(world.person(ANDREY_TG).lines()).toEqual([]);
+    expect(organizer().lines()).toEqual([]);
+  });
+});
+
+describe('группа студентов: заявка ждёт дольше срока (BotWorld)', () => {
+  let world: BotWorld;
+  const DAY = 24 * 60 * 60 * 1000;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+  const applicant = () => world.person(NEWCOMER_TG);
+
+  const runLinger = async () =>
+    expectOk(
+      await world.app.runJob(StreamModuleDef, NoticeLingeringRequestsJobDef),
+    );
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-group-linger-e2e', {
+      world: GROUP_WORLD,
+      clock: {},
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('заявка без основания ждёт 3 дня → подавшему «ещё ждёт решения», организатору «ждёт 3 дня» с именем и ссылкой на заявку; повторный прогон на следующий день — тишина', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, NEWCOMER_TG));
+    await waitUntil(() => organizer().lines().length > 0);
+    await waitUntil(() => applicant().lines().length > 0);
+
+    await runLinger();
+    await Bun.sleep(QUIET_MS);
+    expect(applicant().lines()).toHaveLength(1);
+    expect(organizer().lines()).toHaveLength(1);
+
+    world.app.clock?.advance(3 * DAY);
+    await runLinger();
+    await waitUntil(() => applicant().lines().length >= 2);
+    await waitUntil(() => organizer().lines().length >= 2);
+    await Bun.sleep(QUIET_MS);
+
+    expect(applicant().lines()).toHaveLength(2);
+    expect(applicant().last().text).toContain(LINGERED_TEXT);
+    expect(organizer().lines()).toHaveLength(2);
+    expect(organizer().last().text).toContain(REMINDER_TEXT);
+    expect(organizer().last().text).toContain('Аскар');
+    expect(labelsOf(organizer().last())).toContain(REQUEST_LINK);
+
+    world.app.clock?.advance(DAY);
+    await runLinger();
+    await Bun.sleep(QUIET_MS);
+
+    expect(applicant().lines()).toHaveLength(2);
+    expect(organizer().lines()).toHaveLength(2);
   });
 });
 
@@ -435,7 +550,7 @@ describe('группа студентов: исключение посторон
     await world.cleanup();
   });
 
-  test('экран со строкой «— Аскар (@askar_zh), вошёл …» и кнопкой «🚪 Исключить: Аскар»; подтверждение «Да» — бан и сразу разбан человека в группе студентов; список пуст; человеку бот не пишет', async () => {
+  test('экран со строкой «— Аскар (@askar_zh), вошёл …» и кнопкой «🚪 Исключить: Аскар»; подтверждение «Да» — бан и сразу разбан человека в группе студентов; список пуст; исключённому — «ты больше не в группе» без слова организатора', async () => {
     await openOutsiders();
     const screen = organizer().last();
 
@@ -473,7 +588,13 @@ describe('группа студентов: исключение посторон
       methods.indexOf('unbanChatMember'),
     );
     expect(organizer().last().text).toContain(NO_OUTSIDERS);
-    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+    await waitUntil(() => world.person(NEWCOMER_TG).lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+    const lines = world.person(NEWCOMER_TG).lines();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
+    expect(lines[0]?.text).not.toContain('От организатора');
+    expect(labelsOf(lines[0] as BotChatLine)).toEqual(['Школа']);
   });
 });
 

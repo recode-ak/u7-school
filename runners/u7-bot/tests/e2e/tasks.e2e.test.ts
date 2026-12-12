@@ -13,16 +13,16 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 // карточке уходит в Telegram ровно одним `approveChatJoinRequest` и
 // закрывает дело у всех организаторов.
 // Граница: тексты — снимки примеров `myTasks` и `homeMenu`, ветки карточки
-// (листание, «уже решено», незнакомое дело, подтверждение «Отклонить») — код
-// экрана (`my-tasks.scode.test.ts`), гонку двух организаторов держит
+// (листание, «уже решено», незнакомое дело, шаг слова «Отклонить» и
+// «Исключить») — код экрана (`my-tasks.scode.test.ts`), гонку двух организаторов держит
 // `REQUEST_NOT_PENDING` домена и перехват экрана. Реакции потоков, которые
 // открывают и закрывают дела, идут после события без порядка с беседой: тест
 // дожидается их явно, а экран решившего от них не зависит — задачу решённого
 // дела код экрана не показывает, даже если реакция её ещё не закрыла (это
 // держит `my-tasks.scode.test.ts`). Участник без основания: вход в группу
 // открывает дело у каждого организатора, «Оставить» на карточке закрывает его у
-// всех и в Telegram ничего не делает (исключение с карточки — то же ребро плюс
-// бан, который держит `streams-group.e2e.test.ts`). Группа студентов —
+// всех и в Telegram ничего не делает; «Исключить» с карточки со словом —
+// бан и исключённому «ты больше не в группе» со словом и ссылкой обратно. Группа студентов —
 // `TEST_SCHOOL.studentGroup.id`.
 
 const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
@@ -40,6 +40,9 @@ const OUTSIDER_HEAD = '🚪 Участник без основания';
 const KEEP = '✅ Оставить';
 const KEEP_CONFIRM = 'Оставить в группе студентов школы?';
 const KEPT = '✅ Участник оставлен в группе студентов: Аскар';
+const EXCLUDE = '🚪 Исключить';
+const EXCLUDED = '🚪 Участник исключён из группы студентов: Аскар';
+const EXCLUDED_TEXT = 'Ты больше не в группе студентов школы';
 /** Ожидание «больше ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
 
@@ -219,6 +222,48 @@ describe('«Мои задачи»: участник без основания у
     );
     await organizerB().say('/tasks');
     expect(organizerB().last().text).toContain(NOTHING);
+  });
+});
+
+describe('«Мои задачи»: исключение с карточки со словом (BotWorld)', () => {
+  let world: BotWorld;
+
+  const organizerA = () => world.person(ORGANIZER_A_TG);
+
+  beforeEach(async () => {
+    world = await BotWorld.create('tasks-exclude-e2e', { world: TASKS_WORLD });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('«Исключить»: шаг поля «Слово организатора» вместо «Да»; слово → бан и сразу разбан, итог на экране; исключённому — «ты больше не в группе» со словом', async () => {
+    await world.receive(
+      world.updates.joined(STUDENT_GROUP, ASKAR_TG, ASKAR_TG),
+    );
+    await waitUntil(async () => (await openTasksOf(world, ORGANIZER_A_TG)) > 0);
+
+    await organizerA().say('/tasks');
+    await organizerA().press(EXCLUDE);
+    const step = organizerA().last().text;
+    expect(step).toContain('Слово организатора');
+    expect(step).toContain('необязательно');
+    expect(labelsOf(organizerA().last())).not.toContain('Да');
+    expect(bansOf(world)).toEqual([]);
+
+    await organizerA().say('Поток закончился в мае');
+    await waitUntil(() => bansOf(world).length > 0);
+    await waitUntil(() => world.person(ASKAR_TG).lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(bansOf(world)).toHaveLength(1);
+    expect(organizerA().last().text).toContain(EXCLUDED);
+    const lines = world.person(ASKAR_TG).lines();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.text).toContain(EXCLUDED_TEXT);
+    expect(lines[0]?.text).toContain('Поток закончился в мае');
+    expect(lines[0]?.text).toContain(TEST_SCHOOL.studentGroup.inviteUrl);
   });
 });
 

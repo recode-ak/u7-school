@@ -6,6 +6,10 @@ const CONTACT_TEXTS = {
   nick: '💬 Ник:',
   direct: '💬 Можно ответить и в личку:',
   community: '👥 Группа сообщества',
+  directClosed:
+    '✉️ Написать ему бот не сможет: личный чат с ботом закрыт. Напиши ему сам',
+  directClosedNick: ' — ник в профиле.',
+  directClosedNoNick: ', как найдёшь в профиле.',
   noNick:
     'Ника в Telegram нет, напрямую не написать. Можно связаться в группе сообщества школы (кнопка ниже) или, если вы учитесь в одном потоке, — в группе потока.',
 } as const;
@@ -38,6 +42,11 @@ export class ContactLinks {
    */
   static of(person: PersonVo, communityUrl?: string): ContactLinks {
     return new ContactLinks(ContactLinks.validNick(person), communityUrl);
+  }
+
+  /** Человека нет (профиль не прочитан): связи нет, как у человека без ника. */
+  static anonymous(): ContactLinks {
+    return new ContactLinks(undefined, undefined);
   }
 
   /**
@@ -75,6 +84,16 @@ export class ContactLinks {
   appendNickInline(text: TextBuilder): void {
     if (this.nick === undefined) return;
     text.text(' (').link(`@${this.nick}`, `${NICK_HOST}${this.nick}`).text(')');
+  }
+
+  /**
+   * Строка «✉️ Написать ему бот не сможет…»: личный чат человека с ботом закрыт,
+   * организатор пишет сам — «ник в профиле» или «как найдёшь в профиле».
+   */
+  appendDirectClosed(text: TextBuilder): void {
+    text.text(
+      `${CONTACT_TEXTS.directClosed}${this.hasNick ? CONTACT_TEXTS.directClosedNick : CONTACT_TEXTS.directClosedNoNick}`,
+    );
   }
 
   /** Подсказка, как связаться без ника; ник есть — ничего. */

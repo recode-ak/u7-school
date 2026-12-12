@@ -36,7 +36,8 @@ const whileListed = ({ data }: { readonly data: DataOf<Outsiders> }) =>
 /**
  * Код экрана «Участники без основания»: строки — из `ListGroupOutsidersUcDef`
  * в порядке домена, имя и ник — одним чтением `GetUsersByIdsUcDef` (отказ или
- * нет профиля — строка без имени). Строки «Оставить» (`keepRows`) — те же люди
+ * нет профиля — строка без имени). `directClosed` строки — личный чат с ботом
+ * закрыт (`directChannel: 'blocked'`); профиля нет — `false`. Строки «Оставить» (`keepRows`) — те же люди
  * тем же проходом. «Исключить» и «Оставить» берут участника из строки;
  * `NOT_OUTSIDER`, `HAS_BASIS` и `NOT_FOUND` перехвачены — список перечитывается,
  * строка исчезает. Основания и право считает домен.
@@ -75,6 +76,7 @@ export class GroupOutsidersScreenCode extends ScreenCode<Outsiders> {
         ...(user === undefined ? {} : { name: user.name }),
         ...(user?.nick === undefined ? {} : { nick: user.nick }),
         since: row.since,
+        directClosed: user?.directChannel === 'blocked',
       })),
       keepRows: people.map(({ row, user }) => ({
         participantId: row.key,

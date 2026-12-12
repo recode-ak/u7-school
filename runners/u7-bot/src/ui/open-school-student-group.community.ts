@@ -100,7 +100,7 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       name: 'groupJoinDecline',
       label: 'Отклонить заявку в группу студентов',
       description:
-        'Организатор отклонил заявку — бот отклоняет её в Telegram и ничего не пишет человеку. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+        'Организатор отклонил заявку — бот отклоняет её в Telegram; причину и слово организатора человеку пишет уведомление `groupJoinDeclined`, не эта реакция. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
       event: GroupParticipantEvents.joinDeclined,
       uc: ListJoinDeclinesUcDef,
       input: { participantId: 'participantId' },
@@ -111,7 +111,7 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       name: 'outsiderExclusion',
       label: 'Исключить участника без основания из группы студентов',
       description:
-        'Организатор исключил участника без основания — бот исключает его из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+        'Организатор исключил участника без основания — бот исключает его из группы студентов; причину и путь назад человеку пишет уведомление `groupOutsiderExcluded`, не эта реакция. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
       event: GroupParticipantEvents.outsiderExcluded,
       uc: ListOutsiderExclusionsUcDef,
       input: { participantId: 'participantId' },

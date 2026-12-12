@@ -6,6 +6,7 @@ import {
   type Result,
   type Timestamp,
 } from 'dmg-core';
+import { JOIN_REQUEST_LINGER_MS } from '../student-group.const';
 import { GroupParticipantErrors } from './group-participant.errors';
 import { GroupParticipantEvents } from './group-participant.events';
 import {
@@ -217,6 +218,31 @@ export class GroupParticipantAr extends Aggregate<
     });
   }
 
+  /**
+   * Сказать о задержке: ждущая заявка не моложе порога
+   * (`JOIN_REQUEST_LINGER_MS`) и без пометки получает `lingerNoticedAt = at` и
+   * событие `joinRequestLingered`. Иначе (заявки нет, решена, уже сказано,
+   * рано) — `unchanged`. Один раз на заявку; повторная заявка начинает отсчёт
+   * заново.
+   */
+  noticeLinger(at: Timestamp): Result<JoinAdmissionOutcome, never> {
+    const request = this.state.request;
+    if (request?.status !== 'pending') return ok('unchanged');
+    if (request.lingerNoticedAt !== undefined) return ok('unchanged');
+    if (at - request.requestedAt < JOIN_REQUEST_LINGER_MS)
+      return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      if (draft.request !== undefined) draft.request.lingerNoticedAt = at;
+      emit(
+        GroupParticipantEvents.joinRequestLingered.make({
+          participantId: this.uuid,
+          userId: this.state.userId,
+        }),
+      );
+      return ok('changed');
+    });
+  }
+
   /** Организатор одобрил ждущую заявку; иначе заявка уже решена. */
   approve(at: Timestamp): Result<void, RequestReject> {
     const request = this.state.request;
@@ -232,14 +258,21 @@ export class GroupParticipantAr extends Aggregate<
         GroupParticipantEvents.joinApproved.make({
           participantId: this.uuid,
           by: 'organizer',
+          userId: this.state.userId,
         }),
       );
       return ok();
     });
   }
 
-  /** Организатор отклонил ждущую заявку; иначе заявка уже решена. */
-  decline(at: Timestamp): Result<void, RequestReject> {
+  /**
+   * Организатор отклонил ждущую заявку, возможно со словом для человека;
+   * иначе заявка уже решена. Слово пишется, только если оно есть.
+   */
+  decline(
+    note: string | undefined,
+    at: Timestamp,
+  ): Result<void, RequestReject> {
     const request = this.state.request;
     if (request?.status !== 'pending') return REQUEST_NOT_PENDING.err();
     return this.change(at, (draft, emit) => {
@@ -247,29 +280,45 @@ export class GroupParticipantAr extends Aggregate<
         status: 'declined',
         requestedAt: request.requestedAt,
         decidedAt: at,
+        ...(note ? { note } : {}),
       };
       emit(
-        GroupParticipantEvents.joinDeclined.make({ participantId: this.uuid }),
+        GroupParticipantEvents.joinDeclined.make({
+          participantId: this.uuid,
+          userId: this.state.userId,
+          ...(note ? { note } : {}),
+        }),
       );
       return ok();
     });
   }
 
   /**
-   * Исключение вошедшего в обход: `excludedAt = at`, прежний `since`
-   * сохраняется. Основание появилось — исключать нечего (`HAS_BASIS`);
-   * исключать можно только того, о ком ещё не решали (`NOT_OUTSIDER` —
-   * раньше).
+   * Исключение вошедшего в обход, возможно со словом организатора для
+   * человека: `excludedAt = at`, прежний `since` сохраняется. Слово пишется,
+   * только если оно есть. Основание появилось — исключать нечего
+   * (`HAS_BASIS`); исключать можно только того, о ком ещё не решали
+   * (`NOT_OUTSIDER` — раньше).
    */
-  exclude(hasBasis: boolean, at: Timestamp): Result<void, DecisionReject> {
+  exclude(
+    hasBasis: boolean,
+    note: string | undefined,
+    at: Timestamp,
+  ): Result<void, DecisionReject> {
     const outsider = this.state.outsider;
     if (outsider === undefined || !this.isOutsider()) return NOT_OUTSIDER.err();
     if (hasBasis) return HAS_BASIS.err();
     return this.change(at, (draft, emit) => {
-      draft.outsider = { since: outsider.since, excludedAt: at };
+      draft.outsider = {
+        since: outsider.since,
+        excludedAt: at,
+        ...(note ? { note } : {}),
+      };
       emit(
         GroupParticipantEvents.outsiderExcluded.make({
           participantId: this.uuid,
+          userId: this.state.userId,
+          ...(note ? { note } : {}),
         }),
       );
       return ok();

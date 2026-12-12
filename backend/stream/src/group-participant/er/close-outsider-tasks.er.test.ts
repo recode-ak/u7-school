@@ -8,7 +8,7 @@ import { CloseTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade, TEST_NOW } from 'dmg-core/testing';
-import { makeEnv, PARTICIPANT } from '../group-participant-uc.fixture';
+import { makeEnv, PARTICIPANT, USER } from '../group-participant-uc.fixture';
 import { CloseOutsiderTasksEr } from './close-outsider-tasks.er';
 
 // По участнику без основания решили → дело уходит у всех организаторов:
@@ -46,6 +46,7 @@ const excluded = (): EnvelopeOf<
   envelope(
     GroupParticipantEvents.outsiderExcluded.make({
       participantId: PARTICIPANT,
+      userId: USER,
     }),
   );
 const kept = (): EnvelopeOf<typeof GroupParticipantEvents.outsiderKept> =>

@@ -16,10 +16,11 @@ import { PersonVo } from '../../profile/shared/person-data';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { LONG_STUDENT_NAME } from '../../streams/shared/inactivity-data';
 import {
+  GROUP_DECLINE_NOTE,
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
+  GROUP_EXCLUDE_NOTE,
   GROUP_OUTSIDER_CONFIRM,
-  GROUP_REQUEST_CONFIRM,
   LONG_NICK,
 } from '../../streams/shared/student-group-data';
 
@@ -48,6 +49,12 @@ const GroupJoinRequestCard = v.object({
     v.description('Момент подачи; заявка не прочитана — поля нет'),
   ),
   waitingDays: WaitingDays,
+  directClosed: v.pipe(
+    v.boolean(),
+    v.description(
+      'Личный чат подавшего с ботом закрыт — бот не сможет ему написать; профиля нет или чтение отказало — false',
+    ),
+  ),
 });
 
 /** Карточка участника группы студентов без основания. */
@@ -66,6 +73,12 @@ const GroupOutsiderCard = v.object({
     v.description('Момент входа; участник не прочитан — поля нет'),
   ),
   waitingDays: WaitingDays,
+  directClosed: v.pipe(
+    v.boolean(),
+    v.description(
+      'Личный чат участника с ботом закрыт — бот не сможет ему написать; профиля нет или чтение отказало — false',
+    ),
+  ),
 });
 
 /**
@@ -151,6 +164,7 @@ const ALIYA_CARD = {
   person: ALIYA,
   requestedAt: REQUESTED_AT,
   waitingDays: 3,
+  directClosed: false,
 } as const;
 
 /** Адрес строки итога примеров: решена заявка Алии. */
@@ -167,6 +181,7 @@ const BAUYRZHAN_CARD = {
   person: BAUYRZHAN,
   requestedAt: REQUESTED_AT,
   waitingDays: 3,
+  directClosed: false,
 } as const;
 
 /** Участник без основания примеров: Дамир вошёл 02.12.2026 09:35 UTC. */
@@ -186,6 +201,7 @@ const DAMIR_CARD = {
   person: DAMIR,
   since: GROUP_EXAMPLE_AT.first,
   waitingDays: 9,
+  directClosed: false,
 } as const;
 
 /** Адрес строки итога примеров: решено дело участника Дамира. */
@@ -211,7 +227,7 @@ export const MyTasksScreenDef = ScreenDef.define({
   name: 'myTasks',
   label: '📋 Мои задачи',
   description:
-    'Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Карточка начинается видом дела и пояснением: что за дело, о какой группе и чего ждут от организатора. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» с подтверждением и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка) и сколько ждёт — с момента входа, «Исключить» и «Оставить» с подтверждением и «Профиль» участника. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
+    'Дела, которые ждут моего решения, по одному: «k из N», карточка дела и кнопки решения. Карточка начинается видом дела и пояснением: что за дело, о какой группе и чего ждут от организатора. Заявка в группу студентов — кто подал (имя и ник-ссылка) и сколько ждёт, «Принять заявку», «Отклонить заявку» (шаг необязательного слова организатора вместо подтверждения), строка о закрытом личном чате, если бот не сможет написать подавшему, и «Профиль» подавшего. Участник группы студентов без основания — кто вошёл (имя и ник-ссылка) и сколько ждёт — с момента входа, «Исключить» (шаг необязательного слова организатора вместо подтверждения), «Оставить» с подтверждением, строка о закрытом личном чате, если бот не сможет написать участнику, и «Профиль» участника. После решения на месте карточки — следующая со строкой итога. Дел нет — «Ничего не ждёт твоего решения»; дело незнакомого вида — карточка без кнопок «реши по сообщению-уведомлению».',
   hint: 'Дела, которые ждут твоего решения',
   params: v.strictObject({
     page: v.optional(
@@ -272,18 +288,18 @@ export const MyTasksScreenDef = ScreenDef.define({
     decline: {
       label: '❌ Отклонить заявку',
       description:
-        'Отклоняет заявку карточки: человека в группу не пускают, бот ему ничего не пишет; на месте карточки — следующая со строкой итога.',
-      hint: 'Отказать — человеку бот ничего не напишет',
+        'Отклоняет заявку карточки: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» отклоняет без слова; на месте карточки — следующая со строкой итога.',
+      hint: 'Отказать — бот напишет ему причину',
       uc: DeclineJoinRequestUcDef,
-      confirm: GROUP_REQUEST_CONFIRM.decline,
+      fields: [{ name: 'note', meaning: GROUP_DECLINE_NOTE }],
     },
     exclude: {
       label: '🚪 Исключить',
       description:
-        'Исключает участника карточки из группы студентов; на месте карточки — следующая со строкой итога.',
-      hint: 'Вывести участника из группы студентов',
+        'Исключает участника карточки из группы студентов: бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» исключает без слова; на месте карточки — следующая со строкой итога.',
+      hint: 'Вывести из группы — бот напишет ему почему',
       uc: ExcludeOutsiderUcDef,
-      confirm: GROUP_OUTSIDER_CONFIRM.exclude,
+      fields: [{ name: 'note', meaning: GROUP_EXCLUDE_NOTE }],
     },
     keep: {
       label: '✅ Оставить',
@@ -368,7 +384,19 @@ export const MyTasksScreenDef = ScreenDef.define({
           userId: ALIYA.uuid,
           requestedAt: REQUESTED_AT,
           waitingDays: 3,
+          directClosed: false,
         },
+      },
+    },
+    closedChat: {
+      label: 'Личный чат закрыт',
+      description:
+        'Подавший закрыл личный чат с ботом: в карточке строка «Написать ему бот не сможет», ник — чтобы написать самому.',
+      params: {},
+      data: {
+        total: 3,
+        page: 1,
+        card: { ...ALIYA_CARD, directClosed: true },
       },
     },
     today: {
@@ -391,6 +419,7 @@ export const MyTasksScreenDef = ScreenDef.define({
           userId: ALIYA.uuid,
           person: ALIYA,
           waitingDays: 3,
+          directClosed: false,
         },
       },
     },
@@ -486,6 +515,17 @@ export const MyTasksScreenDef = ScreenDef.define({
       params: {},
       data: { total: 3, page: 0, card: DAMIR_CARD },
     },
+    outsiderClosedChat: {
+      label: 'Участник: личный чат закрыт',
+      description:
+        'Участник закрыл личный чат с ботом: в карточке строка «Написать ему бот не сможет», ник — чтобы написать самому.',
+      params: {},
+      data: {
+        total: 3,
+        page: 0,
+        card: { ...DAMIR_CARD, directClosed: true },
+      },
+    },
     outsiderToday: {
       label: 'Участник вошёл сегодня',
       description: 'Участник вошёл сегодня: «⏳ Ждёт: вошёл сегодня».',
@@ -514,6 +554,7 @@ export const MyTasksScreenDef = ScreenDef.define({
           userId: DAMIR.uuid,
           person: DAMIR,
           waitingDays: 2,
+          directClosed: false,
         },
       },
     },

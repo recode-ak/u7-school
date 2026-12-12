@@ -71,8 +71,12 @@ export type OutsiderSeed = {
   readonly since: number;
 };
 
-/** Профиль человека мира: имя и необязательный ник. */
-export type PersonSeed = { readonly name: string; readonly nick?: string };
+/** Профиль человека мира: имя, необязательный ник и личный чат с ботом (нет — открыт). */
+export type PersonSeed = {
+  readonly name: string;
+  readonly nick?: string;
+  readonly directChannel?: 'open' | 'blocked';
+};
 
 const T0 = Date.UTC(2026, 7, 26, 10);
 
@@ -81,6 +85,9 @@ export const profileOf = (userId: string, person: PersonSeed): UserView => ({
   uuid: userId,
   name: person.name,
   ...(person.nick === undefined ? {} : { nick: person.nick }),
+  ...(person.directChannel === undefined
+    ? {}
+    : { directChannel: person.directChannel }),
   telegramId: 4_000_000_100,
   roles: ['GUEST'],
   createdAt: T0,
@@ -129,8 +136,17 @@ export class GroupWorld extends StreamsWorld {
   }
 
   /** Профиль человека; без него `getUsersByIds` его не находит. */
-  withPerson(userId: string, name: string, nick?: string): this {
-    this.people.set(userId, nick === undefined ? { name } : { name, nick });
+  withPerson(
+    userId: string,
+    name: string,
+    nick?: string,
+    directChannel?: 'open' | 'blocked',
+  ): this {
+    this.people.set(userId, {
+      name,
+      ...(nick === undefined ? {} : { nick }),
+      ...(directChannel === undefined ? {} : { directChannel }),
+    });
     return this;
   }
 

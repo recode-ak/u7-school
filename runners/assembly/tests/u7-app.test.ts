@@ -795,6 +795,7 @@ const JOBS = [
   'announceTopicRemovals',
   'checkStudentGroup',
   'inactivitySweep',
+  'noticeLingeringRequests',
   'removeStreamTopics',
   'requestGroupReview',
   'sessionSweep',

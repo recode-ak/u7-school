@@ -13,6 +13,7 @@
 - → Читает UC: [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Знакомство со школой](exploreSchool.md)
 - ← Ведёт на экран: [🏫 Школа](../home/homeMenu.md#school)
+- ← Ведёт на экран: [Заявку в группу не приняли](../streams/groupJoinDeclined.md), [Тебя исключили из группы](../streams/groupOutsiderExcluded.md)
 
 ## Состав
 

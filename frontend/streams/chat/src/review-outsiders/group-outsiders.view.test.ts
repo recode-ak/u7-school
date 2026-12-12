@@ -41,6 +41,33 @@ describe('участники без основания — текст бесед
     );
   });
 
+  test('закрытый личный чат: у строки — хвост « — ✉️ бот не напишет: личный чат закрыт», у соседней с открытым — нет', () => {
+    const lines = linesOf({
+      outsiders: [
+        {
+          participantId: ID_ONE,
+          label: '🚪 Исключить: Аскар',
+          name: 'Аскар',
+          since: SINCE_ONE,
+          directClosed: true,
+        },
+        {
+          participantId: ID_ONE,
+          label: '🚪 Исключить: Иван',
+          name: 'Иван',
+          since: SINCE_ONE,
+          directClosed: false,
+        },
+      ],
+    });
+
+    const rows = lines.filter((line) => line.startsWith('— '));
+    expect(rows[0]).toBe(
+      '— Аскар, вошёл 02.12.2026, 14:35 — ✉️ бот не напишет: личный чат закрыт',
+    );
+    expect(rows[1]).toBe('— Иван, вошёл 02.12.2026, 14:35');
+  });
+
   test('данных нет (экран закрыт отказом) — только подпись экрана', () => {
     expect(linesOf(undefined)).toEqual([GroupOutsidersScreenDef.label]);
   });

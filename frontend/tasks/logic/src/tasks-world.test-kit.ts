@@ -112,10 +112,14 @@ type RequestSeed = {
 const T0 = Date.UTC(2026, 7, 26, 10);
 
 /** Запись профиля человека мира: так её отдаёт `getUsersByIds`. */
-export const profileOf = (who: Applicant): UserView => ({
+export const profileOf = (
+  who: Applicant,
+  directChannel?: 'open' | 'blocked',
+): UserView => ({
   uuid: who.userId,
   name: who.name,
   nick: who.nick,
+  ...(directChannel === undefined ? {} : { directChannel }),
   telegramId: 4_000_000_100,
   roles: ['GUEST'],
   createdAt: T0,
@@ -153,8 +157,11 @@ export class TasksWorld {
   private readonly requests = new Map<string, RequestSeed>();
   /** Участники без основания по участнику группы. */
   private readonly outsiders = new Map<string, OutsiderSeed>();
-  /** Люди с профилем; прочие — без профиля. */
-  private readonly people = new Set<Applicant>();
+  /** Люди с профилем и их личный чат с ботом (нет — открыт); прочие — без профиля. */
+  private readonly people = new Map<
+    Applicant,
+    'open' | 'blocked' | undefined
+  >();
 
   /** Ждущая заявка `who` с задачей у зрителя: задачи — в порядке вызовов. */
   withRequest(who: Applicant, requestedAt = REQUESTED_AT): this {
@@ -184,9 +191,9 @@ export class TasksWorld {
     return this;
   }
 
-  /** Профиль подавшего; без него `getUsersByIds` его не находит. */
-  withPerson(who: Applicant): this {
-    this.people.add(who);
+  /** Профиль подавшего; без него `getUsersByIds` его не находит. `blocked` — личный чат закрыт. */
+  withPerson(who: Applicant, directChannel?: 'open' | 'blocked'): this {
+    this.people.set(who, directChannel);
     return this;
   }
 
@@ -237,8 +244,8 @@ export class TasksWorld {
       const ids = (call.input as { userIds: readonly string[] }).userIds;
       return ok(
         [...this.people]
-          .filter((who) => ids.includes(who.userId))
-          .map(profileOf),
+          .filter(([who]) => ids.includes(who.userId))
+          .map(([who, directChannel]) => profileOf(who, directChannel)),
       );
     });
     kit.ucs.answer(GetGroupJoinRequestUcDef, (call) => {

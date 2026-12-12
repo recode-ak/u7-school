@@ -14,6 +14,10 @@ import { EnrollmentRequestedNotificationDef } from './decide-enrollment-request/
 import { EnrollmentRequestsScreenDef } from './decide-enrollment-request/enrollment-requests.screen';
 import { StudentEnrolledNotificationDef } from './decide-enrollment-request/student-enrolled.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
+import { GroupJoinApprovedNotificationDef } from './decide-group-join/group-join-approved.notification';
+import { GroupJoinDeclinedNotificationDef } from './decide-group-join/group-join-declined.notification';
+import { GroupJoinRequestLingeredNotificationDef } from './decide-group-join/group-join-request-lingered.notification';
+import { GroupJoinRequestReceivedNotificationDef } from './decide-group-join/group-join-request-received.notification';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
 import { StreamEnrollScreenDef } from './enroll-in-stream/stream-enroll.screen';
@@ -37,9 +41,11 @@ import { StudentReinstatedNotificationDef } from './reinstate-student/student-re
 import { AlumniReviewScreenDef } from './review-alumni/alumni-review.screen';
 import { AlumniReviewDueNotificationDef } from './review-alumni/alumni-review-due.notification';
 import { ReviewAlumniStoryDef } from './review-alumni/review-alumni.story';
+import { GroupOutsiderExcludedNotificationDef } from './review-outsiders/group-outsider-excluded.notification';
 import { GroupOutsidersScreenDef } from './review-outsiders/group-outsiders.screen';
 import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.story';
 import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
+import { GroupJoinRequestLingeringReminderNotificationDef } from './student-group/group-join-request-lingering-reminder.notification';
 import { StudentGroupOutsiderNotificationDef } from './student-group/student-group-outsider.notification';
 import { StudentGroupSetupNotificationDef } from './student-group/student-group-setup.notification';
 import { StreamCardScreenDef } from './view-stream/stream-card.screen';
@@ -103,6 +109,12 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StudentGroupSetupNotificationDef,
     StudentGroupLeftNotificationDef,
     GroupJoinRequestNotificationDef,
+    GroupJoinRequestReceivedNotificationDef,
+    GroupJoinRequestLingeredNotificationDef,
+    GroupJoinRequestLingeringReminderNotificationDef,
+    GroupJoinDeclinedNotificationDef,
+    GroupJoinApprovedNotificationDef,
+    GroupOutsiderExcludedNotificationDef,
     StreamTopicFinishedNotificationDef,
     StreamTopicWelcomeNotificationDef,
     StreamCompletedNotificationDef,

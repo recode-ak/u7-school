@@ -24,7 +24,7 @@ type Loaded = { readonly outsider: OutsiderLoaded | undefined };
 /**
  * Исключение постороннего: записи и роли читаются по человеку
  * участника, а не вызывающего; основания считает `GroupBasesDqs`, состояние
- * меняет `GroupParticipantAr.exclude`. Запись грузится до Policy, чтобы отказ
+ * меняет `GroupParticipantAr.exclude` (слово организатора, если есть, уходит в него). Запись грузится до Policy, чтобы отказ
  * права не раскрывал чужому, есть ли участник.
  */
 export class ExcludeOutsiderUc extends UseCaseFromDef<
@@ -45,7 +45,7 @@ export class ExcludeOutsiderUc extends UseCaseFromDef<
   }
 
   protected async execute(
-    { participantId }: Input,
+    { participantId, note }: Input,
     { outsider }: Loaded,
     uow: UnitOfWork,
   ) {
@@ -54,7 +54,7 @@ export class ExcludeOutsiderUc extends UseCaseFromDef<
     }
     const { participant, records, facts } = outsider;
     const hasBasis = new GroupBasesDqs(records, facts).hasBasis();
-    const excluded = participant.exclude(hasBasis, this.now());
+    const excluded = participant.exclude(hasBasis, note, this.now());
     if (!excluded.ok) return excluded;
     uow.register(participant, this.resolve.participants);
     return ok({});

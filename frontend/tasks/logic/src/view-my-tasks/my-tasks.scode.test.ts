@@ -37,7 +37,8 @@ import {
 // у владельца; задачу решённого дела реакция потоков могла ещё не закрыть —
 // экран её не показывает и не считает. Участник без основания — второй вид
 // дела: карточку дочитывает `getGroupOutsider` (момент входа и решение), «Ждёт»
-// — от входа; «Исключить» и «Оставить» — UC потоков с подтверждением; строка
+// — от входа; «Исключить» и «Оставить» — UC потоков: «Оставить» с подтверждением, «Исключить» — шагом необязательного
+// слова организатора вместо подтверждения; строка
 // итога и «решение принято» — по статусу участника у владельца. Тексты —
 // снимки примеров.
 
@@ -66,12 +67,18 @@ type Opened = Awaited<ReturnType<typeof open>>;
 
 const trace = requestTrace('r-act');
 
-const act = (screen: Opened, action: string, confirmed?: boolean) =>
+const act = (
+  screen: Opened,
+  action: string,
+  confirmed?: boolean,
+  input?: Record<string, unknown>,
+) =>
   screen.act({
     action,
     revision: 1,
     trace,
     ...(confirmed === undefined ? {} : { confirmed }),
+    ...(input === undefined ? {} : { input }),
   });
 
 const actionNames = (screen: Opened) =>
@@ -109,6 +116,7 @@ describe('«Мои задачи» — открытие', () => {
         person: ProfilePerson.of(profileOf(ALIYA)),
         requestedAt: REQUESTED_AT,
         waitingDays: 3,
+        directClosed: false,
       },
     });
     expect(callsOf(kit, 'listMyTasks').map((call) => call.input)).toEqual([
@@ -132,6 +140,93 @@ describe('«Мои задачи» — открытие', () => {
     const screen = await open(threeRequests().kit(), { page: 7 });
 
     expect(screen.view().data).toMatchObject({ total: 3, page: 2 });
+  });
+});
+
+describe('«Мои задачи» — закрытый личный чат подавшего', () => {
+  test.each([
+    ['закрыт (blocked)', 'blocked', true],
+    ['открыт (open)', 'open', false],
+  ] as const)(
+    'личный чат %s — directClosed %s на карточке заявки',
+    async (_, directChannel, directClosed) => {
+      const kit = new TasksWorld()
+        .withRequest(ALIYA)
+        .withPerson(ALIYA, directChannel)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(cardOf(screen)).toMatchObject({
+        kind: 'groupJoinRequest',
+        directClosed,
+      });
+    },
+  );
+
+  test('профиля нет — directClosed false', async () => {
+    const kit = new TasksWorld().withRequest(ALIYA).kit();
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
+  });
+
+  test('чтение профилей отказало — directClosed false, экран открыт', async () => {
+    const kit = threeRequests().kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
+  });
+});
+
+describe('«Мои задачи» — закрытый личный чат участника без основания', () => {
+  test.each([
+    ['закрыт (blocked)', 'blocked', true],
+    ['открыт (open)', 'open', false],
+    ['признака нет', undefined, false],
+  ] as const)(
+    'личный чат %s — directClosed на карточке участника',
+    async (_, directChannel, directClosed) => {
+      const kit = new TasksWorld()
+        .withOutsider(ASKAR)
+        .withPerson(ASKAR, directChannel)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(cardOf(screen)).toMatchObject({
+        kind: 'groupOutsider',
+        directClosed,
+      });
+    },
+  );
+
+  test('профиля нет — directClosed false', async () => {
+    const screen = await open(new TasksWorld().withOutsider(ASKAR).kit());
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
+  });
+
+  test('чтение профилей отказало — directClosed false, экран открыт', async () => {
+    const kit = new TasksWorld().withOutsider(ASKAR).withPerson(ASKAR).kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(cardOf(screen)).toMatchObject({ directClosed: false });
   });
 });
 
@@ -175,6 +270,7 @@ describe('«Мои задачи» — карточка заявки без ча�
         userId: ALIYA.userId,
         person: ProfilePerson.of(profileOf(ALIYA)),
         waitingDays: 2,
+        directClosed: false,
       },
     });
   });
@@ -354,28 +450,41 @@ describe('«Мои задачи» — решение на карточке', () 
     );
   });
 
-  test('«Отклонить» — сначала подтверждение, UC не вызван', async () => {
+  test('«Отклонить»: отдельного подтверждения нет — без ввода UC не вызван, исход шага — запрос поля', async () => {
     const kit = threeRequests().kit();
     const screen = await open(kit);
 
     const asked = await act(screen, 'decline');
 
-    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(asked).toMatchObject({ kind: 'rejected' });
     expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
   });
 
-  test('«Отклонить» с подтверждением: declineJoinRequest с участником из задачи; переход — та же страница со строкой итога', async () => {
+  test('«Отклонить» со словом: declineJoinRequest с участником из задачи и note; переход — та же страница со строкой итога', async () => {
     const kit = threeRequests().kit();
     const screen = await open(kit);
 
-    const outcome = await act(screen, 'decline', true);
+    const outcome = await act(screen, 'decline', undefined, {
+      note: 'Набор в январе',
+    });
+
+    expect(
+      callsOf(kit, 'declineJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: ALIYA.participantId, note: 'Набор в январе' }]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 0, ...decidedJoin(ALIYA.participantId) }),
+    );
+  });
+
+  test('«Отклонить» без слова («След.» на шаге поля): declineJoinRequest без note', async () => {
+    const kit = threeRequests().kit();
+    const screen = await open(kit);
+
+    await act(screen, 'decline', undefined, {});
 
     expect(
       callsOf(kit, 'declineJoinRequest').map((call) => call.input),
     ).toEqual([{ participantId: ALIYA.participantId }]);
-    expect(outcome).toEqual(
-      movedTo('myTasks', { page: 0, ...decidedJoin(ALIYA.participantId) }),
-    );
   });
 
   test.each([
@@ -500,6 +609,7 @@ describe('«Мои задачи» — карточка участника без
         person: ProfilePerson.of(profileOf(ASKAR)),
         since: JOINED_AT,
         waitingDays: 9,
+        directClosed: false,
       },
     });
     expect(callsOf(kit, 'getGroupOutsider').map((call) => call.input)).toEqual([
@@ -529,53 +639,79 @@ describe('«Мои задачи» — карточка участника без
         userId: ASKAR.userId,
         person: ProfilePerson.of(profileOf(ASKAR)),
         waitingDays: 2,
+        directClosed: false,
       },
     });
   });
 });
 
 describe('«Мои задачи» — решение по участнику без основания', () => {
-  test.each([
-    ['exclude', 'excludeOutsider'],
-    ['keep', 'keepOutsider'],
-  ] as const)(
-    '«%s» — сначала подтверждение, UC не вызван',
-    async (action, uc) => {
-      const kit = outsiderThenRequest().kit();
-      const screen = await open(kit);
+  test('«Оставить» — сначала подтверждение, UC не вызван', async () => {
+    const kit = outsiderThenRequest().kit();
+    const screen = await open(kit);
 
-      const asked = await act(screen, action);
+    const asked = await act(screen, 'keep');
 
-      expect(asked).toMatchObject({ kind: 'confirm' });
-      expect(callsOf(kit, uc)).toEqual([]);
-    },
-  );
+    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(callsOf(kit, 'keepOutsider')).toEqual([]);
+  });
 
-  test.each([
-    ['exclude', 'excludeOutsider'],
-    ['keep', 'keepOutsider'],
-  ] as const)(
-    '«%s» с подтверждением: %s с участником из задачи; переход — та же страница со строкой итога участника',
-    async (action, uc) => {
-      const kit = new TasksWorld()
-        .withRequest(BAUYRZHAN)
-        .withOutsider(ASKAR)
-        .kit();
-      const screen = await open(kit, { page: 1 });
+  test('«Исключить»: отдельного подтверждения нет — без ввода UC не вызван, исход шага — запрос поля', async () => {
+    const kit = outsiderThenRequest().kit();
+    const screen = await open(kit);
 
-      const outcome = await act(screen, action, true);
+    const asked = await act(screen, 'exclude');
 
-      expect(callsOf(kit, uc).map((call) => call.input)).toEqual([
-        { participantId: ASKAR.participantId },
-      ]);
-      expect(outcome).toEqual(
-        movedTo('myTasks', {
-          page: 1,
-          ...decidedOutsider(ASKAR.participantId),
-        }),
-      );
-    },
-  );
+    expect(asked).toMatchObject({ kind: 'rejected' });
+    expect(callsOf(kit, 'excludeOutsider')).toEqual([]);
+  });
+
+  test('«Оставить» с подтверждением: keepOutsider с участником из задачи; переход — та же страница со строкой итога участника', async () => {
+    const kit = new TasksWorld()
+      .withRequest(BAUYRZHAN)
+      .withOutsider(ASKAR)
+      .kit();
+    const screen = await open(kit, { page: 1 });
+
+    const outcome = await act(screen, 'keep', true);
+
+    expect(callsOf(kit, 'keepOutsider').map((call) => call.input)).toEqual([
+      { participantId: ASKAR.participantId },
+    ]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 1, ...decidedOutsider(ASKAR.participantId) }),
+    );
+  });
+
+  test('«Исключить» со словом: excludeOutsider с участником из задачи и note; переход — та же страница со строкой итога участника', async () => {
+    const kit = new TasksWorld()
+      .withRequest(BAUYRZHAN)
+      .withOutsider(ASKAR)
+      .kit();
+    const screen = await open(kit, { page: 1 });
+
+    const outcome = await act(screen, 'exclude', undefined, {
+      note: 'Поток закончился в мае',
+    });
+
+    expect(callsOf(kit, 'excludeOutsider').map((call) => call.input)).toEqual([
+      { participantId: ASKAR.participantId, note: 'Поток закончился в мае' },
+    ]);
+    expect(outcome).toEqual(
+      movedTo('myTasks', { page: 1, ...decidedOutsider(ASKAR.participantId) }),
+    );
+  });
+
+  test('«Исключить» без слова («След.» на шаге поля): excludeOutsider без note', async () => {
+    const kit = outsiderThenRequest().kit();
+    const screen = await open(kit);
+
+    await act(screen, 'exclude', undefined, {});
+
+    expect(callsOf(kit, 'excludeOutsider').map((call) => call.input)).toEqual([
+      { participantId: ASKAR.participantId },
+    ]);
+  });
 
   test.each([
     [
@@ -611,7 +747,10 @@ describe('«Мои задачи» — решение по участнику б�
       kit.ucs.answer(uc, refuse(error));
       const screen = await open(kit);
 
-      const outcome = await act(screen, action, true);
+      const outcome =
+        action === 'exclude'
+          ? await act(screen, action, undefined, {})
+          : await act(screen, action, true);
 
       expect(outcome).toEqual(
         movedTo('myTasks', {

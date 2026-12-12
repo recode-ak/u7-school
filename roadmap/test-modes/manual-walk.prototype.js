@@ -149,6 +149,16 @@
           ...o,
         });
       },
+      /** Шаг руками человека (второй аккаунт, группа): действия нет, «Дальше» — когда сделано; ожидания проверяются в этом чате. */
+      manual(whoName, t, o = {}) {
+        steps.push({
+          who: whoName,
+          kind: 'manual',
+          arg: t,
+          label: `✋ ${t}`,
+          ...o,
+        });
+      },
       /** `/start`, затем кнопки по очереди; опции — у последнего шага. */
       path(...xs) {
         const o = typeof xs.at(-1) === 'object' ? xs.pop() : {};
@@ -215,13 +225,20 @@
         .join('');
     };
     const act = async (s) => {
+      if (s.kind === 'manual') return;
       if (s.kind === 'persona') return bot.send(`/persona ${s.arg}`);
       if (s.kind === 'send') return bot.send(s.arg);
       if (s.kind === 'press') {
-        if (!bot.press(s.arg)) throw new Error(`нет кнопки «${s.arg}»`);
+        // Экран может прийти правкой сообщения: кнопки появляются позже — ждём до 4 с.
+        if (!(await bot.poll(() => bot.press(s.arg))))
+          throw new Error(`нет кнопки «${s.arg}»`);
         return;
       }
-      const r = bot.pressIn(s.arg, s.btn ?? undefined);
+      let r = '';
+      await bot.poll(() => {
+        r = bot.pressIn(s.arg, s.btn ?? undefined);
+        return r === 'ok';
+      });
       if (r !== 'ok') throw new Error(`${r} («${s.arg.slice(0, 30)}»)`);
     };
     const verify = async (s, wasErr) => {
@@ -252,7 +269,11 @@
       const bs = bot.buttonsOf(m);
       if (s.absent && txt.includes(s.absent))
         throw new Error(`есть «${s.absent}», а не должно`);
-      if (s.expectBtn && !bs.some((x) => x.includes(bot.plain(s.expectBtn))))
+      const hasBtn = () =>
+        bot
+          .buttonsOf(bot.lastIncoming())
+          .some((x) => x.includes(bot.plain(s.expectBtn)));
+      if (s.expectBtn && !(await bot.poll(hasBtn)))
         throw new Error(`нет кнопки «${s.expectBtn}»`);
       if (s.absentBtn && bs.some((x) => x.includes(bot.plain(s.absentBtn))))
         throw new Error(`есть кнопка «${s.absentBtn}», а не должно`);

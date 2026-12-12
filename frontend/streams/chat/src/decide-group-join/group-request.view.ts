@@ -5,13 +5,14 @@ import { GroupMoment } from '../student-group/group-moment';
 
 const HEAD = '🙋 Заявка в группу студентов';
 const REASON =
-  'Основания войти нет: человек не учится в потоке и не работает в школе. Примешь — войдёт в группу студентов школы; отклонишь — не войдёт, бот ему ничего не напишет.';
+  'Основания войти нет: человек не учится в потоке и не работает в школе. Примешь — войдёт в группу студентов школы; отклонишь — не войдёт, бот напишет ему почему.';
 
 /**
  * Заявка в группу студентов в беседе: заголовок, «👤 Кто:» — подавший (если
  * есть) с ником ссылкой (без ника — только имя; связаться — через
  * «Профиль»), «📅 Подана:» по зоне школы и либо пояснение — почему заявка ждёт
- * и что значит решение, — либо строка итога решённой заявки. Кнопки «Принять», «Отклонить» и «Профиль» — действия
+ * и что значит решение, — либо строка итога решённой заявки; у ждущей заявки
+ * с закрытым личным чатом подавшего — строка «✉️»: бот ему не напишет. Кнопки «Принять», «Отклонить» и «Профиль» — действия
  * экрана, вид их не рисует.
  */
 export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
@@ -36,6 +37,11 @@ export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
       .bold('📅 Подана:')
       .text(` ${GroupMoment.format(data.requestedAt, context.timeZone)}`);
     text.paragraph().text(data.decisionLabel ?? REASON);
+    if (data.directClosed && data.status === 'pending') {
+      (contact ?? ContactLinks.anonymous()).appendDirectClosed(
+        text.paragraph(),
+      );
+    }
     return kit.message(text.build(), kit.options);
   },
 });

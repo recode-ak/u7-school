@@ -11,6 +11,10 @@ import { EnrollmentRequestView } from './decide-enrollment-request/enrollment-re
 import { EnrollmentRequestedView } from './decide-enrollment-request/enrollment-requested.view';
 import { EnrollmentRequestsView } from './decide-enrollment-request/enrollment-requests.view';
 import { StudentEnrolledView } from './decide-enrollment-request/student-enrolled.view';
+import { GroupJoinApprovedView } from './decide-group-join/group-join-approved.view';
+import { GroupJoinDeclinedView } from './decide-group-join/group-join-declined.view';
+import { GroupJoinRequestLingeredView } from './decide-group-join/group-join-request-lingered.view';
+import { GroupJoinRequestReceivedView } from './decide-group-join/group-join-request-received.view';
 import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
@@ -30,8 +34,10 @@ import { StreamModulePickView } from './new-stream/stream-module-pick.view';
 import { StudentReinstatedView } from './reinstate-student/student-reinstated.view';
 import { AlumniReviewView } from './review-alumni/alumni-review.view';
 import { AlumniReviewDueView } from './review-alumni/alumni-review-due.view';
+import { GroupOutsiderExcludedView } from './review-outsiders/group-outsider-excluded.view';
 import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
 import { GroupJoinRequestView } from './student-group/group-join-request.view';
+import { GroupJoinRequestLingeringReminderView } from './student-group/group-join-request-lingering-reminder.view';
 import { StudentGroupOutsiderView } from './student-group/student-group-outsider.view';
 import { StudentGroupSetupView } from './student-group/student-group-setup.view';
 import { StreamCardView } from './view-stream/stream-card.view';
@@ -84,5 +90,11 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   EnrollmentDeclinedView,
   StudentReinstatedView,
   EnrollmentRequestsView,
+  GroupJoinRequestReceivedView,
+  GroupJoinRequestLingeredView,
+  GroupJoinRequestLingeringReminderView,
+  GroupJoinDeclinedView,
+  GroupJoinApprovedView,
+  GroupOutsiderExcludedView,
   // gen:views
 ]);

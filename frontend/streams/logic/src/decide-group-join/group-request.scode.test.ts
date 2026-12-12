@@ -22,8 +22,10 @@ import { refuse, subjectContext } from '../streams-world.test-kit';
 // Экран заявки в группу студентов: данные — заявка из
 // `getGroupJoinRequest`, имя и ник подавшего — из `getUsersByIds`; решена —
 // строка итога `decisionLabel`, действий нет. «Принять» — `approveJoinRequest`
-// без подтверждения, «Отклонить» — `declineJoinRequest` за подтверждением; оба
-// оставляют на том же адресе и перечитывают. Право решать и состояние заявки
+// без подтверждения, «Отклонить» — `declineJoinRequest` с необязательным словом
+// организатора из поля `note` (шаг поля — и есть подтверждение); оба
+// оставляют на том же адресе и перечитывают. `directClosed` — личный чат
+// подавшего с ботом закрыт (`directChannel: 'blocked'` из `getUsersByIds`). Право решать и состояние заявки
 // проверяет домен (его тесты): экран ловит его отказы `REQUEST_NOT_PENDING` и
 // `NOT_FOUND` и перечитывает, но сам не пересчитывает ни право, ни основания
 // (TST-08). Тексты вида — `group-request.view.test.ts`.
@@ -68,6 +70,7 @@ describe('экран заявки — данные', () => {
       ),
       requestedAt: REQUESTED_AT,
       status: 'pending',
+      directClosed: false,
     });
     expect(
       callsOf(kit, 'getGroupJoinRequest').map((call) => call.input),
@@ -85,6 +88,7 @@ describe('экран заявки — данные', () => {
     expect(screen.view().data).toStrictEqual({
       requestedAt: REQUESTED_AT,
       status: 'pending',
+      directClosed: false,
     });
     expect(actionNames(screen)).not.toContain('profile');
   });
@@ -103,6 +107,7 @@ describe('экран заявки — данные', () => {
     expect(screen.view().data).toStrictEqual({
       requestedAt: REQUESTED_AT,
       status: 'pending',
+      directClosed: false,
     });
   });
 
@@ -117,6 +122,31 @@ describe('экран заявки — данные', () => {
       expect(screen.view().data).toMatchObject({ status, decisionLabel });
     },
   );
+});
+
+describe('экран заявки — закрытый личный чат подавшего', () => {
+  test.each([
+    ['закрыт (blocked)', 'blocked', true],
+    ['открыт (open)', 'open', false],
+  ] as const)(
+    'личный чат %s — directClosed %s',
+    async (_, directChannel, directClosed) => {
+      const kit = new GroupWorld()
+        .withRequest()
+        .withPerson(APPLICANT, APPLICANT_NAME, APPLICANT_NICK, directChannel)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ directClosed });
+    },
+  );
+
+  test('в профиле нет признака личного чата — считается открытым', async () => {
+    const screen = await open(world().kit());
+
+    expect(screen.view().data).toMatchObject({ directClosed: false });
+  });
 });
 
 describe('экран заявки — какие действия видны', () => {
@@ -208,30 +238,30 @@ describe('экран заявки — «Принять»', () => {
 });
 
 describe('экран заявки — «Отклонить»', () => {
-  test('сначала подтверждение, UC не вызван', async () => {
+  test('отдельного подтверждения нет: без ввода UC не вызван, исход шага — запрос поля', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
     const asked = await screen.act({ action: 'decline', revision: 1, trace });
 
-    expect(asked).toMatchObject({ kind: 'confirm' });
+    expect(asked).toMatchObject({ kind: 'rejected' });
     expect(callsOf(kit, 'declineJoinRequest')).toEqual([]);
   });
 
-  test('с подтверждением: declineJoinRequest с участником; экран остаётся и перечитывается — итог «отклонена», действий нет', async () => {
+  test('со словом: declineJoinRequest с участником и note; экран остаётся и перечитывается — итог «отклонена», действий нет', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
     const outcome = await screen.act({
       action: 'decline',
-      confirmed: true,
+      input: { note: 'Набор в январе' },
       revision: 1,
       trace,
     });
 
     expect(
       callsOf(kit, 'declineJoinRequest').map((call) => call.input),
-    ).toEqual([{ participantId: PARTICIPANT }]);
+    ).toEqual([{ participantId: PARTICIPANT, note: 'Набор в январе' }]);
     expect(callsOf(kit, 'approveJoinRequest')).toEqual([]);
     expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
     expect(screen.view().data).toMatchObject({
@@ -239,5 +269,16 @@ describe('экран заявки — «Отклонить»', () => {
       decisionLabel: DECLINED_LABEL,
     });
     expect(actionNames(screen)).toEqual(['profile']);
+  });
+
+  test('без слова («След.» на шаге поля): declineJoinRequest без note', async () => {
+    const kit = world().kit();
+    const screen = await open(kit);
+
+    await screen.act({ action: 'decline', input: {}, revision: 1, trace });
+
+    expect(
+      callsOf(kit, 'declineJoinRequest').map((call) => call.input),
+    ).toEqual([{ participantId: PARTICIPANT }]);
   });
 });

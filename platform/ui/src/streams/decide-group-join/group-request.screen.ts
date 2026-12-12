@@ -11,9 +11,9 @@ import * as v from 'valibot';
 import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
+  GROUP_DECLINE_NOTE,
   GROUP_EXAMPLE_AT,
   GROUP_EXAMPLE_IDS,
-  GROUP_REQUEST_CONFIRM,
   GROUP_REQUEST_TEXTS,
   GroupRequestFields,
   LONG_NICK,
@@ -42,7 +42,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
   name: 'groupRequest',
   label: 'Заявка в группу студентов',
   description:
-    'Заявка человека без основания войти в группу студентов: имя с ником-ссылкой (без ника — только имя), момент подачи, причина и действия «Принять», «Отклонить» с подтверждением отказа и «Профиль» подавшего; решённая заявка показывает итог.',
+    'Заявка человека без основания войти в группу студентов: имя с ником-ссылкой (без ника — только имя), момент подачи, причина и действия «Принять», «Отклонить» (шаг необязательного слова организатора вместо подтверждения) и «Профиль» подавшего; строка о закрытом личном чате, если бот не сможет написать подавшему; решённая заявка показывает итог.',
   hint: 'Реши, пускать ли человека в группу студентов',
   params: v.strictObject({ participantId: F.uuid('участника группы') }),
   reads: [GetGroupJoinRequestUcDef, GetUsersByIdsUcDef],
@@ -58,10 +58,10 @@ export const GroupRequestScreenDef = ScreenDef.define({
     decline: {
       label: '❌ Отклонить',
       description:
-        'Отклоняет заявку: человека в группу не пускают, бот ему ничего не пишет.',
-      hint: 'Отказать — человеку бот ничего не напишет',
+        'Отклоняет заявку: человека в группу не пускают, бот пишет ему причину и слово организатора, если оно есть; подтверждение — шаг слова, «След.» отклоняет без слова.',
+      hint: 'Отказать — бот напишет ему причину',
       uc: DeclineJoinRequestUcDef,
-      confirm: GROUP_REQUEST_CONFIRM.decline,
+      fields: [{ name: 'note', meaning: GROUP_DECLINE_NOTE }],
     },
     profile: {
       label: '👤 Профиль',
@@ -85,6 +85,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         applicant: APPLICANT,
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'pending',
+        directClosed: false,
       },
     },
     noNick: {
@@ -100,6 +101,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         },
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'pending',
+        directClosed: false,
       },
     },
     temporary: {
@@ -115,13 +117,18 @@ export const GroupRequestScreenDef = ScreenDef.define({
         },
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'pending',
+        directClosed: false,
       },
     },
     noProfile: {
       label: 'Без профиля',
       description: 'Профиля подавшего нет — строки с именем нет.',
       params: { participantId: PARTICIPANT },
-      data: { requestedAt: GROUP_EXAMPLE_AT.first, status: 'pending' },
+      data: {
+        requestedAt: GROUP_EXAMPLE_AT.first,
+        status: 'pending',
+        directClosed: false,
+      },
     },
     approved: {
       label: 'Принята',
@@ -131,6 +138,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         applicant: APPLICANT,
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'approved',
+        directClosed: false,
         decisionLabel: GROUP_REQUEST_TEXTS.approved,
       },
     },
@@ -142,7 +150,36 @@ export const GroupRequestScreenDef = ScreenDef.define({
         applicant: APPLICANT,
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'declined',
+        directClosed: false,
         decisionLabel: GROUP_REQUEST_TEXTS.declined,
+      },
+    },
+    closed: {
+      label: 'Личный чат закрыт',
+      description:
+        'Подавший закрыл личный чат с ботом: строка «Написать ему бот не сможет», ник — чтобы написать самому.',
+      params: { participantId: PARTICIPANT },
+      data: {
+        applicant: APPLICANT,
+        requestedAt: GROUP_EXAMPLE_AT.first,
+        status: 'pending',
+        directClosed: true,
+      },
+    },
+    closedNoNick: {
+      label: 'Личный чат закрыт, ника нет',
+      description:
+        'Личный чат закрыт, а ника нет: «Напиши ему сам, как найдёшь в профиле».',
+      params: { participantId: PARTICIPANT },
+      data: {
+        applicant: {
+          uuid: PARTICIPANT,
+          name: STUDENT_GROUP_EXAMPLE.name,
+          nameSource: 'given',
+        },
+        requestedAt: GROUP_EXAMPLE_AT.first,
+        status: 'pending',
+        directClosed: true,
       },
     },
     long: {
@@ -158,6 +195,7 @@ export const GroupRequestScreenDef = ScreenDef.define({
         },
         requestedAt: GROUP_EXAMPLE_AT.first,
         status: 'pending',
+        directClosed: false,
       },
     },
   },

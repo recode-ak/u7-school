@@ -8,7 +8,7 @@ import { CloseTasksUcDef, TaskModuleDef } from '@u7-scl/domain/task/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { type EnvelopeOf, ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade, TEST_NOW } from 'dmg-core/testing';
-import { makeEnv, PARTICIPANT } from '../group-participant-uc.fixture';
+import { makeEnv, PARTICIPANT, USER } from '../group-participant-uc.fixture';
 import { CloseJoinRequestTasksEr } from './close-join-request-tasks.er';
 
 // Заявка решена → дело уходит у всех организаторов: `closeTasks` по
@@ -48,7 +48,10 @@ const approved = (): EnvelopeOf<typeof GroupParticipantEvents.joinApproved> =>
   );
 const declined = (): EnvelopeOf<typeof GroupParticipantEvents.joinDeclined> =>
   envelope(
-    GroupParticipantEvents.joinDeclined.make({ participantId: PARTICIPANT }),
+    GroupParticipantEvents.joinDeclined.make({
+      participantId: PARTICIPANT,
+      userId: USER,
+    }),
   );
 
 const CLOSE = {
