@@ -33,9 +33,9 @@
 ## Ф2. Сверка с исполнителем у дела
 
 - [x] Бриф Ф2 → tech-lead домена, test-designer, data-keeper — `briefs/2-sync.md`
-- [ ] `syncTasks` / `TaskSyncDcs` — `items[].executorIds`; перевод `SyncOrganizerTasksJob` → test-designer, developer — служебная (поведение сохраняется)
-- [ ] Job `syncQuestionnaireTasks`, порт `findInProgress` → test-designer, developer — К-8
-- [ ] C-DEBT-91: запись «решено в Т2» → менеджер — служебная
+- [x] `syncTasks` / `TaskSyncDcs` — `items[].executorIds`; перевод `SyncOrganizerTasksJob` → test-designer, developer — служебная (поведение сохраняется)
+- [x] Job `syncQuestionnaireTasks`, порт `findInProgress` → test-designer, developer — К-8
+- [x] C-DEBT-91: запись «решено в Т2» → менеджер — служебная
 - [ ] Гейт фазы, ревью Ф2 — `reviews/2-sync.md`
 
 ## Ф3. Без закрытия по простою

@@ -253,4 +253,28 @@ QuestionnaireCompleteTask.of({ questionnaireId, respondentId, ownerInfo })
 
 ## 15. Сдача
 
-*Пишут исполнители после реализации.*
+**Статус — готово.** Эстафета test-designer → developer одной комнатой, ритм «по одному»: ядро (DCS → UC → организаторы), затем анкеты (порт → Job → сборка), затем документы. Каждый новый тест — красный до кода по делу: DCS — исполнители во входе не читались (11 из 13 красные), UC — отказ разбора входа, организаторы — старая форма вызова, порт — выборки нет, Job — нет реализации.
+
+**Сделано:** вход `syncTasks` — `items[].executorIds`; `TaskSyncDcs` — «лишняя» по исполнителям своего дела, открытие — исполнителям дела; `SyncOrganizerTasksJob` кладёт организаторов в каждое дело; порт `findInProgress(kinds?)` (порт, фейк, JSON, стенд `makeEnv`); конверт дела `QuestionnaireCompleteTask.of` — реакция `openQuestionnaireTask` переведена на него; `SyncQuestionnaireTasksJobDef` и `SyncQuestionnaireTasksJob` (сутки, при старте), регистрация в паспорте, `contract.ts`, `questionnaireMap`; состояние перегенерировано; `platform/domain/docs/task.md` § 3, § 7; D-OS-19 «Цена»; C-DEBT-91; «Кто:» у `SyncTasksUcDef`.
+
+**Отступления от брифа (с причиной):**
+
+1. **Типы конверта — в `platform/domain/src/questionnaire/questionnaire-tasks.types.ts`** (`QuestionnaireTaskSource`, `QuestionnaireCompleteItem`, `QuestionnaireCompleteRefs`), класс — в `questionnaire-tasks.const.ts`, как в брифе: правило проекта «типы — в `*.types.ts`».
+2. **`private constructor()` у `QuestionnaireCompleteTask`** — приём `QuestionnaireProgress` (`fe-app`): biome `noStaticOnlyClass` иначе предупреждает.
+3. **Сборка (случай 13) зелёная сразу** — Job написан до теста сборки (ритм по уровням: Job — стабом, затем сборка). Красный проверен временной порчей кода (сверка без первой анкеты → тест красный), правка снята.
+4. **Случай 12** — «без перемен лога нет» и «что-то изменила — строка info» одним тестом, двумя прогонами Job (как у организаторов — одно поведение).
+
+**Проверки:** `bun test` — `task-sync.dcs` (13), `sync-tasks.uc` (1), `sync-organizer-tasks.job` (4), `questionnaire.json-repo` (30, из них 4 новых — `findInProgress` настоящий и фейк), `sync-questionnaire-tasks.job` (5), `er/` анкет (11, без правки), `open-school-app` (17); `tsc --noEmit` — `platform/domain`, `backend/questionnaire`, `backend/stream`, `backend/task`, `runners/assembly`; гейт фазы `flock ~/.cache/heavy-run.lock bun run scripts/agent-gate.ts` — зелёный (108 с); `docs:gen --check`, `docs:links`, `docs:check` — чисто.
+
+**Все ли крайние случаи:** да для фазы — дела с одинаковыми исполнителями (организаторы, вся характеризация), со своими (2–3), дело без исполнителей (4), дубль, повтор ключа, другой вид; Job — курс есть / нет, завершённая / прерванная / likert, пусто, отказ, лог; сборка — до выпуска, завершённая без дела, повтор. Не покрыто: гонка выборки и сверки (раздел 13, риск принят как у организаторов).
+
+**Лишних тестов нет:** правило курса — в тестах реакции, в Job один случай с курсом и один без; состав модуля, `schedule`, `calls` — снимок состояния. Удалённых и слитых тестов нет; правленые ожидания — только форма входа (`sync-tasks.uc`, `sync-organizer-tasks.job`, помощник `request` в DCS) и `JOBS` планировщика (+ `syncQuestionnaireTasks`).
+
+**Сомнения для ревьюера:**
+
+- `TaskSyncDcs`: «лишняя» — `!items.get(key)?.executorIds.includes(executorId)` — одно выражение на два условия (ключа нет / исполнителя нет у дела). Альтернатива — два явных условия; выгода — читаемость, цена — строка.
+- Исход «отменено» у дела, которое сверка закрыла за пропущенной реакцией «закрыть», даже если анкета завершена (раздел 13). Альтернатива — сверка знает причину ухода (ещё одна выборка анкет); выгода — точная история, цена — второе правило закрытия рядом с реакцией. Значимо, когда история задач понадобится (DISC-OS-39).
+
+**Хвосты:**
+
+- Подсказка гейта «затронут формат хранения → data-keeper» срабатывает на новую выборку порта (`*.repo.ts`), хотя формат записи не менялся: сигнал по пути файла, а не по схеме.

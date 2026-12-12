@@ -20,6 +20,7 @@ import {
   QuestionnaireModuleDef,
   type QuestionnairePool,
   StartQuestionnaireUcDef,
+  SyncQuestionnaireTasksJobDef,
 } from '@o-scl/domain/questionnaire/contract';
 import {
   AcceptGroupJoinUcDef,
@@ -810,6 +811,108 @@ describe('OpenSchoolApp: сверка заводит и закрывает за�
   });
 });
 
+describe('OpenSchoolApp: сверка заводит дела «Завершить анкету» анкетам, начатым до выпуска', () => {
+  // Анкеты начаты до выпуска — реакции их не видели, задач нет. Сверка анкет
+  // заводит каждому респонденту дело его анкеты; завершённая делом не
+  // становится; повтор ничего не пишет.
+  const DAY = 86_400_000;
+  const FIRST = '9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a';
+  const SECOND = '9b9b9b9b-9b9b-49b9-89b9-9b9b9b9b9b9b';
+  const DONE = '9c9c9c9c-9c9c-49c9-89c9-9c9c9c9c9c9c';
+  const FIRST_RESPONDENT = '9d9d9d9d-9d9d-49d9-89d9-9d9d9d9d9d9d';
+  const SECOND_RESPONDENT = '9e9e9e9e-9e9e-49e9-89e9-9e9e9e9e9e9e';
+  const DONE_RESPONDENT = '9f9f9f9f-9f9f-49f9-89f9-9f9f9f9f9f9f';
+  let tmp: TempDir;
+  let dir: string;
+  let bundle: OpenSchoolApp;
+
+  const myTasks = async (uuid: string) => {
+    const res = await bundle.apiApp.dispatch(
+      TaskModuleDef,
+      ListMyTasksUcDef.command({}),
+      new UserCaller({ ...ACTOR, uuid }),
+      testTrace(),
+    );
+    if (!res.ok) throw new Error(`listMyTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  const sync = async () => {
+    const res = await bundle.apiApp.runJob(
+      QuestionnaireModuleDef,
+      SyncQuestionnaireTasksJobDef,
+      Trace.forJob(SyncQuestionnaireTasksJobDef),
+    );
+    if (!res.ok) throw new Error(`syncQuestionnaireTasks: ${res.error.code}`);
+    return res.value;
+  };
+
+  const tasksFile = () => readFile(join(dir, 'task', 'tasks.json'), 'utf8');
+
+  beforeAll(async () => {
+    tmp = TempDir.create('open-school-app-sync-questionnaire-tasks-');
+    dir = tmp.path;
+    const at = Date.now();
+    const row = (
+      uuid: string,
+      respondentId: string,
+      startedAt: number,
+      done = false,
+    ) => ({
+      uuid,
+      kind: 'standard',
+      respondentId,
+      status: done ? 'completed' : 'in_progress',
+      currentQuestionCode: done ? null : 'q1',
+      answers: done
+        ? [{ questionCode: 'q1', answerCode: 'yes', answeredAt: startedAt }]
+        : [],
+      questionPool: pool,
+      ownerInfo: { courseId: COURSE },
+      completedAt: done ? startedAt : null,
+      createdAt: startedAt,
+      updatedAt: startedAt,
+      version: 0,
+    });
+    await mkdir(join(dir, 'questionnaires'), { recursive: true });
+    await writeFile(
+      join(dir, 'questionnaires', 'questionnaires.json'),
+      JSON.stringify([
+        row(FIRST, FIRST_RESPONDENT, at - 5 * DAY),
+        row(SECOND, SECOND_RESPONDENT, at - 2 * DAY),
+        row(DONE, DONE_RESPONDENT, at - DAY, true),
+      ]),
+    );
+    bundle = new OpenSchoolApp(makeEnv(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(() => {
+    tmp.dispose();
+  });
+
+  test('К-8: две анкеты в работе — по делу у своих респондентов, у завершённой дела нет; повтор файл задач не меняет', async () => {
+    await sync();
+
+    const first = await myTasks(FIRST_RESPONDENT);
+    const second = await myTasks(SECOND_RESPONDENT);
+    expect([first.total, first.task?.kind, first.task?.refs]).toEqual([
+      1,
+      QUESTIONNAIRE_TASK_KINDS.complete,
+      { questionnaireId: FIRST, courseId: COURSE },
+    ]);
+    expect([second.total, second.task?.refs]).toEqual([
+      1,
+      { questionnaireId: SECOND, courseId: COURSE },
+    ]);
+    expect((await myTasks(DONE_RESPONDENT)).total).toBe(0);
+    const before = await tasksFile();
+
+    await sync();
+
+    expect(await tasksFile()).toBe(before);
+  });
+});
+
 describe('OpenSchoolApp: тема потока — слот порта тем', () => {
   let tmp: TempDir;
   let dir: string;
@@ -871,6 +974,7 @@ const JOBS = [
   'sessionSweep',
   'sweepAbandonedQuestionnaires',
   'syncOrganizerTasks',
+  'syncQuestionnaireTasks',
 ] as const;
 
 /** Файл истории прогонов приложения (`<dbDir>/jobs/last-runs.json`). */

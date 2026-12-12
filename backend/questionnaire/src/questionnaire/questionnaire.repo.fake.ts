@@ -7,6 +7,7 @@ import { MemoryRepo } from 'dmg-core/testing';
 import type {
   QuestionnaireFilter,
   QuestionnaireIdle,
+  QuestionnaireKind,
   QuestionnaireRepo,
 } from './questionnaire.repo';
 
@@ -39,5 +40,11 @@ export class QuestionnaireRepoFake
   findIdle = async ({ idleMs, at, kinds }: QuestionnaireIdle) =>
     this.where((s) => kinds === undefined || kinds.includes(s.kind)).filter(
       (ar) => ar.isOpen() && ar.idleFor(at) >= idleMs,
+    );
+  findInProgress = async (kinds?: readonly QuestionnaireKind[]) =>
+    this.where(
+      (s) =>
+        s.status === 'in_progress' &&
+        (kinds === undefined || kinds.includes(s.kind)),
     );
 }

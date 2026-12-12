@@ -11,21 +11,24 @@ import { JobFromDef, type JobReport, type JobRun } from 'dmg-core/app';
 import type { StreamDeps } from '../../stream.module';
 import { GroupFactsCollector } from '../group-facts.collector';
 
+/** Дело, которое ждёт решения организатора (без исполнителей — они общие). */
+type Item = {
+  key: string;
+  refs: { participantId: string; userId: string };
+  since?: Timestamp;
+};
+
 /** Дела одного вида: что сейчас ждёт решения организатора. */
 type Sync = {
   readonly kind: string;
-  readonly items: {
-    key: string;
-    refs: { participantId: string; userId: string };
-    since?: Timestamp;
-  }[];
+  readonly items: Item[];
 };
 
 /**
  * Сверка «Моих задач» организаторов: ждущие заявки — репозиторий, участники
  * без основания — `GroupOutsidersDqs` над кандидатами сборщика; решение, что
- * открыть и закрыть, — у модуля задач (`syncTasks`). Списки собираются один
- * раз до вызовов; вид — шаг `forEach`: отказ одного не останавливает другой.
+ * открыть и закрыть, — у модуля задач (`syncTasks`). Организаторы школы —
+ * исполнители каждого дела. Списки собираются один раз до вызовов; вид — шаг `forEach`: отказ одного не останавливает другой.
  * Пустой список тоже сверяется — так закрываются дела, которые больше не ждут.
  *
  * @see group-participant/job/sync-organizer-tasks.job.test.ts
@@ -61,7 +64,10 @@ export class SyncOrganizerTasksJob extends JobFromDef<
     return job.forEach(syncs, async (sync) => {
       const res = await this.call(
         SyncTasksUcDef,
-        { ...sync, executorIds },
+        {
+          kind: sync.kind,
+          items: sync.items.map((item) => ({ ...item, executorIds })),
+        },
         this.caller,
         job.trace,
       );
@@ -78,7 +84,7 @@ export class SyncOrganizerTasksJob extends JobFromDef<
     });
   }
 
-  private requestItem(participant: GroupParticipantAr): Sync['items'][number] {
+  private requestItem(participant: GroupParticipantAr): Item {
     return {
       key: participant.uuid,
       refs: { participantId: participant.uuid, userId: participant.personId() },

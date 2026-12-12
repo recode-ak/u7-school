@@ -9,11 +9,13 @@ import type {
 
 /**
  * Сверка задач вида (DOM-06): открытые задачи вида у всех исполнителей
- * приводятся к тому, что сейчас ждёт у владельца. Лишние и дубли закрываются
- * исходом `cancelled`; недостающие открывает `TaskOpeningDcs` (второго
- * правила открытия нет), в том числе с `since` дела. Решает Ar (`close`,
- * `refresh`), DCS собирает. Вход — открытые задачи вида; id новых задач
- * даёт вызывающий.
+ * приводятся к тому, что сейчас ждёт у владельца. Исполнители — у каждого
+ * дела свои: лишняя — задача, чьего ключа нет среди дел или чьего
+ * исполнителя нет у её дела. Лишние и дубли закрываются исходом
+ * `cancelled`; недостающие исполнителям дела открывает `TaskOpeningDcs`
+ * (второго правила открытия нет), в том числе с `since` дела. Решает Ar
+ * (`close`, `refresh`), DCS собирает. Вход — открытые задачи вида; id новых
+ * задач даёт вызывающий.
  */
 export class TaskSyncDcs {
   constructor(private readonly openTasks: readonly TaskAr[]) {}
@@ -24,8 +26,7 @@ export class TaskSyncDcs {
     newId: () => string,
     at: Timestamp,
   ): Result<TaskSync, never> {
-    const executors = new Set(request.executorIds);
-    // Повтор ключа во входе — берётся первое дело.
+    // Повтор ключа во входе — берётся первое дело (с его исполнителями).
     const items = new Map<string, TaskSyncItem>();
     for (const item of request.items) {
       if (!items.has(item.key)) items.set(item.key, item);
@@ -34,7 +35,7 @@ export class TaskSyncDcs {
     const closed: TaskAr[] = [];
     const kept: TaskAr[] = [];
     for (const task of ofKind) {
-      const stale = !executors.has(task.executorId) || !items.has(task.key);
+      const stale = !items.get(task.key)?.executorIds.includes(task.executorId);
       const duplicate = !stale && this.eldestOf(ofKind, task) !== task;
       if (stale || duplicate) {
         const res = task.close('cancelled', at);
@@ -48,11 +49,7 @@ export class TaskSyncDcs {
     const refreshed: TaskAr[] = [];
     const opening = new TaskOpeningDcs(kept);
     for (const item of items.values()) {
-      const res = opening.apply(
-        { ...item, kind: request.kind, executorIds: request.executorIds },
-        newId,
-        at,
-      );
+      const res = opening.apply({ ...item, kind: request.kind }, newId, at);
       if (!res.ok) return res;
       opened.push(...res.value.opened);
       refreshed.push(...res.value.refreshed);

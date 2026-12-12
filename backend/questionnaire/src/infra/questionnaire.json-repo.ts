@@ -8,6 +8,7 @@ import * as v from 'valibot';
 import type {
   QuestionnaireFilter,
   QuestionnaireIdle,
+  QuestionnaireKind,
   QuestionnaireRepo,
 } from '../questionnaire/questionnaire.repo';
 
@@ -64,6 +65,18 @@ export class QuestionnaireJsonRepo
     return rows
       .map(QuestionnaireAr.restore)
       .filter((ar) => ar.isOpen() && ar.idleFor(at) >= idleMs);
+  }
+
+  async findInProgress(
+    kinds?: readonly QuestionnaireKind[],
+  ): Promise<QuestionnaireAr[]> {
+    return (await this.rows())
+      .filter(
+        (r) =>
+          r.status === 'in_progress' &&
+          (kinds === undefined || kinds.includes(r.kind)),
+      )
+      .map(QuestionnaireAr.restore);
   }
 
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {

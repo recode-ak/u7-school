@@ -23,7 +23,8 @@ import { SyncOrganizerTasksJob } from './sync-organizer-tasks.job';
 
 // Задание собирает ждущее (заявки — репозиторий, участники без основания —
 // `GroupOutsidersDqs`) и зовёт `syncTasks` по одному разу на вид от системы
-// задания. Ветки сверки — `TaskSyncDcs`; кто «без основания» — его DQS.
+// задания; организаторы школы — исполнители каждого дела. Ветки сверки —
+// `TaskSyncDcs`; кто «без основания» — его DQS.
 
 const ORGANIZER = '31313131-3131-4313-8313-313131313131';
 const OTHER_ORGANIZER = '41414141-4141-4414-8414-414141414141';
@@ -76,12 +77,12 @@ describe('SyncOrganizerTasksJob', () => {
         'syncTasks',
         {
           kind: STREAM_TASK_KINDS.groupJoinRequest,
-          executorIds: [ORGANIZER, OTHER_ORGANIZER],
           items: [
             {
               key: PARTICIPANT,
               refs: { participantId: PARTICIPANT, userId: USER },
               since: REQUESTED_AT,
+              executorIds: [ORGANIZER, OTHER_ORGANIZER],
             },
           ],
         },
@@ -90,12 +91,12 @@ describe('SyncOrganizerTasksJob', () => {
         'syncTasks',
         {
           kind: STREAM_TASK_KINDS.groupOutsider,
-          executorIds: [ORGANIZER, OTHER_ORGANIZER],
           items: [
             {
               key: OTHER_PARTICIPANT,
               refs: { participantId: OTHER_PARTICIPANT, userId: OTHER_USER },
               since: T0,
+              executorIds: [ORGANIZER, OTHER_ORGANIZER],
             },
           ],
         },

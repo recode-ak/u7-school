@@ -1,6 +1,7 @@
 import {
   OpenQuestionnaireTaskErDef,
   QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireCompleteTask,
   type QuestionnaireModuleDef,
 } from '@o-scl/domain/questionnaire/contract';
 import { OpenTasksUcDef } from '@o-scl/domain/task/contract';
@@ -17,10 +18,10 @@ type Def = typeof OpenQuestionnaireTaskErDef;
 
 /**
  * Обычная анкета запущена — дело «Завершить анкету» её респонденту:
- * `openTasks` с ключом-анкетой и `refs` для карточки. Курс — `courseId`
- * владельца из `ownerInfo`, если это непустая строка (тот же ключ, что в
- * выборке анкет по курсу). Likert-анкета делом не становится. Отказ модуля
- * задач — ответ реакции (лог); пропущенное дело чинит сверка.
+ * `openTasks` с конвертом дела `QuestionnaireCompleteTask` (ключ-анкета,
+ * `refs` для карточки, респондент) — тем же, что у сверки. Likert-анкета
+ * делом не становится. Отказ модуля задач — ответ реакции (лог); пропущенное
+ * дело чинит сверка `syncQuestionnaireTasks`.
  */
 export class OpenQuestionnaireTaskEr extends ReactionFromDef<
   Def,
@@ -36,19 +37,12 @@ export class OpenQuestionnaireTaskEr extends ReactionFromDef<
     caller: SystemCaller,
     trace: Trace,
   ) {
-    const { questionnaireId, respondentId, kind, ownerInfo } = event.payload;
-    if (kind !== 'standard') return ok();
-    const courseId = ownerInfo.courseId;
+    if (event.payload.kind !== 'standard') return ok();
     const res = await this.call(
       OpenTasksUcDef,
       {
         kind: QUESTIONNAIRE_TASK_KINDS.complete,
-        key: questionnaireId,
-        refs:
-          typeof courseId === 'string' && courseId !== ''
-            ? { questionnaireId, courseId }
-            : { questionnaireId },
-        executorIds: [respondentId],
+        ...QuestionnaireCompleteTask.of(event.payload),
       },
       caller,
       trace,

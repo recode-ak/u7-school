@@ -12,22 +12,22 @@ export const SyncTasksUcDef = UseCaseDef.define({
   name: 'syncTasks',
   label: 'Сверить задачи вида',
   description:
-    'Приводит открытые задачи вида к тому, что сейчас ждёт у владельца: открывает недостающие исполнителям, закрывает лишние и задачи ушедших исполнителей с исходом «отменена»; повтор ничего не меняет.',
+    'Приводит открытые задачи вида к тому, что сейчас ждёт у владельца: открывает недостающие исполнителям дела, закрывает лишние и задачи исполнителей, которых больше нет у их дела, с исходом «отменена»; повтор ничего не меняет.',
   type: 'command',
   aggregate: TaskArDef,
   callers: ['system'],
   policy: allowAll,
   input: v.object({
     kind: TaskKind,
-    executorIds: v.pipe(
-      v.array(F.uuid('исполнителя')),
-      v.description('Исполнители дел'),
-    ),
     items: v.pipe(
       v.array(
         v.object({
           key: TaskState.entries.key,
           refs: TaskRefs,
+          executorIds: v.pipe(
+            v.array(F.uuid('исполнителя')),
+            v.description('Исполнители дела'),
+          ),
           since: v.optional(
             F.timestamp('с какого момента дело ждёт у владельца'),
           ),

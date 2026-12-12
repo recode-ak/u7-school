@@ -15,7 +15,7 @@ export {
 } from './task/uc/list-my-tasks.uc';
 /** Кто: модули-владельцы дел — реакции потоков (`openJoinRequestTasks`) и анкет (`openQuestionnaireTask`). Зачем: открыть дело исполнителям. */
 export { OpenTasksUcDef } from './task/uc/open-tasks.uc';
-/** Кто: задание потоков `syncOrganizerTasks`. Зачем: дела без события и дела на момент выпуска — привести задачи вида к тому, что ждёт у владельца. */
+/** Кто: задания владельцев — потоков (`syncOrganizerTasks`) и анкет (`syncQuestionnaireTasks`). Зачем: дела без события и дела на момент выпуска — привести задачи вида к тому, что ждёт у владельца. */
 export { SyncTasksUcDef } from './task/uc/sync-tasks.uc';
 /** Кто: сборка приложения и `dependsOn` других модулей. Зачем: паспорт модуля. */
 export { TaskModuleDef } from './task.module';

@@ -10,7 +10,7 @@
 
 ## Связи
 
-- ← Работает с агрегатом: [Прервать анкету](abandon.md), [Ответить на вопрос анкеты](answer.md), [Отказаться от приглашения на анкету](declineInvite.md), [Получить анкету](getQuestionnaire.md), [Получить анкеты пользователя](getQuestionnairesByUser.md), [Получить анкету для респондента](getRespondentView.md), [Вернуться к предыдущему вопросу анкеты](goBack.md), [Оставить прежний ответ](keepAnswer.md), [Пригласить на likert-анкету](sendLikertInvite.md), [Пропустить уточнение к ответу](skipClarification.md), [Запустить анкету по приглашению](startByInvite.md), [Запустить анкету](startQuestionnaire.md), [Продолжение, предупреждение и закрытие брошенных анкет](index.md#sweepAbandonedQuestionnaires)
+- ← Работает с агрегатом: [Прервать анкету](abandon.md), [Ответить на вопрос анкеты](answer.md), [Отказаться от приглашения на анкету](declineInvite.md), [Получить анкету](getQuestionnaire.md), [Получить анкеты пользователя](getQuestionnairesByUser.md), [Получить анкету для респондента](getRespondentView.md), [Вернуться к предыдущему вопросу анкеты](goBack.md), [Оставить прежний ответ](keepAnswer.md), [Пригласить на likert-анкету](sendLikertInvite.md), [Пропустить уточнение к ответу](skipClarification.md), [Запустить анкету по приглашению](startByInvite.md), [Запустить анкету](startQuestionnaire.md), [Продолжение, предупреждение и закрытие брошенных анкет](index.md#sweepAbandonedQuestionnaires), [Сверить задачи «Завершить анкету»](index.md#syncQuestionnaireTasks)
 
 ## Состав
 

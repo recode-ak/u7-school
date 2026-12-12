@@ -1,5 +1,9 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import type {
+  QuestionnaireCompleteItem,
+  QuestionnaireTaskSource,
+} from './questionnaire-tasks.types';
 
 /**
  * Виды задач модуля анкет в «Моих задачах» — `<модуль>.<имя>` (вход
@@ -21,3 +25,29 @@ export const QuestionnaireTaskRefs = {
     courseId: v.optional(F.uuid('курса анкеты')),
   }),
 } as const;
+
+/**
+ * Конверт дела «Завершить анкету» — одно правило для реакции на `started` и
+ * сверки: ключ — анкета, исполнитель — её респондент, `refs` — анкета и курс
+ * владельца, если `ownerInfo.courseId` — непустая строка (тот же ключ, что в
+ * выборке анкет по курсу).
+ */
+export class QuestionnaireCompleteTask {
+  private constructor() {}
+
+  static of({
+    questionnaireId,
+    respondentId,
+    ownerInfo,
+  }: QuestionnaireTaskSource): QuestionnaireCompleteItem {
+    const courseId = ownerInfo.courseId;
+    return {
+      key: questionnaireId,
+      refs:
+        typeof courseId === 'string' && courseId !== ''
+          ? { questionnaireId, courseId }
+          : { questionnaireId },
+      executorIds: [respondentId],
+    };
+  }
+}

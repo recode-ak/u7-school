@@ -7,7 +7,8 @@ import type { TaskSyncItem, TaskSyncRequest } from './task-sync.types';
 
 // Сверка задач вида с тем, что сейчас ждёт у владельца: что открыть, что
 // обновить, что закрыть. Вход — открытые задачи вида у всех исполнителей
-// (выборка UC); открытие дела — через `TaskOpeningDcs` (Р-1).
+// (выборка UC) и дела со своими исполнителями; открытие дела — через
+// `TaskOpeningDcs` (Р-1).
 
 const KIND = 'stream.groupJoinRequest';
 const OTHER_KIND = 'stream.groupOutsider';
@@ -23,16 +24,28 @@ const refsOf = (key: string): TaskRefs => ({
   participantId: key,
   userId: `user-${key}`,
 });
-const item = (key: string, since?: number): TaskSyncItem => ({
+type Item = Omit<TaskSyncItem, 'executorIds'>;
+const item = (key: string, since?: number): Item => ({
   key,
   refs: refsOf(key),
   since,
 });
+/** Одни исполнители у всех дел — как у организаторов. */
 const request = (
   executorIds: string[],
-  items: TaskSyncItem[],
+  items: Item[],
   kind = KIND,
-): TaskSyncRequest => ({ kind, executorIds, items });
+): TaskSyncRequest => ({
+  kind,
+  items: items.map((i) => ({ ...i, executorIds })),
+});
+/** Свои исполнители у каждого дела — как у анкет. */
+const perItem = (
+  items: [key: string, executorIds: string[]][],
+): TaskSyncRequest => ({
+  kind: KIND,
+  items: items.map(([key, executorIds]) => ({ ...item(key), executorIds })),
+});
 
 /** Фабрика id новых задач: по порядку вызова. */
 function ids() {
@@ -155,6 +168,58 @@ describe('TaskSyncDcs', () => {
     expect(newer.snapshot().outcome).toBe('cancelled');
     expect(older.snapshot().status).toBe('open');
     expect(res.opened).toEqual([]);
+  });
+
+  describe('исполнители у каждого дела', () => {
+    it('дело одного исполнителя не закрывает дело другого', () => {
+      const a = open(A, 'q1');
+      const b = open(B, 'q2');
+
+      const res = sync(
+        [a, b],
+        perItem([
+          ['q1', [A]],
+          ['q2', [B]],
+        ]),
+      );
+
+      expect(res).toEqual({ opened: [], refreshed: [], closed: [] });
+    });
+
+    it('исполнителя нет у её дела, хотя он есть у другого, — закрыта, исполнителю дела открыта', () => {
+      const mine = open(A, 'q1');
+      const stranger = open(A, 'q2');
+
+      const res = sync(
+        [mine, stranger],
+        perItem([
+          ['q1', [A]],
+          ['q2', [B]],
+        ]),
+      );
+
+      expect(res.closed).toEqual([stranger]);
+      expect(stranger.snapshot().outcome).toBe('cancelled');
+      expect(mine.snapshot().status).toBe('open');
+      expect(res.opened.map((t) => [t.executorId, t.key])).toEqual([[B, 'q2']]);
+    });
+
+    it('у дела нет исполнителей — закрыты задачи только этого дела', () => {
+      const emptied = open(A, 'q1');
+      const stays = open(A, 'q2');
+
+      const res = sync(
+        [emptied, stays],
+        perItem([
+          ['q1', []],
+          ['q2', [A]],
+        ]),
+      );
+
+      expect(res.closed).toEqual([emptied]);
+      expect(stays.snapshot().status).toBe('open');
+      expect(res.opened).toEqual([]);
+    });
   });
 
   describe('края', () => {

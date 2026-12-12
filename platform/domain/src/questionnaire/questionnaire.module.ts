@@ -4,6 +4,7 @@ import { ModuleDef } from 'dmg-core';
 import { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
 import { OpenQuestionnaireTaskErDef } from './questionnaire/er/open-questionnaire-task.er';
 import { SweepAbandonedQuestionnairesJobDef } from './questionnaire/job/sweep-abandoned-questionnaires.job';
+import { SyncQuestionnaireTasksJobDef } from './questionnaire/job/sync-questionnaire-tasks.job';
 import { QuestionnaireArDef } from './questionnaire/questionnaire.ar';
 import { AbandonUcDef } from './questionnaire/uc/abandon.uc';
 import { AnswerUcDef } from './questionnaire/uc/answer.uc';
@@ -19,8 +20,8 @@ import { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 import { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 
 /**
- * Паспорт модуля анкет: агрегат, 12 UC, обход брошенных анкет и две реакции
- * дела «Завершить анкету» в модуле задач (владелец вида, D-OS-19).
+ * Паспорт модуля анкет: агрегат, 12 UC, обход брошенных анкет, две реакции
+ * и сверка дела «Завершить анкету» в модуле задач (владелец вида, D-OS-19).
  */
 export const QuestionnaireModuleDef = ModuleDef.define({
   name: 'questionnaire',
@@ -43,5 +44,5 @@ export const QuestionnaireModuleDef = ModuleDef.define({
     KeepAnswerUcDef,
   ],
   reactions: [OpenQuestionnaireTaskErDef, CloseQuestionnaireTaskErDef],
-  jobs: [SweepAbandonedQuestionnairesJobDef],
+  jobs: [SweepAbandonedQuestionnairesJobDef, SyncQuestionnaireTasksJobDef],
 });

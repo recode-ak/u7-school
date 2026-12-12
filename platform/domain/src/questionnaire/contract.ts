@@ -1,7 +1,8 @@
 /**
  * Контракт модуля questionnaire для других модулей и входных адаптеров
- * (D-42, D-45): паспорт модуля, 12 UC, Job, две реакции, события, ошибки,
- * ответ респондента и вид задачи «Завершить анкету» со схемой `refs`.
+ * (D-42, D-45): паспорт модуля, 12 UC, два Job (обход и сверка дел), две
+ * реакции, события, ошибки, ответ респондента и вид задачи «Завершить
+ * анкету» со схемой `refs` и конвертом дела.
  */
 
 export { CloseQuestionnaireTaskErDef } from './questionnaire/er/close-questionnaire-task.er';
@@ -16,6 +17,7 @@ export {
   WARN_AFTER_HOURS,
   WARN_AFTER_IDLE_MS,
 } from './questionnaire/job/sweep-abandoned-questionnaires.job';
+export { SyncQuestionnaireTasksJobDef } from './questionnaire/job/sync-questionnaire-tasks.job';
 export {
   type LikertQuestionPool,
   LikertQuestionPoolSchema,
@@ -51,5 +53,11 @@ export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.
 export { QuestionnaireModuleDef } from './questionnaire.module';
 export {
   QUESTIONNAIRE_TASK_KINDS,
+  QuestionnaireCompleteTask,
   QuestionnaireTaskRefs,
 } from './questionnaire-tasks.const';
+export type {
+  QuestionnaireCompleteItem,
+  QuestionnaireCompleteRefs,
+  QuestionnaireTaskSource,
+} from './questionnaire-tasks.types';
