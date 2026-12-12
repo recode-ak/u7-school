@@ -238,6 +238,7 @@ export const StudyHubScreenDef = ScreenDef.define({
     mainMenu: {
       label: 'В главное меню',
       description: 'Открываю главное меню.',
+      note: false,
     },
   },
   examples: {
