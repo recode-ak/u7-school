@@ -1,6 +1,6 @@
 # A/B старого и нового формата работы на фиче «Задачи»
 
-**Дата:** 2026-12-11. **Ветка:** `process-v2`. **Сырьё:** карта и журнал супервизора — [work/maps/2026-12-11-ab-tasks.md](../../work/maps/2026-12-11-ab-tasks.md). **Прошлые опыты:** [dev-system-2026-12.md](./dev-system-2026-12.md). **Инструменты** (замер цены по транскриптам, кейсы слепой проверки) — [work/maps/ab-tasks/](../../work/maps/ab-tasks/README.md). **Код вариантов:** ветки `tasks-t1` (A, `82ca8edf0`) и `tasks-t2` (B, `e04b3bb49`); spec и план A — `conductor/tracks/tasks-organizer_20261211/` в коммите `82ca8edf0` (ветка удалена: `git show 82ca8edf0:conductor/tracks/tasks-organizer_20261211/spec.md`), B — `work/2026-12-11-tasks-organizer/`.
+**Дата:** 2026-12-11. **Ветка:** `process-v2`. **Сырьё:** карта и журнал супервизора — [work/archive/2026-12-11-ab-tasks/map.md](../../work/archive/2026-12-11-ab-tasks/map.md). **Прошлые опыты:** [dev-system-2026-12.md](./dev-system-2026-12.md). **Инструменты** (замер цены по транскриптам, кейсы слепой проверки) — `work/maps/ab-tasks/` (в git до архива карты — `6e91126c2`). **Код вариантов:** ветки `tasks-t1` (A, `82ca8edf0`) и `tasks-t2` (B, `e04b3bb49`); spec и план A — `conductor/tracks/tasks-organizer_20261211/` в коммите `82ca8edf0` (ветка удалена: `git show 82ca8edf0:conductor/tracks/tasks-organizer_20261211/spec.md`), B — `work/2026-12-11-tasks-organizer/`.
 
 ## Цель
 
