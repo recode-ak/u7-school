@@ -209,6 +209,16 @@ describe('QuestionnaireAr.abandon', () => {
     ]);
   });
 
+  it('invited → abandoned, причина by_user, событие abandoned', () => {
+    const ar = restore('invited');
+    expectOk(ar.abandon(T1));
+    expect(ar.snapshot()).toMatchObject({
+      status: 'abandoned',
+      abandonReason: 'by_user',
+    });
+    expect(eventNames(ar)).toEqual([QuestionnaireEvents.abandoned.name]);
+  });
+
   it('повтор на abandoned (лежащая запись, причина timeout) — Ok без события, состояние прежнее', () => {
     const ar = restore('abandoned');
     const before = ar.snapshot();
@@ -1125,6 +1135,7 @@ describe('QuestionnaireAr.needsSweep', () => {
   it.each([
     ['завершённая', () => restore('completed', { completedAt: T0 })],
     ['приглашённая', () => restore('invited')],
+    ['прерванная', () => restore('abandoned')],
   ])('%s анкета — false', (_, ar) => {
     expect(ar().needsSweep(T0 + 30 * DAY)).toBe(false);
   });
