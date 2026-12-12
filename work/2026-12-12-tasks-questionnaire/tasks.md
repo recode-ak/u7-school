@@ -50,11 +50,11 @@
 - [x] Глазами пользователя → персоны «вниз», «вверх», ux, ui, product — `reviews/acceptance.md`; тексты `4450542b3`
 - [x] Итог против плана → architect — `reviews/architecture.md` (согласен с замечаниями; 3–4 — `c2a6d4841`, 1–2 — documentalist)
 - [x] Ручная проверка (путь человека менялся) → автопилот: checkpoint сам — сквозные тесты бота, `world:check`, снимки
-- [ ] Хвосты
+- [x] Хвосты — тексты приёмки `4450542b3`, правки ревью; кандидаты — DISC-OS-49…51, D-DEBT-40, deferred § 4
 
 ## Закрытие работы
 
-- [ ] Знание оседает → documentalist: `platform/domain/docs/questionnaire.md` § 6, `platform/domain/docs/task.md` § 3, § 7, `platform/ui/docs/tasks.md`, `platform/ui/docs/questionnaire.md` § 1, `docs/roadmap/tasks-system.md` (вопрос 5), C-DEBT-91, состояние
+- [x] Знание оседает → documentalist (`2dde4c720`): `platform/domain/docs/questionnaire.md` § 6, `platform/domain/docs/task.md` § 3, § 7, `platform/ui/docs/tasks.md`, `platform/ui/docs/questionnaire.md` § 1, `docs/roadmap/tasks-system.md` (вопрос 5), C-DEBT-91, состояние
 - [ ] Итог `summary.md` → менеджер (шаги выпуска для координатора)
 - [ ] Фасилитация
 - [ ] Архив — координатор при слиянии / выпуске (D-OS-21)
