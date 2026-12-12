@@ -91,6 +91,7 @@ describe('OpenQuestionnaireTaskEr', () => {
     ['курса нет', {}],
     ['курс не строка', { courseId: 42 }],
     ['курс — пустая строка', { courseId: '' }],
+    ['курс не uuid', { courseId: 'js-basics' }],
   ])('%s → refs без курса', async (_, ownerInfo) => {
     expectOk(await er().handle(started('standard', ownerInfo)));
 

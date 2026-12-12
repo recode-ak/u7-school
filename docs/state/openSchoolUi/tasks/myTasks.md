@@ -40,7 +40,7 @@
 
 ## Свойства
 
-- `hint`: Дела, которые ждут твоего решения
+- `hint`: Дела, которые ждут тебя
 - `primary`: approve
 - `examples`: request, noNick, noProfile, closedChat, today, noMoment, approvedNext, declinedLast, already, empty, other, long, outsider, outsiderClosedChat, outsiderToday, outsiderNoMoment, keptNext, excludedLast, outsiderAlready, outsiderGone, outsiderLong, questionnaire, questionnaireNoCourse, questionnaireLong
 

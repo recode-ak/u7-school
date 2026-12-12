@@ -1077,14 +1077,25 @@ describe('«Мои задачи» — «Продолжить» и «Прерва
     ]);
   });
 
-  test('«Прервать» на завершённой анкете: NOT_ACTIVE перехвачен — та же страница без строки итога', async () => {
-    const kit = new TasksWorld().withQuestionnaire(JS_FORM).kit();
-    const screen = await open(kit);
+  test('«Прервать» на завершённой анкете: NOT_ACTIVE перехвачен — та же страница без строки итога, карточки анкеты нет', async () => {
+    const world = new TasksWorld().withQuestionnaire(JS_FORM);
+    const kit = world.kit();
+    const screen = await open(kit, { page: 0 });
+    // Анкету завершили в другом месте, пока карточка была на экране; задача
+    // ещё открыта.
+    world.finishLate(JS_FORM, 'completed');
     kit.ucs.answer(AbandonUcDef, refuse(QuestionnaireErrors.NOT_ACTIVE.make()));
 
     const outcome = await act(screen, 'abandonQuestionnaire', true);
 
-    expect(outcome).toEqual(movedTo('myTasks', { page: 0 }));
+    expect(outcome).toMatchObject({ kind: 'stayed' });
+    const data = screen.view().data as DataOf<typeof MyTasksScreenDef>;
+    expect([data.total, data.page, data.card, data.decided]).toEqual([
+      0,
+      0,
+      undefined,
+      undefined,
+    ]);
   });
 });
 

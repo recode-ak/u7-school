@@ -55,7 +55,7 @@
 |---|---|---|
 | Константа вида и схема `refs` | `platform/domain/src/stream/stream-tasks.const.ts` | `questionnaire-tasks.const.ts` рядом с `questionnaire.module.ts` — копия приёма |
 | ER владельца → фасад задач, Def, тесты со `StubFacade` и повтором | `platform/domain/src/stream/group-participant/er/{open-join-request,close-join-request,cancel-outsider}-tasks.er.ts`, `backend/stream/src/group-participant/er/*.er.ts` (+ `.test.ts`) | две ER анкеты — тем же приёмом |
-| Курс из `ownerInfo` | ключ `courseId` уже известен модулю анкет (`QuestionnaireFilter.courseId` в `questionnaire.repo.ts`) | ER берёт `ownerInfo.courseId`, только если это непустая строка |
+| Курс из `ownerInfo` | ключ `courseId` уже известен модулю анкет (`QuestionnaireFilter.courseId` в `questionnaire.repo.ts`) | ER берёт `ownerInfo.courseId`, только если это id курса по схеме `refs` (uuid; правка по ревью Ф1, находка 3) |
 | Стенд UC и ER анкеты | `backend/questionnaire/src/questionnaire/uc/questionnaire-uc.fixture.ts` (`makeEnv`, `QUESTIONNAIRE`, `RESPONDENT`, `COURSE`) | `facades` — `ModuleFacades([StubFacade(TaskModuleDef)])` |
 | Smoke модуля | `backend/questionnaire/src/questionnaire.module.test.ts` | += одна доставка `subscribe` (у модуля появились ER) |
 | Тест сборки «событие → ER → задачи» | `runners/assembly/tests/open-school-app.test.ts`, describe «заявка в группу открывает и закрывает задачи организаторов»; `startQuestionnaire(bundle, …)` там же | соседний describe для анкеты |
@@ -98,7 +98,7 @@ QuestionnaireTaskRefs = {
 
 - `label`: «Открыть задачу «Завершить анкету»», «Закрыть задачу «Завершить анкету»»; `description` — словами человека (кому дело, когда уходит); `touches: []`, `emits: []`.
 - Отказ модуля задач — ответ реакции (лог), как у потоков; пропуск чинит сверка (Ф2).
-- `courseId` в `refs` — только если `ownerInfo.courseId` — непустая строка.
+- `courseId` в `refs` — только если `ownerInfo.courseId` проходит схему `refs` (uuid; было «непустая строка» — правка по ревью Ф1, находка 3: иначе карточка «реши по уведомлению»).
 
 ### 5.2. UI `tasks` — описание (`platform/ui`)
 
@@ -181,7 +181,7 @@ total: count — сколько вопросов на маршруте анке�
 **Домен и прикладной слой** (`bun test <файл>`):
 
 1. ER «открыть», юнит: `started` обычной анкеты → один вызов `openTasks` `{ kind: 'questionnaire.complete', key: QUESTIONNAIRE, refs: { questionnaireId, courseId: COURSE }, executorIds: [RESPONDENT] }` от имени системы.
-2. ER «открыть»: `ownerInfo` без `courseId` (и с нестроковым) → `refs` без `courseId`.
+2. ER «открыть»: `ownerInfo` без `courseId` (и с нестроковым, пустым, не uuid) → `refs` без `courseId`.
 3. ER «открыть»: `started` likert → вызовов нет, `ok`.
 4. ER «открыть»: отказ модуля задач → ошибка реакции и запись в лог (`source: 'openQuestionnaireTask'`).
 5. ER «открыть»: повтор `started` с новым `eventId` — то же дело (`expectIdempotentReaction`).
@@ -256,6 +256,7 @@ total: count — сколько вопросов на маршруте анке�
 - **Реакция не дошла.** Отказ `openTasks` / `closeTasks` — только лог; до Ф2 дело не заведётся или не уйдёт само. Висящее дело с анкетой не в работе экран не показывает и не считает (случай 14), но счётчик в меню (`listMyTasks.total`) его считает до сверки Ф2. Выпуск — после Ф2 (план).
 - **Гонка после «Прервать».** Шина не ждёт реакций: перечитывание может опередить закрытие задачи — карточку убирает правило «анкета не в работе» (случай 16).
 - **Два «не ждущих» дела подряд** — `page()` пропускает их по одному чтению на каждое; число чтений растёт с числом висящих дел (редко: только при отказе реакций, чинит Ф2).
+- **Листание через висящее дело** (ревью Ф1, находка 2; принято как риск при правках по ревью). Пропуск в `page()` ставит соседнюю карточку под номер запрошенной страницы, а не под её место в отфильтрованном списке: задачи `[Q (анкета не в работе), J1, J2]` → J1 «1 из 2», «След.» → снова J1 «2 из 3», затем J2 «3 из 3». **Не чиним:** номер страницы — индекс задачи у `listMyTasks`; чтобы показать место карточки в отфильтрованном списке, нужно знать, сколько не ждущих дел стоит раньше, то есть читать карточки всех предыдущих задач на каждый показ; «След.» с пропуском требует второго номера (индекс задачи) в данных и адресе экрана — правка контракта экрана, а счёт «k из N» всё равно врёт. **Окно редкое:** висит только дело, у которого не сработала реакция «закрыть» (или анкета пропала), и до сверки Ф2 (`syncQuestionnaireTasks`, раз в сутки); сразу после «Прервать» — до прихода реакции. Ничего не теряется: каждое ждущее дело показывается, повторяется одна карточка.
 
 **Решено без человека.**
 

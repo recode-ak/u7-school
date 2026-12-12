@@ -89,7 +89,7 @@
 | <a id="openSchoolBot/enter-newStream"></a>Новый поток `openSchoolBot/enter-newStream` | Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора. | entry: newStream | → Открывает экран: [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)<br>← Открывает вход: [Точка входа newStream 1](index.md#openSchoolBot/point-newStream-1) |
 | <a id="openSchoolBot/enter-start"></a>Главное меню `openSchoolBot/enter-start` | Главное меню: разделы школы по правам человека | entry: start | → Открывает экран: [Главное меню](openSchoolUi/home/homeMenu.md)<br>← Открывает вход: [Точка входа start 1](index.md#openSchoolBot/point-start-1) |
 | <a id="openSchoolBot/enter-study"></a>Моя учёба `openSchoolBot/enter-study` | Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`. | entry: study | → Открывает экран: [🎓 Моя учёба](openSchoolUi/learning/studyHub.md)<br>← Открывает вход: [Точка входа study 1](index.md#openSchoolBot/point-study-1), [Точка входа study 2](index.md#openSchoolBot/point-study-2) |
-| <a id="openSchoolBot/enter-tasks"></a>Мои задачи `openSchoolBot/enter-tasks` | Мои задачи — дела, которые ждут моего решения: кнопка меню и команда `/tasks`. | entry: tasks | → Открывает экран: [📋 Мои задачи](openSchoolUi/tasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#openSchoolBot/point-tasks-1) |
+| <a id="openSchoolBot/enter-tasks"></a>Мои задачи `openSchoolBot/enter-tasks` | Мои задачи — дела, которые ждут меня: кнопка меню и команда `/tasks`. | entry: tasks | → Открывает экран: [📋 Мои задачи](openSchoolUi/tasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#openSchoolBot/point-tasks-1) |
 
 ### Точка входа
 
@@ -132,7 +132,7 @@
 #### `entries`
 
 ```json
-[{"name":"start","label":"Главное меню","description":"Главное меню: разделы школы по правам человека","screen":"openSchoolUi/home/homeMenu","params":{}},{"name":"newStream","label":"Новый поток","description":"Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора.","screen":"openSchoolUi/streams/streamModulePick","params":{}},{"name":"courses","label":"Курсы","description":"Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.","screen":"openSchoolUi/courses/courseCard","params":{}},{"name":"study","label":"Моя учёба","description":"Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.","screen":"openSchoolUi/learning/studyHub","params":{}},{"name":"tasks","label":"Мои задачи","description":"Мои задачи — дела, которые ждут моего решения: кнопка меню и команда `/tasks`.","screen":"openSchoolUi/tasks/myTasks","params":{}}]
+[{"name":"start","label":"Главное меню","description":"Главное меню: разделы школы по правам человека","screen":"openSchoolUi/home/homeMenu","params":{}},{"name":"newStream","label":"Новый поток","description":"Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора.","screen":"openSchoolUi/streams/streamModulePick","params":{}},{"name":"courses","label":"Курсы","description":"Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.","screen":"openSchoolUi/courses/courseCard","params":{}},{"name":"study","label":"Моя учёба","description":"Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.","screen":"openSchoolUi/learning/studyHub","params":{}},{"name":"tasks","label":"Мои задачи","description":"Мои задачи — дела, которые ждут меня: кнопка меню и команда `/tasks`.","screen":"openSchoolUi/tasks/myTasks","params":{}}]
 ```
 
 <a id="openSchoolUi"></a>
@@ -166,7 +166,7 @@
 | [Анкета](openSchoolUi/questionnaire/index.md) `questionnaire` | Анкета респондента: приглашение, вопросы, итог, напоминания. |  |
 | [Школа](openSchoolUi/school/index.md) `school` | Визитная карточка школы: контакты, отзывы о менторах и сообщество. | section: true |
 | [Потоки](openSchoolUi/streams/index.md) `streams` | Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока, заявки в идущий поток. | section: true |
-| [Мои задачи](openSchoolUi/tasks/index.md) `tasks` | Дела, которые ждут моего решения: карточки по одной, давние первыми, с решением прямо на карточке. | section: true |
+| [Мои задачи](openSchoolUi/tasks/index.md) `tasks` | Дела, которые ждут меня: карточки по одной, давние первыми, с действием прямо на карточке. | section: true |
 
 ### Свойства
 
