@@ -13,7 +13,7 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 // - С (порядок апдейтов): `/persona` ждёт, пока беседа того же чата ответит.
 // Граница: тексты — снимки, ветки — код; команды панели (`/persona`, список
 // ролей), подмена в группах,
-// `/log_level` по персоне — `scripts/dev-persona.test.ts`,
+// `/log_level` по персоне — `runners/u7-bot/scripts/dev-persona.test.ts`,
 // `src/ui/update-dispatcher.test.ts`, `src/infra/log-level-command.test.ts`.
 
 const DEV_TG = 999_111;

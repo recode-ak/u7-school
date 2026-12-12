@@ -23,7 +23,7 @@ u7-school — это современная LMS (Learning Management System), п
 Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [docs/architecture/layout.md](./docs/architecture/layout.md).
 
 ### Фреймворк
-- **dmg-core**, **dmg-ui** (внешние пакеты, репо `~/dev/tools/dmg/`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
+- **dmg-core**, **dmg-ui** (внешние пакеты, свои репо `recode-ak/dmg-core`, `recode-ak/dmg-ui`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
 
 ### Платформа приложения (`platform/`)
 - **[kernel](./platform/kernel/)** (`@u7-scl/kernel`): общее под доменом — `TimeZoneVo`, `LocalZone` (D-OS-3).

@@ -17,8 +17,6 @@ const STARTS = '📅 Обучение начнётся:';
  * «Обучение начнётся», `active` «Поток идёт с»), место и кнопка «Войти в
  * группу»; заявка — только «Заявка отправлена» и название. Чужой адрес —
  * «запись не найдена».
- *
- * @see ./stream-enrolled.view.test.ts
  */
 export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
   render: ({ data, context }, kit) => {

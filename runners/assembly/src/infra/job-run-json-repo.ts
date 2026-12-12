@@ -28,7 +28,7 @@ type JobRunFile = {
  * файл в процессе; пишется синхронно после каждого прогона, атомарно — схемой
  * `JsonFile` пакета (временный файл рядом и `rename`), но синхронно: порт
  * `JobRunRepo` синхронный. Читатель видит прежний файл или новый целиком.
- * @see docs/guides/job.md
+ * @see node_modules/dmg-core/docs/guides/job.md
  */
 export class JobRunJsonRepo implements JobRunRepo {
   private readonly filePath: string;

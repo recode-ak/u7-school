@@ -118,8 +118,8 @@ export const TimeZoneScreenDef = ScreenDef.define({
         timeZone: v.pipe(
           v.string(),
           // Описание — до преобразования: после него JSON Schema графа
-          // описание не видит; не `v.trim()` — его она не переводит
-          // (K-20261118-rr34).
+          // описание не видит; не `v.trim()` — его она не переводит,
+          // и сборка графа падает.
           v.description('Часовой пояс — имя зоны IANA'),
           v.transform((name) => name.trim()),
           v.check(

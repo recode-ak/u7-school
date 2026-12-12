@@ -7,7 +7,7 @@ import { StudentAr } from './student/student.ar';
 import { stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 
-// Список студентов потока (`docs/stream.md` §8): `build(at)` —
+// Список студентов потока (`platform/domain/docs/stream.md` §8): `build(at)` —
 // строки на студента потока с доменной классификацией `standing` и порядком,
 // и сводка по тем же строкам. Отставание — `StreamMembersDqs.roster`, прогресс и
 // темп — `StudentProgressDqs`: здесь проверяется сборка, а не их расчёты.

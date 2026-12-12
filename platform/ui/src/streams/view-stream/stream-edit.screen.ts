@@ -36,7 +36,7 @@ const EDIT = {
  * кнопкой «✏️ Изменить»; после правки — снова карточка. Права — из ответа
  * `GetStreamUcDef`, версия потока — в обеих формах.
  *
- * @see ./stream-edit.scode.test.ts
+ * @see ../../../../../frontend/streams/logic/src/view-stream/stream-edit.scode.test.ts
  */
 export const StreamEditScreenDef = ScreenDef.define({
   name: 'streamEdit',

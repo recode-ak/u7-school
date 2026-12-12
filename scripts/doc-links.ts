@@ -1,12 +1,14 @@
 /**
- * Проверка ссылок документов: относительные ссылки Markdown и пути репо в
- * обратных кавычках. `dmg-core docs --check` видит только ссылки документов,
- * достижимых от входов; этот сканер ловит и недостижимые файлы,
- * и пути в кавычках. Якоря не проверяются. Запуск — `bun run docs:links`.
+ * Проверка ссылок документов и комментариев кода: относительные ссылки
+ * Markdown, пути репо в обратных кавычках, пути репо и `@see ./…` в
+ * комментариях `.ts`/`.js`, раздел «…» сразу после пути к листу — есть ли
+ * такой заголовок. `dmg-core docs --check` видит только ссылки документов,
+ * достижимых от входов; этот сканер ловит и недостижимые файлы, пути в
+ * кавычках и в коде. Якоря не проверяются. Запуск — `bun run docs:links`.
  * @see ./doc-links.test.ts
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
 import type { DocFile } from './doc-links.types';
 
@@ -16,8 +18,10 @@ const INLINE_LINK = /\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const REF_LINK = /^\s{0,3}\[(?!\^)[^\]]+\]:\s*<?([^\s>]+)>?/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
-const REPO_ROOTS =
-  /^(?:docs|roadmap|scripts|platform|runners|frontend|backend|\.dmg|conductor|process|\.agents-core|\.claude|\.pi)\//;
+/** Корни репо, с которых начинается путь в кавычках и в комментарии кода. */
+const ROOT_NAMES =
+  '(?:docs|roadmap|scripts|platform|runners|frontend|backend|\\.dmg|conductor|process|\\.agents-core|\\.claude|\\.pi)';
+const REPO_ROOTS = new RegExp(`^${ROOT_NAMES}/`);
 /**
  * Каталоги старого процесса, удалённые 2026-12-12 (тег `v0.17.2`): имя каталога
  * в тексте — описание перехода, путь внутрь — битая ссылка.
@@ -40,6 +44,23 @@ const ROOT_FILES = new Set([
 const TEMPLATE = /[*<>{}…]|(?<![A-Za-z0-9])(?:NN|XXX)(?![A-Za-z0-9])/;
 /** Суффикс `:строка`, `:строка-строка`, `:строка:колонка`. */
 const LINE_SUFFIX = /(?::\d+(?:[-,]\d+)*)+$/;
+/** Символы пути в комментарии кода: до пробела, кавычки, скобки, запятой, `?`, `!`. */
+const PATH_CHARS = `[^\\s\`'"()[\\],;«»?!]`;
+/**
+ * Путь в комментарии кода: от корня репо (не продолжение чужого пути —
+ * `node_modules/…/docs/`, `~/.claude/`, `DB_DIR=./data` — и не часть слова)
+ * или относительный после `@see`.
+ */
+const CODE_PATH = new RegExp(
+  `(?<![\\w./~@=-])(${ROOT_NAMES}/${PATH_CHARS}*)|@see\\s+((?:\\.\\.?/)+${PATH_CHARS}+)`,
+  'g',
+);
+/** Комментарий с начала строки: `//`, `/*` или строка блока `*`. */
+const LINE_COMMENT = /^\s*(?:\/\/|\/\*|\*)/;
+/** Комментарий после кода: `//` после пробела. */
+const TAIL_COMMENT = /\s\/\/(?=\s|$)/g;
+/** Раздел сразу после пути: `, «Раздел»`; одна вложенная пара «» внутри. */
+const SECTION = /^,?\s*«((?:[^«»]|«[^«»]*»)+)»/;
 /** Ограда блока кода; отступ любой — блоки бывают внутри пунктов списка. */
 const FENCE = /^\s*(`{3,}|~{3,})/;
 /**
@@ -69,12 +90,123 @@ export class DocLinkChecker {
     );
   }
 
-  /** @param exists — путь от корня репо существует (файл или каталог). */
-  constructor(private readonly exists: (path: string) => boolean) {}
+  /**
+   * Код, комментарии которого проверяются: `.ts`, `.tsx`, `.js`, `.mjs` вне
+   * тех же исключений и вне истории (`work/`, `docs/research/`).
+   */
+  static isCode(path: string): boolean {
+    return (
+      /\.(?:ts|tsx|js|mjs)$/.test(path) &&
+      !/^(node_modules\/|data\/|authoring\/w3school\/|docs\/state\/|work\/|docs\/research\/)/.test(
+        path,
+      )
+    );
+  }
+
+  /**
+   * @param exists — путь от корня репо существует (файл или каталог).
+   * @param read — текст листа по пути от корня или `null`: без текста раздел не сверяется.
+   */
+  constructor(
+    private readonly exists: (path: string) => boolean,
+    private readonly read: (path: string) => string | null = () => null,
+  ) {}
 
   /** Строки нарушений `<файл>:<строка>: <путь> — <причина>`. */
   check(files: readonly DocFile[]): string[] {
-    return files.flatMap((file) => this.fileLines(file));
+    return files.flatMap((file) =>
+      DocLinkChecker.isCode(file.path)
+        ? this.codeLines(file)
+        : this.fileLines(file),
+    );
+  }
+
+  /** Пути и разделы в комментариях кода. */
+  private codeLines(file: DocFile): string[] {
+    const lines: string[] = [];
+    file.text.split('\n').forEach((text, i) => {
+      const comment = DocLinkChecker.comment(text);
+      if (comment === null) return;
+      for (const m of comment.matchAll(CODE_PATH)) {
+        const raw = m[1] ?? m[2] ?? '';
+        if (TEMPLATE.test(raw)) continue;
+        const path = DocLinkChecker.codePath(file.path, raw);
+        const at = `${file.path}:${i + 1}: `;
+        if (this.missing(path)) {
+          lines.push(`${at}${path} — путь не найден`);
+          continue;
+        }
+        const tail = comment
+          .slice((m.index ?? 0) + m[0].length)
+          .replace(/^[`.]?\)?/, '');
+        const section = this.absentSection(path, tail);
+        if (section !== null)
+          lines.push(`${at}${path} «${section}» — раздела нет`);
+      }
+    });
+    return lines;
+  }
+
+  /**
+   * Комментарий строки кода; `//` внутри строкового литерала (нечётное число
+   * кавычек одного вида перед ним) — не комментарий. `null` — комментария нет.
+   */
+  private static comment(text: string): string | null {
+    if (LINE_COMMENT.test(text)) return text;
+    for (const m of text.matchAll(TAIL_COMMENT)) {
+      const before = text.slice(0, m.index);
+      const open = ["'", '"', '`'].some(
+        (q) => before.split(q).length % 2 === 0,
+      );
+      if (!open) return text.slice(m.index);
+    }
+    return null;
+  }
+
+  /** Путь от корня из токена комментария: без хвоста пунктуации и `:строка`. */
+  private static codePath(from: string, raw: string): string {
+    const bare = raw
+      .replace(/[#].*$/, '')
+      .replace(/[.:]+$/, '')
+      .replace(LINE_SUFFIX, '');
+    return /^\.\.?\//.test(bare)
+      ? posix.normalize(posix.join(dirname(from), bare))
+      : posix.normalize(bare);
+  }
+
+  /**
+   * Раздел «…» сразу после пути к листу, которого нет среди его заголовков;
+   * `null` — раздела после пути нет, он найден или текста листа нет.
+   */
+  private absentSection(path: string, tail: string): string | null {
+    const section = SECTION.exec(tail)?.[1];
+    if (section === undefined || !path.endsWith('.md')) return null;
+    const text = this.read(path.replace(/\/$/, ''));
+    if (text === null) return null;
+    const want = DocLinkChecker.plain(section);
+    const found = text
+      .split('\n')
+      .filter((line) => /^#{1,6}\s/.test(line))
+      .map((line) => DocLinkChecker.plain(line.replace(/^#+\s*/, '')))
+      .some(
+        (head) =>
+          head === want ||
+          (head.startsWith(want) && /^[\s:—(.,]/.test(head.slice(want.length))),
+      );
+    return found ? null : section;
+  }
+
+  /**
+   * Текст заголовка без номера (`2.`, `3.1`), ссылок Markdown, обратных
+   * кавычек и якоря `{#…}`.
+   */
+  private static plain(text: string): string {
+    return text
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/`/g, '')
+      .replace(/\s*\{#[^}]*\}\s*$/, '')
+      .trim()
+      .replace(/^\d+(?:\.\d+)*\.?\s+/, '');
   }
 
   private fileLines(file: DocFile): string[] {
@@ -96,12 +228,31 @@ export class DocLinkChecker {
       const found = [
         ...this.links(file.path, prose),
         ...(quoted ? this.quotes(spans) : []),
-      ];
-      for (const path of found) {
-        lines.push(`${file.path}:${i + 1}: ${path} — путь не найден`);
-      }
+      ].map((path) => `${path} — путь не найден`);
+      if (quoted) found.push(...this.sections(file.path, text, prose));
+      for (const entry of found) lines.push(`${file.path}:${i + 1}: ${entry}`);
     });
     return lines;
+  }
+
+  /** Разделы «…» после пути в кавычках или ссылки, которых нет в листе. */
+  private sections(from: string, text: string, prose: string): string[] {
+    const targets: { path: string; end: number }[] = [];
+    for (const m of text.matchAll(CODE_SPAN)) {
+      const path = DocLinkChecker.spanPath(m[1] ?? '');
+      if (path !== null)
+        targets.push({ path, end: (m.index ?? 0) + m[0].length });
+    }
+    for (const m of prose.matchAll(INLINE_LINK)) {
+      const path = DocLinkChecker.linkPath(from, m[1] ?? '');
+      if (path !== null)
+        targets.push({ path, end: (m.index ?? 0) + m[0].length });
+    }
+    return targets.flatMap(({ path, end }) => {
+      if (this.missing(path)) return [];
+      const section = this.absentSection(path, text.slice(end));
+      return section === null ? [] : [`${path} «${section}» — раздела нет`];
+    });
   }
 
   /** Разрешённые пути битых относительных ссылок строки. */
@@ -110,28 +261,38 @@ export class DocLinkChecker {
     const ref = REF_LINK.exec(text)?.[1];
     if (ref !== undefined) targets.push(ref);
     return targets.flatMap((target) => {
-      if (EXTERNAL.test(target) || target.startsWith('#')) return [];
-      if (TEMPLATE.test(target)) return [];
-      const rel = DocLinkChecker.decode(target.replace(/[#?].*$/, ''));
-      if (rel === '') return [];
-      const path = posix.normalize(posix.join(dirname(from), rel));
-      return this.missing(path) ? [path] : [];
+      const path = DocLinkChecker.linkPath(from, target);
+      return path !== null && this.missing(path) ? [path] : [];
     });
+  }
+
+  /** Путь от корня по цели относительной ссылки; `null` — внешняя, якорь, шаблон. */
+  private static linkPath(from: string, target: string): string | null {
+    if (EXTERNAL.test(target) || target.startsWith('#')) return null;
+    if (TEMPLATE.test(target)) return null;
+    const rel = DocLinkChecker.decode(target.replace(/[#?].*$/, ''));
+    if (rel === '') return null;
+    return posix.normalize(posix.join(dirname(from), rel));
   }
 
   /** Битые пути репо среди содержимого обратных кавычек. */
   private quotes(spans: readonly string[]): string[] {
     return spans.flatMap((span) => {
-      if (/\s/.test(span) || TEMPLATE.test(span)) return [];
-      const path = posix.normalize(
-        span
-          .replace(/^\.\//, '')
-          .replace(/[#].*$/, '')
-          .replace(LINE_SUFFIX, ''),
-      );
-      const isPath = REPO_ROOTS.test(path) || ROOT_FILES.has(path);
-      return isPath && this.missing(path) ? [path] : [];
+      const path = DocLinkChecker.spanPath(span);
+      return path !== null && this.missing(path) ? [path] : [];
     });
+  }
+
+  /** Путь репо из обратных кавычек; `null` — команда, шаблон или не путь репо. */
+  private static spanPath(span: string): string | null {
+    if (/\s/.test(span) || TEMPLATE.test(span)) return null;
+    const path = posix.normalize(
+      span
+        .replace(/^\.\//, '')
+        .replace(/[#].*$/, '')
+        .replace(LINE_SUFFIX, ''),
+    );
+    return REPO_ROOTS.test(path) || ROOT_FILES.has(path) ? path : null;
   }
 
   /** Декодирует %-коды; нераспознаваемая последовательность остаётся как есть. */
@@ -168,10 +329,18 @@ if (import.meta.main) {
     .split('\n')
     .filter(
       (path) =>
-        path !== '' && DocLinkChecker.isChecked(path) && existsSync(path),
+        path !== '' &&
+        (DocLinkChecker.isChecked(path) || DocLinkChecker.isCode(path)) &&
+        existsSync(path),
     )
     .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-  const lines = new DocLinkChecker((path) => existsSync(path)).check(files);
+  const read = (path: string) =>
+    existsSync(path) && statSync(path).isFile()
+      ? readFileSync(path, 'utf8')
+      : null;
+  const lines = new DocLinkChecker((path) => existsSync(path), read).check(
+    files,
+  );
   for (const line of lines) console.error(line);
   console.log(
     lines.length === 0
