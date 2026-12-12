@@ -40,6 +40,4 @@
 
 ## 6. Ревью среза UI
 
-- Машина: правила `UI`, `CH`, `TG` исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа проекта), `NM-01` — тест; вручную их не перепроверяй. Состав гейта среза — `node_modules/dmg-ui/docs/process.md` § 4.
-- Читаемость решения в графе (входы, общий экран, что граф не покажет) — `node_modules/dmg-ui/docs/process.md` § 3; ревью сверяет по рёбрам графа среза.
-- Глазами — то, чего машина не видит: чеклист `node_modules/dmg-ui/docs/guides/frontend-tasks-status.md` § 5 и принципы [docs/ux.md](../ux.md).
+Ревью и гейт среза UI — навык слоя `node_modules/dmg-ui/docs/guides/layer-review.md` § 5–6. В u7 «глазами» — ещё принципы пути [docs/ux.md](../ux.md); вход графа проекта — `scripts/open-school.graph.ts`.
