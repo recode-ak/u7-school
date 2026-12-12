@@ -10,7 +10,7 @@ export const FillQuestionnaireStoryDef = StoryDef.define({
     'Респондент принимает приглашение, отвечает на вопросы по одному и получает итог.',
   hint: 'Ответь на вопросы анкеты, чтобы желание пройти курс закрепилось',
   callers: ['user'],
-  goal: 'чтобы закрепить желание пройти курс',
+  goal: 'чтобы записать желание пройти курс',
   start: QuestionnaireScreenDef,
   screens: [
     QuestionnaireScreenDef,

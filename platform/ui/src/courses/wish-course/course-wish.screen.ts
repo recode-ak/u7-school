@@ -74,7 +74,7 @@ export const CourseWishScreenDef = ScreenDef.define({
       label: '▶️ Продолжить анкету',
       description:
         'Открывает текущий вопрос открытой анкеты курса; желание ждёт анкету.',
-      hint: 'Заверши анкету — и желание закрепится',
+      hint: 'Заверши анкету — и желание будет записано',
       to: (): readonly AnyScreenDef[] => [QuestionnaireScreenDef],
     },
     cancel: {

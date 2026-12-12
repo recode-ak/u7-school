@@ -44,7 +44,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
   label: 'Анкета',
   description:
     'Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета.',
-  hint: 'Отвечай на вопросы по одному — когда анкета закончится, желание закрепится',
+  hint: 'Отвечай на вопросы по одному — когда анкета закончится, желание будет записано',
   params: v.strictObject({
     questionnaireId: F.uuid('анкеты'),
     intro: v.optional(
@@ -180,8 +180,8 @@ export const QuestionnaireScreenDef = ScreenDef.define({
     },
     abandon: {
       label: '⏹ Прервать анкету',
-      description: 'Прерывает анкету: желание пройти курс не закрепится.',
-      hint: 'Прервать анкету: желание не закрепится',
+      description: 'Прерывает анкету: желание пройти курс не будет записано.',
+      hint: 'Прервать анкету: желание не будет записано',
       uc: AbandonUcDef,
       confirm: QUESTIONNAIRE_ABANDON_CONFIRM,
     },
